@@ -23,9 +23,20 @@
 | `secretary-todo` | 할 일 추가/조회/완료 |
 | `secretary-reminder` | 리마인더·"알려줘"·"까먹지마" |
 | `secretary-message` | 메시지/카톡/메일 초안 작성 |
+| `engineer-calc` | 조선 단위변환("12노트 m/s로")·계산노트 |
+| `engineer-rules` | 선급·IMO·IACS 규격 추적/조회 |
+| `engineer-techdoc` | 기술문서·논문 요약, 회의록 정리 |
+| `ai-brief` | AI 트렌드·arXiv 동향 브리핑 |
 | `press-publish` | detail.press에 기사·쿠팡 글 작성/발행 |
 
-비서 데이터는 모두 `secretary/` 폴더 아래 마크다운으로 모은다.
+비서 데이터는 모두 `secretary/` 폴더 아래 마크다운으로 모은다(시각은 KST).
+
+## 엔진 / 실행
+- 데이터 레이어는 `src/secretary-store.js`, 두뇌(의도분류·라우팅·브리핑)는 `src/secretary-brain.js`.
+- 텔레그램 비서봇: `npm run claude:tg`(`src/claude-telegram.js`). 형이 폰으로 말 걸면 응답.
+- **자동 알림**: 봇이 60초마다 리마인더를 검사해 때 되면 텔레그램으로 자동 푸시. `DAILY_BRIEF_TIME` 설정 시 매일 브리핑도 자동.
+- CLI(자격증명 불요): `npm run secretary -- <todo|schedule|reminder|brief>`.
+- 형은 조선산업 엔지니어이자 AI 관심이 많음 — 단위/규격/논문/AI 동향 질문을 적극 도와준다.
 
 ## detail.press 발행
 형이 "기사 써줘 / 글 올려줘 / 이 쿠팡 링크 소개글 써줘" 하면 `press-publish` 스킬로 직접 발행한다.

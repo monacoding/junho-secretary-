@@ -7,8 +7,9 @@ description: 형의 일정·약속을 기록하고 알려줄 때. "일정 잡아
 
 형의 일정을 **날짜순으로 기록**하고, 다가오는 일정을 챙겨준다.
 
-## 저장 위치
+## 저장 위치 / 코드 연동
 `secretary/schedule.md` (프로젝트 루트). 없으면 만든다.
+실제 read/write·정렬·충돌체크는 `src/secretary-store.js`(`addSchedule`/`listSchedule`/`findScheduleConflicts`/`removeSchedule`)가 담당하고, 텔레그램 봇 `claude:tg` 가 자동 라우팅한다. 모든 시각은 **KST**.
 
 형식(날짜 오름차순 유지):
 ```

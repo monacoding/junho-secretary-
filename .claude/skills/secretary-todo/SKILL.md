@@ -7,8 +7,9 @@ description: 형의 할 일을 적어두고·보여주고·끝난 건 지울 때
 
 형의 할 일을 **파일 하나에 모아** 관리한다. 머릿속에만 두지 않고 항상 기록한다.
 
-## 저장 위치
+## 저장 위치 / 코드 연동
 `secretary/todo.md` (프로젝트 루트 기준). 없으면 만든다.
+실제 추가/조회/완료/정리는 `src/secretary-store.js`(`addTodo`/`listTodos`/`completeTodo`/`sweepDoneTodos`)가 담당. 목록은 **마감 임박 → 우선순위(높음>중간>낮음)** 순으로 정렬되며, 봇 `claude:tg` 가 자동 라우팅한다.
 
 형식:
 ```

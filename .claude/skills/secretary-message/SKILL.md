@@ -33,4 +33,7 @@ description: 형 대신 메시지·카톡·문자·이메일·DM 초안을 써�
 더 짧게 / 더 격식 있게도 가능해. 어떤 게 좋아?
 ```
 
+## 코드 연동
+봇 `claude:tg` 에서 메시지 초안 의도는 `secretary-brain.js` 가 claude 에 위임해 한준호 톤으로 초안을 만든다. 받는 사람/상황이 불명확하면 짧게 되묻는다.
+
 관련: [[secretary-briefing]] [[secretary-schedule]] [[secretary-todo]]

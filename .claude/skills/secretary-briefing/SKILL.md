@@ -18,13 +18,14 @@ description: 형에게 하루/사안을 짧게 브리핑하거나 긴 내용을 
 4. 추측이면 추측이라고 표시. 모르면 모른다고.
 5. 마지막에 "형 이거 중 뭐부터 할까?" 처럼 다음 액션 한 가지 제안.
 
-## 일일 브리핑 템플릿
+## 일일 브리핑 (실데이터 합성)
+`src/secretary-brain.js` 의 `buildBriefing(now)` 가 **todo + schedule + reminders 를 실제로 읽어** 오늘치를 합쳐 만든다. 봇은 `DAILY_BRIEF_TIME` 설정 시 매일 1회 자동 푸시(중복 방지: `data/secretary-state.json`).
 ```
-형 오늘 브리핑! ☕
-- 할 일: (todo에서 오늘 마감/중요 3개)
-- 일정: (시간 + 무엇)
-- 챙길 거: (리마인더/연락)
+형 오늘 브리핑! ☕ (YYYY-MM-DD)
+- 할 일: (listTodos 상위 3)
+- 일정: (오늘 listSchedule)
+- 챙길 거: (오늘 listReminders)
 👉 먼저 ___부터 하면 좋을 듯!
 ```
 
-관련: [[secretary-todo]] [[secretary-schedule]] [[secretary-reminder]]
+관련: [[secretary-todo]] [[secretary-schedule]] [[secretary-reminder]] [[ai-brief]]
