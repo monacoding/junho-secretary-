@@ -1,0 +1,201 @@
+// 쿠팡 제휴 링크 1개 → claude 소개글 작성 → 제휴링크+수수료 고지 부착 → WordPress 발행.
+// 수동 CLI(coupang-manual.js)와 텔레그램 봇(coupang-telegram.js)이 공유하는 핵심 로직.
+import { spawn } from "node:child_process";
+import { mkdirSync, readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT } from "./config.js";
+import { createPost, ensureCategory, uploadMedia } from "./wpapi.js";
+import { mdToHtml, splitTitle } from "./markdown.js";
+import { appendToFeed } from "./store.js";
+import { personaBlock } from "./prompts.js";
+import { hasImageAgent, generateImage } from "./image-agent.js";
+
+const CLAUDE_BIN = process.env.CLAUDE_BIN || "claude";
+const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
+const STATUS = process.env.COUPANG_STATUS || process.env.WORDPRESS_STATUS || "publish";
+const WP_CATEGORY = process.env.COUPANG_WP_CATEGORY || "쇼핑추천";
+
+export const DISCLOSURE =
+  "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+
+// claude 출력 정리: 끝의 DONE, 전체를 감싼 코드펜스 제거.
+function cleanArticle(s) {
+  let t = String(s || "").trim();
+  t = t.replace(/\n?DONE\s*$/i, "").trim();
+  const fence = t.match(/^```[a-z]*\n([\s\S]*?)\n```$/i);
+  if (fence) t = fence[1].trim();
+  return t;
+}
+
+// 메시지에서 쿠팡 링크 추출 (link.coupang.com / coupang.com).
+export function extractCoupangUrl(text = "") {
+  const m = String(text).match(
+    /https?:\/\/(?:link\.coupang\.com|(?:www\.)?coupang\.com)\/[^\s]+/i
+  );
+  return m ? m[0] : null;
+}
+
+// 메시지에서 일반 URL 전부 추출 (쿠팡 링크는 제외 — 그건 광고 플로우로).
+export function extractUrls(text = "") {
+  const all = String(text).match(/https?:\/\/[^\s]+/gi) || [];
+  return all.filter((u) => !/(?:link\.coupang\.com|coupang\.com)/i.test(u));
+}
+
+// claude(구독)로 상품 소개 본문을 파일에 쓰게 한다. (게시는 우리가 직접 함)
+function runClaude(url, hint, file, { stream = false } = {}) {
+  const prompt = [
+    personaBlock(),
+    "너는 쿠팡 상품을 소개하는 한국어 블로그 작성자야.",
+    "아래 쿠팡 상품 링크의 상품을 소개하는 글을 써줘.",
+    "",
+    `상품 링크: ${url}`,
+    `상품명 힌트: ${hint || "(없음 — 링크를 열어 직접 파악)"}`,
+    "",
+    "먼저 WebFetch 로 위 링크(리다이렉트된 상품 페이지)를 열어 어떤 상품인지 파악해.",
+    "",
+    "‼️ 만약 상품 페이지가 차단(403 등)되어 어떤 상품인지 전혀 알 수 없고,",
+    "   상품명 힌트도 '(없음)' 이라면 — 절대 지어내지 말고, 글도 쓰지 말고,",
+    "   파일도 만들지 말고 정확히 'NEEDINFO' 한 단어만 출력하고 종료해.",
+    "",
+    "상품을 파악할 수 있으면(또는 힌트가 있으면) 아래 요건으로 글을 작성해:",
+    "- 첫 줄은 '# 제목' (클릭하고 싶되 과장·허위 금지)",
+    "- 800~1200자, 자연스러운 한국어 마크다운, 소제목(##) 활용",
+    "- 어떤 사람에게 좋은지, 장점·특징, 고를 때 팁을 구체적으로",
+    "- 솔직하고 담백하게. 없는 기능을 지어내지 말 것",
+    "- 본문에 상품 이미지가 도움되면 1장만 ![설명](이미지URL) 형태로 넣어도 됨",
+    "- ⚠️ 구매 링크와 수수료 문구는 넣지 마. (시스템이 자동으로 붙임)",
+    "",
+    `완성한 글(마크다운)만 파일 "${file}" 에 저장하고, 게시는 하지 마.`,
+    "끝나면 마지막 줄에 정확히 DONE 만 출력하고 종료.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return new Promise((resolve) => {
+    const child = spawn(CLAUDE_BIN, ["-p", prompt, "--dangerously-skip-permissions"], {
+      cwd: ROOT,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let out = "";
+    const timer = setTimeout(() => {
+      child.kill("SIGKILL");
+      resolve({ ok: false, error: "시간 초과" });
+    }, TIMEOUT_MS);
+    child.stdout.on("data", (d) => {
+      out += d;
+      if (stream) process.stdout.write(d);
+    });
+    let err = "";
+    child.stderr.on("data", (d) => {
+      err += d;
+      if (stream) process.stderr.write(d);
+    });
+    child.on("error", (e) => {
+      clearTimeout(timer);
+      resolve({ ok: false, error: e.message });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      // 파일이 있으면 파일을, 없으면 stdout(=claude 가 그냥 출력한 경우)을 사용.
+      resolve({ ok: true, out, err, code, fileExists: existsSync(file) });
+    });
+  });
+}
+
+// 쿠팡 링크로 글을 생성·발행한다. 반환: { ok, title, link, status, error }
+export async function postFromUrl({ url, hint = "", stream = false, image = null } = {}) {
+  if (!url) return { ok: false, error: "링크가 없습니다." };
+
+  mkdirSync(join(ROOT, "tmp"), { recursive: true });
+  const file = join(ROOT, "tmp", `coupang-${Date.now()}.md`);
+
+  const r = await runClaude(url, hint, file, { stream });
+  if (!r.ok) return { ok: false, error: r.error };
+
+  // 파일이 있으면 파일, 없으면 claude 가 화면에 출력한 내용을 글로 사용.
+  let article = r.fileExists ? readFileSync(file, "utf8") : r.out || "";
+  article = cleanArticle(article);
+
+  // 상품 파악 실패: claude 가 NEEDINFO 를 냈거나, 제대로 된 글(# 제목)이 아니면 발행 금지.
+  const needInfo =
+    /(^|\b)NEEDINFO(\b|$)/i.test(article) || !/^#\s+\S/m.test(article);
+  if (needInfo) {
+    return {
+      ok: false,
+      needInfo: true,
+      error:
+        "상품을 자동으로 파악하지 못했어요(쿠팡이 상품 페이지 접근을 차단).\n" +
+        "링크와 함께 상품명을 보내주세요.\n예) " +
+        `${url} 한일 미니 가습기 2L`,
+    };
+  }
+  if (article.length < 30) {
+    const tail = (r.err || r.out || "").trim().slice(-300);
+    return {
+      ok: false,
+      error: `글 생성 실패(빈 결과). claude 로그인/실행을 확인하세요.${tail ? "\n" + tail : ""}`,
+    };
+  }
+
+  const { title, body } = splitTitle(article);
+
+  // 이미지: 사진이 제공되면 그걸, 없으면 이미지 에이전트로 자동 생성 → 업로드.
+  let featuredMedia, imgUrl;
+  let imageToUpload = image?.buffer ? image : null;
+  if (!imageToUpload && hasImageAgent()) {
+    try {
+      imageToUpload = await generateImage({ title, category: "쇼핑", hint });
+    } catch (e) {
+      console.error("이미지 생성 실패(글은 발행):", e.message);
+    }
+  }
+  if (imageToUpload?.buffer) {
+    try {
+      const m = await uploadMedia(imageToUpload);
+      featuredMedia = m.id;
+      imgUrl = m.url;
+    } catch (e) {
+      console.error("이미지 업로드 실패(글은 그대로 발행):", e.message);
+    }
+  }
+
+  const finalBody = [
+    imgUrl ? `![${title}](${imgUrl})\n` : "",
+    body,
+    "",
+    "---",
+    "",
+    "### 🛒 상품 보러 가기",
+    `**[지금 가격·재고 확인하기](${url})**`,
+    "",
+    `> ${DISCLOSURE}`,
+  ].join("\n");
+
+  let categories = [];
+  try {
+    categories = [await ensureCategory(WP_CATEGORY)];
+  } catch {
+    /* 카테고리 실패해도 글은 올린다 */
+  }
+
+  const post = await createPost({
+    title,
+    content: mdToHtml(finalBody),
+    status: STATUS,
+    categories,
+    featuredMedia,
+  });
+  const link = post.link || `(#${post.id})`;
+
+  appendToFeed({
+    title,
+    summary: body.slice(0, 120),
+    channel: "coupang",
+    posted: STATUS === "publish",
+    permalink: link,
+    coupangUrl: url,
+    createdAt: new Date().toISOString(),
+  });
+
+  return { ok: true, title, link, status: STATUS };
+}

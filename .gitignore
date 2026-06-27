@@ -1,0 +1,8 @@
+node_modules/
+.env
+data/*.json
+tmp/
+secretary/
+preview-*.png
+*.log
+.DS_Store

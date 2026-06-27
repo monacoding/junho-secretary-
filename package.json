@@ -1,0 +1,26 @@
+{
+  "name": "junho-secretary",
+  "version": "1.0.0",
+  "description": "한준호 — 태형의 개인 비서. 일정·할일·리마인더·메시지·브리핑 + 조선 엔지니어 특화 + AI 트렌드 브리핑, 텔레그램 봇으로. (detail.press 발행 통합)",
+  "type": "module",
+  "main": "src/claude-telegram.js",
+  "scripts": {
+    "claude:tg": "node src/claude-telegram.js",
+    "secretary": "node src/secretary.js",
+    "ai:brief": "node src/ai-brief.js",
+    "reporter": "node src/reporter.js",
+    "wordpress": "node src/wordpress.js",
+    "setup:site": "node src/setup-site.js",
+    "wp:tool": "node src/wp-tool.js",
+    "wp:fix": "node src/wp-fix.js",
+    "coupang": "node src/coupang-bot.js",
+    "coupang:manual": "node src/coupang-manual.js",
+    "coupang:tg": "node src/coupang-telegram.js",
+    "service:install": "bash deploy/mac-install.sh",
+    "service:uninstall": "bash deploy/mac-uninstall.sh",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
