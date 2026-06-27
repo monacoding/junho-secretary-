@@ -48,8 +48,8 @@ const ALIASES = {
   kg: "kg", 킬로그램: "kg",
   t: "t", ton: "t", tonne: "t", 톤: "t",
   lb: "lb", lbs: "lb", pound: "lb", 파운드: "lb",
-  kN: "kN", kn_force: "kN", // 주의: 'kn'은 속도(노트)로 우선
-  N: "N", kgf: "kgf", tonf: "tonf",
+  N: "N", kgf: "kgf", tonf: "tonf", // kN(킬로뉴턴)은 convert에서 대문자 'N'으로 노트와 구분
+
   kW: "kW", 킬로와트: "kW",
   hp: "hp", 마력: "PS", PS: "PS", ps: "PS",
   W: "W",
@@ -82,7 +82,10 @@ export function convert(text) {
     while (idx !== -1) {
       if (!used.slice(idx, idx + a.length).some(Boolean)) {
         for (let k = idx; k < idx + a.length; k++) used[k] = true;
-        found.push({ pos: idx, key: ALIASES[alias] });
+        let key = ALIASES[alias];
+        // 'kn'(노트) 위치가 원문에서 'kN'(대문자 N)이면 킬로뉴턴(힘)으로 해석.
+        if (key === "kn" && String(text).slice(idx, idx + 2) === "kN") key = "kN";
+        found.push({ pos: idx, key });
       }
       idx = lower.indexOf(a, idx + a.length);
     }
