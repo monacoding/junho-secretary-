@@ -1,9 +1,10 @@
 // 비서 데이터 레이어 — secretary/{schedule,todo,reminders}.md 를 읽고 쓰고 정리.
 // 순수 파서/포매터(테스트 대상)와 파일 I/O 를 분리한다. 시각은 모두 KST(Asia/Seoul) 기준.
 // 외부 의존성 0 — node 내장 + config.ROOT 만 사용.
-import { mkdirSync, writeFileSync, readFileSync, existsSync, renameSync } from "node:fs";
+import { mkdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
+import { atomicWrite } from "./util.js";
 
 const KST = "Asia/Seoul";
 const DAY_MS = 86400000;
@@ -54,9 +55,7 @@ function readItemLines(path) {
 function writeItems(path, kind, lines) {
   ensureSecretaryDir();
   const body = [HEADERS[kind], ...lines].join("\n") + "\n";
-  const tmp = path + ".tmp";
-  writeFileSync(tmp, body, "utf8");
-  renameSync(tmp, path); // 원자적 교체
+  atomicWrite(path, body); // 원자적 교체
 }
 
 // ── matcher: 문자열(부분일치) | 숫자(인덱스) | 함수 ──────────────
@@ -146,6 +145,20 @@ export function removeSchedule(matcher) {
   if (removed) writeItems(paths.schedule, "schedule", kept.map(formatScheduleLine));
   return removed;
 }
+// 첫 매칭 일정을 patch({date?,time?,title?,place?})로 갱신. 반환: 갱신된 항목 또는 null.
+export function updateSchedule(matcher, patch) {
+  const items = listSchedule();
+  const pred = makeMatcher(matcher, (it) => it.title);
+  let hit = null;
+  for (let i = 0; i < items.length; i++) {
+    if (pred(items[i], i)) { Object.assign(items[i], patch); hit = items[i]; break; }
+  }
+  if (hit) {
+    items.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+    writeItems(paths.schedule, "schedule", items.map(formatScheduleLine));
+  }
+  return hit;
+}
 
 // ── 할일 ──────────────────────────────────────────────────────
 export function listTodos({ includeDone = false } = {}) {
@@ -227,7 +240,45 @@ function nextDatetime(datetime, repeat) {
   if (/매일/.test(repeat)) return epochToKst(base + DAY_MS);
   if (/매주/.test(repeat)) return epochToKst(base + 7 * DAY_MS);
   if (/매시간|매시/.test(repeat)) return epochToKst(base + 3600000);
+  if (/매월|매달/.test(repeat)) {
+    const [d, t] = datetime.split(" ");
+    let [y, mo, day] = d.split("-").map(Number);
+    mo += 1;
+    if (mo > 12) { mo = 1; y += 1; }
+    const dim = new Date(Date.UTC(y, mo, 0)).getUTCDate(); // 해당 월 말일
+    const dd = Math.min(day, dim); // 31일 → 2월이면 말일로 클램프
+    return `${y}-${String(mo).padStart(2, "0")}-${String(dd).padStart(2, "0")} ${t}`;
+  }
   return null;
+}
+
+// 특정 날짜의 빈 시간대를 찾는다. 각 일정은 assumeDurMin 만큼 점유한다고 가정, 겹치면 병합.
+// 반환: [{ start:"HH:MM", end:"HH:MM", minutes }]
+export function findFreeSlots({ date, workStart = "09:00", workEnd = "22:00", slotMin = 30, assumeDurMin = 60 } = {}) {
+  const toMin = (hm) => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
+  const fmt = (mins) => `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
+  const ws = toMin(workStart), we = toMin(workEnd);
+  const busy = listSchedule({ from: date, to: date })
+    .map((s) => { const st = toMin(s.time); return [st, st + assumeDurMin]; })
+    .sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const [st, en] of busy) {
+    const top = merged[merged.length - 1];
+    if (top && st <= top[1]) top[1] = Math.max(top[1], en);
+    else merged.push([st, en]);
+  }
+  const slots = [];
+  let cur = ws;
+  for (const [st, en] of merged) {
+    if (st > cur) {
+      const gap = Math.min(st, we) - cur;
+      if (gap >= slotMin) slots.push({ start: fmt(cur), end: fmt(Math.min(st, we)), minutes: gap });
+    }
+    cur = Math.max(cur, en);
+    if (cur >= we) break;
+  }
+  if (cur < we && we - cur >= slotMin) slots.push({ start: fmt(cur), end: fmt(we), minutes: we - cur });
+  return slots;
 }
 // 발화 처리: 1회성=[x] 완료, 반복=다음 주기로 datetime 전진(미완료 유지). 파일 저장.
 export function markReminderFired(target, now = new Date()) {

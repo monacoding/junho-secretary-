@@ -9,6 +9,7 @@ import { config } from "./config.js";
 import { ROOT } from "./config.js";
 import { randomUUID } from "node:crypto";
 import { getMe, getUpdates, sendMessage, sendChatAction, getFile, downloadFile } from "./telegram.js";
+import { sleep } from "./util.js";
 import { transcribeAudio, hasSTT, audioFilename } from "./transcribe.js";
 import { runClaudeText } from "./claude-agent.js";
 import * as store from "./secretary-store.js";
@@ -87,7 +88,6 @@ function isApiTransient(r) {
   const s = `${(r && r.out) || ""} ${(r && r.err) || ""}`;
   return /API Error:\s*(5\d\d|429)|Overloaded|overloaded_error|rate.?limit|Too Many Requests/i.test(s);
 }
-const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
 // ── 한 메시지 처리: 풀 클로드(한준호)에게 릴레이 → 답을 텔레그램으로 ─────
 export async function processMessage(msg, { send = sendMessage, now = new Date(), deps = {} } = {}) {
@@ -125,7 +125,15 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
   console.log(`[${chatId}] ← "${text.slice(0, 60)}"`);
   const runText = deps.runText || runClaudeText;
   let sessOpt = deps.noSession ? {} : relaySession(chatId, now); // 채팅별 세션으로 맥락 유지
-  const callOnce = (opt) => runText(text, { ...opt, appendSystemPrompt: RELAY_SYS, timeoutMs: deps.timeoutMs });
+  // 세션이 살아있으면(resume) claude CLI 가 맥락을 이미 가짐. 하지만 새 세션(발급/유실 재시도)이면
+  // CLI 는 백지 → 우리가 쌓아둔 conversation.jsonl 에서 맥락을 복구해 프롬프트에 주입한다.
+  // 이게 세션 TTL 만료·유실로 "아까 그거"가 통째로 날아가던 근본 문제의 안전망.
+  const promptFor = (opt) => {
+    if (opt.resume) return text;
+    const ctx = mem.buildContextBlock({ chatId, now, turns: 10, clipLen: 200 });
+    return ctx ? `${ctx}\n\n---\n[지금 형이 보낸 메시지]\n${text}` : text;
+  };
+  const callOnce = (opt) => runText(promptFor(opt), { ...opt, appendSystemPrompt: RELAY_SYS, timeoutMs: deps.timeoutMs });
   let reply;
   try {
     let r = await callOnce(sessOpt);
@@ -320,6 +328,17 @@ export async function learnTick({ now = new Date(), deps = {} } = {}) {
   return ran;
 }
 
+// ── 가지치기 틱: 하루 1번 대화기록 스마트 정리(일회성 잡담 삭제, 용량 절약) ─────
+export function pruneTick({ now = new Date() } = {}) {
+  const state = readState();
+  const today = store.todayKst(now);
+  if (state.lastPrune === today) return 0; // 하루 1회
+  const r = mem.pruneConversation();
+  writeState({ ...state, lastPrune: today });
+  if (r.removed) console.log(`[prune] 대화기록 ${r.before}→${r.after}턴 (${r.removed}개 정리)`);
+  return r.removed;
+}
+
 const HELP = [
   "형! 나 한준호야 🤙 텔레그램으로 이렇게 시켜줘:",
   "· 할 일 / 일정 / 리마인더 / 브리핑 / 단위변환 / AI브리핑 / 메시지초안",
@@ -340,13 +359,14 @@ async function main() {
     briefingTick().catch((e) => console.error("briefingTick 오류:", e.message));
     nudgeTick().catch((e) => console.error("nudgeTick 오류:", e.message));
     learnTick().catch((e) => console.error("learnTick 오류:", e.message));
+    try { pruneTick(); } catch (e) { console.error("pruneTick 오류:", e.message); }
   }, REMINDER_TICK_MS);
 
   let offset, busy = false;
   for (;;) {
     let updates;
     try { updates = await getUpdates(offset, 30); }
-    catch (e) { console.error("getUpdates 오류:", e.message); await new Promise((r) => setTimeout(r, 3000)); continue; }
+    catch (e) { console.error("getUpdates 오류:", e.message); await sleep(3000); continue; }
     for (const u of updates) {
       offset = u.update_id + 1;
       const msg = u.message;

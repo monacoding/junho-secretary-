@@ -1,21 +1,36 @@
 // Telegram Bot API 클라이언트 (외부 의존성 없이 fetch 사용).
 // 문서: https://core.telegram.org/bots/api
 import { config } from "./config.js";
+import { sleep } from "./util.js";
 
 const api = (method) =>
   `https://api.telegram.org/bot${config.telegramBotToken}/${method}`;
 
 async function call(method, params = {}) {
-  const res = await fetch(api(method), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(params),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!json.ok) {
-    throw new Error(`Telegram ${method} 오류: ${json.description || res.status}`);
+  // 네트워크 순단(fetch failed)은 일시적 — backoff 로 몇 번 재시도한다.
+  // 단, 텔레그램 앱 레벨 오류(json.ok=false, 예: chat not found)는 재시도하지 않고 그대로 던진다.
+  const backoffs = [500, 1500, 3000];
+  let lastErr;
+  for (let attempt = 0; attempt <= backoffs.length; attempt++) {
+    let res;
+    try {
+      res = await fetch(api(method), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(params),
+      });
+    } catch (e) {
+      lastErr = e; // 네트워크 실패 → 재시도
+      if (attempt < backoffs.length) { await sleep(backoffs[attempt]); continue; }
+      throw new Error(`Telegram ${method} 네트워크 오류: ${e.message}`);
+    }
+    const json = await res.json().catch(() => ({}));
+    if (!json.ok) {
+      throw new Error(`Telegram ${method} 오류: ${json.description || res.status}`);
+    }
+    return json.result;
   }
-  return json.result;
+  throw lastErr; // 도달 불가(방어)
 }
 
 // 봇 정보 확인 (시작 시 토큰 유효성 검증용)
@@ -36,6 +51,32 @@ export function sendMessage(chatId, text, extra = {}) {
     disable_web_page_preview: true,
     ...extra,
   });
+}
+
+// 파일(문서) 보내기 — multipart 업로드. node 내장 FormData/Blob 사용.
+export async function sendDocument(chatId, { buffer, filename = "file.pdf", caption = "", mimeType = "application/pdf" }) {
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  if (caption) form.append("caption", caption.slice(0, 1024));
+  form.append("document", new Blob([buffer], { type: mimeType }), filename);
+  const res = await fetch(api("sendDocument"), { method: "POST", body: form });
+  const json = await res.json().catch(() => ({}));
+  if (!json.ok) throw new Error(`Telegram sendDocument 오류: ${json.description || res.status}`);
+  return json.result;
+}
+
+// 긴 텍스트를 텔레그램 길이 한도에 맞춰 청크로 나눠 순차 전송.
+// (여러 배치/브리핑 모듈이 각자 재구현하던 sendLong 을 통합)
+export async function sendLong(chatId, text, { limit = 4000, extra = {} } = {}) {
+  const s = String(text || "");
+  for (let i = 0; i < s.length; i += limit) {
+    await sendMessage(chatId, s.slice(i, i + limit), extra);
+  }
+}
+
+// "입력 중…" 표시 (best-effort, 실패 무시). 약 5초간 표시됨.
+export function sendChatAction(chatId, action = "typing") {
+  return call("sendChatAction", { chat_id: chatId, action }).catch(() => {});
 }
 
 // 파일 메타데이터 조회 (file_path 획득).

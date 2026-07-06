@@ -10,7 +10,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "./config.js";
+import { ROOT, config } from "./config.js";
 import { hasCoupangCreds, bestCategory, CATEGORIES } from "./coupang.js";
 import { hasClient, createPost, ensureCategory } from "./wpapi.js";
 import { mdToHtml, splitTitle } from "./markdown.js";
@@ -20,7 +20,6 @@ import { personaBlock } from "./prompts.js";
 const ONCE = process.argv.includes("--once");
 const DRY = process.argv.includes("--dry-run");
 
-const CLAUDE_BIN = process.env.CLAUDE_BIN || "claude";
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 const INTERVAL_MS = Number(process.env.COUPANG_INTERVAL_MS || 8 * 3600 * 1000); // 8h
 const LIMIT = Number(process.env.COUPANG_LIMIT || 20);
@@ -78,7 +77,7 @@ function runClaude(product, file) {
     .join("\n");
 
   return new Promise((resolve) => {
-    const child = spawn(CLAUDE_BIN, ["-p", prompt, "--dangerously-skip-permissions"], {
+    const child = spawn(config.claudeBin, ["-p", prompt, "--dangerously-skip-permissions"], {
       cwd: ROOT,
       stdio: ["ignore", "pipe", "pipe"],
     });

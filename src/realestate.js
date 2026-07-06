@@ -4,6 +4,7 @@
 // 경매 맥락 근거자료: "이 동네 실거래 시세" 뽑아 하석민 권리분석/입찰가 판단에 물림.
 import { runClaudeJson } from "./claude-agent.js";
 import { readCache, writeCache, pruneCache } from "./cache.js";
+import { sleep as defaultSleep } from "./util.js";
 
 const BASE = "https://apis.data.go.kr/1613000";
 const CACHE = "realestate-cache.json";
@@ -105,7 +106,6 @@ export async function fetchTrades({ type = "아파트", lawdCd, ymd, key = proce
   }
   throw new Error(`조회 실패(게이트웨이 ${type}): ${last || "빈 응답"}`);
 }
-function defaultSleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
 // 거래 배열 → 시세 통계(만원 단위).
 export function computeStats(items) {

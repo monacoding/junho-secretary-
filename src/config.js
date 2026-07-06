@@ -32,11 +32,17 @@ function loadDotEnv() {
 
 loadDotEnv();
 
+// 쉼표구분 환경변수 → 정리된 문자열 배열.
+function csv(v) {
+  return (v || "").split(",").map((s) => s.trim()).filter(Boolean);
+}
+
 export const config = {
   telegramBotToken: process.env.TELEGRAM_BOT_TOKEN || "",
   // 쉼표로 여러 명 허용 가능. 비어 있으면 누구나 사용 가능(주의).
-  telegramAllowedChatIds: (process.env.TELEGRAM_ALLOWED_CHAT_IDS || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean),
+  telegramAllowedChatIds: csv(process.env.TELEGRAM_ALLOWED_CHAT_IDS),
+  // 선제 푸시 대상(미설정 시 telegramAllowedChatIds 로 폴백은 호출부에서).
+  pushChatIds: csv(process.env.SECRETARY_PUSH_CHAT_IDS),
+  // claude CLI 실행 파일 경로(여러 모듈이 각자 default 하던 것을 통합).
+  claudeBin: process.env.CLAUDE_BIN || "claude",
 };

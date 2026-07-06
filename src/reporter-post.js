@@ -4,14 +4,13 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "./config.js";
+import { ROOT, config } from "./config.js";
 import { createPost, ensureCategory, uploadMedia } from "./wpapi.js";
 import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
 import { hasImageAgent, generateImage } from "./image-agent.js";
 
-const CLAUDE_BIN = process.env.CLAUDE_BIN || "claude";
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 const STATUS = process.env.REPORTER_STATUS || process.env.WORDPRESS_STATUS || "publish";
 
@@ -52,7 +51,7 @@ function runClaude(topic, category, file, { stream = false, urls = [] } = {}) {
     .join("\n");
 
   return new Promise((resolve) => {
-    const child = spawn(CLAUDE_BIN, ["-p", prompt, "--dangerously-skip-permissions"], {
+    const child = spawn(config.claudeBin, ["-p", prompt, "--dangerously-skip-permissions"], {
       cwd: ROOT,
       stdio: ["ignore", "pipe", "pipe"],
     });
