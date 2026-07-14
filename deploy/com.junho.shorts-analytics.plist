@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.junho.shorts-analytics</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/gimtaehyeong/junho/src/shorts-analytics.js</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/gimtaehyeong/junho</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <!-- 매일 KST 10:00 — 발행 24h 지난 광고 숏츠를 분석해 교훈 누적 + 텔레그램 보고. -->
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>10</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StandardOutPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/shorts-analytics.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/shorts-analytics.err</string>
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>
