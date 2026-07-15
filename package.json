@@ -40,5 +40,8 @@
   },
   "dependencies": {
     "googleapis": "^173.0.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
   }
 }
