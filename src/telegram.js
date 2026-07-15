@@ -65,6 +65,18 @@ export async function sendDocument(chatId, { buffer, filename = "file.pdf", capt
   return json.result;
 }
 
+// 사진 보내기 — 폰에서 바로 미리보기가 뜨는 이미지 전송(스크린샷 등). multipart 업로드.
+export async function sendPhoto(chatId, { buffer, filename = "photo.png", caption = "", mimeType = "image/png" }) {
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  if (caption) form.append("caption", caption.slice(0, 1024));
+  form.append("photo", new Blob([buffer], { type: mimeType }), filename);
+  const res = await fetch(api("sendPhoto"), { method: "POST", body: form });
+  const json = await res.json().catch(() => ({}));
+  if (!json.ok) throw new Error(`Telegram sendPhoto 오류: ${json.description || res.status}`);
+  return json.result;
+}
+
 // 긴 텍스트를 텔레그램 길이 한도에 맞춰 청크로 나눠 순차 전송.
 // (여러 배치/브리핑 모듈이 각자 재구현하던 sendLong 을 통합)
 export async function sendLong(chatId, text, { limit = 4000, extra = {} } = {}) {
