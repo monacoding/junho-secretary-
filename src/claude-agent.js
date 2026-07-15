@@ -5,14 +5,26 @@ import { spawn } from "node:child_process";
 import { ROOT } from "./config.js";
 
 const CLAUDE_BIN = process.env.CLAUDE_BIN || "claude";
-const DEFAULT_TIMEOUT = Number(process.env.AUTOBOT_TIMEOUT_MS || 120000);
+// CLI 동기화: 복잡한 도구 작업도 끝까지(기본 5분). .env 로 조정 가능.
+const DEFAULT_TIMEOUT = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
+// 모델 티어링: 오케스트레이터(한준호=릴레이 + 지휘자의 분해·합성)는 최상위 모델,
+// 부하 에이전트·익명 워커는 더 가벼운 모델. 상위만 최상위 쓰고 워커는 내려 비용/속도 최적화.
+// 한준호(기본) 모델. .env CLAUDE_MODEL 로 override.
+export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || "claude-fable-5[1m]";
+// 부하 에이전트·지휘자 익명 워커용 경량 모델. .env WORKER_MODEL 로 override.
+export const WORKER_MODEL = process.env.WORKER_MODEL || "claude-sonnet-5";
 
 // 프롬프트를 주고 stdout 텍스트를 받는다(파일 없이 경량). 반환: {ok, out, err, error}
-export function runClaudeText(prompt, { timeoutMs = DEFAULT_TIMEOUT, cwd = ROOT, stream = false } = {}) {
+export function runClaudeText(prompt, { timeoutMs = DEFAULT_TIMEOUT, cwd = ROOT, stream = false, model = CLAUDE_MODEL, sessionId = null, resume = null, appendSystemPrompt = null } = {}) {
   return new Promise((resolve) => {
     let child;
     try {
-      child = spawn(CLAUDE_BIN, ["-p", prompt, "--dangerously-skip-permissions"], {
+      const args = ["-p", prompt, "--dangerously-skip-permissions"];
+      if (model) args.push("--model", model);
+      if (resume) args.push("--resume", resume);          // 기존 세션 이어가기(맥락 유지)
+      else if (sessionId) args.push("--session-id", sessionId); // 새 세션 id 지정
+      if (appendSystemPrompt) args.push("--append-system-prompt", appendSystemPrompt);
+      child = spawn(CLAUDE_BIN, args, {
         cwd, stdio: ["ignore", "pipe", "pipe"],
       });
     } catch (e) {
