@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync, readFileSync, existsSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
-import { runClaudeText, WORKER_MODEL } from "./claude-agent.js";
+import { runClaudeText, WORKER_MODEL, callWithRetry } from "./claude-agent.js";
 import { epochToKst } from "./secretary-store.js";
 
 function baseDir() { return join(process.env.SECRETARY_DIR || join(ROOT, "secretary"), "agents"); }
@@ -57,7 +57,11 @@ export async function runAgent(slug, task, { deps = {}, context = "", log = true
   // 진행 중계(폰 관전용) — notify 는 fire-and-forget, 실패해도 본 작업엔 영향 없음.
   try { notify?.(`🧑‍💼 ${agent.name} 착수 — ${String(task).slice(0, 80)}`); } catch { /* noop */ }
   // 부하 에이전트는 경량 워커 모델로 실행(모델 티어링). deps.model 로 override 가능.
-  const r = await runText(prompt, { timeoutMs: deps.timeoutMs, appendSystemPrompt: agent.persona, model: deps.model || WORKER_MODEL });
+  // 타임아웃/과부하 같은 일시 실패는 백오프 재시도(연쇄 실패 방지). deps.retryBackoffsMs=[] 로 끔.
+  const r = await callWithRetry(
+    () => runText(prompt, { timeoutMs: deps.timeoutMs, appendSystemPrompt: agent.persona, model: deps.model || WORKER_MODEL }),
+    { backoffsMs: deps.retryBackoffsMs },
+  );
   const out = r.ok ? r.out : "";
   try {
     notify?.(r.ok

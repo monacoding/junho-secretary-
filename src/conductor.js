@@ -4,7 +4,7 @@
 //   ③ 구조화된 결과를 fan-in 해 한 편으로 합성
 //   ④ 되돌리기 어려운/공개 작업은 사람 승인 게이트(approve)를 통과해야 실행
 // 외부 의존성 0 — node 내장 + claude 주입(deps.runJson/runText). learn.js 와 같은 주입 패턴.
-import { runClaudeJson, runClaudeText, WORKER_MODEL } from "./claude-agent.js";
+import { runClaudeJson, runClaudeText, WORKER_MODEL, callWithRetry, isTransientFailure } from "./claude-agent.js";
 import { listAgents, runAgent } from "./agents.js";
 
 // 등록된 부하 에이전트 명단(읽기 실패해도 빈 배열).
@@ -66,7 +66,11 @@ export async function planTasks(goal, { deps = {}, max = MAX_TASKS, roster = nul
     '[{"id":"t1","role":"researcher","agent":"lee-haneul","task":"...","deps":[],"score":4,"needsApproval":false}]',
   ].join("\n");
 
-  const r = await runJson(prompt, { timeoutMs: deps.timeoutMs });
+  // 분해 실패는 전체 실행을 죽이므로 재시도 가치가 큼 — 일시 오류 + JSON 파싱 실패까지 재시도.
+  const r = await callWithRetry(() => runJson(prompt, { timeoutMs: deps.timeoutMs }), {
+    backoffsMs: deps.retryBackoffsMs,
+    isRetryable: (x) => isTransientFailure(x) || (x && !x.ok && /JSON 파싱 실패/.test(x.error || "")),
+  });
   if (!r.ok) return { ok: false, error: r.error, raw: r.raw };
   const tasks = normalizeTasks(r.data, new Set(agents.map((a) => a.slug)));
   if (!tasks.length) return { ok: false, error: "유효한 작업 분해 실패", raw: r.raw };
@@ -140,7 +144,11 @@ async function runWorker(task, upstream, { deps = {} }) {
   ].filter(Boolean).join("\n");
 
   // 익명 워커도 경량 모델로(모델 티어링). 분해·합성은 오케스트레이터 모델 유지.
-  const r = await runText(prompt, { timeoutMs: deps.timeoutMs, model: WORKER_MODEL });
+  // 일시 실패(타임아웃/과부하)는 백오프 재시도 — 워커 하나의 실패가 합성까지 번지는 걸 막는다.
+  const r = await callWithRetry(
+    () => runText(prompt, { timeoutMs: deps.timeoutMs, model: WORKER_MODEL }),
+    { backoffsMs: deps.retryBackoffsMs },
+  );
   return { ...task, ok: r.ok, output: (r.ok ? r.out : `(실패: ${r.error})`) || "" };
 }
 
@@ -156,7 +164,7 @@ async function synthesize(goal, results, { deps = {} }) {
     "",
     "중복은 합치고, 상충하면 밝히고, 빠진 게 있으면 한 줄로 짚어라. 형(사용자)이 바로 이해할 결과만 내라.",
   ].join("\n");
-  const r = await runText(prompt, { timeoutMs: deps.timeoutMs });
+  const r = await callWithRetry(() => runText(prompt, { timeoutMs: deps.timeoutMs }), { backoffsMs: deps.retryBackoffsMs });
   return r.ok ? r.out : body; // 합성 실패 시 원본 결과라도 반환
 }
 

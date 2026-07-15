@@ -14,6 +14,30 @@ export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || "claude-fable-5[1m]";
 // 부하 에이전트·지휘자 익명 워커용 경량 모델. .env WORKER_MODEL 로 override.
 export const WORKER_MODEL = process.env.WORKER_MODEL || "claude-sonnet-5";
 
+// ── 일시 실패 백오프 재시도 ──────────────────────────────────────────
+// 실패 유형별로 다르게: 타임아웃/서버 과부하(529·429)/연결 오류만 재시도하고,
+// 로그인 만료·잘못된 출력 같은 건 재시도해봐야 똑같으니 그대로 반환한다.
+const RETRY_BACKOFFS = (process.env.RETRY_BACKOFFS_MS || "3000,8000")
+  .split(",").map(Number).filter((n) => Number.isFinite(n) && n >= 0);
+
+export function isTransientFailure(r) {
+  if (!r) return false;
+  if (!r.ok && /시간 초과/.test(r.error || "")) return true;
+  if (!r.ok && /ETIMEDOUT|ECONNRESET|EPIPE|ENOTFOUND/i.test(r.error || "")) return true;
+  const s = `${r.out || ""} ${r.err || ""}`;
+  return /API Error:\s*(5\d\d|429)|Overloaded|overloaded_error|rate.?limit|Too Many Requests/i.test(s);
+}
+
+// fn()을 실행하고 일시 실패면 백오프 후 재시도. fn 은 {ok,...} 를 resolve 해야 한다.
+export async function callWithRetry(fn, { backoffsMs = RETRY_BACKOFFS, isRetryable = isTransientFailure } = {}) {
+  let r = await fn();
+  for (let i = 0; i < backoffsMs.length && isRetryable(r); i++) {
+    await new Promise((res) => setTimeout(res, backoffsMs[i]));
+    r = await fn();
+  }
+  return r;
+}
+
 // 프롬프트를 주고 stdout 텍스트를 받는다(파일 없이 경량). 반환: {ok, out, err, error}
 export function runClaudeText(prompt, { timeoutMs = DEFAULT_TIMEOUT, cwd = ROOT, stream = false, model = CLAUDE_MODEL, sessionId = null, resume = null, appendSystemPrompt = null } = {}) {
   return new Promise((resolve) => {
