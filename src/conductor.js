@@ -153,7 +153,7 @@ async function runWorker(task, upstream, { deps = {} }) {
 }
 
 // ── ③ 합성(fan-in) ────────────────────────────────────────────
-async function synthesize(goal, results, { deps = {} }) {
+async function synthesize(goal, results, { deps = {}, reviseIssues = null }) {
   const runText = deps.runText || runClaudeText;
   const body = results.map((r) => `## [${r.id}/${r.role}] ${r.task}\n${r.output}`).join("\n\n");
   const prompt = [
@@ -162,10 +162,42 @@ async function synthesize(goal, results, { deps = {} }) {
     "",
     body,
     "",
+    ...(reviseIssues?.length
+      ? ["검수자가 지적한 문제 — 이번 합성에서 반드시 바로잡아라:", ...reviseIssues.map((i) => `- ${i}`), ""]
+      : []),
     "중복은 합치고, 상충하면 밝히고, 빠진 게 있으면 한 줄로 짚어라. 형(사용자)이 바로 이해할 결과만 내라.",
   ].join("\n");
   const r = await callWithRetry(() => runText(prompt, { timeoutMs: deps.timeoutMs }), { backoffsMs: deps.retryBackoffsMs });
   return r.ok ? r.out : body; // 합성 실패 시 원본 결과라도 반환
+}
+
+// ── ④ 검수 게이트(evaluator) — 합성 결과를 specialist 가 점검 ─────────
+// 생성과 평가를 분리: 최종 산출물의 정확성·누락·리스크를 별도 호출로 점검하고,
+// 불합격이면 지적사항을 반영해 1회 재합성한다(무한 루프 방지 위해 딱 1회).
+// 검수 호출 자체가 실패하면 막지 않고 통과 처리(가용성 우선).
+export async function reviewSynthesis(goal, synthesis, { deps = {} } = {}) {
+  const runJson = deps.runJson || runClaudeJson;
+  const prompt = [
+    `너의 역할: ${ROLES.specialist}`,
+    "",
+    "아래는 어떤 목표에 대한 최종 합성 결과다. 목표를 제대로 달성했는지 검수해라.",
+    `목표: ${goal}`,
+    "",
+    "결과:",
+    synthesis,
+    "",
+    "점검: 목표와 어긋난 내용, 사실성 의심 지점, 중요한 누락, 위험한 단정.",
+    "사소한 문체·취향 지적은 하지 마라. 고칠 가치가 있는 문제만.",
+    "",
+    'JSON 만 출력: {"pass":true|false,"issues":["고쳐야 할 문제(불합격일 때만)"]}',
+  ].join("\n");
+  const r = await callWithRetry(() => runJson(prompt, { timeoutMs: deps.timeoutMs, model: WORKER_MODEL }), {
+    backoffsMs: deps.retryBackoffsMs,
+    isRetryable: (x) => isTransientFailure(x) || (x && !x.ok && /JSON 파싱 실패/.test(x.error || "")),
+  });
+  if (!r.ok || typeof r.data?.pass !== "boolean") return { pass: true, issues: [], skipped: true };
+  const issues = Array.isArray(r.data.issues) ? r.data.issues.map(String).filter(Boolean) : [];
+  return { pass: r.data.pass || !issues.length, issues };
 }
 
 // ── 전체 오케스트레이션 ────────────────────────────────────────
@@ -177,6 +209,7 @@ export async function runConductor(goal, {
   approve = null,
   onProgress = null,
   roster = null,
+  review = process.env.CONDUCTOR_REVIEW !== "0", // 검수 게이트 기본 켬. env 나 옵션으로 끔.
 } = {}) {
   const emit = (type, data) => { try { onProgress?.({ type, ...data }); } catch { /* noop */ } };
 
@@ -213,7 +246,19 @@ export async function runConductor(goal, {
   const ordered = tasks.map((t) => results.get(t.id));
   const executed = ordered.filter((r) => r.executed !== false);
   emit("synthesis", {});
-  const synthesis = executed.length ? await synthesize(goal, executed, { deps }) : "(실행된 작업 없음)";
+  let synthesis = executed.length ? await synthesize(goal, executed, { deps }) : "(실행된 작업 없음)";
 
-  return { ok: true, goal, tasks, results: ordered, held, synthesis };
+  // ④ 검수 게이트 — 합성 결과를 specialist 가 점검, 불합격이면 지적 반영해 1회 재합성.
+  let reviewResult = null;
+  if (review && executed.length) {
+    emit("review", {});
+    reviewResult = await reviewSynthesis(goal, synthesis, { deps });
+    if (!reviewResult.pass && reviewResult.issues.length) {
+      emit("revise", { issues: reviewResult.issues });
+      synthesis = await synthesize(goal, executed, { deps, reviseIssues: reviewResult.issues });
+      reviewResult.revised = true;
+    }
+  }
+
+  return { ok: true, goal, tasks, results: ordered, held, synthesis, review: reviewResult };
 }
