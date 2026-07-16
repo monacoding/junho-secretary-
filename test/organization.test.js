@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { runOrgCycle, loadEmployees, mergeLearnings, safeDeliverablePath, orgStatus } from "../src/organization.js";
+import { runOrgCycle, runOrg, loadEmployees, mergeLearnings, safeDeliverablePath, orgStatus, stopFilePath } from "../src/organization.js";
 
 function makeCompany() {
   const dir = mkdtempSync(join(tmpdir(), "org-"));
@@ -97,6 +97,17 @@ test("낮은 점수는 재작업으로 백로그 복귀", async () => {
   assert.ok(rework);
   assert.equal(rework.owner, "worker-lee");
   assert.ok(rework.note.includes("근거 부족"));
+});
+
+test("상시 가동: STOP 파일 생기면 다음 사이클 진입 전에 멈춤", async () => {
+  const dir = makeCompany();
+  const results = await runOrg(dir, {
+    cycles: Infinity,
+    deps: fakeDeps(),
+    onCycleEnd: (r) => { if (r.cycle === 2) writeFileSync(stopFilePath(dir), "stop"); },
+  });
+  assert.equal(results.length, 2); // 2사이클 후 STOP 감지 → 3사이클 진입 안 함
+  assert.equal(orgStatus(dir).cycle, 2);
 });
 
 test("2사이클 연속: 교훈 재확인으로 신뢰도 상승", async () => {

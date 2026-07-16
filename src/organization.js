@@ -329,12 +329,20 @@ export async function runOrgCycle(company, { deps = {}, concurrency = DEFAULT_CO
   return { ok: true, cycle: n, results, held, learnings: merged.added.map((f) => f.text), promoted: promoted.map((f) => f.text), report };
 }
 
-// ── 루프: N 사이클 연속(하트비트) ────────────────────────────────
-export async function runOrg(company, { cycles = 1, deps = {}, concurrency = DEFAULT_CONCURRENCY, onProgress = null } = {}) {
+// ── 루프: N 사이클 연속(하트비트). cycles=Infinity 로 상시 가동 ──
+// 우아한 정지: 회사폴더에 org/STOP 파일이 생기면 진행 중 사이클만 마치고 멈춘다.
+export function stopFilePath(company) { return join(orgDir(company), "STOP"); }
+export async function runOrg(company, { cycles = 1, deps = {}, concurrency = DEFAULT_CONCURRENCY, onProgress = null, onCycleEnd = null } = {}) {
   const out = [];
   for (let i = 0; i < cycles; i++) {
+    if (existsSync(stopFilePath(company))) {
+      try { onProgress?.("🛑 STOP 파일 감지 — 상시 가동 종료"); } catch { /* noop */ }
+      break;
+    }
     const r = await runOrgCycle(company, { deps, concurrency, onProgress });
     out.push(r);
+    if (out.length > 5) out.shift(); // 상시 가동 시 메모리 무한 증가 방지(최근 5개만 유지)
+    try { await onCycleEnd?.(r); } catch { /* 알림 실패가 루프를 막지 않게 */ }
     if (!r.ok) break; // 사이클 자체가 깨지면 중단(무한 헛돎 방지)
   }
   return out;

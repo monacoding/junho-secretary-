@@ -1,0 +1,108 @@
+// 백그라운드 워커 — 명령 하나를 끝까지 실행하고, 끝나면 결과를 텔레그램으로 자동 보고한다.
+// bg.js 가 이 워커를 'detached'(부모와 분리된 새 세션)로 띄우므로,
+// 부모(Claude Code/터미널)가 죽어도 이 워커는 살아남아 끝까지 돌고 결과를 형에게 푸시한다.
+//   (직접 호출도 가능) node src/bg-worker.js "<라벨>" <명령> [인자...]
+import "./config.js";
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync, readFileSync, appendFileSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT, config } from "./config.js";
+import { sendMessage } from "./telegram.js";
+
+const LIMIT = 4000;
+// 자식 작업 최대 실행시간 — 초과 시 강제 종료(무한 매달림 방지). 기본 20분. 0 = 무제한(상시 가동용).
+const MAX_MS = Number(process.env.BG_MAX_MS || 20 * 60 * 1000);
+
+// ── 작업 상태 추적 — append-only 이벤트 로그(index.jsonl) ───────
+// read-modify-write 레이스를 피하려고, 각 이벤트를 한 줄씩 원자적으로 append 한다
+// (POSIX O_APPEND: PIPE_BUF 이하 쓰기는 원자적). 읽을 때 id 별로 접어 상태 복원.
+export function bgDir() { return join(process.env.SECRETARY_DIR || join(ROOT, "secretary"), "bg"); }
+function eventsPath() { return join(bgDir(), "index.jsonl"); }
+
+function appendEvent(ev) {
+  mkdirSync(bgDir(), { recursive: true });
+  appendFileSync(eventsPath(), JSON.stringify(ev) + "\n");
+}
+
+// 이벤트 로그를 id 별로 접어(나중 이벤트가 앞 이벤트를 덮어씀) 작업 목록 복원.
+export function listJobs() {
+  let raw;
+  try { raw = readFileSync(eventsPath(), "utf8"); } catch { return []; }
+  const byId = new Map();
+  for (const line of raw.split("\n")) {
+    if (!line.trim()) continue;
+    let ev; try { ev = JSON.parse(line); } catch { continue; }
+    if (!ev.id) continue;
+    byId.set(ev.id, { ...(byId.get(ev.id) || {}), ...ev }); // 삽입순서 유지(재삽입해도 Map은 첫 순서 유지)
+  }
+  return [...byId.values()].slice(-50);
+}
+
+export function recordStart(rec) { appendEvent({ status: "running", ...rec }); }
+export function recordEnd(id, patch) { appendEvent({ id, ...patch }); }
+
+// 긴 텍스트의 끝부분만(결과는 보통 마지막에 나옴) 잘라서 보고.
+export function tailOf(text, n = 1400) {
+  const t = (text || "").trim();
+  return t.length > n ? "…" + t.slice(-n) : t;
+}
+
+export function buildReport({ label, ok, output, error }) {
+  const head = ok ? "✅ 끝났어" : "⚠️ 실패했어";
+  const body = ok ? tailOf(output) : (error || "알 수 없는 오류") + "\n\n" + tailOf(output, 600);
+  return `형! 백그라운드 작업 ${head} — "${label}"\n\n${body}`;
+}
+
+// 결과를 허용된 모든 채팅에 분할 전송. send/targets 주입 가능(테스트).
+export async function report({ label, ok, output, error }, { send = sendMessage, targets = config.telegramAllowedChatIds } = {}) {
+  const msg = buildReport({ label, ok, output, error });
+  if (!config.telegramBotToken || !targets.length) return { pushed: false, msg };
+  for (const chatId of targets) {
+    for (let i = 0; i < msg.length; i += LIMIT) await send(chatId, msg.slice(i, i + LIMIT));
+  }
+  return { pushed: true, msg };
+}
+
+// 명령 실행 → 출력 수집 → 로그 저장 → 상태 갱신 → 텔레그램 보고.
+async function main() {
+  const [label, cmd, ...args] = process.argv.slice(2);
+  if (!label || !cmd) { console.error('사용법: node src/bg-worker.js "<라벨>" <명령> [인자...]'); process.exit(1); }
+
+  const dir = bgDir();
+  mkdirSync(dir, { recursive: true });
+  const startedAt = new Date();
+  const stamp = startedAt.toISOString().replace(/[:.]/g, "-");
+  const logFile = join(dir, `${label.replace(/[^\w가-힣-]+/g, "_")}-${stamp}.log`);
+  const id = `${process.pid}-${startedAt.getTime()}`;
+
+  let out = "";
+  let finished = false;
+  const child = spawn(cmd, args, { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+  recordStart({ id, label, pid: child.pid, startedAt: startedAt.toISOString(), log: logFile, cmd: [cmd, ...args].join(" ") });
+
+  // 끝 처리(close/error/timeout 어느 경로든 한 번만).
+  const finish = async ({ ok, error }) => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    try { writeFileSync(logFile, out); } catch { /* 무시 */ }
+    try { recordEnd(id, { status: ok ? "done" : "failed", ok, endedAt: new Date().toISOString(), error: error || null }); } catch { /* 무시 */ }
+    try { await report({ label, ok, output: out, error }); } catch { /* 무시 */ }
+    process.exit(0);
+  };
+
+  // 타임아웃 가드 — 멈춘 작업을 강제 종료하고 실패 보고. BG_MAX_MS=0 이면 무제한(형이 멈추랄 때까지).
+  const dur = MAX_MS >= 60000 ? `${Math.round(MAX_MS / 60000)}분` : `${Math.round(MAX_MS / 1000)}초`;
+  const timer = MAX_MS > 0 ? setTimeout(() => {
+    try { child.kill("SIGKILL"); } catch { /* 무시 */ }
+    finish({ ok: false, error: `시간 초과(${dur}) — 강제 종료` });
+  }, MAX_MS) : null;
+
+  child.stdout.on("data", (d) => { out += d; });
+  child.stderr.on("data", (d) => { out += d; });
+  child.on("close", (code) => finish({ ok: code === 0, error: code === 0 ? null : `종료코드 ${code}` }));
+  child.on("error", (e) => finish({ ok: false, error: e.message }));
+}
+
+// 직접 실행될 때만 main (테스트에서 import 시엔 안 돔).
+if (import.meta.url === `file://${process.argv[1]}`) main();
