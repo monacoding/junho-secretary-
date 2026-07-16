@@ -16,6 +16,10 @@ const WP_CATEGORY = process.env.COUPANG_WP_CATEGORY || "쇼핑추천";
 
 export const DISCLOSURE =
   "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+// 쿠팡 파트너스 가이드: 대가성 문구는 제목 또는 본문 최상단에, 본문보다 크거나 눈에 띄는 색으로,
+// 조건부 표현 없이 기재해야 승인된다(2026-07 반려 사유). 링크·이미지·태그보다 먼저 와야 한다.
+export const DISCLOSURE_TOP_HTML =
+  `<p style="font-size:1.15em;font-weight:700;color:#d32f2f;">${DISCLOSURE}</p>`;
 
 // claude 출력 정리: 끝의 DONE, 전체를 감싼 코드펜스 제거.
 function cleanArticle(s) {
@@ -179,7 +183,7 @@ export async function postFromUrl({ url, hint = "", stream = false, image = null
 
   const post = await createPost({
     title,
-    content: mdToHtml(finalBody),
+    content: DISCLOSURE_TOP_HTML + "\n" + mdToHtml(finalBody),
     status: STATUS,
     categories,
     featuredMedia,
