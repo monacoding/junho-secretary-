@@ -33,13 +33,16 @@
     "transit": "node src/transit.js",
     "bg": "node src/bg.js",
     "analyze:senior": "node src/senior-analytics.js",
-    "analyze:shorts": "node src/shorts-analytics.js"
+    "analyze:shorts": "node src/shorts-analytics.js",
+    "org": "node src/org-cli.js"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
-    "googleapis": "^173.0.0"
+    "googleapis": "^173.0.0",
+    "pptxgenjs": "^4.0.1",
+    "sharp": "^0.35.3"
   },
   "devDependencies": {
     "playwright": "^1.61.1"
