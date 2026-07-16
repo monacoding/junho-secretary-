@@ -10,6 +10,9 @@
 //            WORDPRESS_USERNAME=<아이디>  WORDPRESS_APP_PASSWORD=<앱 비번>
 //      → https://detail.press/wp-json/wp/v2/...
 import "./config.js"; // .env 로드
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT } from "./config.js";
 
 const env = process.env;
 
@@ -26,8 +29,21 @@ function cleanToken(raw) {
   return t;
 }
 
+// WPCOM_TOKEN 은 .env 파일이 항상 최신 진실원본이다.
+// 장수 프로세스(텔레그램 봇)가 옛 토큰을 process.env 로 물려주면 갱신된 .env 를 이겨버려
+// "토큰 갱신했는데도 계속 401" 사고가 반복됐다(2026-07). 그래서 이 키만 파일을 우선한다.
+function freshWpcomToken() {
+  try {
+    const line = readFileSync(join(ROOT, ".env"), "utf8").split("\n")
+      .map((l) => l.trim()).find((l) => l.startsWith("WPCOM_TOKEN="));
+    const v = line?.slice("WPCOM_TOKEN=".length).trim();
+    if (v) return v;
+  } catch { /* .env 없으면 환경변수로 */ }
+  return env.WPCOM_TOKEN;
+}
+
 function buildClient() {
-  const token = cleanToken(env.WPCOM_TOKEN);
+  const token = cleanToken(freshWpcomToken());
   // 도메인만 필요. https:// 나 경로/슬래시가 붙어 와도 안전하게 도메인만 추출.
   const site = (env.WORDPRESS_SITE || env.WORDPRESS_BASE_URL || "")
     .trim()
@@ -139,6 +155,24 @@ export async function uploadMedia({ buffer, filename = "image.jpg", mimeType = "
 // 사이트 제목/태그라인/정적 첫 페이지 설정(플랜에 따라 일부 막힐 수 있어 호출자가 try/catch).
 export async function updateSettings(payload) {
   return wp("POST", "/settings", payload);
+}
+
+// 사이트 전역 "추가 CSS" 주입(WordPress.com 전용). 본문 <style> 은 sanitize 로
+// 제거되므로, 홈 디자인 CSS 는 여기로 넣어야 살아남는다.
+//
+// ⚠️ add_to_existing 을 false 로 바꾸지 말 것.
+//    이건 "이전 커스텀 CSS 에 덧붙일지" 플래그가 아니라 Jetpack Custom CSS 의
+//    "테마 CSS 를 대체할지"(Replace theme's CSS) 토글이다.
+//    false = 테마 스타일시트를 아예 로드하지 않음 → 헤더·네비·타이포까지 통째로 붕괴한다.
+//    css 파라미터는 매 호출마다 저장된 커스텀 CSS 를 "교체"하므로 누적되지 않는다.
+//    (실측: csrev=5, 즉 5번 저장된 시점의 저장본에 우리 규칙이 정확히 한 벌만 존재)
+export async function setCustomCss(css) {
+  return wpcom("POST", "/customcss", { css, add_to_existing: true });
+}
+
+// 현재 저장된 추가 CSS 조회 — 덮어쓰기 전 백업/비교용.
+export async function getCustomCss() {
+  return wpcom("GET", "/customcss");
 }
 
 // WordPress.com 전용 REST v1.1 호출 (공개 전환·테마 변경 등).
