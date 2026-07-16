@@ -257,6 +257,7 @@ export async function runOrgCycle(company, { deps = {}, concurrency = DEFAULT_CO
   // 승인 필요 항목은 실행하지 않고 APPROVALS.md 에 적재(사람 게이트)
   const held = plan.assignments.filter((a) => a.needsApproval);
   const runnable = plan.assignments.filter((a) => !a.needsApproval);
+  const newHeld = [];
   if (held.length) {
     let ap = "";
     try { ap = readFileSync(approvalsPath(company), "utf8"); } catch { ap = "# 사장님 승인 대기함\n"; }
@@ -267,6 +268,7 @@ export async function runOrgCycle(company, { deps = {}, concurrency = DEFAULT_CO
       if (seen.has(norm(h.task))) continue;
       ap += `\n- [ ] (사이클 ${n}) ${h.employee}: ${h.task}`;
       seen.add(norm(h.task));
+      newHeld.push(h); // 처음 올라온 안건만 — 반복 상신은 알림도 안 보낸다
     }
     atomicWrite(approvalsPath(company), ap.trimEnd() + "\n");
   }
@@ -333,7 +335,7 @@ export async function runOrgCycle(company, { deps = {}, concurrency = DEFAULT_CO
     }) + "\n");
   } catch { /* best-effort */ }
 
-  return { ok: true, cycle: n, results, held, learnings: merged.added.map((f) => f.text), promoted: promoted.map((f) => f.text), report };
+  return { ok: true, cycle: n, results, held, newHeld, learnings: merged.added.map((f) => f.text), promoted: promoted.map((f) => f.text), report };
 }
 
 // ── 루프: N 사이클 연속(하트비트). cycles=Infinity 로 상시 가동 ──

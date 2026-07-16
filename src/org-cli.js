@@ -43,10 +43,15 @@ const notify = async (text) => {
 };
 
 console.log(`🏢 조직 가동: ${company} — ${forever ? "상시(STOP 파일/멈춰 명령까지)" : `${cycles}사이클`}`);
+// 사이클별 중간 보고는 형에게 안 보낸다(2026-07-17 지시) — 로그·org/cycles/<n>/report.md 로만 남기고,
+// 텔레그램 알림은 형 판단이 필요한 승인 안건이 새로 생겼거나 루프가 멈췄을 때만.
 const results = await runOrg(company, {
   cycles, concurrency,
   onProgress: (m) => console.log(m),
-  onCycleEnd: forever ? (r) => notify(r.ok ? `🏢 패턴포지 사이클 ${r.cycle} 완료\n\n${r.report.slice(0, 1200)}` : `⚠️ 조직 사이클 실패: ${r.error}`) : null,
+  onCycleEnd: forever ? (r) => {
+    if (!r.ok) return notify(`⚠️ 조직 사이클 실패: ${r.error}`);
+    if (r.newHeld?.length) return notify(`🔒 패턴포지 승인 필요 안건 ${r.newHeld.length}건 (사이클 ${r.cycle})\n${r.newHeld.map((h) => `- ${h.task.slice(0, 100)}`).join("\n")}`);
+  } : null,
 });
 console.log("──────────────────────────────");
 for (const r of results) {
