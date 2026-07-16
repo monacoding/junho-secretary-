@@ -59,6 +59,10 @@ export function loadEmployees(company) {
     const name = (persona.match(/^#\s*([^\n—-]+)/m)?.[1] || slug).trim();
     out.push({ slug, name, persona });
   }
+  // 총괄(CEO/실장/대표)을 맨 앞으로 — 계획 수립은 employees[0]이 맡는다(디렉토리 알파벳순 방지).
+  const firstLine = (e) => e.persona.split("\n", 1)[0] || "";
+  const bossIdx = out.findIndex((e) => /총괄|CEO|COO|대표|실장|사장/i.test(firstLine(e)));
+  if (bossIdx > 0) out.unshift(out.splice(bossIdx, 1)[0]);
   return out;
 }
 

@@ -35,11 +35,17 @@ function fakeDeps({ score = 4 } = {}) {
   };
 }
 
-test("직원 스캔: AGENT.md 에서 이름 파싱", () => {
+test("직원 스캔: AGENT.md 에서 이름 파싱 + 총괄이 맨 앞", () => {
   const dir = makeCompany();
   const emps = loadEmployees(dir);
   assert.equal(emps.length, 2);
   assert.equal(emps.find((e) => e.slug === "ceo-kim").name, "김대표");
+  assert.equal(emps[0].slug, "ceo-kim");
+  // 총괄이 알파벳순으로 앞이 아니어도 맨 앞으로 온다
+  mkdirSync(join(dir, "employees", "aa-junior"), { recursive: true });
+  writeFileSync(join(dir, "employees", "aa-junior", "AGENT.md"), "# 신입 — 막내\n페르소나");
+  const emps2 = loadEmployees(dir);
+  assert.equal(emps2[0].slug, "ceo-kim");
 });
 
 test("경로 탈출 차단", () => {
