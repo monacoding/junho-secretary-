@@ -34,7 +34,8 @@
     "bg": "node src/bg.js",
     "analyze:senior": "node src/senior-analytics.js",
     "analyze:shorts": "node src/shorts-analytics.js",
-    "org": "node src/org-cli.js"
+    "org": "node src/org-cli.js",
+    "webhook": "node src/webhook.js"
   },
   "engines": {
     "node": ">=20"
