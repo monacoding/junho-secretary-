@@ -89,6 +89,14 @@ test("사이클 전체: 산출물 저장·승인 게이트·학습·백로그·�
   assert.equal(orgStatus(dir).cycle, 1);
 });
 
+test("승인 대기함: 같은 안건은 사이클이 반복돼도 중복 적재 안 됨", async () => {
+  const dir = makeCompany();
+  await runOrgCycle(dir, { deps: fakeDeps() });
+  await runOrgCycle(dir, { deps: fakeDeps() }); // 같은 needsApproval 과제가 또 상신됨
+  const ap = readFileSync(join(dir, "org/APPROVALS.md"), "utf8");
+  assert.equal(ap.split("Etsy 스토어 실개설").length - 1, 1);
+});
+
 test("낮은 점수는 재작업으로 백로그 복귀", async () => {
   const dir = makeCompany();
   await runOrgCycle(dir, { deps: fakeDeps({ score: 2 }) });

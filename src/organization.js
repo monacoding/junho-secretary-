@@ -260,7 +260,14 @@ export async function runOrgCycle(company, { deps = {}, concurrency = DEFAULT_CO
   if (held.length) {
     let ap = "";
     try { ap = readFileSync(approvalsPath(company), "utf8"); } catch { ap = "# 사장님 승인 대기함\n"; }
-    for (const h of held) ap += `\n- [ ] (사이클 ${n}) ${h.employee}: ${h.task}`;
+    // 같은 안건이 사이클마다 재상신되며 무한 중복되는 것 방지 — 앞부분이 이미 있으면 건너뜀.
+    const norm = (s) => String(s).replace(/\s+/g, "").slice(0, 60);
+    const seen = new Set(ap.split("\n").filter((l) => l.includes(": ")).map((l) => norm(l.split(": ").slice(1).join(": "))));
+    for (const h of held) {
+      if (seen.has(norm(h.task))) continue;
+      ap += `\n- [ ] (사이클 ${n}) ${h.employee}: ${h.task}`;
+      seen.add(norm(h.task));
+    }
     atomicWrite(approvalsPath(company), ap.trimEnd() + "\n");
   }
 
