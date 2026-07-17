@@ -5,7 +5,7 @@
 //   ④ 되돌리기 어려운/공개 작업은 사람 승인 게이트(approve)를 통과해야 실행
 // 외부 의존성 0 — node 내장 + claude 주입(deps.runJson/runText). learn.js 와 같은 주입 패턴.
 import { runClaudeJson, runClaudeText, WORKER_MODEL, callWithRetry, isTransientFailure } from "./claude-agent.js";
-import { listAgents, runAgent } from "./agents.js";
+import { listAgents, runAgent, authorAgent } from "./agents.js";
 
 // 등록된 부하 에이전트 명단(읽기 실패해도 빈 배열).
 function safeRoster() { try { return listAgents(); } catch { return []; } }
@@ -61,8 +61,11 @@ export async function planTasks(goal, { deps = {}, max = MAX_TASKS, roster = nul
     "- deps: 먼저 끝나야 하는 작업 id 배열(없으면 []). 순환 금지.",
     "- needsApproval: 되돌리기 어렵거나 공개되는 작업(발행·전송·삭제·결제 등)이면 true.",
     "- 중복·불필요한 작업은 만들지 마라.",
+    "- 어떤 작업의 도메인이 명단에 없는 전문 분야이고 앞으로도 반복될 것 같으면, 그 작업에",
+    '  newAgent: {"slug":"영문-케밥","name":"한국어 이름","expertise":"전문 분야 한 줄"} 를 붙여 새 전문가 채용을 제안해라.',
+    "  일회성 작업엔 붙이지 마라(익명 역할로 충분).",
     "",
-    "JSON 배열만 출력. 형식(agent 는 선택):",
+    "JSON 배열만 출력. 형식(agent/newAgent 는 선택):",
     '[{"id":"t1","role":"researcher","agent":"lee-haneul","task":"...","deps":[],"score":4,"needsApproval":false}]',
   ].join("\n");
 
@@ -88,10 +91,15 @@ export function normalizeTasks(data, validAgents = null) {
     if (seen.has(id)) continue;
     seen.add(id);
     const agent = t.agent && (!validAgents || validAgents.has(String(t.agent))) ? String(t.agent) : null;
+    const na = t.newAgent;
+    const newAgent = na && na.slug && na.name && na.expertise
+      ? { slug: String(na.slug), name: String(na.name), expertise: String(na.expertise) }
+      : null;
     tasks.push({
       id,
       role: ROLES[t.role] ? t.role : "researcher",
       agent, // 지정 시 그 부하 에이전트(페르소나)로 실행, null 이면 익명 역할
+      newAgent, // 채용 제안 — runConductor 가 창설 후 이 작업을 그 에이전트에 배정
       task: String(t.task || t.goal || "").trim(),
       deps: Array.isArray(t.deps) ? t.deps.map(String) : [],
       score: Number.isFinite(t.score) ? t.score : 3,
@@ -128,7 +136,8 @@ async function runWorker(task, upstream, { deps = {} }) {
   // 부하 에이전트가 배정됐으면 그 인격(페르소나)으로 위임.
   if (task.agent) {
     const runAgentFn = deps.runAgent || runAgent;
-    const r = await runAgentFn(task.agent, task.task, { deps, context: ctx });
+    // score 를 넘겨 성장 루프(교훈 증류)가 과제 중요도까지 알게 한다.
+    const r = await runAgentFn(task.agent, task.task, { deps, context: ctx, score: task.score });
     return { ...task, ok: r.ok, output: (r.ok ? r.output : `(실패: ${r.error})`) || "" };
   }
 
@@ -218,6 +227,23 @@ export async function runConductor(goal, {
   const tasks = plan.tasks;
   emit("plan", { tasks });
 
+  // 채용 게이트 — 분해가 제안한 새 전문가를 상한 내에서 창설, 해당 작업을 그 에이전트에 배정.
+  // 창설 실패는 막지 않고 익명 역할로 진행(가용성 우선). 같은 slug 중복 제안은 1회만 창설.
+  const maxNewAgents = Number(process.env.CONDUCTOR_MAX_NEW_AGENTS || 1);
+  const hired = [];
+  const authorAgentFn = deps.authorAgent || authorAgent;
+  for (const t of tasks) {
+    if (!t.newAgent) continue;
+    const already = hired.find((h) => h.slug === t.newAgent.slug);
+    if (already) { t.agent = already.slug; continue; }
+    if (hired.length >= maxNewAgents) continue;
+    const c = await authorAgentFn(t.newAgent, { deps });
+    if (c.ok) {
+      t.agent = t.newAgent.slug;
+      if (!c.existed) { hired.push({ ...t.newAgent }); emit("hire", { agent: t.newAgent }); }
+    }
+  }
+
   const limit = pLimit(Math.max(1, concurrency));
   const results = new Map();
   const held = [];
@@ -260,5 +286,5 @@ export async function runConductor(goal, {
     }
   }
 
-  return { ok: true, goal, tasks, results: ordered, held, synthesis, review: reviewResult };
+  return { ok: true, goal, tasks, results: ordered, held, synthesis, review: reviewResult, hired };
 }
