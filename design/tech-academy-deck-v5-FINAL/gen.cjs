@@ -158,23 +158,27 @@ S.s07 = page(header('02 조선업과 우리 팀', '상선제품개발팀', 'comp
   + `<img src="${D}/yard-card.png" style="position:absolute; left:394pt; top:128pt; width:302pt; height:220pt;" alt="">
 <div style="position:absolute; left:394pt; top:352pt; width:302pt;"><p style="font-size:7.5pt; color:${GREYL}; text-align:right;">한화오션 거제사업장(옥포) — IikaJzuchiN, CC BY-SA 4.0, Wikimedia Commons</p></div>`);
 
-// ── 08 화두 ──
+// ── 08 화두 (10년 전 vs 지금) ──
 {
-  const fuels = [
-    [INDIGO, 'LNG', '성숙한 기술 · 즉시 감축<br>전환기의 현실적 해법'],
-    [GREYL, '메탄올', '취급 용이<br>그린 공급망이 관건'],
-    [MINT, '암모니아', '무탄소 잠재력 최대<br><b>오늘의 주인공</b>'],
+  const rows = [
+    ['연료 선택지', '사실상 중유(벙커C) 하나', 'LNG · 메탄올 · 암모니아 — 선택의 시대'],
+    ['규제 환경', 'SOx·NOx 등 국지 규제 대응', 'IMO 2050 넷제로 + 탄소 배출 비용(EU ETS·FuelEU)'],
+    ['배의 상품성', '선가 · 연비 · 납기', '<b>어떤 연료를 태우는 배인가</b>'],
+    ['업계의 질문', '&ldquo;어떻게 더 싸고 빠르게 짓는가?&rdquo;', '&ldquo;다음 배는 무슨 연료로 갑니까?&rdquo;'],
   ];
-  let c = '';
-  fuels.forEach(([col, t, b], i) => {
-    const x = 24 + i * 232, y = 246, w = 208;
-    c += `<div style="position:absolute; left:${x}pt; top:${y}pt; width:${w}pt; height:4pt; background:${col};"></div>
-<div style="position:absolute; left:${x}pt; top:${y + 12}pt; width:${w}pt;"><p style="font-size:14pt; font-weight:bold; color:${col === GREYL ? GREY : col};">${t}</p></div>
-<div style="position:absolute; left:${x}pt; top:${y + 36}pt; width:${w}pt;"><p style="font-size:10pt; color:${GREY}; line-height:1.65;">${b}</p></div>`;
+  let c = `<div style="position:absolute; left:120pt; top:126pt; width:280pt; height:4pt; background:${GREYL};"></div>
+<div style="position:absolute; left:416pt; top:126pt; width:280pt; height:4pt; background:${INDIGO};"></div>
+<div style="position:absolute; left:120pt; top:136pt; width:280pt;"><p style="font-size:14pt; font-weight:bold; color:${GREY};">10년 전 — 2016</p></div>
+<div style="position:absolute; left:416pt; top:136pt; width:280pt;"><p style="font-size:14pt; font-weight:bold; color:${INDIGO};">지금 — 2026</p></div>`;
+  rows.forEach(([label, past, now], i) => {
+    const y = 168 + i * 34;
+    c += `<div style="position:absolute; left:24pt; top:${y}pt; width:88pt;"><p style="font-size:10pt; font-weight:bold; color:${BLACK};">${label}</p></div>
+<div style="position:absolute; left:120pt; top:${y}pt; width:280pt;"><p style="font-size:10.5pt; color:${GREY}; line-height:1.5;">${past}</p></div>
+<div style="position:absolute; left:416pt; top:${y}pt; width:280pt;"><p style="font-size:10.5pt; color:${i === 3 ? INDIGO : BLACK}; line-height:1.5; ${i === 3 ? 'font-weight:bold;' : ''}">${now}</p></div>
+<div style="position:absolute; left:24pt; top:${y + 26}pt; width:672pt; height:1px; background:${LINE};"></div>`;
   });
-  S.s08 = page(header('03 GASTECH와 멀티 퓨얼', '오늘날 조선업의 화두', 'leaf-white', '지금 조선업의 게임의 룰은 \'친환경\'이 다시 쓰고 있습니다', '08') + `
-<div style="position:absolute; left:24pt; top:126pt; width:672pt;"><p style="font-size:12pt; color:${BLACK}; line-height:1.8;">IMO(국제해사기구)는 2050년 해운 넷제로를 향해 온실가스 규제를 단계적으로 강화하고 있습니다.<br>연료의 탄소 배출에 비용이 붙는 시대 — <b>어떤 연료를 태우는 배인가</b>가 선박의 상품성을 결정합니다.</p></div>
-<div style="position:absolute; left:24pt; top:196pt; width:672pt;"><p style="font-size:13.5pt; font-weight:bold; color:${INDIGO};">그래서 전 세계 선주의 질문은 하나로 모입니다. &ldquo;다음 배는 무슨 연료로 갑니까?&rdquo;</p></div>` + c);
+  S.s08 = page(header('03 GASTECH와 멀티 퓨얼', '오늘날 조선업의 화두', 'leaf-white', '10년 사이, 조선업의 질문이 바뀌었습니다', '08') + c
+    + callout(24, 318, 672, 52, 'IMO(국제해사기구)의 2050 해운 넷제로 — 연료의 탄소 배출에 비용이 붙으면서, 배를 \'어떻게 짓는가\'보다 <b>\'무엇을 태우는가\'</b>가 상품성을 결정하는 시대가 됐습니다.'));
 }
 
 // ── 09 멀티퓨얼 ① ──
