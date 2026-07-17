@@ -181,8 +181,21 @@ S.s07 = page(header('02 조선업과 우리 팀', '상선제품개발팀', 'comp
 <div style="position:absolute; left:416pt; top:${y}pt; width:70pt;"><p style="font-size:8pt; font-weight:bold; color:${GREYL};">${label}</p></div>
 <div style="position:absolute; left:416pt; top:${y + 11}pt; width:264pt;"><p style="font-size:9.5pt; color:${BLACK}; line-height:1.3;">${now}</p></div>`;
   });
-  S.s08 = page(header('03 GASTECH와 멀티 퓨얼', '조선업의 10년 변화 (2016 &rarr; 2026)', 'leaf-white', '\'좋은 배\'를 만드는 경쟁에서, \'지속가능한 에너지 시스템\'을 설계하는 경쟁으로', '08') + c
-    + callout(24, 326, 672, 48, '10년 전이 <b>좋은 배를 만드는 경쟁</b>이었다면, 지금은 <b>지속가능한 에너지 시스템을 설계하는 경쟁</b>입니다 — 멀티 퓨얼 연구는 여기서 출발했습니다.'));
+  // 하단: 연료별 아이콘 스트립 (설명 콜아웃 대신)
+  const fuels = [
+    ['fuel-lng', 'LNG', '액화천연가스'],
+    ['fuel-meoh', 'Methanol', '메탄올'],
+    ['fuel-nh3', 'Ammonia', '암모니아'],
+    ['fuel-h2', 'Hydrogen', '수소'],
+  ];
+  fuels.forEach(([ic, en, ko], i) => {
+    const x = 42 + i * 168;
+    c += `<div style="position:absolute; left:${x}pt; top:330pt; width:34pt; height:34pt; background:${INDIGO}; border-radius:7pt;"></div>
+<img src="${D}/icons/${ic}.png" style="position:absolute; left:${x + 6}pt; top:336pt; width:22pt; height:22pt;" alt="">
+<div style="position:absolute; left:${x + 44}pt; top:332pt; width:120pt;"><p style="font-size:11.5pt; font-weight:bold; color:${BLACK};">${en}</p></div>
+<div style="position:absolute; left:${x + 44}pt; top:349pt; width:120pt;"><p style="font-size:8.5pt; color:${GREY};">${ko}</p></div>`;
+  });
+  S.s08 = page(header('03 GASTECH와 멀티 퓨얼', '조선업의 10년 변화 (2016 &rarr; 2026)', 'leaf-white', '\'좋은 배\'를 만드는 경쟁에서, \'지속가능한 에너지 시스템\'을 설계하는 경쟁으로', '08') + c);
 }
 
 // ── 09 멀티퓨얼 ① ──
