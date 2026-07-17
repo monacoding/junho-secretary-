@@ -69,13 +69,31 @@ export function renderOrgDashboard(company) {
   const nextAt = state.lastRunAt ? new Date(state.lastRunAt + COOLDOWN_MS) : null;
   const nextStr = nextAt ? nextAt.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }) : "—";
 
+  const roadmap = readJson(join(company, "org", "roadmap.json"), []);
+  const nowMs = roadmap.find((m) => m.status === "now");
+
   // 히어로 = 상태를 한 문장으로. 통계 타일 대신 문장이 논지다.
   const hero = running
     ? `${state.cycle}쇄까지 인쇄를 마쳤고, 다음 쇄는 <em>${nextStr}</em>에 걸립니다.`
     : `${state.cycle}쇄에서 인쇄기가 <em>멈춰</em> 있습니다.`;
   const heroSub = approvals.length
     ? `사장님 교정(승인)을 기다리는 안건이 <em>${approvals.length}건</em> 있습니다.`
-    : `사장님 결재 대기는 없습니다. 조직이 알아서 돌고 있습니다.`;
+    : `사장님 결재 대기는 없습니다. 지금 공정은 <em>${esc(nowMs?.title || "—")}</em>${nowMs ? ` — ${esc(nowMs.desc)}` : ""} 단계입니다.`;
+
+  // 공정 진행표 — 마일스톤 타임라인(완료=채운 사각, 진행=마젠타, 게이트=자물쇠 표기)
+  const doneCount = roadmap.filter((m) => m.status === "done").length;
+  const timeline = roadmap.map((m) => `
+    <div class="ms ${m.status}">
+      <div class="msdot"></div>
+      <p class="mst">${esc(m.title)}</p>
+      <p class="msd">${esc(m.desc)}</p>
+    </div>`).join("");
+
+  // 지금 걸린 작업 — 이번 사이클 배분(직원 → 과제)
+  const nameBySlug = new Map(employees.map((e) => [e.slug, e.name]));
+  const assignments = (plan?.assignments || []).map((a) => `<tr>
+    <td class="mono" style="white-space:nowrap">${esc(nameBySlug.get(a.employee) || a.employee)}</td>
+    <td>${esc(String(a.task).slice(0, 110))}${a.needsApproval ? ' <b style="color:var(--mag)">— 사장님 결재 건</b>' : ""}</td></tr>`).join("");
 
   const colorbar = ["#009FD6", "#D6006E", "#E8B500", "#101010", "#66C5E8", "#E86FAE", "#F2D466", "#5B5B5B", "#B3E1F2", "#F4B8D7"]
     .map((c) => `<i style="background:${c}"></i>`).join("");
@@ -128,6 +146,19 @@ export function renderOrgDashboard(company) {
   ul.plain { list-style:none; } ul.plain li { padding:6px 0; border-bottom:1px solid #E8E8E8; font-size:13px; }
   ul.plain .t { font-family:"SF Mono",Menlo,monospace; font-size:10.5px; color:var(--dim); margin-right:8px; }
   .note { font-size:13.5px; padding:10px 0 0; }
+  /* 공정 진행표 — 마일스톤 타임라인 */
+  .road { display:flex; margin:0 0 40px; border-top:2.5px solid var(--ink); }
+  .ms { flex:1; padding:12px 10px 0 0; position:relative; }
+  .msdot { width:13px; height:13px; border:2px solid var(--ink); background:var(--paper); margin:-20px 0 10px; }
+  .ms.done .msdot { background:var(--ink); }
+  .ms.now .msdot { border-color:var(--mag); background:var(--mag); }
+  .ms.gate .msdot { border-color:var(--mag); background:repeating-linear-gradient(45deg, var(--mag) 0 2px, var(--paper) 2px 4px); }
+  .mst { font-family:Futura,"Apple SD Gothic Neo",sans-serif; font-size:11.5px; font-weight:700; letter-spacing:.04em; }
+  .ms.now .mst { color:var(--mag); }
+  .ms.gate .mst { color:var(--mag); }
+  .ms.todo .mst, .ms.todo .msd { color:var(--dim); }
+  .msd { font-size:10.5px; color:#6E6E6E; line-height:1.5; padding-right:6px; }
+  @media (max-width:720px){ .road { flex-wrap:wrap; } .ms { flex:1 1 44%; margin-bottom:14px; } }
   footer { margin-top:10px; font-size:11px; color:var(--dim); display:flex; justify-content:space-between; }
 </style></head><body>
 <div class="bar">${colorbar}</div>
@@ -135,8 +166,11 @@ export function renderOrgDashboard(company) {
   <div class="ticket"><h1>PATTERN FORGE</h1><span class="no">작업지시서 · JOB No. ${String(state.cycle).padStart(4, "0")} · ${esc((state.kst || "").slice(0, 10))}</span></div>
   <p class="hero">${hero}</p>
   <p class="herosub">${heroSub}</p>
+  <div class="road">${timeline}</div>
   <div class="cols">
   <div>
+    <section><h2>지금 걸린 작업 — ${state.cycle}쇄 배분</h2>
+      <table>${assignments || `<tr><td class="dim">배분 정보 없음</td></tr>`}</table></section>
     <section><h2>인쇄 이력 — 쇄별 품질검사</h2>
       <table>${cycleRows}</table>
       <p class="note dim">망점 = 검수 평균점수(5점 만점) · 열: 쇄 / 시각 / 품질 / 실행 / 새 교훈 / 보류</p></section>
