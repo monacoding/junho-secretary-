@@ -10,8 +10,8 @@ import { ROOT, config } from "./config.js";
 import { sendMessage } from "./telegram.js";
 
 const LIMIT = 4000;
-// 자식 작업 최대 실행시간 — 초과 시 강제 종료(무한 매달림 방지). 기본 20분. 0 = 무제한(상시 가동용).
-const MAX_MS = Number(process.env.BG_MAX_MS || 20 * 60 * 1000);
+// 자식 작업 최대 실행시간 — 초과 시 강제 종료(무한 매달림 방지). 기본 무제한(0). BG_MAX_MS 로 제한 걸 수 있음.
+const MAX_MS = Number(process.env.BG_MAX_MS ?? 0);
 
 // ── 작업 상태 추적 — append-only 이벤트 로그(index.jsonl) ───────
 // read-modify-write 레이스를 피하려고, 각 이벤트를 한 줄씩 원자적으로 append 한다
