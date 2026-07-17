@@ -158,27 +158,31 @@ S.s07 = page(header('02 조선업과 우리 팀', '상선제품개발팀', 'comp
   + `<img src="${D}/yard-card.png" style="position:absolute; left:394pt; top:128pt; width:302pt; height:220pt;" alt="">
 <div style="position:absolute; left:394pt; top:352pt; width:302pt;"><p style="font-size:7.5pt; color:${GREYL}; text-align:right;">한화오션 거제사업장(옥포) — IikaJzuchiN, CC BY-SA 4.0, Wikimedia Commons</p></div>`);
 
-// ── 08 화두 (10년 전 vs 지금) ──
+// ── 08 화두 (조선업의 10년 변화 2016→2026) ──
 {
   const rows = [
-    ['연료 선택지', '사실상 중유(벙커C) 하나', 'LNG · 메탄올 · 암모니아 — 선택의 시대'],
-    ['규제 환경', 'SOx·NOx 등 국지 규제 대응', 'IMO 2050 넷제로 + 탄소 배출 비용(EU ETS·FuelEU)'],
-    ['배의 상품성', '선가 · 연비 · 납기', '<b>어떤 연료를 태우는 배인가</b>'],
-    ['업계의 질문', '&ldquo;어떻게 더 싸고 빠르게 짓는가?&rdquo;', '&ldquo;다음 배는 무슨 연료로 갑니까?&rdquo;'],
+    ['주요 관심사', '연비 · 선가 · 생산성 · 납기', '탄소중립 · 연료 전환 · LCA · GHG Intensity'],
+    ['대표 연료', '<b>HFO · MGO</b>', '<b>LNG · Methanol · Ammonia · Hydrogen</b>'],
+    ['환경 규제', 'NOx · SOx · Ballast Water', 'EEXI · CII · EU ETS · FuelEU · IMO Net Zero'],
+    ['선주의 질문', '&ldquo;운항비를 얼마나 줄일 수 있는가?&rdquo;', '&ldquo;어떤 연료가 2035년에도 경쟁력 있는가?&rdquo;'],
+    ['설계자의 고민', '&ldquo;어떻게 더 효율적으로 만들 것인가?&rdquo;', '&ldquo;어떤 연료·기술이 살아남을 것인가?&rdquo;'],
   ];
-  let c = `<div style="position:absolute; left:120pt; top:126pt; width:280pt; height:4pt; background:${GREYL};"></div>
-<div style="position:absolute; left:416pt; top:126pt; width:280pt; height:4pt; background:${INDIGO};"></div>
-<div style="position:absolute; left:120pt; top:136pt; width:280pt;"><p style="font-size:14pt; font-weight:bold; color:${GREY};">10년 전 — 2016</p></div>
-<div style="position:absolute; left:416pt; top:136pt; width:280pt;"><p style="font-size:14pt; font-weight:bold; color:${INDIGO};">지금 — 2026</p></div>`;
+  let c = `<div style="position:absolute; left:24pt; top:120pt; width:296pt; height:196pt; background:${SOFT}; border-radius:8pt;"></div>
+<div style="position:absolute; left:400pt; top:120pt; width:296pt; height:196pt; background:#FFFFFF; border:1.5px solid ${INDIGO}; border-radius:8pt;"></div>
+<div style="position:absolute; left:40pt; top:132pt; width:264pt;"><p style="font-size:13.5pt; font-weight:bold; color:${GREY};">2016 — 제가 입사하던 해</p></div>
+<div style="position:absolute; left:416pt; top:132pt; width:264pt;"><p style="font-size:13.5pt; font-weight:bold; color:${INDIGO};">2026 — 지금</p></div>
+<div style="position:absolute; left:330pt; top:170pt; width:60pt;"><p style="font-size:10pt; font-weight:bold; color:${GREY}; text-align:center;">Efficiency</p></div>
+<div style="position:absolute; left:330pt; top:196pt; width:60pt;"><p style="font-size:26pt; font-weight:bold; color:${PINK}; text-align:center;">&darr;</p></div>
+<div style="position:absolute; left:318pt; top:242pt; width:84pt;"><p style="font-size:10pt; font-weight:bold; color:${INDIGO}; text-align:center; line-height:1.4;">Decarbon-<br>ization</p></div>`;
   rows.forEach(([label, past, now], i) => {
-    const y = 168 + i * 34;
-    c += `<div style="position:absolute; left:24pt; top:${y}pt; width:88pt;"><p style="font-size:10pt; font-weight:bold; color:${BLACK};">${label}</p></div>
-<div style="position:absolute; left:120pt; top:${y}pt; width:280pt;"><p style="font-size:10.5pt; color:${GREY}; line-height:1.5;">${past}</p></div>
-<div style="position:absolute; left:416pt; top:${y}pt; width:280pt;"><p style="font-size:10.5pt; color:${i === 3 ? INDIGO : BLACK}; line-height:1.5; ${i === 3 ? 'font-weight:bold;' : ''}">${now}</p></div>
-<div style="position:absolute; left:24pt; top:${y + 26}pt; width:672pt; height:1px; background:${LINE};"></div>`;
+    const y = 158 + i * 31;
+    c += `<div style="position:absolute; left:40pt; top:${y}pt; width:70pt;"><p style="font-size:8pt; font-weight:bold; color:${GREYL};">${label}</p></div>
+<div style="position:absolute; left:40pt; top:${y + 11}pt; width:264pt;"><p style="font-size:9.5pt; color:${GREY}; line-height:1.3;">${past}</p></div>
+<div style="position:absolute; left:416pt; top:${y}pt; width:70pt;"><p style="font-size:8pt; font-weight:bold; color:${GREYL};">${label}</p></div>
+<div style="position:absolute; left:416pt; top:${y + 11}pt; width:264pt;"><p style="font-size:9.5pt; color:${BLACK}; line-height:1.3;">${now}</p></div>`;
   });
-  S.s08 = page(header('03 GASTECH와 멀티 퓨얼', '오늘날 조선업의 화두', 'leaf-white', '10년 사이, 조선업의 질문이 바뀌었습니다', '08') + c
-    + callout(24, 318, 672, 52, 'IMO(국제해사기구)의 2050 해운 넷제로 — 연료의 탄소 배출에 비용이 붙으면서, 배를 \'어떻게 짓는가\'보다 <b>\'무엇을 태우는가\'</b>가 상품성을 결정하는 시대가 됐습니다.'));
+  S.s08 = page(header('03 GASTECH와 멀티 퓨얼', '조선업의 10년 변화 (2016 &rarr; 2026)', 'leaf-white', '\'좋은 배\'를 만드는 경쟁에서, \'지속가능한 에너지 시스템\'을 설계하는 경쟁으로', '08') + c
+    + callout(24, 326, 672, 48, '10년 전이 <b>좋은 배를 만드는 경쟁</b>이었다면, 지금은 <b>지속가능한 에너지 시스템을 설계하는 경쟁</b>입니다 — 멀티 퓨얼 연구는 여기서 출발했습니다.'));
 }
 
 // ── 09 멀티퓨얼 ① ──
