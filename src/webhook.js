@@ -12,6 +12,7 @@ import { ROOT, config } from "./config.js";
 import { runClaudeText } from "./claude-agent.js";
 import { sendMessage } from "./telegram.js";
 import { epochToKst } from "./secretary-store.js";
+import { renderOrgDashboard } from "./org-dashboard.js";
 
 const PORT = Number(process.env.WEBHOOK_PORT || 8787);
 const SECRET = process.env.WEBHOOK_SECRET || "";
@@ -88,6 +89,14 @@ export function startServer({ port = PORT, deps = {} } = {}) {
     const url = new URL(req.url, `http://localhost:${port}`);
     const m = url.pathname.match(/^\/hook\/([\w가-힣-]{1,40})$/);
     if (req.method === "GET" && url.pathname === "/health") { res.writeHead(200); return res.end("ok"); }
+    // 조직 관제판(읽기 전용, LAN) — 폰 브라우저로 패턴포지 상태 확인.
+    if (req.method === "GET" && url.pathname === "/org") {
+      try {
+        const html = renderOrgDashboard(process.env.ORG_DASHBOARD_DIR || "/Users/gimtaehyeong/patternforge");
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+        return res.end(html);
+      } catch (e) { res.writeHead(500); return res.end("dashboard error: " + e.message); }
+    }
     if (!m || req.method !== "POST") { res.writeHead(404); return res.end("not found"); }
     // 비밀 토큰 검사
     if (SECRET && req.headers["x-hook-token"] !== SECRET && url.searchParams.get("token") !== SECRET) {
