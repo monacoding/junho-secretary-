@@ -1,6 +1,7 @@
-// 패턴포지 조직 상태 대시보드 — org/ 폴더를 읽어 한 장의 HTML 관제판으로 렌더.
-// 디자인 방향: 'AI 슬롭' 클리셰(인디고 그라데이션·둥근 카드·이모지 아이콘) 배제 —
-// 공장 관제판/신문 조판 무드: 종이색 배경, 잉크 검정, 모노스페이스 숫자, 1px 헤어라인.
+// 패턴포지 조직 상태 대시보드 — org/ 폴더를 읽어 한 장의 HTML '작업지시서(job ticket)'로 렌더.
+// 디자인 방향(frontend-design 스킬): 회사의 업(인쇄)에서 어휘를 가져온다 —
+// 사이클=쇄(印刷 run), 품질점수=망점(할프톤 도트), 직원=CMYK 잉크판 배정, 승인 대기=교정쇄(PROOF),
+// 상단 인쇄 컬러 캘리브레이션 바가 시그니처. 액센트는 마젠타 잉크 하나, 사장님이 봐야 할 곳에만.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { join } from "node:path";
@@ -41,22 +42,24 @@ function isRunning(company) {
   catch { return false; }
 }
 
-// 평균점수 스파크라인 — 잉크색 꺾은선 하나(장식 없음).
-function sparkline(cycles, w = 220, h = 36) {
-  const pts = cycles.filter((c) => c.avgScore != null);
-  if (pts.length < 2) return "";
-  const xs = pts.map((c, i) => 4 + (i * (w - 8)) / (pts.length - 1));
-  const ys = pts.map((c) => h - 4 - ((c.avgScore - 1) / 4) * (h - 8));
-  const d = xs.map((x, i) => `${i ? "L" : "M"}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(" ");
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="#1A1A1A" stroke-width="1.5"/></svg>`;
+// 품질점수(1~5) → 망점(할프톤 도트) 표기. 인쇄 QC 검사 느낌.
+function halftone(score) {
+  if (score == null) return "<span class=dim>—</span>";
+  const filled = Math.round(score);
+  let out = "";
+  for (let i = 1; i <= 5; i++) out += `<span class="dot ${i <= filled ? "on" : ""}"></span>`;
+  return `<span class="dots" title="${score}/5">${out}</span>`;
 }
+
+// 직원 → 잉크판 배정(총괄=K판/Key plate, 나머지 C·M·Y·S 순).
+const PLATES = [["K", "#101010"], ["C", "#009FD6"], ["M", "#D6006E"], ["Y", "#E8B500"], ["S", "#8C8C8C"]];
 
 export function renderOrgDashboard(company) {
   const state = readJson(join(company, "org", "state.json"), { cycle: 0 });
   const cycles = readCycles(company);
   const backlog = readJson(join(company, "org", "backlog.json"), []);
   const open = backlog.filter((b) => b.status !== "done");
-  const learnings = readJson(join(company, "org", "learnings.json"), []).sort((a, b) => b.trust - a.trust).slice(0, 6);
+  const learnings = readJson(join(company, "org", "learnings.json"), []).sort((a, b) => b.trust - a.trust).slice(0, 5);
   let approvals = [];
   try { approvals = readFileSync(join(company, "org", "APPROVALS.md"), "utf8").split("\n").filter((l) => l.startsWith("- [ ]")); } catch { /* 없음 */ }
   const plan = readJson(join(company, "org", "cycles", String(state.cycle), "plan.json"), null)
@@ -66,73 +69,92 @@ export function renderOrgDashboard(company) {
   const nextAt = state.lastRunAt ? new Date(state.lastRunAt + COOLDOWN_MS) : null;
   const nextStr = nextAt ? nextAt.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }) : "—";
 
-  const cycleRows = [...cycles].reverse().map((c) => `<tr>
-    <td class="num">${c.cycle}</td><td class="num">${esc((c.kst || "").slice(5, 16))}</td>
-    <td class="num">${c.ran}</td><td class="num">${c.avgScore ?? "—"}</td>
-    <td class="num">${c.newLearnings}</td><td class="num">${c.held || 0}</td></tr>`).join("");
+  // 히어로 = 상태를 한 문장으로. 통계 타일 대신 문장이 논지다.
+  const hero = running
+    ? `${state.cycle}쇄까지 인쇄를 마쳤고, 다음 쇄는 <em>${nextStr}</em>에 걸립니다.`
+    : `${state.cycle}쇄에서 인쇄기가 <em>멈춰</em> 있습니다.`;
+  const heroSub = approvals.length
+    ? `사장님 교정(승인)을 기다리는 안건이 <em>${approvals.length}건</em> 있습니다.`
+    : `사장님 결재 대기는 없습니다. 조직이 알아서 돌고 있습니다.`;
 
-  const empRows = employees.map((e) => `<tr>
-    <td>${esc(e.name)}</td>
-    <td>${e.last ? esc(String(e.last.task).slice(0, 56)) : "<span class=dim>기록 없음</span>"}</td>
-    <td class="num">${e.last?.kst ? esc(e.last.kst.slice(5, 16)) : "—"}</td></tr>`).join("");
+  const colorbar = ["#009FD6", "#D6006E", "#E8B500", "#101010", "#66C5E8", "#E86FAE", "#F2D466", "#5B5B5B", "#B3E1F2", "#F4B8D7"]
+    .map((c) => `<i style="background:${c}"></i>`).join("");
+
+  const cycleRows = [...cycles].reverse().map((c) => `<tr>
+    <td class="mono">${c.cycle}쇄</td><td class="mono dim">${esc((c.kst || "").slice(5, 16))}</td>
+    <td>${halftone(c.avgScore)}</td><td class="mono">${c.ran}건</td>
+    <td class="mono">${c.newLearnings}</td><td class="mono">${c.held ? c.held + "건" : ""}</td></tr>`).join("");
+
+  const empRows = employees.map((e, i) => {
+    const [ltr, col] = PLATES[i] || PLATES[4];
+    return `<tr>
+    <td><span class="plate" style="background:${col}">${ltr}</span>${esc(e.name)}</td>
+    <td>${e.last ? esc(String(e.last.task).slice(0, 52)) : "<span class=dim>—</span>"}</td>
+    <td class="mono dim">${e.last?.kst ? esc(e.last.kst.slice(11, 16)) : ""}</td></tr>`;
+  }).join("");
 
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="30">
-<title>PATTERN FORGE — 운영 관제</title>
+<title>PATTERN FORGE 작업지시서</title>
 <style>
-  :root { --ink:#1A1A1A; --dim:#8A8578; --line:#D9D4C8; --paper:#F7F5EF; --ok:#2E6B3C; --bad:#A3372B; }
+  :root { --ink:#101010; --dim:#9A9A9A; --line:#101010; --mag:#D6006E; --paper:#FFFFFF; }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:var(--paper); color:var(--ink); font:14px/1.55 "Apple SD Gothic Neo",-apple-system,sans-serif; padding:28px 32px; }
-  .num, .mono { font-family:"SF Mono",Menlo,monospace; font-variant-numeric:tabular-nums; font-size:12.5px; }
-  header { display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid var(--ink); padding-bottom:10px; }
-  h1 { font-size:17px; letter-spacing:.12em; font-weight:800; }
-  h1 small { font-weight:400; letter-spacing:0; color:var(--dim); margin-left:10px; font-size:12px; }
-  .stat { display:flex; gap:28px; }
-  .stat b { font-family:"SF Mono",Menlo,monospace; font-size:15px; font-weight:600; }
-  .stat span { font-size:11px; color:var(--dim); display:block; letter-spacing:.08em; }
-  .live { color:${running ? "var(--ok)" : "var(--bad)"}; }
-  main { display:grid; grid-template-columns:3fr 2fr; gap:0 36px; margin-top:8px; }
-  @media (max-width:760px){ main { grid-template-columns:1fr; } }
-  section { padding:16px 0 20px; border-bottom:1px solid var(--line); }
-  section h2 { font-size:11px; letter-spacing:.14em; color:var(--dim); font-weight:700; margin-bottom:10px; }
-  table { width:100%; border-collapse:collapse; }
-  th { font-size:10.5px; text-align:left; color:var(--dim); font-weight:600; letter-spacing:.06em; border-bottom:1px solid var(--ink); padding:0 8px 4px 0; }
-  td { padding:5px 8px 5px 0; border-bottom:1px solid var(--line); vertical-align:top; }
-  td.num, th.num { text-align:left; }
+  body { background:var(--paper); color:var(--ink); font:14px/1.6 "Apple SD Gothic Neo",-apple-system,sans-serif; }
+  .mono { font-family:"SF Mono",Menlo,monospace; font-size:12px; font-variant-numeric:tabular-nums; }
   .dim { color:var(--dim); }
-  ul { list-style:none; }
-  li { padding:5px 0; border-bottom:1px solid var(--line); font-size:13px; }
-  li .t { font-family:"SF Mono",Menlo,monospace; font-size:11px; color:var(--dim); margin-right:8px; }
-  .note { font-size:13px; border-left:2px solid var(--ink); padding-left:10px; }
-  footer { margin-top:14px; font-size:11px; color:var(--dim); }
+  .bar { display:flex; height:12px; } .bar i { flex:1; }
+  .wrap { max-width:1080px; margin:0 auto; padding:26px 28px 40px; }
+  .ticket { display:flex; justify-content:space-between; align-items:baseline; }
+  .ticket h1 { font-family:Futura,"Apple SD Gothic Neo",sans-serif; font-size:15px; font-weight:700; letter-spacing:.22em; }
+  .ticket .no { font-family:"SF Mono",Menlo,monospace; font-size:11px; color:var(--dim); }
+  .hero { margin:34px 0 8px; font-size:30px; line-height:1.45; font-weight:700; color:var(--ink); letter-spacing:-.01em; max-width:26em; }
+  .hero em, .herosub em { font-style:normal; color:var(--mag); }
+  .herosub { font-size:16px; margin-bottom:36px; font-weight:400; }
+  .cols { display:grid; grid-template-columns:1.6fr 1fr; gap:0 44px; }
+  @media (max-width:720px){ .cols { grid-template-columns:1fr; } .hero { font-size:23px; } }
+  section { margin-bottom:34px; }
+  h2 { font-family:Futura,"Apple SD Gothic Neo",sans-serif; font-size:11.5px; font-weight:700; letter-spacing:.18em; border-bottom:2.5px solid var(--ink); padding-bottom:6px; margin-bottom:2px; }
+  h2 .mag { color:var(--mag); }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:7px 10px 7px 0; border-bottom:1px solid #E8E8E8; vertical-align:baseline; font-size:13px; }
+  .dots { display:inline-flex; gap:3px; align-items:center; }
+  .dot { width:9px; height:9px; border-radius:50%; border:1.2px solid var(--ink); display:inline-block; }
+  .dot.on { background:var(--ink); }
+  .plate { display:inline-block; width:17px; height:17px; color:#fff; font:700 10px/17px Futura,sans-serif; text-align:center; margin-right:9px; }
+  .proof { border:2px solid var(--mag); padding:14px 16px; position:relative; margin-top:10px; }
+  .proof .stamp { position:absolute; top:-11px; right:12px; background:var(--paper); color:var(--mag); font:700 10px/1 Futura,sans-serif; letter-spacing:.2em; padding:2px 8px; border:2px solid var(--mag); }
+  .proof p, .proof li { font-size:13px; }
+  .proof ul { list-style:none; } .proof li { padding:4px 0; }
+  ul.plain { list-style:none; } ul.plain li { padding:6px 0; border-bottom:1px solid #E8E8E8; font-size:13px; }
+  ul.plain .t { font-family:"SF Mono",Menlo,monospace; font-size:10.5px; color:var(--dim); margin-right:8px; }
+  .note { font-size:13.5px; padding:10px 0 0; }
+  footer { margin-top:10px; font-size:11px; color:var(--dim); display:flex; justify-content:space-between; }
 </style></head><body>
-<header>
-  <h1>PATTERN FORGE<small>AI 프린트온디맨드 · 운영 관제판</small></h1>
-  <div class="stat">
-    <div><b class="live">${running ? "가동 중" : "정지"}</b><span>상태</span></div>
-    <div><b>${state.cycle}</b><span>누적 사이클</span></div>
-    <div><b>${esc((state.kst || "—").slice(5))}</b><span>마지막 사이클</span></div>
-    <div><b>${running ? nextStr : "—"}</b><span>다음 사이클(예정)</span></div>
+<div class="bar">${colorbar}</div>
+<div class="wrap">
+  <div class="ticket"><h1>PATTERN FORGE</h1><span class="no">작업지시서 · JOB No. ${String(state.cycle).padStart(4, "0")} · ${esc((state.kst || "").slice(0, 10))}</span></div>
+  <p class="hero">${hero}</p>
+  <p class="herosub">${heroSub}</p>
+  <div class="cols">
+  <div>
+    <section><h2>인쇄 이력 — 쇄별 품질검사</h2>
+      <table>${cycleRows}</table>
+      <p class="note dim">망점 = 검수 평균점수(5점 만점) · 열: 쇄 / 시각 / 품질 / 실행 / 새 교훈 / 보류</p></section>
+    <section><h2>잉크판 배정 — 오늘 공정</h2>
+      <table>${empRows}</table></section>
   </div>
-</header>
-<main>
-<div>
-  <section><h2>이번 사이클 방침</h2>
-    <p class="note">${esc(plan?.note || "계획 없음")}</p></section>
-  <section><h2>사이클 이력 · 평균점수 추이 ${sparkline(cycles)}</h2>
-    <table><tr><th class="num">#</th><th class="num">시각</th><th class="num">실행</th><th class="num">평균점수</th><th class="num">새 교훈</th><th class="num">보류</th></tr>${cycleRows}</table></section>
-  <section><h2>직원별 최근 작업</h2>
-    <table><tr><th>직원</th><th>과제</th><th class="num">시각</th></tr>${empRows}</table></section>
+  <div>
+    <section><h2><span class="mag">교정쇄 대기함</span> — 사장님 결재 ${approvals.length}건</h2>
+      <div class="proof"><span class="stamp">PROOF</span>
+      ${approvals.length ? `<ul>${approvals.slice(0, 4).map((a) => `<li>${esc(a.replace("- [ ] ", "").slice(0, 84))}</li>`).join("")}</ul>` : `<p class="dim">비어 있음 — 교정 올라오면 여기 걸립니다.</p>`}</div></section>
+    <section><h2>이번 쇄 방침</h2><p class="note">${esc(plan?.note || "—")}</p></section>
+    <section><h2>작업 대기열 — ${open.length}건</h2>
+      <ul class="plain">${open.slice(0, 6).map((b) => `<li><span class="t">${esc(b.owner || "미배정")}</span>${esc(String(b.title).slice(0, 58))}</li>`).join("")}</ul></section>
+    <section><h2>공정 노트 — 조직이 배운 것</h2>
+      <ul class="plain">${learnings.map((f) => `<li><span class="t">${f.trust.toFixed(2)}</span>${esc(f.text.slice(0, 84))}</li>`).join("")}</ul></section>
+  </div>
+  </div>
+  <footer><span>30초마다 자동 갱신 · 읽기 전용</span><span>${running ? "인쇄기 가동 중" : "인쇄기 정지"} · 정지 명령은 한준호에게</span></footer>
 </div>
-<div>
-  <section><h2>사장님 승인 대기 — ${approvals.length}건</h2>
-    ${approvals.length ? `<ul>${approvals.slice(0, 5).map((a) => `<li>${esc(a.replace("- [ ] ", "").slice(0, 90))}</li>`).join("")}</ul>` : `<p class="dim">없음</p>`}</section>
-  <section><h2>백로그 — 미결 ${open.length}건</h2>
-    <ul>${open.slice(0, 8).map((b) => `<li><span class="t">${esc(b.owner || "미배정")}</span>${esc(String(b.title).slice(0, 64))}</li>`).join("")}</ul></section>
-  <section><h2>조직 기억 — 신뢰도 상위</h2>
-    <ul>${learnings.map((f) => `<li><span class="t">${f.trust.toFixed(2)}</span>${esc(f.text.slice(0, 90))}</li>`).join("")}</ul></section>
-</div>
-</main>
-<footer>30초마다 자동 갱신 · 원본: ${esc(company)}/org · 정지 명령은 한준호에게</footer>
 </body></html>`;
 }
