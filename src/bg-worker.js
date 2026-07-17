@@ -77,7 +77,8 @@ async function main() {
 
   let out = "";
   let finished = false;
-  const child = spawn(cmd, args, { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+  // detached: 자식을 자기 프로세스그룹 리더로 — 강제 종료 시 손자(claude 등)까지 그룹째 죽여 고아 작업이 안 남게.
+  const child = spawn(cmd, args, { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"], detached: true });
   recordStart({ id, label, pid: child.pid, startedAt: startedAt.toISOString(), log: logFile, cmd: [cmd, ...args].join(" ") });
 
   // 끝 처리(close/error/timeout 어느 경로든 한 번만).
@@ -94,7 +95,7 @@ async function main() {
   // 타임아웃 가드 — 멈춘 작업을 강제 종료하고 실패 보고. BG_MAX_MS=0 이면 무제한(형이 멈추랄 때까지).
   const dur = MAX_MS >= 60000 ? `${Math.round(MAX_MS / 60000)}분` : `${Math.round(MAX_MS / 1000)}초`;
   const timer = MAX_MS > 0 ? setTimeout(() => {
-    try { child.kill("SIGKILL"); } catch { /* 무시 */ }
+    try { process.kill(-child.pid, "SIGKILL"); } catch { try { child.kill("SIGKILL"); } catch { /* 무시 */ } }
     finish({ ok: false, error: `시간 초과(${dur}) — 강제 종료` });
   }, MAX_MS) : null;
 
