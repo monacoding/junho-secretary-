@@ -351,19 +351,28 @@ export async function runOrgCycle(company, { deps = {}, concurrency = DEFAULT_CO
 
 // ── 루프: N 사이클 연속(하트비트). cycles=Infinity 로 상시 가동 ──
 // 우아한 정지: 회사폴더에 org/STOP 파일이 생기면 진행 중 사이클만 마치고 멈춘다.
+// 세션 한도 보호: 사이클 사이 쿨다운(기본 90분) — 연속 가동으로 클로드 구독 한도를 채우는 것 방지.
+const COOLDOWN_MS = Number(process.env.ORG_COOLDOWN_MS ?? 90 * 60 * 1000);
 export function stopFilePath(company) { return join(orgDir(company), "STOP"); }
-export async function runOrg(company, { cycles = 1, deps = {}, concurrency = DEFAULT_CONCURRENCY, onProgress = null, onCycleEnd = null } = {}) {
+export async function runOrg(company, { cycles = 1, deps = {}, concurrency = DEFAULT_CONCURRENCY, onProgress = null, onCycleEnd = null, cooldownMs = COOLDOWN_MS } = {}) {
+  const emit = (m) => { try { onProgress?.(m); } catch { /* noop */ } };
   const out = [];
   for (let i = 0; i < cycles; i++) {
-    if (existsSync(stopFilePath(company))) {
-      try { onProgress?.("🛑 STOP 파일 감지 — 상시 가동 종료"); } catch { /* noop */ }
-      break;
-    }
+    if (existsSync(stopFilePath(company))) { emit("🛑 STOP 파일 감지 — 상시 가동 종료"); break; }
     const r = await runOrgCycle(company, { deps, concurrency, onProgress });
     out.push(r);
     if (out.length > 5) out.shift(); // 상시 가동 시 메모리 무한 증가 방지(최근 5개만 유지)
     try { await onCycleEnd?.(r); } catch { /* 알림 실패가 루프를 막지 않게 */ }
     if (!r.ok) break; // 사이클 자체가 깨지면 중단(무한 헛돎 방지)
+    // 쿨다운 대기(1분 단위로 쪼개 STOP 파일을 즉시 반영)
+    if (cooldownMs > 0 && i + 1 < cycles) {
+      emit(`⏸ 세션 한도 보호 — 다음 사이클까지 ${Math.round(cooldownMs / 60000)}분 대기`);
+      const until = Date.now() + cooldownMs;
+      while (Date.now() < until) {
+        if (existsSync(stopFilePath(company))) break;
+        await new Promise((res) => setTimeout(res, Math.min(60000, until - Date.now())));
+      }
+    }
   }
   return out;
 }

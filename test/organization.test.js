@@ -136,6 +136,7 @@ test("상시 가동: STOP 파일 생기면 다음 사이클 진입 전에 멈춤
   const results = await runOrg(dir, {
     cycles: Infinity,
     deps: fakeDeps(),
+    cooldownMs: 0,
     onCycleEnd: (r) => { if (r.cycle === 2) writeFileSync(stopFilePath(dir), "stop"); },
   });
   assert.equal(results.length, 2); // 2사이클 후 STOP 감지 → 3사이클 진입 안 함
