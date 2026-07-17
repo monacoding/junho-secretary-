@@ -97,6 +97,30 @@ test("승인 대기함: 같은 안건은 사이클이 반복돼도 중복 적재
   assert.equal(ap.split("Etsy 스토어 실개설").length - 1, 1);
 });
 
+test("직원이 Write 도구로 파일을 직접 쓰면 그 내용이 산출물·평가 대상이 됨", async () => {
+  const dir = makeCompany();
+  let evaluated = "";
+  const deps = {
+    runJson: async (prompt) => {
+      if (prompt.includes("과제를 배분")) {
+        return { ok: true, data: { assignments: [{ employee: "worker-lee", task: "긴 문서", deliverable: "research/direct.md", needsApproval: false }], backlogAdd: [], note: "" } };
+      }
+      if (prompt.includes("검수자")) { evaluated = prompt; return { ok: true, data: { score: 4, issues: [], learnings: [] } }; }
+      return { ok: true, data: { improve: [], nextTasks: [] } };
+    },
+    // 직원이 파일을 직접 쓰고 응답엔 확인 한 줄만 (실제 claude Write 도구 시뮬레이션)
+    runText: async () => {
+      mkdirSync(join(dir, "research"), { recursive: true });
+      writeFileSync(join(dir, "research/direct.md"), "# 직접 저장한 완결 문서\n끝.");
+      return { ok: true, out: "저장 완료: research/direct.md (30자)" };
+    },
+  };
+  const r = await runOrgCycle(dir, { deps });
+  assert.ok(r.ok);
+  assert.equal(r.results[0].saved, "research/direct.md");
+  assert.ok(evaluated.includes("직접 저장한 완결 문서")); // 평가는 파일 내용 기준
+});
+
 test("낮은 점수는 재작업으로 백로그 복귀", async () => {
   const dir = makeCompany();
   await runOrgCycle(dir, { deps: fakeDeps({ score: 2 }) });

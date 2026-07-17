@@ -4,7 +4,7 @@
 // 한 사이클 = 인지(회사 상태 읽기) → 계획(CEO가 직원별 과제 배분) → 실행(직원 페르소나 병렬)
 //           → 평가(검수자 채점) → 학습(교훈 누적·플레이북 승격) → 적응(백로그 갱신·보고서).
 // 외부 의존성 0 — node 내장 + claude 주입(deps.runJson/runText). learn.js·conductor.js 와 같은 주입 패턴.
-import { mkdirSync, readFileSync, existsSync, appendFileSync, readdirSync } from "node:fs";
+import { mkdirSync, readFileSync, existsSync, appendFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { runClaudeText, runClaudeJson, WORKER_MODEL, callWithRetry, isTransientFailure } from "./claude-agent.js";
 import { pLimit } from "./conductor.js";
@@ -158,36 +158,47 @@ export async function planCycle(company, { employees, backlog, learnings, lastRe
 }
 
 // ── ③ 실행: 직원 페르소나로 과제 수행 → 산출물 파일 저장 ─────────
+// 산출물은 직원이 Write 도구로 파일에 직접 저장한다 — 응답 텍스트를 파일로 받으면
+// 모델 출력 길이 한계로 긴 문서가 중간에 잘리는 사고가 반복됐다(사이클 2~5 절단 재발 교훈).
 async function runEmployee(company, emp, assignment, { learnings, deps = {} }) {
   const runText = deps.runText || runClaudeText;
+  const abs = safeDeliverablePath(company, assignment.deliverable);
   const topLearn = [...learnings].sort((a, b) => b.trust - a.trust).slice(0, 8).map((f) => `- ${f.text}`).join("\n");
+  const startTs = Date.now();
   const prompt = [
     `맡은 과제: ${assignment.task}`,
     topLearn ? `[조직이 배운 교훈 — 작업에 반영]\n${topLearn}` : "",
     `[플레이북]\n${readHead(playbookPath(company), 1000)}`,
     "",
-    "제약: 리서치·문서 작성만. 외부 가입·결제·발행·API 실행 금지(필요하면 '사장님 승인 필요'라고 문서에 표기만).",
-    "출력은 산출물 마크다운 본문만 내라(그대로 파일로 저장된다). 인사말·군더더기 금지. 근거·수치는 출처나 '추정' 표기를 분명히.",
+    "제약: 리서치·문서 작성만. 외부 가입·결제·발행 금지(필요하면 '사장님 승인 필요'라고 문서에 표기만).",
+    abs
+      ? `산출물은 반드시 Write 도구로 파일 "${abs}" 에 직접 저장해라(응답으로 본문을 출력하지 말 것 — 잘린다). 긴 문서는 절 단위로 나눠 쓰고 마지막에 파일을 읽어 끝까지 완결됐는지 확인해라. 응답에는 "저장 완료: 경로 (글자수)" 한 줄만.`
+      : "출력은 산출물 마크다운 본문만 내라. 인사말·군더더기 금지.",
+    "근거·수치는 출처나 '추정' 표기를 분명히.",
   ].filter(Boolean).join("\n\n");
   const r = await callWithRetry(
-    () => runText(prompt, { timeoutMs: deps.timeoutMs, appendSystemPrompt: emp.persona, model: deps.model || WORKER_MODEL }),
+    () => runText(prompt, { timeoutMs: deps.timeoutMs, cwd: company, appendSystemPrompt: emp.persona, model: deps.model || WORKER_MODEL }),
     { backoffsMs: deps.retryBackoffsMs },
   );
   if (!r.ok) return { ok: false, error: r.error };
-  // 산출물 저장(회사 폴더 안으로 제한)
+  // 직원이 파일을 직접 썼으면 그걸 산출물로, 아니면 응답 텍스트를 저장(폴백).
   let saved = null;
-  const abs = safeDeliverablePath(company, assignment.deliverable);
-  if (abs && r.out.trim()) {
+  let content = "";
+  try {
+    if (abs && existsSync(abs) && statSync(abs).mtimeMs >= startTs) { content = readFileSync(abs, "utf8"); saved = assignment.deliverable; }
+  } catch { /* 폴백으로 */ }
+  if (!content && abs && r.out.trim()) {
     mkdirSync(dirname(abs), { recursive: true });
     atomicWrite(abs, r.out.trim() + "\n");
     saved = assignment.deliverable;
+    content = r.out;
   }
   // 직원 개인 이력
   try {
     appendFileSync(join(company, "employees", emp.slug, "log.jsonl"),
-      JSON.stringify({ ts: Date.now(), kst: epochToKst(Date.now()), task: assignment.task, saved, chars: r.out.length }) + "\n");
+      JSON.stringify({ ts: Date.now(), kst: epochToKst(Date.now()), task: assignment.task, saved, chars: (content || r.out).length }) + "\n");
   } catch { /* best-effort */ }
-  return { ok: true, output: r.out, saved };
+  return { ok: true, output: content || r.out, saved };
 }
 
 // ── ④ 평가: 검수자가 산출물 채점 + 조직 교훈 추출 ────────────────
