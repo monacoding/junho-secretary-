@@ -1,0 +1,70 @@
+// D2R 참고 데이터(룬/룬워드/큐브/크래프팅/브레이크포인트) 도메인 타입 정의
+export type RuneId = string;
+
+export type BaseType = string;
+
+export interface Rune {
+  id: RuneId;
+  nameKo: string;
+  nameEn: string;
+  level: number;
+  weaponMod: string;
+  armorMod: string;
+  shieldMod: string;
+  order: number;
+}
+
+export interface Runeword {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  runes: RuneId[];
+  sockets: number;
+  bases: BaseType[];
+  ladderOnly: boolean;
+  patchAdded: string;
+  levelReq: number;
+  mods: string[];
+}
+
+export type CubeRecipeCategory =
+  | "rune"
+  | "gem"
+  | "upgrade"
+  | "socket"
+  | "uber"
+  | "misc";
+
+export interface CubeRecipe {
+  id: string;
+  category: CubeRecipeCategory;
+  inputs: string[];
+  output: string;
+  notesKo?: string;
+}
+
+export type CraftRecipeType = "blood" | "caster" | "safety" | "hitpower";
+
+export interface CraftRecipe {
+  id: string;
+  type: CraftRecipeType;
+  slot: string;
+  base: string;
+  rune: RuneId;
+  gem: string;
+  fixedMods: string[];
+}
+
+export type BreakpointStat = "fcr" | "fhr" | "fbr";
+
+export interface BreakpointFrame {
+  frame: number;
+  value: number;
+}
+
+export interface BreakpointTable {
+  class: string;
+  form?: string;
+  stat: BreakpointStat;
+  frames: BreakpointFrame[];
+}
