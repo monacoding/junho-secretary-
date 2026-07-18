@@ -1,1 +1,41 @@
-[]
+[
+  { "id": "craft-blood-weapon", "type": "blood", "slot": "무기(도끼류)", "base": "매직 도끼(단수/양손/투척)", "rune": "ort", "gem": "최상급 루비", "fixedMods": ["초당 생명력 흡수 1~4%", "생명력 +10~20", "강화 데미지 +35~60%"] },
+  { "id": "craft-blood-shield", "type": "blood", "slot": "방패", "base": "스파이크드/바브드 실드, 블레이드 배리어 등", "rune": "ith", "gem": "최상급 루비", "fixedMods": ["초당 생명력 흡수 1~4%", "생명력 +10~20", "공격자 피해 4~7"] },
+  { "id": "craft-blood-helm", "type": "blood", "slot": "투구", "base": "헬름/캐스크/아멧 등", "rune": "ral", "gem": "최상급 루비", "fixedMods": ["초당 생명력 흡수 1~4%", "생명력 +10~20", "즉사타 확률 +5~10%"] },
+  { "id": "craft-blood-body-armor", "type": "blood", "slot": "바디 아머", "base": "플레이트 메일/템플러 코트/헬포지 플레이트 등", "rune": "thul", "gem": "최상급 루비", "fixedMods": ["초당 생명력 흡수 1~3%", "생명력 +10~20", "악마 처치 시 생명력 +1~3"] },
+  { "id": "craft-blood-gloves", "type": "blood", "slot": "장갑", "base": "헤비/샤크스킨/뱀파이어본 글러브 등", "rune": "nef", "gem": "최상급 루비", "fixedMods": ["초당 생명력 흡수 1~3%", "생명력 +10~20", "크러싱 블로우 +5~10%"] },
+  { "id": "craft-blood-belt", "type": "blood", "slot": "벨트", "base": "벨트/메시 벨트/미스릴 코일 등", "rune": "tal", "gem": "최상급 루비", "fixedMods": ["초당 생명력 흡수 1~3%", "생명력 +10~20", "상처(Open Wounds) +5~10%"] },
+  { "id": "craft-blood-boots", "type": "blood", "slot": "부츠", "base": "라이트 플레이티드/배틀/미러드 부츠 등", "rune": "eth", "gem": "최상급 루비", "fixedMods": ["초당 생명력 흡수 1~3%", "생명력 +10~20", "생명력 재생 +5~10"] },
+  { "id": "craft-blood-amulet", "type": "blood", "slot": "목걸이", "base": "목걸이", "rune": "amn", "gem": "최상급 루비", "fixedMods": ["초당 생명력 흡수 1~4%", "생명력 +10~20", "이동 속도 +5~10%"] },
+  { "id": "craft-blood-ring", "type": "blood", "slot": "반지", "base": "반지", "rune": "sol", "gem": "최상급 루비", "fixedMods": ["초당 생명력 흡수 1~3%", "생명력 +10~20", "힘 +1~5"] },
+
+  { "id": "craft-caster-weapon", "type": "caster", "slot": "무기(셉터/완드/스태프)", "base": "셉터/완드/스태프", "rune": "tir", "gem": "최상급 자수정", "fixedMods": ["최대 마나 +1~5%", "마나 재생 +4~10%", "마나 +10~20"] },
+  { "id": "craft-caster-shield", "type": "caster", "slot": "방패", "base": "스몰/라운드 실드, 루나 등", "rune": "eth", "gem": "최상급 자수정", "fixedMods": ["블로킹 확률 +5~10%", "마나 재생 +4~10%", "마나 +10~20"] },
+  { "id": "craft-caster-helm", "type": "caster", "slot": "투구", "base": "마스크/데스 마스크/데몬헤드 등", "rune": "nef", "gem": "최상급 자수정", "fixedMods": ["타격 시 마나 흡수 1~4%", "마나 재생 +4~10%", "마나 +10~20"] },
+  { "id": "craft-caster-body-armor", "type": "caster", "slot": "바디 아머", "base": "라이트/메이지/아콘 플레이트 등", "rune": "tal", "gem": "최상급 자수정", "fixedMods": ["마나 재생 +4~10%", "마나 +10~20", "적 처치 시 마나 +1~3"] },
+  { "id": "craft-caster-gloves", "type": "caster", "slot": "장갑", "base": "레더/데몬하이드/브램블 글러브 등", "rune": "ort", "gem": "최상급 자수정", "fixedMods": ["마나 재생 +4~10%", "마나 +10~20", "적 처치 시 마나 +1~3"] },
+  { "id": "craft-caster-belt", "type": "caster", "slot": "벨트", "base": "라이트/샤크스킨/뱀파이어팽 벨트 등", "rune": "ith", "gem": "최상급 자수정", "fixedMods": ["시전 속도 +5~10%", "마나 재생 +4~10%", "마나 +10~20"] },
+  { "id": "craft-caster-boots", "type": "caster", "slot": "부츠", "base": "부츠/데몬하이드/윔하이드 부츠 등", "rune": "thul", "gem": "최상급 자수정", "fixedMods": ["최대 마나 +2~5%", "마나 재생 +4~10%", "마나 +10~20"] },
+  { "id": "craft-caster-amulet", "type": "caster", "slot": "목걸이", "base": "목걸이", "rune": "ral", "gem": "최상급 자수정", "fixedMods": ["시전 속도 +5~10%", "마나 재생 +4~10%", "마나 +10~20"] },
+  { "id": "craft-caster-ring", "type": "caster", "slot": "반지", "base": "반지", "rune": "amn", "gem": "최상급 자수정", "fixedMods": ["에너지 +1~5", "마나 재생 +4~10%", "마나 +10~20"] },
+
+  { "id": "craft-hitpower-weapon", "type": "hitpower", "slot": "무기(곤봉/둔기/메이스/셉터/스태프/완드)", "base": "클럽/해머/메이스/셉터/스태프/완드", "rune": "tir", "gem": "최상급 사파이어", "fixedMods": ["5% 확률로 레벨4 프로스트 노바 발동", "강화 데미지 +35~60%", "공격자 피해 3~7"] },
+  { "id": "craft-hitpower-shield", "type": "hitpower", "slot": "방패", "base": "고딕/에인션트 실드, 워드 등", "rune": "eth", "gem": "최상급 사파이어", "fixedMods": ["5% 확률로 레벨4 프로스트 노바 발동", "블로킹 확률 +5~10%", "공격자 피해 3~10"] },
+  { "id": "craft-hitpower-helm", "type": "hitpower", "slot": "투구", "base": "풀 헬름/바시넷/자이언트 콘치 등", "rune": "ith", "gem": "최상급 사파이어", "fixedMods": ["5% 확률로 레벨4 프로스트 노바 발동", "미사일 방어력 +25~50", "공격자 피해 3~7"] },
+  { "id": "craft-hitpower-body-armor", "type": "hitpower", "slot": "바디 아머", "base": "필드 플레이트/샤크투스/크라켄 아머 등", "rune": "nef", "gem": "최상급 사파이어", "fixedMods": ["5% 확률로 레벨4 프로스트 노바 발동", "히트 리커버리 +10~20%", "공격자 피해 3~10"] },
+  { "id": "craft-hitpower-gloves", "type": "hitpower", "slot": "장갑", "base": "체인/헤비 글러브, 밤브레이스 등", "rune": "ort", "gem": "최상급 사파이어", "fixedMods": ["5% 확률로 레벨4 프로스트 노바 발동", "넉백", "공격자 피해 3~7"] },
+  { "id": "craft-hitpower-belt", "type": "hitpower", "slot": "벨트", "base": "헤비/배틀 벨트, 트롤 벨트 등", "rune": "tal", "gem": "최상급 사파이어", "fixedMods": ["5% 확률로 레벨4 프로스트 노바 발동", "공격자 피해 3~7", "받는 피해의 5~10%가 마나로 전환"] },
+  { "id": "craft-hitpower-boots", "type": "hitpower", "slot": "부츠", "base": "체인/메시/본위브 부츠 등", "rune": "ral", "gem": "최상급 사파이어", "fixedMods": ["5% 확률로 레벨4 프로스트 노바 발동", "미사일 방어력 +25~50", "공격자 피해 3~7"] },
+  { "id": "craft-hitpower-amulet", "type": "hitpower", "slot": "목걸이", "base": "목걸이", "rune": "thul", "gem": "최상급 사파이어", "fixedMods": ["5% 확률로 레벨4 프로스트 노바 발동", "도주 확률 +3~11%", "공격자 피해 3~10"] },
+  { "id": "craft-hitpower-ring", "type": "hitpower", "slot": "반지", "base": "반지", "rune": "amn", "gem": "최상급 사파이어", "fixedMods": ["5% 확률로 레벨4 프로스트 노바 발동", "민첩 +1~5", "공격자 피해 3~6"] },
+
+  { "id": "craft-safety-weapon", "type": "safety", "slot": "무기(재블린/스피어)", "base": "아마존 재블린/스피어류", "rune": "sol", "gem": "최상급 에메랄드", "fixedMods": ["강화 데미지 +5~10%", "마법 피해 감소 1~2", "받는 피해 1~4 감소"] },
+  { "id": "craft-safety-shield", "type": "safety", "slot": "방패", "base": "카이트/드래곤 실드, 모나크 등", "rune": "nef", "gem": "최상급 에메랄드", "fixedMods": ["강화 데미지 +10~30%", "마법 저항 +5~10%", "마법 피해 감소 1~2", "받는 피해 1~4 감소"] },
+  { "id": "craft-safety-helm", "type": "safety", "slot": "투구", "base": "크라운/그랜드 크라운/코로나 등", "rune": "ith", "gem": "최상급 에메랄드", "fixedMods": ["강화 데미지 +10~30%", "번개 저항 +5~10%", "마법 피해 감소 1~2", "받는 피해 1~4 감소"] },
+  { "id": "craft-safety-body-armor", "type": "safety", "slot": "바디 아머", "base": "브레스트 플레이트/퀴레스/그레이트 하버크 등", "rune": "eth", "gem": "최상급 에메랄드", "fixedMods": ["강화 데미지 +10~30%", "마법 피해 감소 1~2", "받는 피해 1~4 감소", "냉기 지속시간 절반"] },
+  { "id": "craft-safety-gloves", "type": "safety", "slot": "장갑", "base": "건틀릿/워/오거 건틀릿 등", "rune": "ral", "gem": "최상급 에메랄드", "fixedMods": ["강화 데미지 +10~30%", "냉기 저항 +5~10%", "마법 피해 감소 1~2", "받는 피해 1~4 감소"] },
+  { "id": "craft-safety-belt", "type": "safety", "slot": "벨트", "base": "새시/데몬하이드/스파이더웹 새시 등", "rune": "tal", "gem": "최상급 에메랄드", "fixedMods": ["강화 데미지 +10~30%", "독 저항 +5~10%", "마법 피해 감소 1~2", "받는 피해 1~4 감소"] },
+  { "id": "craft-safety-boots", "type": "safety", "slot": "부츠", "base": "그리브/워 부츠/미르미돈 그리브 등", "rune": "ort", "gem": "최상급 에메랄드", "fixedMods": ["강화 데미지 +10~30%", "화염 저항 +5~10%", "마법 피해 감소 1~2", "받는 피해 1~4 감소"] },
+  { "id": "craft-safety-amulet", "type": "safety", "slot": "목걸이", "base": "목걸이", "rune": "thul", "gem": "최상급 에메랄드", "fixedMods": ["블로킹 확률 +1~10%", "마법 피해 감소 1~2", "받는 피해 1~4 감소"] },
+  { "id": "craft-safety-ring", "type": "safety", "slot": "반지", "base": "반지", "rune": "amn", "gem": "최상급 에메랄드", "fixedMods": ["활력 +1~5", "마법 피해 감소 1~2", "받는 피해 1~4 감소"] }
+]
