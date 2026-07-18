@@ -10,6 +10,7 @@ import {
   groupCubeRecipesByCategory,
   sortRunesByOrder,
 } from "../lib/group";
+import { secondaryLineStyle } from "../lib/styles";
 
 const runes = runesData as Rune[];
 const cubeRecipes = cubeRecipesData as CubeRecipe[];
@@ -58,7 +59,9 @@ function RunesList() {
             <div>
               {rune.order}. {rune.nameKo} ({rune.nameEn})
             </div>
-            <div>요구 레벨 {rune.level === 0 ? "없음" : rune.level}</div>
+            <div style={secondaryLineStyle}>
+              요구 레벨 {rune.level === 0 ? "없음" : rune.level}
+            </div>
           </ButtonItem>
         </PanelSectionRow>
       ))}
@@ -145,7 +148,7 @@ function CubeRecipesList() {
                     onClick={() => setSelected(recipe)}
                   >
                     <div>{recipe.inputs.join(" + ")}</div>
-                    <div>→ {recipe.output}</div>
+                    <div style={secondaryLineStyle}>→ {recipe.output}</div>
                   </ButtonItem>
                 </PanelSectionRow>
               ))}

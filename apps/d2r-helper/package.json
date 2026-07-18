@@ -7,7 +7,8 @@
     "build": "rollup -c",
     "watch": "rollup -c -w",
     "test": "vitest run",
-    "validate-data": "tsx scripts/validate-data.ts"
+    "validate-data": "tsx scripts/validate-data.ts",
+    "package": "node scripts/package.mjs"
   },
   "license": "BSD-3-Clause",
   "devDependencies": {

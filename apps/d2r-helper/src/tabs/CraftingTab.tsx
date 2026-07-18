@@ -13,6 +13,7 @@ import craftsData from "../../data/crafts.json";
 import runesData from "../../data/runes.json";
 import type { CraftRecipe, CraftRecipeType, Rune } from "../types";
 import { CRAFT_TYPE_LABELS, CRAFT_TYPE_ORDER, groupCraftsByType } from "../lib/group";
+import { secondaryLineStyle } from "../lib/styles";
 
 const crafts = craftsData as CraftRecipe[];
 const runes = runesData as Rune[];
@@ -93,7 +94,7 @@ export function CraftingTab() {
           <PanelSectionRow key={craft.id}>
             <ButtonItem layout="below" onClick={() => setSelected(craft)}>
               <div>{craft.slot}</div>
-              <div>
+              <div style={secondaryLineStyle}>
                 {runeLabel(craft.rune)} + {craft.gem}
               </div>
             </ButtonItem>

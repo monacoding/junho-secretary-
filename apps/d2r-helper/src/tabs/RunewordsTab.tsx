@@ -21,6 +21,7 @@ import {
   uniqueSocketCounts,
   type RunewordFilters,
 } from "../lib/search";
+import { secondaryLineStyle } from "../lib/styles";
 
 const runewords = runewordsData as Runeword[];
 const runes = runesData as Rune[];
@@ -156,7 +157,7 @@ export function RunewordsTab() {
               <div>
                 {rw.nameKo} ({rw.nameEn})
               </div>
-              <div>{runeSequenceLabel(rw)}</div>
+              <div style={secondaryLineStyle}>{runeSequenceLabel(rw)}</div>
             </ButtonItem>
           </PanelSectionRow>
         ))
