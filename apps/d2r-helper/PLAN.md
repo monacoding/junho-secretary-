@@ -69,9 +69,10 @@
 - AC: 검색 100ms 이내 (사전 인덱스 빌드, lib/index.ts + 테스트) — src/lib/index.ts(buildItemIndex/searchItemIndex/filterItemIndex), test/index.test.ts 실데이터셋(유니크 424+세트아이템 140) 반복검색 성능 테스트 포함 15건 통과
 
 ### T2.3 파밍 탭
-- [ ] farming.json: 85지역+면역표, 카운테스/헬포지 룬 범위, 갬블 ilvl 표, 라주크 소켓 표, 용병 요약, 레벨 구간별 사냥터
-- [ ] 새 탭 "파밍": 섹션 아코디언
-- AC: validate 통과, 렌더 확인
+- [x] farming.json: 지역 21개(alvl85 헬 지역, 면역표 포함) + 카운테스/헬포지 룬 범위, 갬블 ilvl 표, 라주크 소켓 표, 용병 요약, 레벨 구간별 사냥터
+- [x] 새 탭 "파밍": 섹션 아코디언
+- [x] src/lib/farming.ts: 데미지 타입 멀티선택 → 면역 없는 지역만 필터 순수 함수 + 테스트(test/farming.test.ts, 7케이스)
+- AC: validate-data 통과(지역 21개), vitest 전체 54건 통과, `pnpm run build` 성공(렌더 확인)
 
 ### T2.4 v0.2 마감
 - [ ] 데이터 오탈자 검수 패스 (스크립트로 nameKo 누락/중복 id 검출)
@@ -129,6 +130,12 @@
 - `data/runes.json`(이번 PR 범위 밖, 기존 파일): `hel` 룬의 `level` 필드가 0으로 기록돼 있음. 실제 헬 룬 요구 레벨은 33(다른 룬들의 +2 간격 순서상 Dol=31 다음)이며, `myth` 룬워드(hel+amn+nef, levelReq 33)의 "레벨=룬 중 최고 레벨" 정합성 검증 중 이 값으로만 33이 맞아떨어져 발견됨 — runewords.json 쪽은 정정 불필요(33 그대로 정확), runes.json의 hel level=0만 별도로 고쳐야 룬 탭 표시가 정확해짐.
 - **[확인 필요] T2.1 uniques.json/sets.json 자동 변환 미확인 100건**: `scripts/CONVERT-MANUAL-REVIEW.md`(실행 시 자동 갱신)에 전체 목록 — 유니크 한글명 미확인 36건(주로 2.6+ 신규 콘텐츠, `RESEARCH-uniques-sets.md` §2 예측과 일치), 베이스 아이템 한글명 미확인 6건, mods 미변환/미확인 스탯 코드(주로 `skill`류 — 로컬 문자열에 해당 스킬명 자체가 없는 경우, `ffix1~6` 등 룬워드형 시설 코드, `randclassskill`/`skill-rand`/`dmg-elem` 등 특수 포맷 33건) — 자동으로 값은 보존하되 `[미확인:...]`/`[미변환:...]` 표시로 데이터에 남겨뒀으니 UI에서 그대로 노출되지 않게 주의.
 - **[참고] `base-items.json`(raw-data) 한글 표기 스팟체크 이상 1건**: `Tulwar`(code `9fc`) 가 "털워"로 표기됨(통상 "탈와르"/"털와르") — raw-data 스냅샷 자체의 표기 오류로 보이나 400여 개 베이스 아이템 전수 검수는 T2.1 범위 밖이라 정정하지 않고 기록만 함.
+- **[확인 필요] T2.3 `data/farming.json` 웹 리서치 기반 불확실 항목**: 여러 소스(maxroll/purediablo/d2runewizard/d2r.world 등) 교차 검증했으나 아래는 소스 간 수치가 엇갈리거나 원자료 대조를 못해 각 항목에 `uncertain`/`uncertainNote`로 표시함.
+  - `zones` 중 늪지 구덩이 1~3층·하수도 1~2층·쿠라스트 사원 계열(랜덤 서브레벨)·월드스톤 성채 1~3층: 면역 몬스터 구성이 표본 대조가 아닌 요약 재인용 기준.
+  - `countessRunes`: 나이트메어 상한(Ko vs Ort), 헬 상한(Lo vs Ist) — 다수설을 채택했으나 재검증 권장.
+  - `hellforgeRunes`: 헬 난이도 최저 룬(Mal vs Hel) — 다수설(Mal)을 채택.
+  - `larzukSockets`: 소켓 개수가 완료 난이도가 아니라 아이템 ilvl로 결정된다는 메커니즘은 확실하나, ilvl 구간별 카테고리 최대치 세부 수치는 소스 간 편차 있음.
+  - `gamble.notesKo`의 서클릿 보너스 정확한 계산식은 미확정.
 
 ## 명시적 비범위
 - 맵/좌표, 자동 줍기, 아이템 필터, 메모리·패킷 접근 일체
