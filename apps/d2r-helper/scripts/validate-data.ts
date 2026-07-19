@@ -101,6 +101,80 @@ const setsFileSchema = z.object({
   setItems: z.array(setItemSchema),
 });
 
+const damageTypeSchema = z.enum([
+  "physical",
+  "fire",
+  "cold",
+  "lightning",
+  "poison",
+  "magic",
+]);
+
+const farmingZoneSchema = z.object({
+  id: z.string(),
+  nameKo: z.string(),
+  nameEn: z.string(),
+  act: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  boss: z.string().optional(),
+  immunities: z.array(damageTypeSchema),
+  notesKo: z.string().optional(),
+  uncertain: z.boolean().optional(),
+  uncertainNote: z.string().optional(),
+});
+
+const runeRangeSchema = z.object({
+  source: z.enum(["countess", "hellforge"]),
+  difficulty: z.enum(["normal", "nightmare", "hell"]),
+  runeMin: z.string(),
+  runeMax: z.string(),
+  notesKo: z.string().optional(),
+  uncertain: z.boolean().optional(),
+  uncertainNote: z.string().optional(),
+});
+
+const gambleIlvlTableSchema = z.object({
+  formula: z.string(),
+  examples: z.array(
+    z.object({
+      charLevel: z.number(),
+      ilvlMin: z.number(),
+      ilvlMax: z.number(),
+    }),
+  ),
+  notesKo: z.string().optional(),
+});
+
+const larzukSocketEntrySchema = z.object({
+  category: z.string(),
+  ilvlRange: z.string(),
+  maxSockets: z.number(),
+});
+
+const mercenarySummarySchema = z.object({
+  act: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(5)]),
+  nameKo: z.string(),
+  auraOrSkills: z.array(z.string()),
+  popular: z.boolean(),
+  notesKo: z.string().optional(),
+});
+
+const levelingZoneSchema = z.object({
+  levelRange: z.string(),
+  zoneKo: z.string(),
+  notesKo: z.string().optional(),
+});
+
+const farmingDataSchema = z.object({
+  zones: z.array(farmingZoneSchema),
+  countessRunes: z.array(runeRangeSchema),
+  hellforgeRunes: z.array(runeRangeSchema),
+  gamble: gambleIlvlTableSchema,
+  larzukSockets: z.array(larzukSocketEntrySchema),
+  larzukNotesKo: z.string(),
+  mercenaries: z.array(mercenarySummarySchema),
+  levelingZones: z.array(levelingZoneSchema),
+});
+
 const dataDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
@@ -120,6 +194,14 @@ const targets: { file: string; schema: z.ZodType; count: (json: unknown) => stri
     count: (j) => {
       const { sets, setItems } = j as { sets: unknown[]; setItems: unknown[] };
       return `세트 ${sets.length}개, 세트 아이템 ${setItems.length}건`;
+    },
+  },
+  {
+    file: "farming.json",
+    schema: farmingDataSchema,
+    count: (j) => {
+      const { zones } = j as { zones: unknown[] };
+      return `지역 ${zones.length}개`;
     },
   },
 ];

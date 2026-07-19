@@ -106,3 +106,79 @@ export interface ItemSet {
   partialSetBonuses: SetBonus[];
   fullSetBonus: string[];
 }
+
+export type DamageType =
+  | "physical"
+  | "fire"
+  | "cold"
+  | "lightning"
+  | "poison"
+  | "magic";
+
+export interface FarmingZone {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  act: 1 | 2 | 3 | 4 | 5;
+  boss?: string;
+  immunities: DamageType[];
+  notesKo?: string;
+  uncertain?: boolean;
+  uncertainNote?: string;
+}
+
+export type RuneSource = "countess" | "hellforge";
+export type Difficulty = "normal" | "nightmare" | "hell";
+
+export interface RuneRange {
+  source: RuneSource;
+  difficulty: Difficulty;
+  runeMin: RuneId;
+  runeMax: RuneId;
+  notesKo?: string;
+  uncertain?: boolean;
+  uncertainNote?: string;
+}
+
+export interface GambleIlvlEntry {
+  charLevel: number;
+  ilvlMin: number;
+  ilvlMax: number;
+}
+
+export interface GambleIlvlTable {
+  formula: string;
+  examples: GambleIlvlEntry[];
+  notesKo?: string;
+}
+
+export interface LarzukSocketEntry {
+  category: string;
+  ilvlRange: string;
+  maxSockets: number;
+}
+
+export interface MercenarySummary {
+  act: 1 | 2 | 3 | 5;
+  nameKo: string;
+  auraOrSkills: string[];
+  popular: boolean;
+  notesKo?: string;
+}
+
+export interface LevelingZone {
+  levelRange: string;
+  zoneKo: string;
+  notesKo?: string;
+}
+
+export interface FarmingData {
+  zones: FarmingZone[];
+  countessRunes: RuneRange[];
+  hellforgeRunes: RuneRange[];
+  gamble: GambleIlvlTable;
+  larzukSockets: LarzukSocketEntry[];
+  larzukNotesKo: string;
+  mercenaries: MercenarySummary[];
+  levelingZones: LevelingZone[];
+}

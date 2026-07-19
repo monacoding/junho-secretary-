@@ -1,0 +1,85 @@
+{
+  "zones": [
+    { "id": "mausoleum", "nameKo": "무덤 지하 (베리얼 그라운드)", "nameEn": "Mausoleum (Burial Grounds)", "act": 1, "immunities": ["cold"], "notesKo": "언데드(좀비/스켈레톤) 위주 — 냉기 면역 흔함" },
+    { "id": "underground-passage-lv2", "nameKo": "지하 통로 2층 (스토니 필드)", "nameEn": "Underground Passage Level 2 (Stony Field)", "act": 1, "immunities": [] },
+    { "id": "the-pit-lv1", "nameKo": "구덩이 1층 (타모 고원)", "nameEn": "The Pit Level 1 (Tamoe Highland)", "act": 1, "immunities": ["cold"], "notesKo": "폴른/프로즌 호러/언데드 혼재 — 언데드 비중 탓에 냉기 면역 흔함" },
+    { "id": "the-pit-lv2", "nameKo": "구덩이 2층 (타모 고원)", "nameEn": "The Pit Level 2 (Tamoe Highland)", "act": 1, "immunities": ["cold"], "notesKo": "1층과 동일 구성 경향" },
+    { "id": "stony-tomb-lv1", "nameKo": "돌무덤 1층 (록키 웨이스트)", "nameEn": "Stony Tomb Level 1 (Rocky Waste)", "act": 2, "immunities": ["cold"], "notesKo": "언데드 위주 — 냉기 면역 흔함" },
+    { "id": "stony-tomb-lv2", "nameKo": "돌무덤 2층 (록키 웨이스트)", "nameEn": "Stony Tomb Level 2 (Rocky Waste)", "act": 2, "immunities": ["cold"] },
+    { "id": "maggot-lair-lv3", "nameKo": "구더기 굴 3층 (파 오아시스)", "nameEn": "Maggot Lair Level 3 (Far Oasis)", "act": 2, "immunities": ["poison"], "notesKo": "구더기형 몬스터 — 독 면역 흔함" },
+    { "id": "ancient-tunnels", "nameKo": "고대 터널 (잃어버린 도시)", "nameEn": "Ancient Tunnels (Lost City)", "act": 2, "immunities": ["fire", "lightning", "magic", "poison"], "notesKo": "인베이더(화염)/호러메이지(전기)/플레이그베어러(마법)/임밤드(독) 면역 — 냉기·물리 자연 면역이 없어 콜드 소서리스·윈드 드루이드 최적지로 통설" },
+    { "id": "arachnid-lair", "nameKo": "거미 소굴 (거미 숲)", "nameEn": "Arachnid Lair (Spider Forest)", "act": 3, "immunities": ["poison"], "notesKo": "거미형 몬스터 위주 — 독 면역 흔함" },
+    { "id": "swampy-pit-lv1", "nameKo": "늪지 구덩이 1층 (플레이어 정글)", "nameEn": "Swampy Pit Level 1 (Flayer Jungle)", "act": 3, "immunities": [], "uncertain": true, "uncertainNote": "플레이어형 몬스터 위주라 뚜렷한 원소 면역 편중이 확인되지 않음 — 표본 확인 못함" },
+    { "id": "swampy-pit-lv2", "nameKo": "늪지 구덩이 2층 (플레이어 정글)", "nameEn": "Swampy Pit Level 2 (Flayer Jungle)", "act": 3, "immunities": [], "uncertain": true, "uncertainNote": "swampy-pit-lv1과 동일 사유로 미확인" },
+    { "id": "swampy-pit-lv3", "nameKo": "늪지 구덩이 3층 (플레이어 정글)", "nameEn": "Swampy Pit Level 3 (Flayer Jungle)", "act": 3, "immunities": [], "uncertain": true, "uncertainNote": "swampy-pit-lv1과 동일 사유로 미확인" },
+    { "id": "sewers-lv1", "nameKo": "하수도 1층 (쿠라스트 시장)", "nameEn": "Sewers Level 1 (Kurast Bazaar)", "act": 3, "immunities": ["cold"], "uncertain": true, "uncertainNote": "언데드/악마 혼재 지역으로 언데드 비중 시 냉기 면역 흔한 편이나 표본 대조는 못함" },
+    { "id": "sewers-lv2", "nameKo": "하수도 2층 (쿠라스트 시장)", "nameEn": "Sewers Level 2 (Kurast Bazaar)", "act": 3, "immunities": ["cold"], "uncertain": true, "uncertainNote": "sewers-lv1과 동일 사유로 미확인" },
+    { "id": "kurast-temple-sublevels", "nameKo": "쿠라스트 사원 계열 (랜덤 서브레벨)", "nameEn": "Kurast Temple Sublevels (Disused Fane / Ruined Temple / Forgotten Reliquary 등)", "act": 3, "immunities": [], "uncertain": true, "uncertainNote": "게임마다 무작위 배치되는 alvl85 서브레벨 3종을 계열로 묶음 — 개별 명칭·세부 면역 몬스터는 소스 간 엇갈려 추가 검증 필요" },
+    { "id": "river-of-flame", "nameKo": "불의 강", "nameEn": "River of Flame", "act": 4, "boss": "Hephasto the Armorer (헬포지 열쇠 슈퍼유니크)", "immunities": ["fire"], "notesKo": "피트 로드 등 화염계 몬스터 비중이 높아 화염 빌드에 다소 불리 — 등장 몬스터 3종이 랜덤이라 매판 다름" },
+    { "id": "chaos-sanctuary", "nameKo": "혼돈의 성역", "nameEn": "Chaos Sanctuary", "act": 4, "boss": "Diablo + 슈퍼유니크 3종(그랜드 비지어=전기면역, 로드 데 세이스=냉기면역, 인펙터 오브 소울즈=화염면역)", "immunities": ["fire", "cold", "lightning"], "notesKo": "둠나이트/베놈로드(화염면역), 오블리비언나이트(냉기면역), 스톰캐스터(전기면역)가 골고루 분포 — 단일 원소 빌드로는 완전히 자유롭지 않은 최악 케이스에 가까움" },
+    { "id": "worldstone-keep-lv1", "nameKo": "월드스톤 성채 1층", "nameEn": "Worldstone Keep Level 1", "act": 5, "immunities": ["cold", "fire"], "uncertain": true, "uncertainNote": "플레시 스포너(냉기)·데스로드(화염) 등 층별 면역 분포는 검색 요약 재인용 기준이라 원자료 대조 필요" },
+    { "id": "worldstone-keep-lv2", "nameKo": "월드스톤 성채 2층", "nameEn": "Worldstone Keep Level 2", "act": 5, "immunities": ["cold", "lightning"], "uncertain": true, "uncertainNote": "그레이터 헬스폰(냉기)·버닝소울(전기) — 슈퍼유니크(리스터 더 토먼터 등) 위치도 소스마다 엇갈려 표기 보류" },
+    { "id": "worldstone-keep-lv3", "nameKo": "월드스톤 성채 3층", "nameEn": "Worldstone Keep Level 3", "act": 5, "immunities": ["cold", "fire", "lightning", "physical"], "uncertain": true, "uncertainNote": "블러드보스/오블리비언나이트(냉기), 데스로드/둠나이트(화염), 스톰캐스터(전기), 스펙터(물리) — 안전한 원소가 사실상 없는 지역, 원자료 대조 필요" },
+    { "id": "throne-of-destruction", "nameKo": "파괴의 옥좌", "nameEn": "Throne of Destruction", "act": 5, "boss": "Baal", "immunities": [], "notesKo": "바알의 하수인들은 웨이브별 랜덤 구성이라 특정 원소 면역 편중이 없음" }
+  ],
+  "countessRunes": [
+    { "source": "countess", "difficulty": "normal", "runeMin": "el", "runeMax": "ral", "notesKo": "노말 카운테스는 아이템 드롭과 별개로 보너스 룬을 추가 드롭할 수 있음" },
+    { "source": "countess", "difficulty": "nightmare", "runeMin": "el", "runeMax": "ko", "notesKo": "보너스 룬 테이블은 El~Io 범위", "uncertain": true, "uncertainNote": "일부 자료는 상한을 Ort로 서술 — Maxroll 등 다수설인 Ko를 채택했으나 재검증 필요" },
+    { "source": "countess", "difficulty": "hell", "runeMin": "el", "runeMax": "lo", "notesKo": "보너스 룬 테이블은 El~Ist 범위", "uncertain": true, "uncertainNote": "일부 자료는 상한을 Ist로 서술(보너스 테이블과 혼동 가능성) — Maxroll 등 다수설인 Lo를 채택했으나 재검증 필요" }
+  ],
+  "hellforgeRunes": [
+    { "source": "hellforge", "difficulty": "normal", "runeMin": "el", "runeMax": "amn", "notesKo": "El~Amn 11종 중 균등 확률(각 약 9.1%). 메피스토 영혼석 파괴 퀘스트 완료 시 젬 4개(노멀1+플로리스2+퍼펙트1)도 별도 지급" },
+    { "source": "hellforge", "difficulty": "nightmare", "runeMin": "sol", "runeMax": "um", "notesKo": "Sol~Um 11종 중 균등 확률" },
+    { "source": "hellforge", "difficulty": "hell", "runeMin": "mal", "runeMax": "gul", "notesKo": "Mal/Ist/Gul 3종 중 균등 확률", "uncertain": true, "uncertainNote": "일부 자료는 최저 룬을 Hel로 서술 — 다수설인 Mal을 채택했으나 재검증 필요" }
+  ],
+  "gamble": {
+    "formula": "ilvl = 캐릭터 레벨 + rnd(10) − 5, 즉 (레벨−5) ~ (레벨+4) 사이 균등 랜덤(최소 ilvl 5, 최대 99)",
+    "examples": [
+      { "charLevel": 10, "ilvlMin": 5, "ilvlMax": 14 },
+      { "charLevel": 20, "ilvlMin": 15, "ilvlMax": 24 },
+      { "charLevel": 30, "ilvlMin": 25, "ilvlMax": 34 },
+      { "charLevel": 40, "ilvlMin": 35, "ilvlMax": 44 },
+      { "charLevel": 50, "ilvlMin": 45, "ilvlMax": 54 },
+      { "charLevel": 60, "ilvlMin": 55, "ilvlMax": 64 },
+      { "charLevel": 70, "ilvlMin": 65, "ilvlMax": 74 },
+      { "charLevel": 80, "ilvlMin": 75, "ilvlMax": 84 },
+      { "charLevel": 90, "ilvlMin": 85, "ilvlMax": 94 },
+      { "charLevel": 99, "ilvlMin": 94, "ilvlMax": 99 }
+    ],
+    "notesKo": "유니크/세트 아이템은 qlvl ≤ ilvl일 때만 등장 가능. 서클릿류(서클릿/코로넷/티아라/디아뎀)는 레벨 보너스가 붙어 실질 ilvl이 더 높게 취급됨(예: +2스킬 서클릿은 대략 캐릭터 레벨 87 이상 필요) — 정확한 보너스 공식은 재검증 필요."
+  },
+  "larzukSockets": [
+    { "category": "투구", "ilvlRange": "1-25", "maxSockets": 2 },
+    { "category": "투구", "ilvlRange": "26-40", "maxSockets": 2 },
+    { "category": "투구", "ilvlRange": "41+", "maxSockets": 3 },
+    { "category": "방패", "ilvlRange": "1-25", "maxSockets": 3 },
+    { "category": "방패", "ilvlRange": "26-40", "maxSockets": 3 },
+    { "category": "방패", "ilvlRange": "41+", "maxSockets": 4 },
+    { "category": "바디아머", "ilvlRange": "1-25", "maxSockets": 3 },
+    { "category": "바디아머", "ilvlRange": "26-40", "maxSockets": 4 },
+    { "category": "바디아머", "ilvlRange": "41+", "maxSockets": 4 },
+    { "category": "무기 (저소켓형 — 단검 등)", "ilvlRange": "1-25", "maxSockets": 2 },
+    { "category": "무기 (저소켓형 — 단검 등)", "ilvlRange": "26-40", "maxSockets": 3 },
+    { "category": "무기 (저소켓형 — 단검 등)", "ilvlRange": "41+", "maxSockets": 3 },
+    { "category": "무기 (고소켓형 — 도끼/스태프 등)", "ilvlRange": "1-25", "maxSockets": 4 },
+    { "category": "무기 (고소켓형 — 도끼/스태프 등)", "ilvlRange": "26-40", "maxSockets": 5 },
+    { "category": "무기 (고소켓형 — 도끼/스태프 등)", "ilvlRange": "41+", "maxSockets": 6 }
+  ],
+  "larzukNotesKo": "소켓 개수는 퀘스트를 완료한 난이도가 아니라 아이템 자체의 ilvl로 결정됨(난이도별로 갈린다는 통설은 부정확). 무기·투구·방패만 대상이며 바디아머는 라주크가 아니라 다른 소켓 수단 필요. 화이트/그레이 일반 아이템만 위 표대로 최대 소켓을 확정 부여하고, 매직(블루) 아이템은 1~2개 랜덤, 레어/세트/유니크/크래프티드는 무조건 1개. 위 ilvl 구간별 정확한 최대치는 소스 간 세부 수치가 갈려 재검증 권장.",
+  "mercenaries": [
+    { "act": 1, "nameKo": "여자 사냥꾼 (로그 스카웃)", "auraOrSkills": ["화염 또는 냉기 화살(고용 개체마다 고정)", "Inner Sight (적 방어력 감소)"], "popular": false, "notesKo": "초반 이후 딜 기여도가 낮아 후반부 주력으로는 잘 안 씀" },
+    { "act": 2, "nameKo": "사막 전사 — 방어형", "auraOrSkills": ["Defiance (노말/헬)", "Holy Freeze (나이트메어)"], "popular": true, "notesKo": "나이트메어 고용 시 홀리프리즈로 광역 슬로우 — 생존 안정성이 좋아 인기" },
+    { "act": 2, "nameKo": "사막 전사 — 공격형", "auraOrSkills": ["Blessed Aim (노말/헬)", "Might (나이트메어)"], "popular": true, "notesKo": "나이트메어 고용 시 마이트로 물리 딜 증폭 — 실전 최다 채택 용병 중 하나" },
+    { "act": 2, "nameKo": "사막 전사 — 결합형", "auraOrSkills": ["Prayer (노말/헬)", "Thorns (나이트메어)"], "popular": false, "notesKo": "프레이어는 파티 회복 위주라 채택 빈도는 낮은 편" },
+    { "act": 3, "nameKo": "강령술사 (아이언 울프)", "auraOrSkills": ["화염 (파이어볼/인페르노)", "냉기 (글레이셜 스파이크 등)", "전기 (차지드/라이트닝 볼트)"], "popular": false, "notesKo": "냉기형이 슬로우 효과 덕에 커뮤니티 선호도가 가장 높음, 딜량 자체는 3종 동등" },
+    { "act": 5, "nameKo": "야만용병 (바바리안)", "auraOrSkills": ["Bash", "Stun", "Frenzy (프렌지형)", "Iron Skin (패시브)"], "popular": true, "notesKo": "근접 물리 딜이 압도적이고 장비 세팅만으로 극딜 가능 — 실전 최고 인기 용병" }
+  ],
+  "levelingZones": [
+    { "levelRange": "1-15", "zoneKo": "트리스트럼 반복 파밍", "notesKo": "코브라(폴른 계열) 대량 스폰 지역" },
+    { "levelRange": "15-25", "zoneKo": "탈 라샤의 무덤들 (마자이의 협곡, 노말)", "notesKo": "약 23~24레벨까지 효율적" },
+    { "levelRange": "25-40", "zoneKo": "혼돈의 성역 + 바알런 (노말)", "notesKo": "25레벨부터 바알 웨이브로도 경험치 획득 가능" },
+    { "levelRange": "40-60", "zoneKo": "혼돈의 성역 + 바알런 (나이트메어)" },
+    { "levelRange": "60-75", "zoneKo": "혼돈의 성역 (헬, 최대 지역레벨 지역)" },
+    { "levelRange": "75+", "zoneKo": "바알런 (헬)", "notesKo": "파괴의 옥좌 웨이브가 97~98레벨까지 유효한 경험치를 제공" }
+  ]
+}
