@@ -68,3 +68,41 @@ export interface BreakpointTable {
   stat: BreakpointStat;
   frames: BreakpointFrame[];
 }
+
+export interface UniqueItem {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  base: string;
+  qlvl: number;
+  levelReq: number;
+  category: string;
+  mods: string[];
+}
+
+export interface SetBonus {
+  piecesRequired: number;
+  mods: string[];
+}
+
+export interface SetItem {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  setId: string;
+  base: string;
+  qlvl: number;
+  levelReq: number;
+  category: string;
+  mods: string[];
+  partialBonuses: SetBonus[];
+}
+
+export interface ItemSet {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  itemIds: string[];
+  partialSetBonuses: SetBonus[];
+  fullSetBonus: string[];
+}

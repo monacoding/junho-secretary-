@@ -57,10 +57,11 @@
 ## Phase 2 — Tier 2 DB 확장
 
 ### T2.1 유니크/세트 데이터 파이프라인
-- [ ] scripts/convert_data.ts: 커뮤니티 오픈 데이터셋(예: blizzhackers/d2data 또는 d2r 데이터 덤프)을 uniques.json/sets.json 스키마로 변환
-- [ ] 타입 추가: UniqueItem { id, nameKo, nameEn, base, qlvl, mods, category }, SetItem, SetBonus
-- [ ] 변환 불가/누락 항목은 로그로 출력해 수동 입력 목록화
-- AC: 유니크 ≥ 350종 변환, validate 통과
+- [x] scripts/convert_data.ts: blizzhackers/d2data(scripts/raw-data/*) 를 uniques.json/sets.json 스키마로 변환
+- [x] 타입 추가: UniqueItem { id, nameKo, nameEn, base, qlvl, levelReq, mods, category }, SetItem, SetBonus, ItemSet (src/types.ts)
+- [x] 변환 불가/누락 항목은 로그로 출력해 수동 입력 목록화 (scripts/CONVERT-MANUAL-REVIEW.md, 실행 시 자동 갱신)
+- [x] validate-data.ts에 uniques.json/sets.json zod 스키마 추가
+- AC: 유니크 424종 변환(≥350 충족, 미구현 플레이스홀더 9건 제외), 세트 35개·세트아이템 140건, validate-data 통과
 
 ### T2.2 아이템 탭
 - [ ] 새 탭 "아이템": 유니크/세트 전환, 카테고리 브라우징 + 검색(초성 포함)
@@ -126,6 +127,8 @@
   - `pattern`: 현재 "은어"(은어=속어/jargon 또는 물고기 이름) — "Pattern"(무늬/패턴)과 무관해 보임.
   - `rhyme`: 현재 "제왕 운시" — 부자연스러운 조어로 보임, 공식 표기(예: "라임" 음역 등) 대조 필요.
 - `data/runes.json`(이번 PR 범위 밖, 기존 파일): `hel` 룬의 `level` 필드가 0으로 기록돼 있음. 실제 헬 룬 요구 레벨은 33(다른 룬들의 +2 간격 순서상 Dol=31 다음)이며, `myth` 룬워드(hel+amn+nef, levelReq 33)의 "레벨=룬 중 최고 레벨" 정합성 검증 중 이 값으로만 33이 맞아떨어져 발견됨 — runewords.json 쪽은 정정 불필요(33 그대로 정확), runes.json의 hel level=0만 별도로 고쳐야 룬 탭 표시가 정확해짐.
+- **[확인 필요] T2.1 uniques.json/sets.json 자동 변환 미확인 100건**: `scripts/CONVERT-MANUAL-REVIEW.md`(실행 시 자동 갱신)에 전체 목록 — 유니크 한글명 미확인 36건(주로 2.6+ 신규 콘텐츠, `RESEARCH-uniques-sets.md` §2 예측과 일치), 베이스 아이템 한글명 미확인 6건, mods 미변환/미확인 스탯 코드(주로 `skill`류 — 로컬 문자열에 해당 스킬명 자체가 없는 경우, `ffix1~6` 등 룬워드형 시설 코드, `randclassskill`/`skill-rand`/`dmg-elem` 등 특수 포맷 33건) — 자동으로 값은 보존하되 `[미확인:...]`/`[미변환:...]` 표시로 데이터에 남겨뒀으니 UI에서 그대로 노출되지 않게 주의.
+- **[참고] `base-items.json`(raw-data) 한글 표기 스팟체크 이상 1건**: `Tulwar`(code `9fc`) 가 "털워"로 표기됨(통상 "탈와르"/"털와르") — raw-data 스냅샷 자체의 표기 오류로 보이나 400여 개 베이스 아이템 전수 검수는 T2.1 범위 밖이라 정정하지 않고 기록만 함.
 
 ## 명시적 비범위
 - 맵/좌표, 자동 줍기, 아이템 필터, 메모리·패킷 접근 일체

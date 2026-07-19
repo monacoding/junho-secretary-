@@ -58,29 +58,81 @@ const breakpointTableSchema = z.object({
   ),
 });
 
+const setBonusSchema = z.object({
+  piecesRequired: z.number(),
+  mods: z.array(z.string()),
+});
+
+const uniqueItemSchema = z.object({
+  id: z.string(),
+  nameKo: z.string(),
+  nameEn: z.string(),
+  base: z.string(),
+  qlvl: z.number(),
+  levelReq: z.number(),
+  category: z.string(),
+  mods: z.array(z.string()),
+});
+
+const setItemSchema = z.object({
+  id: z.string(),
+  nameKo: z.string(),
+  nameEn: z.string(),
+  setId: z.string(),
+  base: z.string(),
+  qlvl: z.number(),
+  levelReq: z.number(),
+  category: z.string(),
+  mods: z.array(z.string()),
+  partialBonuses: z.array(setBonusSchema),
+});
+
+const itemSetSchema = z.object({
+  id: z.string(),
+  nameKo: z.string(),
+  nameEn: z.string(),
+  itemIds: z.array(z.string()),
+  partialSetBonuses: z.array(setBonusSchema),
+  fullSetBonus: z.array(z.string()),
+});
+
+const setsFileSchema = z.object({
+  sets: z.array(itemSetSchema),
+  setItems: z.array(setItemSchema),
+});
+
 const dataDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
   "data",
 );
 
-const targets: { file: string; schema: z.ZodType }[] = [
-  { file: "runes.json", schema: z.array(runeSchema) },
-  { file: "runewords.json", schema: z.array(runewordSchema) },
-  { file: "cube_recipes.json", schema: z.array(cubeRecipeSchema) },
-  { file: "crafts.json", schema: z.array(craftRecipeSchema) },
-  { file: "breakpoints.json", schema: z.array(breakpointTableSchema) },
+const targets: { file: string; schema: z.ZodType; count: (json: unknown) => string }[] = [
+  { file: "runes.json", schema: z.array(runeSchema), count: (j) => `${(j as unknown[]).length}건` },
+  { file: "runewords.json", schema: z.array(runewordSchema), count: (j) => `${(j as unknown[]).length}건` },
+  { file: "cube_recipes.json", schema: z.array(cubeRecipeSchema), count: (j) => `${(j as unknown[]).length}건` },
+  { file: "crafts.json", schema: z.array(craftRecipeSchema), count: (j) => `${(j as unknown[]).length}건` },
+  { file: "breakpoints.json", schema: z.array(breakpointTableSchema), count: (j) => `${(j as unknown[]).length}건` },
+  { file: "uniques.json", schema: z.array(uniqueItemSchema), count: (j) => `${(j as unknown[]).length}건` },
+  {
+    file: "sets.json",
+    schema: setsFileSchema,
+    count: (j) => {
+      const { sets, setItems } = j as { sets: unknown[]; setItems: unknown[] };
+      return `세트 ${sets.length}개, 세트 아이템 ${setItems.length}건`;
+    },
+  },
 ];
 
 let hasError = false;
 
-for (const { file, schema } of targets) {
+for (const { file, schema, count } of targets) {
   const filePath = path.join(dataDir, file);
   const raw = readFileSync(filePath, "utf-8");
   const json = JSON.parse(raw);
   const result = schema.safeParse(json);
   if (result.success) {
-    console.log(`OK  ${file} (${json.length}건)`);
+    console.log(`OK  ${file} (${count(json)})`);
   } else {
     hasError = true;
     console.error(`FAIL ${file}`);

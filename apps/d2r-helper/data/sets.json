@@ -1,0 +1,4572 @@
+{
+  "sets": [
+    {
+      "id": "aldurs-watchtower",
+      "nameKo": "알더의 와치타워",
+      "nameEn": "Aldur's Watchtower",
+      "itemIds": [
+        "aldurs-advance",
+        "aldurs-deception",
+        "aldurs-gauntlet",
+        "aldurs-stony-gaze"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 등급 +150%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "마법 아이템 발견 확률 +50%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "생명력 흡수 +10%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +50%",
+        "드루이드 전용 스킬 레벨 +3",
+        "방어력 +150",
+        "마나 흡수 +10%",
+        "최대 마나 +150",
+        "데미지 +350%"
+      ]
+    },
+    {
+      "id": "angelical-raiment",
+      "nameKo": "엔젤릭 레이먼트",
+      "nameEn": "Angelical Raiment",
+      "itemIds": [
+        "angelic-halo",
+        "angelic-mantle",
+        "angelic-sickle",
+        "angelic-wings"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "민첩 +10"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "최대 마나 +50"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +25%",
+        "프리즈 지속시간 절반",
+        "마법 아이템 발견 확률 +40%",
+        "마나 회복 속도 +8%"
+      ]
+    },
+    {
+      "id": "arcannas-tricks",
+      "nameKo": "아칸나 트릭스",
+      "nameEn": "Arcanna's Tricks",
+      "itemIds": [
+        "arcannas-deathwand",
+        "arcannas-flesh",
+        "arcannas-head",
+        "arcannas-sign"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 마나 +50"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "최대 생명력 +50",
+            "마나 회복 속도 +12%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "캐스팅 속도 +20%",
+        "마나 흡수 +5%",
+        "최대 마나 +25",
+        "모든 스킬 레벨 +1"
+      ]
+    },
+    {
+      "id": "arctic-gear",
+      "nameKo": "아틱 기어",
+      "nameEn": "Arctic Gear",
+      "itemIds": [
+        "arctic-binding",
+        "arctic-furs",
+        "arctic-horn",
+        "arctic-mitts"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "힘 +5"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "최대 생명력 +50"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "[미변환:dmg-cold/lvl 16]",
+        "냉기 지속시간 +100프레임",
+        "프리즈 면역"
+      ]
+    },
+    {
+      "id": "banes-garments",
+      "nameKo": "Bane's Garments",
+      "nameEn": "Bane's Garments",
+      "itemIds": [
+        "banes-authority",
+        "banes-oathmaker",
+        "banes-wraithskin"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "데미지 +80%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 스킬 레벨 +1",
+        "민첩 +15",
+        "캐스팅 속도 +25%",
+        "마법 아이템 발견 확률 +40%"
+      ]
+    },
+    {
+      "id": "berserkers-garb",
+      "nameKo": "버서커 아스널",
+      "nameEn": "Berserker's Garb",
+      "itemIds": [
+        "berserkers-hatchet",
+        "berserkers-hauberk",
+        "berserkers-headgear"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 생명력 +50"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "독 지속시간 -75%",
+        "최소 독 데미지 +16",
+        "최대 독 데미지 +32",
+        "독 지속시간 +75프레임",
+        "방어력 +75"
+      ]
+    },
+    {
+      "id": "bul-kathos-children",
+      "nameKo": "발카서스의 칠드런",
+      "nameEn": "Bul-Kathos' Children",
+      "itemIds": [
+        "bul-kathos-sacred-charge",
+        "bul-kathos-tribal-guardian"
+      ],
+      "partialSetBonuses": [],
+      "fullSetBonus": [
+        "화염 데미지 200 추가",
+        "모든 스킬 레벨 +2",
+        "공격 등급 +200",
+        "방어력 +200",
+        "언데드 상대 데미지 +200%",
+        "악마 상대 데미지 +200%",
+        "생명력 흡수 +10%",
+        "디들리 스트라이크 확률 +20%"
+      ]
+    },
+    {
+      "id": "cathans-traps",
+      "nameKo": "캐산 트랩",
+      "nameEn": "Cathan's Traps",
+      "itemIds": [
+        "cathans-mesh",
+        "cathans-rule",
+        "cathans-seal",
+        "cathans-sigil",
+        "cathans-visage"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "화염 데미지 15~20 추가",
+            "마나 회복 속도 +16%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "번개 저항 +25%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "공격 등급 +60",
+        "받는 마법 데미지 -3",
+        "모든 속성 저항 +25%",
+        "캐스팅 속도 +10%",
+        "최대 마나 +20"
+      ]
+    },
+    {
+      "id": "civerbs-vestments",
+      "nameKo": "시버브 베스트먼트",
+      "nameEn": "Civerb's Vestments",
+      "itemIds": [
+        "civerbs-cudgel",
+        "civerbs-icon",
+        "civerbs-ward"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "화염 저항 +25%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "힘 +15",
+        "언데드 상대 데미지 +200%",
+        "번개 저항 +25%",
+        "공격 등급 +25%",
+        "방어력 +50"
+      ]
+    },
+    {
+      "id": "cleglaws-brace",
+      "nameKo": "클레글로우 브레이스",
+      "nameEn": "Cleglaw's Brace",
+      "itemIds": [
+        "cleglaws-claw",
+        "cleglaws-pincers",
+        "cleglaws-tooth"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +50"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "방어력 +50",
+        "마나 흡수 +6%",
+        "크러싱 블로우 확률 +35%",
+        "공격 속도 +20%"
+      ]
+    },
+    {
+      "id": "cow-kings-leathers",
+      "nameKo": "카우 킹의 레더",
+      "nameEn": "Cow King's Leathers",
+      "itemIds": [
+        "cow-kings-hide",
+        "cow-kings-hoofs",
+        "cow-kings-horns"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "독 저항 +25%",
+            "방어력 +100"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "최대 스태미나 +100",
+        "힘 +20",
+        "골드 획득량 +100%",
+        "마법 아이템 발견 확률 +100%",
+        "피격 시 25% 확률로 레벨 5 스태틱 필드 시전",
+        "공격 속도 +30%",
+        "최대 생명력 +100",
+        "모든 스킬 레벨 +1"
+      ]
+    },
+    {
+      "id": "deaths-disguise",
+      "nameKo": "데쓰 디스가이즈",
+      "nameEn": "Death's Disguise",
+      "itemIds": [
+        "deaths-guard",
+        "deaths-hand",
+        "deaths-touch"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "생명력 흡수 +8%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "공격 등급 +40%",
+        "최소 데미지 +10",
+        "모든 속성 저항 +25%"
+      ]
+    },
+    {
+      "id": "griswolds-legacy",
+      "nameKo": "그리스월드의 리가시",
+      "nameEn": "Griswold's Legacy",
+      "itemIds": [
+        "griswolds-heart",
+        "griswolds-honor",
+        "griswolds-valor",
+        "griswoldss-redemption"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "힘 +20"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "민첩 +30"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +50%",
+        "팔라딘 전용 스킬 레벨 +3",
+        "공격 등급 +200",
+        "최대 생명력 +150",
+        "적중 회복 속도 +30%"
+      ]
+    },
+    {
+      "id": "heavens-brethren",
+      "nameKo": "천인의 형제",
+      "nameEn": "Heaven's Brethren",
+      "itemIds": [
+        "dangoons-teaching",
+        "haemosus-adament",
+        "heavens-taebaek",
+        "ondals-almighty"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "생명력 흡수 +10%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "생명력 재생 +30",
+            "[미변환:dmg-fire/lvl 값 없음]"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +50%",
+        "모든 스킬 레벨 +2",
+        "프리즈 면역",
+        "시야 범위 +5",
+        "받는 데미지 -24%"
+      ]
+    },
+    {
+      "id": "horazons-splendor",
+      "nameKo": "Horazon's Splendor",
+      "nameEn": "Horazon's Splendor",
+      "itemIds": [
+        "horazons-countenance",
+        "horazons-dominion",
+        "horazons-hold",
+        "horazons-legacy",
+        "horazons-secrets"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "민첩 +20"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "에너지 +30"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "방어력 +300"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +50%",
+        "워록 전용 스킬 레벨 +3",
+        "데미지 +350%",
+        "마법 아이템 발견 확률 +100%",
+        "인첸트 스킬 레벨 +30"
+      ]
+    },
+    {
+      "id": "hsarus-defense",
+      "nameKo": "사루의 디펜스",
+      "nameEn": "Hsarus' Defense",
+      "itemIds": [
+        "hsarus-iron-fist",
+        "hsarus-iron-heel",
+        "hsarus-iron-stay"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격자 받는 데미지 +5"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "최대 데미지 +5",
+        "프리즈 면역",
+        "번개 저항 +25%"
+      ]
+    },
+    {
+      "id": "hwanins-majesty",
+      "nameKo": "한인의 위엄",
+      "nameEn": "Hwanin's Majesty",
+      "itemIds": [
+        "hwanins-justice",
+        "hwanins-refuge",
+        "hwanins-seal",
+        "hwanins-splendor"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +100"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "방어력 +200"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 스킬 레벨 +2",
+        "생명력 흡수 +20%",
+        "이동 속도 +30%",
+        "모든 속성 저항 +30%"
+      ]
+    },
+    {
+      "id": "immortal-king",
+      "nameKo": "임모틀 킹",
+      "nameEn": "Immortal King",
+      "itemIds": [
+        "immortal-kings-detail",
+        "immortal-kings-forge",
+        "immortal-kings-pillar",
+        "immortal-kings-soul-cage",
+        "immortal-kings-stone-crusher",
+        "immortal-kings-will"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 등급 +50"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "공격 등급 +75"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "공격 등급 +125"
+          ]
+        },
+        {
+          "piecesRequired": 5,
+          "mods": [
+            "공격 등급 +200"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +50%",
+        "바바리안 전용 스킬 레벨 +3",
+        "최대 생명력 +150",
+        "받는 마법 데미지 -10"
+      ]
+    },
+    {
+      "id": "infernal-tools",
+      "nameKo": "인퍼널 툴스",
+      "nameEn": "Infernal Tools",
+      "itemIds": [
+        "infernal-cranium",
+        "infernal-sign",
+        "infernal-torch"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "독 데미지 25 추가(지속)"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "최대 마나 +10"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "공격 등급 +20%",
+        "네크로맨서 전용 스킬 레벨 +1",
+        "오픈 운즈 확률 +20%",
+        "마나 흡수 +6%",
+        "최대 마나 +20%",
+        "프리즈 면역"
+      ]
+    },
+    {
+      "id": "irathas-finery",
+      "nameKo": "이라사 파이너리",
+      "nameEn": "Iratha's Finery",
+      "itemIds": [
+        "irathas-coil",
+        "irathas-collar",
+        "irathas-cord",
+        "irathas-cuff"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +50"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "이동 속도 +20%",
+            "관통 공격 +24%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +20%",
+        "최대 화염 저항 +10%",
+        "최대 냉기 저항 +10%",
+        "최대 번개 저항 +10%",
+        "최대 독 저항 +10%",
+        "민첩 +15"
+      ]
+    },
+    {
+      "id": "isenharts-armory",
+      "nameKo": "아이젠하트 아머리",
+      "nameEn": "Isenhart's Armory",
+      "itemIds": [
+        "isenharts-case",
+        "isenharts-horns",
+        "isenharts-lightbrand",
+        "isenharts-parry"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "힘 +10"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "민첩 +10"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "생명력 흡수 +5%",
+        "모든 속성 저항 +10%",
+        "공격 등급 +35%",
+        "블록 확률 +30%",
+        "이동 속도 +20%"
+      ]
+    },
+    {
+      "id": "mavinas-battle-hymn",
+      "nameKo": "마비나의 배틀 힘",
+      "nameEn": "M'avina's Battle Hymn",
+      "itemIds": [
+        "mavinas-caster",
+        "mavinas-embrace",
+        "mavinas-icy-clutch",
+        "mavinas-tenet",
+        "mavinas-true-sight"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "힘 +20"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "민첩 +30"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +50%",
+        "아마존 전용 스킬 레벨 +3",
+        "방어력 +100",
+        "공격 등급 +100",
+        "마법 아이템 발견 확률 +100%"
+      ]
+    },
+    {
+      "id": "mcauleys-folly",
+      "nameKo": "샌더의 폴리",
+      "nameEn": "McAuley's Folly",
+      "itemIds": [
+        "mcauleys-paragon",
+        "mcauleys-riprap",
+        "mcauleys-superstition",
+        "mcauleys-taboo"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +50"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "공격 등급 +75"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 스킬 레벨 +1",
+        "마법 아이템 발견 확률 +50%",
+        "최대 마나 +50",
+        "생명력 흡수 +4%"
+      ]
+    },
+    {
+      "id": "milabregas-regalia",
+      "nameKo": "밀라브레가 리게일리어",
+      "nameEn": "Milabrega's Regalia",
+      "itemIds": [
+        "milabregas-diadem",
+        "milabregas-orb",
+        "milabregas-robe",
+        "milabregas-rod"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 등급 +75",
+            "[미변환:dmg-ltng/lvl 값 없음]"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "공격 등급 +125",
+            "프리즈 면역"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "생명력 흡수 +8%",
+        "팔라딘 전용 스킬 레벨 +2",
+        "마나 흡수 +10%",
+        "독 저항 +15%"
+      ]
+    },
+    {
+      "id": "najs-ancient-set",
+      "nameKo": "나즈 앤션트 베스티지",
+      "nameEn": "Naj's Ancient Set",
+      "itemIds": [
+        "najs-circlet",
+        "najs-light-plate",
+        "najs-puzzler"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +175",
+            "[미변환:mag%/lvl 값 없음]"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 스킬 레벨 +1",
+        "생명력 재생 +20",
+        "민첩 +15",
+        "모든 속성 저항 +50%",
+        "힘 +20",
+        "최대 마나 +100",
+        "화염 스킬 레벨 +2",
+        "최대 생명력 +12%"
+      ]
+    },
+    {
+      "id": "natalyas-odium",
+      "nameKo": "나탈리아의 오디엄",
+      "nameEn": "Natalya's Odium",
+      "itemIds": [
+        "natalyas-mark",
+        "natalyas-shadow",
+        "natalyas-soul",
+        "natalyas-totem"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "받는 마법 데미지 -15"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "방어력 +200"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "독 저항 +20%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +50%",
+        "어쌔신 전용 스킬 레벨 +3",
+        "방어력 +150",
+        "생명력 흡수 +14%",
+        "마나 흡수 +14%",
+        "받는 데미지 -30%",
+        "[미변환:fade 1]"
+      ]
+    },
+    {
+      "id": "orphans-call",
+      "nameKo": "오펀의 콜",
+      "nameEn": "Orphan's Call",
+      "itemIds": [
+        "guillaumes-face",
+        "magnus-skin",
+        "wihtstans-guard",
+        "wilhelms-pride"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 생명력 +35"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "공격자 받는 데미지 +5"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "방어력 +100"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "최대 생명력 +50",
+        "민첩 +10",
+        "힘 +20",
+        "방어력 +100",
+        "모든 속성 저항 +15%",
+        "마법 아이템 발견 확률 +80%"
+      ]
+    },
+    {
+      "id": "sazabis-grand-tribute",
+      "nameKo": "사자바이의 그랜드 트라이뷰트",
+      "nameEn": "Sazabi's Grand Tribute",
+      "itemIds": [
+        "sazabis-cobalt-redeemer",
+        "sazabis-ghost-liberator",
+        "sazabis-mental-sheath"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "이동 속도 +40%",
+            "독 지속시간 -75%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +30%",
+        "생명력 흡수 +15%",
+        "최대 생명력 +27%",
+        "모든 스킬 레벨 +1",
+        "받는 데미지 -16%"
+      ]
+    },
+    {
+      "id": "sigons-complete-steel",
+      "nameKo": "사이곤 컴플릿스틸",
+      "nameEn": "Sigon's Complete Steel",
+      "itemIds": [
+        "sigons-gage",
+        "sigons-guard",
+        "sigons-sabot",
+        "sigons-shelter",
+        "sigons-visor",
+        "sigons-wrap"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "생명력 흡수 +10%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "방어력 +100"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "화염 저항 +12%",
+        "공격자 받는 데미지 +12",
+        "받는 데미지 -7",
+        "최대 화염 데미지 +24",
+        "최대 마나 +20"
+      ]
+    },
+    {
+      "id": "tal-rashas-wrappings",
+      "nameKo": "탈 라샤의 래핑스",
+      "nameEn": "Tal Rasha's Wrappings",
+      "itemIds": [
+        "tal-rashas-adjudication",
+        "tal-rashas-fire-spun-cloth",
+        "tal-rashas-horadric-crest",
+        "tal-rashas-howling-wind",
+        "tal-rashas-lidless-eye"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "생명력 재생 +10"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "마법 아이템 발견 확률 +65%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "적중 회복 속도 +25%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +50%",
+        "소서리스 전용 스킬 레벨 +3",
+        "방어력 +150",
+        "최대 생명력 +150",
+        "발사 무기 상대 방어력 +50"
+      ]
+    },
+    {
+      "id": "tancreds-battlegear",
+      "nameKo": "탄크레드 배틀기어",
+      "nameEn": "Tancred's Battlegear",
+      "itemIds": [
+        "tancreds-crowbill",
+        "tancreds-hobnails",
+        "tancreds-skull",
+        "tancreds-spine",
+        "tancreds-weird"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "번개 데미지 15 추가"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "생명력 흡수 +5%"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "골드 획득량 +75%",
+        "모든 속성 저항 +10%",
+        "대상 이동/공격 속도 -35%",
+        "마나 흡수 +5%"
+      ]
+    },
+    {
+      "id": "the-disciple",
+      "nameKo": "디싸이플",
+      "nameEn": "The Disciple",
+      "itemIds": [
+        "credendum",
+        "laying-of-hands",
+        "rite-of-passage",
+        "spiritual-custodian",
+        "telling-of-beads"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +150"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "독 데미지 75 추가(지속)"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "힘 +10"
+          ]
+        },
+        {
+          "piecesRequired": 5,
+          "mods": [
+            "민첩 +10"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +50%",
+        "모든 스킬 레벨 +2",
+        "최대 마나 +100"
+      ]
+    },
+    {
+      "id": "trang-ouls-avatar",
+      "nameKo": "트랑-울의 아바타",
+      "nameEn": "Trang-Oul's Avatar",
+      "itemIds": [
+        "trang-ouls-claws",
+        "trang-ouls-girth",
+        "trang-ouls-guise",
+        "trang-ouls-scales",
+        "trang-ouls-wing"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "마나 회복 속도 +15%",
+            "[미확인:스킬 참조 없음] 스킬 레벨 +18"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "마나 회복 속도 +15%",
+            "[미확인:스킬 참조 없음] 스킬 레벨 +13"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "마나 회복 속도 +15%",
+            "[미확인:스킬 참조 없음] 스킬 레벨 +10"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 속성 저항 +50%",
+        "네크로맨서 전용 스킬 레벨 +3",
+        "최대 마나 +100",
+        "방어력 +200",
+        "마나 회복 속도 +15%",
+        "화염 숙련 스킬 레벨 +3",
+        "생명력 흡수 +20%"
+      ]
+    },
+    {
+      "id": "vidalas-rig",
+      "nameKo": "비달라 리그",
+      "nameEn": "Vidala's Rig",
+      "itemIds": [
+        "vidalas-ambush",
+        "vidalas-barb",
+        "vidalas-fetlock",
+        "vidalas-snare"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 등급 +75",
+            "마나 흡수 +7%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "민첩 +15"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "[미변환:dmg-cold/lvl 12]",
+        "프리즈 대상 +1",
+        "관통 공격 +50%",
+        "힘 +10"
+      ]
+    },
+    {
+      "id": "warlords-glory",
+      "nameKo": "Warlord's Glory",
+      "nameEn": "Warlord's Glory",
+      "itemIds": [
+        "warlords-authority",
+        "warlords-conquest",
+        "warlords-crushers",
+        "warlords-lust",
+        "warlords-mantle"
+      ],
+      "partialSetBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "생명력 흡수 +15%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "방어력 +150"
+          ]
+        }
+      ],
+      "fullSetBonus": [
+        "모든 스킬 레벨 +1",
+        "메디테이션 오라 레벨 +10",
+        "받는 데미지 -9",
+        "화염 저항 +15%",
+        "최대 마나 +20"
+      ]
+    }
+  ],
+  "setItems": [
+    {
+      "id": "aldurs-advance",
+      "nameKo": "알더의 어드벤스",
+      "nameEn": "Aldur's Advance",
+      "setId": "aldurs-watchtower",
+      "base": "배틀부츠",
+      "qlvl": 29,
+      "levelReq": 45,
+      "category": "boots",
+      "mods": [
+        "파괴되지 않음(내구도 무한)",
+        "스태미나 회복 속도 +32%",
+        "최대 생명력 +50",
+        "받는 피해의 10%가 마나로 전환",
+        "이동 속도 +40%",
+        "최대 스태미나 +180",
+        "화염 저항 +40~50%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "민첩 +15"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "민첩 +15"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "민첩 +15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aldurs-deception",
+      "nameKo": "알더의 디셉션",
+      "nameEn": "Aldur's Deception",
+      "setId": "aldurs-watchtower",
+      "base": "쉐도우 플레이트",
+      "qlvl": 29,
+      "levelReq": 76,
+      "category": "armor",
+      "mods": [
+        "방어력 +300",
+        "드루이드 변신 스킬 레벨 +1",
+        "힘 +20",
+        "민첩 +15",
+        "번개 저항 +40~50%",
+        "착용 요구치 --50%",
+        "드루이드 정령 마법 레벨 +1"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "활력 +15"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "활력 +15"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "활력 +15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aldurs-gauntlet",
+      "nameKo": "알더의 리듬",
+      "nameEn": "Aldur's Gauntlet",
+      "setId": "aldurs-watchtower",
+      "base": "재기드스타",
+      "qlvl": 29,
+      "levelReq": 42,
+      "category": "maces",
+      "mods": [
+        "물리 데미지 40~62 추가",
+        "번개 데미지 50~75 추가",
+        "생명력 흡수 +10%",
+        "공격 속도 +30%",
+        "악마 상대 데미지 +200%",
+        "마나 흡수 +5%",
+        "소켓 +2~5"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "힘 +15"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "힘 +15"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "힘 +15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aldurs-stony-gaze",
+      "nameKo": "알더의 스토니 게이즈",
+      "nameEn": "Aldur's Stony Gaze",
+      "setId": "aldurs-watchtower",
+      "base": "헌터스 가이즈",
+      "qlvl": 29,
+      "levelReq": 36,
+      "category": "druid",
+      "mods": [
+        "방어력 +90",
+        "마나 회복 속도 +17%",
+        "시야 범위 +5",
+        "적중 회복 속도 +25%",
+        "냉기 저항 +40~50%",
+        "소켓 +2"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "에너지 +15"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "에너지 +15"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "에너지 +15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "angelic-halo",
+      "nameKo": "엔젤릭 헤일로우",
+      "nameEn": "Angelic Halo",
+      "setId": "angelical-raiment",
+      "base": "링",
+      "qlvl": 17,
+      "levelReq": 12,
+      "category": "rings",
+      "mods": [
+        "생명력 재생 +6",
+        "최대 생명력 +20"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +24"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "마법 아이템 발견 확률 +50%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "angelic-mantle",
+      "nameKo": "엔젤릭 맨틀",
+      "nameEn": "Angelic Mantle",
+      "setId": "angelical-raiment",
+      "base": "링메일",
+      "qlvl": 17,
+      "levelReq": 12,
+      "category": "armor",
+      "mods": [
+        "받는 데미지 -3",
+        "방어력 +40%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +150"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "화염 저항 +50%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "angelic-sickle",
+      "nameKo": "엔젤릭 시클",
+      "nameEn": "Angelic Sickle",
+      "setId": "angelical-raiment",
+      "base": "세이버",
+      "qlvl": 17,
+      "levelReq": 12,
+      "category": "sword",
+      "mods": [
+        "공격 등급 +75",
+        "언데드 상대 데미지 +250%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "데미지 +75%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "공격 속도 +30%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "angelic-wings",
+      "nameKo": "엔젤릭 윙",
+      "nameEn": "Angelic Wings",
+      "setId": "angelical-raiment",
+      "base": "아뮬렛",
+      "qlvl": 17,
+      "levelReq": 12,
+      "category": "amule",
+      "mods": [
+        "시야 범위 +3",
+        "받는 피해의 20%가 마나로 전환"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 생명력 +75"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "모든 스킬 레벨 +1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arcannas-deathwand",
+      "nameKo": "아칸나의 데쓰원드",
+      "nameEn": "Arcanna's Deathwand",
+      "setId": "arcannas-tricks",
+      "base": "워스태프",
+      "qlvl": 20,
+      "levelReq": 15,
+      "category": "stave",
+      "mods": [
+        "소서리스 전용 스킬 레벨 +1",
+        "디들리 스트라이크 확률 +25%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 마나 +50"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "마나 회복 속도 +5%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arcannas-flesh",
+      "nameKo": "아칸나의 플레쉬",
+      "nameEn": "Arcanna's Flesh",
+      "setId": "arcannas-tricks",
+      "base": "라이트플레이트",
+      "qlvl": 20,
+      "levelReq": 15,
+      "category": "armor",
+      "mods": [
+        "시야 범위 +2",
+        "받는 데미지 -3"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +100"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "에너지 +10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arcannas-head",
+      "nameKo": "아칸나의 헤드",
+      "nameEn": "Arcanna's Head",
+      "setId": "arcannas-tricks",
+      "base": "스컬캡",
+      "qlvl": 20,
+      "levelReq": 15,
+      "category": "helms",
+      "mods": [
+        "생명력 재생 +4",
+        "공격자 받는 데미지 +2"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +24"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "번개 저항 +15%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arcannas-sign",
+      "nameKo": "아칸나의 싸인",
+      "nameEn": "Arcanna's Sign",
+      "setId": "arcannas-tricks",
+      "base": "아뮬렛",
+      "qlvl": 20,
+      "levelReq": 15,
+      "category": "amule",
+      "mods": [
+        "최대 마나 +15",
+        "마나 회복 속도 +20%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "마법 아이템 발견 확률 +50%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "화염 저항 +20%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arctic-binding",
+      "nameKo": "아틱 바인딩",
+      "nameEn": "Arctic Binding",
+      "setId": "arctic-gear",
+      "base": "라이트벨트",
+      "qlvl": 3,
+      "levelReq": 2,
+      "category": "belts",
+      "mods": [
+        "냉기 저항 +40%",
+        "방어력 +30"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "마법 아이템 발견 확률 +40%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "냉기 저항 +10%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arctic-furs",
+      "nameKo": "아틱 퍼스",
+      "nameEn": "Arctic Furs",
+      "setId": "arctic-gear",
+      "base": "퀼티드아머",
+      "qlvl": 3,
+      "levelReq": 2,
+      "category": "armor",
+      "mods": [
+        "방어력 +275~325%",
+        "모든 속성 저항 +10%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +24"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "냉기 저항 +15%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arctic-horn",
+      "nameKo": "아틱 혼",
+      "nameEn": "Arctic Horn",
+      "setId": "arctic-gear",
+      "base": "숏워보우",
+      "qlvl": 3,
+      "levelReq": 2,
+      "category": "bows",
+      "mods": [
+        "공격 등급 +20%",
+        "데미지 +50%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +16"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "냉기 데미지 20~30 추가"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arctic-mitts",
+      "nameKo": "아틱 미트",
+      "nameEn": "Arctic Mitts",
+      "setId": "arctic-gear",
+      "base": "라이트건틀릿",
+      "qlvl": 3,
+      "levelReq": 2,
+      "category": "glove",
+      "mods": [
+        "최대 생명력 +20",
+        "공격 속도 +10%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 등급 +50"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "민첩 +10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "banes-authority",
+      "nameKo": "Bane's Authority",
+      "nameEn": "Bane's Authority",
+      "setId": "banes-garments",
+      "base": "라이트벨트",
+      "qlvl": 7,
+      "levelReq": 8,
+      "category": "belts",
+      "mods": [
+        "캐스팅 속도 +10%",
+        "최대 생명력 +20"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "에너지 +15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "banes-oathmaker",
+      "nameKo": "Bane's Oathmaker",
+      "nameEn": "Bane's Oathmaker",
+      "setId": "banes-garments",
+      "base": "크리스",
+      "qlvl": 7,
+      "levelReq": 8,
+      "category": "daggs",
+      "mods": [
+        "이동 속도 +20%",
+        "캐릭터 레벨당 최대 데미지 +8"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "처치 시 마나 +3 회복"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "디들리 스트라이크 확률 +30%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "banes-wraithskin",
+      "nameKo": "Bane's Wraithskin",
+      "nameEn": "Bane's Wraithskin",
+      "setId": "banes-garments",
+      "base": "하드레더아머",
+      "qlvl": 7,
+      "levelReq": 8,
+      "category": "armor",
+      "mods": [
+        "방어력 +50",
+        "마법 저항 +30%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "적중 회복 속도 +25%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "berserkers-hatchet",
+      "nameKo": "버서커의 헤칫",
+      "nameEn": "Berserker's Hatchet",
+      "setId": "berserkers-garb",
+      "base": "더블액스",
+      "qlvl": 5,
+      "levelReq": 3,
+      "category": "axes",
+      "mods": [
+        "공격 등급 +30%",
+        "마나 흡수 +5%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "데미지 +50%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "berserkers-hauberk",
+      "nameKo": "버서커의 허버크",
+      "nameEn": "Berserker's Hauberk",
+      "setId": "berserkers-garb",
+      "base": "스플린트메일",
+      "qlvl": 5,
+      "levelReq": 3,
+      "category": "armor",
+      "mods": [
+        "받는 마법 데미지 -2",
+        "바바리안 전용 스킬 레벨 +1"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +24"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "berserkers-headgear",
+      "nameKo": "버서커의 헤드기어",
+      "nameEn": "Berserker's Headgear",
+      "setId": "berserkers-garb",
+      "base": "헬름",
+      "qlvl": 5,
+      "levelReq": 3,
+      "category": "helms",
+      "mods": [
+        "방어력 +15",
+        "화염 저항 +25%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bul-kathos-sacred-charge",
+      "nameKo": "발카서스의 세이크리드 차지",
+      "nameEn": "Bul-Kathos' Sacred Charge",
+      "setId": "bul-kathos-children",
+      "base": "콜로서스 블레이드",
+      "qlvl": 50,
+      "levelReq": 61,
+      "category": "sword",
+      "mods": [
+        "크러싱 블로우 확률 +35%",
+        "모든 속성 저항 +20%",
+        "공격 속도 +20%",
+        "데미지 +200%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "bul-kathos-tribal-guardian",
+      "nameKo": "발카서스의 트라이벌 가디안",
+      "nameEn": "Bul-Kathos' Tribal Guardian",
+      "setId": "bul-kathos-children",
+      "base": "미지컬 소드",
+      "qlvl": 50,
+      "levelReq": 54,
+      "category": "sword",
+      "mods": [
+        "화염 저항 +50%",
+        "독 데미지 255 추가(지속)",
+        "공격 속도 +20%",
+        "힘 +20",
+        "데미지 +200%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "cathans-mesh",
+      "nameKo": "캐산의 메쉬",
+      "nameEn": "Cathan's Mesh",
+      "setId": "cathans-traps",
+      "base": "체인메일",
+      "qlvl": 15,
+      "levelReq": 11,
+      "category": "armor",
+      "mods": [
+        "방어력 +15",
+        "착용 요구치 --50%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격자 받는 데미지 +5"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "화염 저항 +30%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cathans-rule",
+      "nameKo": "캐산의 룰",
+      "nameEn": "Cathan's Rule",
+      "setId": "cathans-traps",
+      "base": "배틀스태프",
+      "qlvl": 15,
+      "levelReq": 11,
+      "category": "stave",
+      "mods": [
+        "화염 스킬 레벨 +1",
+        "최대 화염 데미지 +10"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 마나 +50"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "모든 속성 저항 +10%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cathans-seal",
+      "nameKo": "캐산의 씨일",
+      "nameEn": "Cathan's Seal",
+      "setId": "cathans-traps",
+      "base": "링",
+      "qlvl": 15,
+      "levelReq": 11,
+      "category": "rings",
+      "mods": [
+        "생명력 흡수 +6%",
+        "받는 데미지 -2"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "힘 +10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cathans-sigil",
+      "nameKo": "캐산의 씨질",
+      "nameEn": "Cathan's Sigil",
+      "setId": "cathans-traps",
+      "base": "아뮬렛",
+      "qlvl": 15,
+      "levelReq": 11,
+      "category": "amule",
+      "mods": [
+        "적중 회복 속도 +10%",
+        "공격자 받는 번개 데미지 +5"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 등급 +50"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "마법 아이템 발견 확률 +25%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cathans-visage",
+      "nameKo": "캐산의 비지즈",
+      "nameEn": "Cathan's Visage",
+      "setId": "cathans-traps",
+      "base": "마스크",
+      "qlvl": 15,
+      "levelReq": 11,
+      "category": "helms",
+      "mods": [
+        "최대 마나 +20",
+        "냉기 저항 +25%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "civerbs-cudgel",
+      "nameKo": "시버브의 커질",
+      "nameEn": "Civerb's Cudgel",
+      "setId": "civerbs-vestments",
+      "base": "그랜드셉터",
+      "qlvl": 13,
+      "levelReq": 9,
+      "category": "scept",
+      "mods": [
+        "공격 등급 +75",
+        "최대 데미지 +17~23"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 최대 데미지 +8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "civerbs-icon",
+      "nameKo": "시버브의 아이콘",
+      "nameEn": "Civerb's Icon",
+      "setId": "civerbs-vestments",
+      "base": "아뮬렛",
+      "qlvl": 13,
+      "levelReq": 9,
+      "category": "amule",
+      "mods": [
+        "마나 회복 속도 +40%",
+        "생명력 재생 +4"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "냉기 저항 +25%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "방어력 +25"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "civerbs-ward",
+      "nameKo": "시버브의 워드",
+      "nameEn": "Civerb's Ward",
+      "setId": "civerbs-vestments",
+      "base": "라지쉴드",
+      "qlvl": 13,
+      "levelReq": 9,
+      "category": "shlds",
+      "mods": [
+        "방어력 +15",
+        "블록 확률 +15%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 마나 +21~22"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "독 저항 +25~26%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cleglaws-claw",
+      "nameKo": "클레그로우의 클러",
+      "nameEn": "Cleglaw's Claw",
+      "setId": "cleglaws-brace",
+      "base": "스몰쉴드",
+      "qlvl": 6,
+      "levelReq": 4,
+      "category": "shlds",
+      "mods": [
+        "방어력 +17",
+        "독 지속시간 -75%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "모든 속성 저항 +15%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cleglaws-pincers",
+      "nameKo": "클레그로우의 핀서즈",
+      "nameEn": "Cleglaw's Pincers",
+      "setId": "cleglaws-brace",
+      "base": "체인글러브",
+      "qlvl": 6,
+      "levelReq": 4,
+      "category": "glove",
+      "mods": [
+        "넉백",
+        "대상 이동/공격 속도 -25%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cleglaws-tooth",
+      "nameKo": "클레그로우의 투쓰",
+      "nameEn": "Cleglaw's Tooth",
+      "setId": "cleglaws-brace",
+      "base": "롱소드",
+      "qlvl": 6,
+      "levelReq": 4,
+      "category": "sword",
+      "mods": [
+        "공격 등급 +30%",
+        "디들리 스트라이크 확률 +50%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 최대 데미지 +10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cow-kings-hide",
+      "nameKo": "카우 킹의 하이드",
+      "nameEn": "Cow King's Hide",
+      "setId": "cow-kings-leathers",
+      "base": "스터디드레더",
+      "qlvl": 20,
+      "levelReq": 18,
+      "category": "armor",
+      "mods": [
+        "모든 속성 저항 +18%",
+        "방어력 +60%",
+        "최대 생명력 +30",
+        "피격 시 18% 확률로 레벨 5 체인 라이트닝 시전"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "cow-kings-hoofs",
+      "nameKo": "카우 킹의 후브",
+      "nameEn": "Cow King's Hoofs",
+      "setId": "cow-kings-leathers",
+      "base": "헤비부츠",
+      "qlvl": 20,
+      "levelReq": 13,
+      "category": "boots",
+      "mods": [
+        "방어력 +25~35",
+        "이동 속도 +30%",
+        "마법 아이템 발견 확률 +25%",
+        "민첩 +20",
+        "화염 데미지 25~35 추가"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "cow-kings-horns",
+      "nameKo": "카우 킹의 혼스",
+      "nameEn": "Cow King's Horns",
+      "setId": "cow-kings-leathers",
+      "base": "워햇",
+      "qlvl": 20,
+      "levelReq": 25,
+      "category": "helms",
+      "mods": [
+        "방어력 +75",
+        "프리즈 지속시간 절반",
+        "받는 피해의 35%가 마나로 전환",
+        "공격자 받는 데미지 +10"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "credendum",
+      "nameKo": "크리덴덤",
+      "nameEn": "Credendum",
+      "setId": "the-disciple",
+      "base": "미스릴 코일",
+      "qlvl": 39,
+      "levelReq": 65,
+      "category": "belts",
+      "mods": [
+        "방어력 +50",
+        "힘 +10",
+        "민첩 +10",
+        "모든 속성 저항 +15%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "dangoons-teaching",
+      "nameKo": "단군의 가르침",
+      "nameEn": "Dangoon's Teaching",
+      "setId": "heavens-brethren",
+      "base": "리인퍼스드 메이스",
+      "qlvl": 55,
+      "levelReq": 68,
+      "category": "maces",
+      "mods": [
+        "캐릭터 레벨당 최대 데미지 +12",
+        "공격 속도 +40%",
+        "공격 적중 시 10% 확률로 레벨 3 프로스트 노바 시전",
+        "화염 데미지 20~30 추가"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "deaths-guard",
+      "nameKo": "데쓰 가드",
+      "nameEn": "Death's Guard",
+      "setId": "deaths-disguise",
+      "base": "섀시",
+      "qlvl": 8,
+      "levelReq": 6,
+      "category": "belts",
+      "mods": [
+        "방어력 +20",
+        "프리즈 면역"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "모든 속성 저항 +15%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deaths-hand",
+      "nameKo": "데쓰 핸드",
+      "nameEn": "Death's Hand",
+      "setId": "deaths-disguise",
+      "base": "레더글러브",
+      "qlvl": 8,
+      "levelReq": 6,
+      "category": "glove",
+      "mods": [
+        "독 저항 +50%",
+        "독 지속시간 -75%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 속도 +30%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deaths-touch",
+      "nameKo": "데쓰 터치",
+      "nameEn": "Death's Touch",
+      "setId": "deaths-disguise",
+      "base": "워소드",
+      "qlvl": 8,
+      "levelReq": 6,
+      "category": "sword",
+      "mods": [
+        "데미지 +25%",
+        "생명력 흡수 +4%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "냉기 데미지 25~75 추가"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "griswolds-heart",
+      "nameKo": "그리스월드의 하트",
+      "nameEn": "Griswold's Heart",
+      "setId": "griswolds-legacy",
+      "base": "어네이트플레이트",
+      "qlvl": 44,
+      "levelReq": 45,
+      "category": "armor",
+      "mods": [
+        "방어력 +500",
+        "팔라딘 방어 오라 레벨 +2",
+        "소켓 +3",
+        "힘 +20",
+        "착용 요구치 --40%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "griswolds-honor",
+      "nameKo": "그리스월드의 아너",
+      "nameEn": "Griswold's Honor",
+      "setId": "griswolds-legacy",
+      "base": "보어텍스 쉴드",
+      "qlvl": 44,
+      "levelReq": 68,
+      "category": "palad",
+      "mods": [
+        "방어력 +108",
+        "소켓 +3",
+        "블록 속도 +65%",
+        "블록 확률 +20%",
+        "모든 속성 저항 +45%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "griswolds-valor",
+      "nameKo": "그리스월드의 밸러",
+      "nameEn": "Griswold's Valor",
+      "setId": "griswolds-legacy",
+      "base": "코로나",
+      "qlvl": 44,
+      "levelReq": 69,
+      "category": "helms",
+      "mods": [
+        "방어력 +50~75%",
+        "[미변환:abs-cold/lvl 2]",
+        "소켓 +2",
+        "착용 요구치 --40%",
+        "마법 아이템 발견 확률 +20~30%",
+        "모든 속성 저항 +5%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "팔라딘 공격 오라 레벨 +2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "griswoldss-redemption",
+      "nameKo": "그리스월드의 리뎀프션",
+      "nameEn": "Griswolds's Redemption",
+      "setId": "griswolds-legacy",
+      "base": "캐듀시어스",
+      "qlvl": 44,
+      "levelReq": 53,
+      "category": "scept",
+      "mods": [
+        "데미지 +200~240%",
+        "공격 속도 +40%",
+        "언데드 상대 데미지 +200%",
+        "착용 요구치 --20%",
+        "소켓 +3~4"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "팔라딘 전투 스킬 레벨 +2"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "물리 데미지 10~20 추가"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "물리 데미지 10~20 추가"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guillaumes-face",
+      "nameKo": "길리엄의 페이스",
+      "nameEn": "Guillaume's Face",
+      "setId": "orphans-call",
+      "base": "윙드 헬름",
+      "qlvl": 41,
+      "levelReq": 34,
+      "category": "helms",
+      "mods": [
+        "방어력 +120%",
+        "적중 회복 속도 +30%",
+        "크러싱 블로우 확률 +35%",
+        "디들리 스트라이크 확률 +15%",
+        "힘 +15"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "haemosus-adament",
+      "nameKo": "해모수의 강직",
+      "nameEn": "Haemosu's Adament",
+      "setId": "heavens-brethren",
+      "base": "퀴래스",
+      "qlvl": 55,
+      "levelReq": 44,
+      "category": "armor",
+      "mods": [
+        "방어력 +500",
+        "발사 무기 상대 방어력 +35",
+        "최대 생명력 +75",
+        "근접 공격 상대 방어력 +40",
+        "착용 요구치 --20%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "heavens-taebaek",
+      "nameKo": "태백의 영광",
+      "nameEn": "Heaven's Taebaek",
+      "setId": "heavens-brethren",
+      "base": "워드",
+      "qlvl": 55,
+      "levelReq": 81,
+      "category": "shlds",
+      "mods": [
+        "방어력 +50",
+        "최대 마나 +100",
+        "번개 저항 +30%",
+        "공격자 받는 데미지 +30",
+        "파괴되지 않음(내구도 무한)",
+        "블록 확률 +25%",
+        "블록 속도 +30%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "horazons-countenance",
+      "nameKo": "Horazon's Countenance",
+      "nameEn": "Horazon's Countenance",
+      "setId": "horazons-splendor",
+      "base": "데몬헤드",
+      "qlvl": 40,
+      "levelReq": 62,
+      "category": "helms",
+      "mods": [
+        "캐릭터 레벨당 공격 등급 +2%",
+        "워록 전용 스킬 레벨 +1",
+        "힘 +10~20",
+        "받는 마법 데미지 -7~10"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 생명력 +5%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "힘 +15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horazons-dominion",
+      "nameKo": "Horazon's Dominion",
+      "nameEn": "Horazon's Dominion",
+      "setId": "horazons-splendor",
+      "base": "러셋아머",
+      "qlvl": 40,
+      "levelReq": 55,
+      "category": "armor",
+      "mods": [
+        "[미확인 스킬탭:21] 레벨 +2",
+        "방어력 +75~100%",
+        "최대 마나 +75~100",
+        "냉기 저항 +15~25%",
+        "화염 저항 +15~25%",
+        "번개 저항 +15~25%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "독 저항 +25%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "활력 +15"
+          ]
+        },
+        {
+          "piecesRequired": 6,
+          "mods": [
+            "받는 데미지 -15%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horazons-hold",
+      "nameKo": "Horazon's Hold",
+      "nameEn": "Horazon's Hold",
+      "setId": "horazons-splendor",
+      "base": "데몬하이드글러브",
+      "qlvl": 40,
+      "levelReq": 48,
+      "category": "glove",
+      "mods": [
+        "크러싱 블로우 확률 +10%",
+        "공격 등급 +95~150",
+        "민첩 +10~15",
+        "화염 데미지 140~270 추가",
+        "최대 생명력 +30~40"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 속도 +30%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "마나 흡수 +7%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "생명력 흡수 +7%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horazons-legacy",
+      "nameKo": "Horazon's Legacy",
+      "nameEn": "Horazon's Legacy",
+      "setId": "horazons-splendor",
+      "base": "미러드 부츠",
+      "qlvl": 40,
+      "levelReq": 67,
+      "category": "boots",
+      "mods": [
+        "이동 속도 +30%",
+        "힘 +10~15",
+        "민첩 +10~15",
+        "마법 저항 +20~30%",
+        "프리즈 면역",
+        "착용 요구치 --30%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "이동 속도 +10%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horazons-secrets",
+      "nameKo": "Horazon's Secrets",
+      "nameEn": "Horazon's Secrets",
+      "setId": "horazons-splendor",
+      "base": "Occult Codex",
+      "qlvl": 40,
+      "levelReq": 57,
+      "category": "warlo",
+      "mods": [
+        "[미확인 스킬탭:22] 레벨 +2",
+        "적중 회복 속도 +30%",
+        "블록 확률 +20%",
+        "활력 +20~30",
+        "최대 생명력 +30~50"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "독 지속시간 -75%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "대상 화염 저항 -25%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "에너지 +15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hsarus-iron-fist",
+      "nameKo": "사루의 아이언 피스트",
+      "nameEn": "Hsarus' Iron Fist",
+      "setId": "hsarus-defense",
+      "base": "버클러",
+      "qlvl": 4,
+      "levelReq": 3,
+      "category": "shlds",
+      "mods": [
+        "받는 데미지 -2",
+        "힘 +10"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hsarus-iron-heel",
+      "nameKo": "사루의 아이언 힐",
+      "nameEn": "Hsarus' Iron Heel",
+      "setId": "hsarus-defense",
+      "base": "체인부츠",
+      "qlvl": 4,
+      "levelReq": 3,
+      "category": "boots",
+      "mods": [
+        "화염 저항 +25%",
+        "이동 속도 +20%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hsarus-iron-stay",
+      "nameKo": "사루의 아이언 스테이",
+      "nameEn": "Hsarus' Iron Stay",
+      "setId": "hsarus-defense",
+      "base": "벨트",
+      "qlvl": 4,
+      "levelReq": 3,
+      "category": "belts",
+      "mods": [
+        "냉기 저항 +20%",
+        "최대 생명력 +20"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hwanins-justice",
+      "nameKo": "한인의 정의",
+      "nameEn": "Hwanin's Justice",
+      "setId": "hwanins-majesty",
+      "base": "빌",
+      "qlvl": 28,
+      "levelReq": 28,
+      "category": "poles",
+      "mods": [
+        "공격 등급 +330",
+        "파괴되지 않음(내구도 무한)",
+        "공격 적중 시 10% 확률로 레벨 3 아이스 블래스트 시전",
+        "공격 속도 +40%",
+        "데미지 +200%",
+        "번개 데미지 5~25 추가"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "hwanins-refuge",
+      "nameKo": "한인의 보호",
+      "nameEn": "Hwanin's Refuge",
+      "setId": "hwanins-majesty",
+      "base": "티귤레이티드아머",
+      "qlvl": 28,
+      "levelReq": 30,
+      "category": "armor",
+      "mods": [
+        "방어력 +200",
+        "독 저항 +27%",
+        "최대 생명력 +100",
+        "피격 시 10% 확률로 레벨 3 스태틱 필드 시전"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "hwanins-seal",
+      "nameKo": "한인의 축복",
+      "nameEn": "Hwanin's Seal",
+      "setId": "hwanins-majesty",
+      "base": "벨트",
+      "qlvl": 28,
+      "levelReq": 35,
+      "category": "belts",
+      "mods": [
+        "번개 데미지 3~33 추가",
+        "대상 체력 회복 불가",
+        "캐릭터 레벨당 방어력 +12",
+        "받는 피해의 12%가 마나로 전환"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "hwanins-splendor",
+      "nameKo": "한인의 광채",
+      "nameEn": "Hwanin's Splendor",
+      "setId": "hwanins-majesty",
+      "base": "그랜드크라운",
+      "qlvl": 28,
+      "levelReq": 45,
+      "category": "helms",
+      "mods": [
+        "생명력 재생 +20",
+        "받는 마법 데미지 -10",
+        "냉기 저항 +37%",
+        "방어력 +100%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "immortal-kings-detail",
+      "nameKo": "임모틀 킹의 디테일",
+      "nameEn": "Immortal King's Detail",
+      "setId": "immortal-king",
+      "base": "워벨트",
+      "qlvl": 37,
+      "levelReq": 29,
+      "category": "belts",
+      "mods": [
+        "방어력 +36",
+        "화염 저항 +28%",
+        "번개 저항 +31%",
+        "힘 +25"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +105"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "적중 회복 속도 +25%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "방어력 +100%"
+          ]
+        },
+        {
+          "piecesRequired": 5,
+          "mods": [
+            "받는 데미지 -20%"
+          ]
+        },
+        {
+          "piecesRequired": 6,
+          "mods": [
+            "바바리안 숙련 레벨 +2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "immortal-kings-forge",
+      "nameKo": "임모틀 킹의 포지",
+      "nameEn": "Immortal King's Forge",
+      "setId": "immortal-king",
+      "base": "워건틀릿",
+      "qlvl": 37,
+      "levelReq": 30,
+      "category": "glove",
+      "mods": [
+        "방어력 +65",
+        "힘 +20",
+        "민첩 +20",
+        "피격 시 12% 확률로 레벨 4 차지드 볼트 시전"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 속도 +25%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "방어력 +120"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "생명력 흡수 +10%"
+          ]
+        },
+        {
+          "piecesRequired": 5,
+          "mods": [
+            "마나 흡수 +10%"
+          ]
+        },
+        {
+          "piecesRequired": 6,
+          "mods": [
+            "프리즈 대상 +2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "immortal-kings-pillar",
+      "nameKo": "임모틀 킹의 필라",
+      "nameEn": "Immortal King's Pillar",
+      "setId": "immortal-king",
+      "base": "워부츠",
+      "qlvl": 37,
+      "levelReq": 31,
+      "category": "boots",
+      "mods": [
+        "방어력 +75",
+        "이동 속도 +40%",
+        "공격 등급 +110",
+        "최대 생명력 +44"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "마법 아이템 발견 확률 +25%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "바바리안 전투 스킬 레벨 +2"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "방어력 +160"
+          ]
+        },
+        {
+          "piecesRequired": 5,
+          "mods": [
+            "프리즈 지속시간 절반"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "immortal-kings-soul-cage",
+      "nameKo": "임모틀 킹의 소울 케이지",
+      "nameEn": "Immortal King's Soul Cage",
+      "setId": "immortal-king",
+      "base": "세이크리드 아머",
+      "qlvl": 37,
+      "levelReq": 76,
+      "category": "armor",
+      "mods": [
+        "방어력 +400",
+        "피격 시 5% 확률로 레벨 5 인첸트 시전",
+        "바바리안 전투 스킬 레벨 +2",
+        "독 저항 +50%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "적중 회복 속도 +25%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "냉기 저항 +40%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "화염 저항 +40%"
+          ]
+        },
+        {
+          "piecesRequired": 5,
+          "mods": [
+            "번개 저항 +40%"
+          ]
+        },
+        {
+          "piecesRequired": 6,
+          "mods": [
+            "방어력 +50%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "immortal-kings-stone-crusher",
+      "nameKo": "임모틀 킹의 스톤 크러셔",
+      "nameEn": "Immortal King's Stone Crusher",
+      "setId": "immortal-king",
+      "base": "오우거 마울",
+      "qlvl": 37,
+      "levelReq": 76,
+      "category": "maces",
+      "mods": [
+        "파괴되지 않음(내구도 무한)",
+        "공격 속도 +40%",
+        "악마 상대 데미지 +200%",
+        "언데드 상대 데미지 +200%",
+        "크러싱 블로우 확률 +35~40%",
+        "데미지 +200%",
+        "소켓 +2"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "화염 데미지 211~397 추가"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "번개 데미지 7~477 추가"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "냉기 데미지 127~364 추가"
+          ]
+        },
+        {
+          "piecesRequired": 5,
+          "mods": [
+            "독 데미지 349 추가(지속)"
+          ]
+        },
+        {
+          "piecesRequired": 6,
+          "mods": [
+            "마법 데미지 250~361 추가"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "immortal-kings-will",
+      "nameKo": "임모틀 킹의 윌",
+      "nameEn": "Immortal King's Will",
+      "setId": "immortal-king",
+      "base": "어벤져 가드",
+      "qlvl": 37,
+      "levelReq": 47,
+      "category": "barbh",
+      "mods": [
+        "방어력 +125",
+        "골드 획득량 +37%",
+        "바바리안 전쟁의 함성 레벨 +2",
+        "시야 범위 +4",
+        "마법 아이템 발견 확률 +25~40%",
+        "소켓 +2"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "infernal-cranium",
+      "nameKo": "인퍼널 크래니엄",
+      "nameEn": "Infernal Cranium",
+      "setId": "infernal-tools",
+      "base": "캡",
+      "qlvl": 7,
+      "levelReq": 5,
+      "category": "helms",
+      "mods": [
+        "모든 속성 저항 +10%",
+        "받는 피해의 20%가 마나로 전환"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infernal-sign",
+      "nameKo": "인퍼널 싸인",
+      "nameEn": "Infernal Sign",
+      "setId": "infernal-tools",
+      "base": "헤비벨트",
+      "qlvl": 7,
+      "levelReq": 5,
+      "category": "belts",
+      "mods": [
+        "방어력 +25",
+        "최대 생명력 +20"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "독 저항 +25%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "프리즈 지속시간 절반"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infernal-torch",
+      "nameKo": "인퍼널 토치",
+      "nameEn": "Infernal Torch",
+      "setId": "infernal-tools",
+      "base": "그림원드",
+      "qlvl": 7,
+      "levelReq": 5,
+      "category": "wands",
+      "mods": [
+        "최소 데미지 +8",
+        "네크로맨서 전용 스킬 레벨 +1"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irathas-coil",
+      "nameKo": "이라사의 코일",
+      "nameEn": "Iratha's Coil",
+      "setId": "irathas-finery",
+      "base": "크라운",
+      "qlvl": 21,
+      "levelReq": 15,
+      "category": "helms",
+      "mods": [
+        "화염 저항 +30%",
+        "번개 저항 +30%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irathas-collar",
+      "nameKo": "이라사의 칼러",
+      "nameEn": "Iratha's Collar",
+      "setId": "irathas-finery",
+      "base": "아뮬렛",
+      "qlvl": 21,
+      "levelReq": 15,
+      "category": "amule",
+      "mods": [
+        "독 저항 +30%",
+        "독 지속시간 -75%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "모든 속성 저항 +15%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irathas-cord",
+      "nameKo": "이라사의 코드",
+      "nameEn": "Iratha's Cord",
+      "setId": "irathas-finery",
+      "base": "헤비벨트",
+      "qlvl": 21,
+      "levelReq": 15,
+      "category": "belts",
+      "mods": [
+        "방어력 +25",
+        "최소 데미지 +5"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "민첩 +10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irathas-cuff",
+      "nameKo": "이라사의 커프",
+      "nameEn": "Iratha's Cuff",
+      "setId": "irathas-finery",
+      "base": "라이트건틀릿",
+      "qlvl": 21,
+      "levelReq": 15,
+      "category": "glove",
+      "mods": [
+        "냉기 저항 +30%",
+        "프리즈 지속시간 절반"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 속도 +20%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isenharts-case",
+      "nameKo": "아이젠하트의 케이스",
+      "nameEn": "Isenhart's Case",
+      "setId": "isenharts-armory",
+      "base": "브레스트플레이트",
+      "qlvl": 11,
+      "levelReq": 8,
+      "category": "armor",
+      "mods": [
+        "방어력 +40",
+        "받는 마법 데미지 -2"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isenharts-horns",
+      "nameKo": "아이젠하트의 혼즈",
+      "nameEn": "Isenhart's Horns",
+      "setId": "isenharts-armory",
+      "base": "풀헬름",
+      "qlvl": 11,
+      "levelReq": 8,
+      "category": "helms",
+      "mods": [
+        "민첩 +6",
+        "받는 데미지 -2"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "모든 속성 저항 +8%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isenharts-lightbrand",
+      "nameKo": "아이젠하트의 라이트브랜드",
+      "nameEn": "Isenhart's Lightbrand",
+      "setId": "isenharts-armory",
+      "base": "브로드소드",
+      "qlvl": 11,
+      "levelReq": 8,
+      "category": "sword",
+      "mods": [
+        "최소 데미지 +10",
+        "공격 속도 +20%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isenharts-parry",
+      "nameKo": "아이젠하트의 패리",
+      "nameEn": "Isenhart's Parry",
+      "setId": "isenharts-armory",
+      "base": "고딕쉴드",
+      "qlvl": 11,
+      "levelReq": 8,
+      "category": "shlds",
+      "mods": [
+        "방어력 +40",
+        "공격자 받는 번개 데미지 +4"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "모든 속성 저항 +8%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laying-of-hands",
+      "nameKo": "레잉 오브 핸즈",
+      "nameEn": "Laying of Hands",
+      "setId": "the-disciple",
+      "base": "브램블 미트",
+      "qlvl": 39,
+      "levelReq": 63,
+      "category": "glove",
+      "mods": [
+        "방어력 +25",
+        "공격 속도 +20%",
+        "화염 저항 +50%",
+        "악마 상대 데미지 +350%",
+        "공격 적중 시 10% 확률로 레벨 3 홀리 볼트 시전"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "mavinas-caster",
+      "nameKo": "마비나의 캐스터",
+      "nameEn": "M'avina's Caster",
+      "setId": "mavinas-battle-hymn",
+      "base": "그랜드 메이트런 보우",
+      "qlvl": 21,
+      "levelReq": 70,
+      "category": "amazo",
+      "mods": [
+        "데미지 +188%",
+        "공격 속도 +40%",
+        "매직 애로우 발사",
+        "공격 등급 +50"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "마법 데미지 114~377 추가"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "공격 적중 시 10% 확률로 레벨 15 노바 시전"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "아마존 활과 석궁 스킬 레벨 +2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mavinas-embrace",
+      "nameKo": "마비나의 엠브레스",
+      "nameEn": "M'avina's Embrace",
+      "setId": "mavinas-battle-hymn",
+      "base": "크라컨 쉘",
+      "qlvl": 21,
+      "levelReq": 70,
+      "category": "armor",
+      "mods": [
+        "피격 시 10% 확률로 레벨 3 글래셜 스파이크 시전",
+        "착용 요구치 --30%",
+        "받는 마법 데미지 -5~12",
+        "아마존 패시브 및 매직 스킬 레벨 +2",
+        "캐릭터 레벨당 방어력 +32",
+        "방어력 +350"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "적중 회복 속도 +30%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mavinas-icy-clutch",
+      "nameKo": "마비나의 아이시 클러쳐",
+      "nameEn": "M'avina's Icy Clutch",
+      "setId": "mavinas-battle-hymn",
+      "base": "배틀건틀릿",
+      "qlvl": 21,
+      "levelReq": 32,
+      "category": "glove",
+      "mods": [
+        "방어력 +45~50",
+        "냉기 데미지 6~18 추가",
+        "프리즈 지속시간 절반",
+        "골드 획득량 +56%",
+        "힘 +10",
+        "민첩 +15"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "냉기 데미지 131~252 추가"
+          ]
+        },
+        {
+          "piecesRequired": 5,
+          "mods": [
+            "냉기 스킬 데미지 +20%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mavinas-tenet",
+      "nameKo": "마비나의 테너트",
+      "nameEn": "M'avina's Tenet",
+      "setId": "mavinas-battle-hymn",
+      "base": "샤크스킨벨트",
+      "qlvl": 21,
+      "levelReq": 45,
+      "category": "belts",
+      "mods": [
+        "방어력 +50",
+        "이동 속도 +20%",
+        "마나 흡수 +5%",
+        "시야 범위 +5"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "모든 속성 저항 +25%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mavinas-true-sight",
+      "nameKo": "마비나의 트루 사이트",
+      "nameEn": "M'avina's True Sight",
+      "setId": "mavinas-battle-hymn",
+      "base": "다이어뎀",
+      "qlvl": 21,
+      "levelReq": 59,
+      "category": "circl",
+      "mods": [
+        "방어력 +150",
+        "생명력 재생 +10",
+        "공격 속도 +30%",
+        "최대 마나 +25"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "모든 스킬 레벨 +1"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "공격 등급 +50%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "모든 속성 저항 +25%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "magnus-skin",
+      "nameKo": "메이그너스의 스킨",
+      "nameEn": "Magnus' Skin",
+      "setId": "orphans-call",
+      "base": "샤크스킨글러브",
+      "qlvl": 41,
+      "levelReq": 37,
+      "category": "glove",
+      "mods": [
+        "방어력 +50%",
+        "화염 저항 +15%",
+        "공격 속도 +20%",
+        "시야 범위 +3",
+        "공격 등급 +100"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "mcauleys-paragon",
+      "nameKo": "샌더의 파라곤",
+      "nameEn": "McAuley's Paragon",
+      "setId": "mcauleys-folly",
+      "base": "캡",
+      "qlvl": 20,
+      "levelReq": 25,
+      "category": "helms",
+      "mods": [
+        "마법 아이템 발견 확률 +35%",
+        "공격자 받는 데미지 +8",
+        "캐릭터 레벨당 방어력 +8"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "mcauleys-riprap",
+      "nameKo": "샌더의 립랩",
+      "nameEn": "McAuley's Riprap",
+      "setId": "mcauleys-folly",
+      "base": "헤비부츠",
+      "qlvl": 20,
+      "levelReq": 20,
+      "category": "boots",
+      "mods": [
+        "이동 속도 +40%",
+        "공격 등급 +100",
+        "힘 +5",
+        "민첩 +10"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "mcauleys-superstition",
+      "nameKo": "샌더의 수퍼스티션",
+      "nameEn": "McAuley's Superstition",
+      "setId": "mcauleys-folly",
+      "base": "본원드",
+      "qlvl": 20,
+      "levelReq": 25,
+      "category": "wands",
+      "mods": [
+        "데미지 +75%",
+        "최대 마나 +25",
+        "마나 흡수 +8%",
+        "캐스팅 속도 +20%",
+        "냉기 데미지 25~75 추가"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "mcauleys-taboo",
+      "nameKo": "샌더의 타부",
+      "nameEn": "McAuley's Taboo",
+      "setId": "mcauleys-folly",
+      "base": "헤비글러브",
+      "qlvl": 20,
+      "levelReq": 28,
+      "category": "glove",
+      "mods": [
+        "방어력 +20~25",
+        "공격 속도 +20%",
+        "최대 생명력 +40",
+        "독 데미지 30~36 추가(지속)"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "milabregas-diadem",
+      "nameKo": "밀라브레가의 다이어뎀",
+      "nameEn": "Milabrega's Diadem",
+      "setId": "milabregas-regalia",
+      "base": "크라운",
+      "qlvl": 23,
+      "levelReq": 17,
+      "category": "helms",
+      "mods": [
+        "최대 생명력 +15",
+        "최대 마나 +15"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "냉기 저항 +40%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "milabregas-orb",
+      "nameKo": "밀라브레가의 오브",
+      "nameEn": "Milabrega's Orb",
+      "setId": "milabregas-regalia",
+      "base": "카이트쉴드",
+      "qlvl": 23,
+      "levelReq": 17,
+      "category": "shlds",
+      "mods": [
+        "마법 아이템 발견 확률 +20%",
+        "방어력 +25"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 생명력 +50"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "방어력 +50%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "milabregas-robe",
+      "nameKo": "밀라브레가의 로브",
+      "nameEn": "Milabrega's Robe",
+      "setId": "milabregas-regalia",
+      "base": "에인션트아머",
+      "qlvl": 23,
+      "levelReq": 17,
+      "category": "armor",
+      "mods": [
+        "공격자 받는 데미지 +3",
+        "받는 데미지 -2"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +100%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "milabregas-rod",
+      "nameKo": "밀라브레가의 로드",
+      "nameEn": "Milabrega's Rod",
+      "setId": "milabregas-regalia",
+      "base": "워셉터",
+      "qlvl": 23,
+      "levelReq": 17,
+      "category": "scept",
+      "mods": [
+        "팔라딘 전용 스킬 레벨 +1",
+        "데미지 +50%",
+        "시야 범위 +2"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "najs-circlet",
+      "nameKo": "나즈 서클리트",
+      "nameEn": "Naj's Circlet",
+      "setId": "najs-ancient-set",
+      "base": "써클릿",
+      "qlvl": 43,
+      "levelReq": 28,
+      "category": "circl",
+      "mods": [
+        "방어력 +75",
+        "화염 데미지 25~35 추가",
+        "시야 범위 +5",
+        "힘 +15",
+        "피격 시 12% 확률로 레벨 5 체인 라이트닝 시전"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "najs-light-plate",
+      "nameKo": "나즈 라이트 플레이트",
+      "nameEn": "Naj's Light Plate",
+      "setId": "najs-ancient-set",
+      "base": "헬포지 플레이트",
+      "qlvl": 43,
+      "levelReq": 71,
+      "category": "armor",
+      "mods": [
+        "착용 요구치 --60%",
+        "최대 생명력 +65",
+        "모든 속성 저항 +25%",
+        "받는 피해의 45%가 마나로 전환",
+        "모든 스킬 레벨 +1",
+        "방어력 +300"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "najs-puzzler",
+      "nameKo": "나즈 퍼즐",
+      "nameEn": "Naj's Puzzler",
+      "setId": "najs-ancient-set",
+      "base": "엘더 스태프",
+      "qlvl": 43,
+      "levelReq": 78,
+      "category": "stave",
+      "mods": [
+        "에너지 +35",
+        "데미지 +150%",
+        "레벨 11 텔레포트 스킬 충전 69회",
+        "캐스팅 속도 +30%",
+        "번개 데미지 6~45 추가",
+        "최대 마나 +70",
+        "모든 스킬 레벨 +1"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "natalyas-mark",
+      "nameKo": "나탈리아의 마크",
+      "nameEn": "Natalya's Mark",
+      "setId": "natalyas-odium",
+      "base": "시저스 수웨이자",
+      "qlvl": 22,
+      "levelReq": 79,
+      "category": "assas",
+      "mods": [
+        "공격 속도 +40%",
+        "데미지 +200%",
+        "대상 방어력 무시",
+        "냉기 데미지 50 추가",
+        "화염 데미지 12~17 추가",
+        "언데드 상대 데미지 +200%",
+        "악마 상대 데미지 +200%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "natalyas-shadow",
+      "nameKo": "나탈리아의 쉐도우",
+      "nameEn": "Natalya's Shadow",
+      "setId": "natalyas-odium",
+      "base": "로러케이티드 메일",
+      "qlvl": 22,
+      "levelReq": 73,
+      "category": "armor",
+      "mods": [
+        "방어력 +150~225",
+        "캐릭터 레벨당 생명력 +8",
+        "어쌔신 그림자 기술 레벨 +2",
+        "독 지속시간 -75%",
+        "독 저항 +25%",
+        "소켓 +1~3"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "natalyas-soul",
+      "nameKo": "나탈리아의 소울",
+      "nameEn": "Natalya's Soul",
+      "setId": "natalyas-odium",
+      "base": "메쉬부츠",
+      "qlvl": 22,
+      "levelReq": 25,
+      "category": "boots",
+      "mods": [
+        "방어력 +75~125",
+        "이동 속도 +40%",
+        "캐릭터 레벨당 스태미나 회복 속도 +2%",
+        "최대 내구도 +50",
+        "냉기 저항 +15~25%",
+        "번개 저항 +15~25%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "natalyas-totem",
+      "nameKo": "나탈리아의 토템",
+      "nameEn": "Natalya's Totem",
+      "setId": "natalyas-odium",
+      "base": "그림헬름",
+      "qlvl": 22,
+      "levelReq": 59,
+      "category": "helms",
+      "mods": [
+        "방어력 +135~175",
+        "민첩 +20~30",
+        "힘 +10~20",
+        "모든 속성 저항 +10~20%",
+        "받는 마법 데미지 -3"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "ondals-almighty",
+      "nameKo": "온달의 사랑",
+      "nameEn": "Ondal's Almighty",
+      "setId": "heavens-brethren",
+      "base": "스파이어드 헬름",
+      "qlvl": 55,
+      "levelReq": 69,
+      "category": "helms",
+      "mods": [
+        "방어력 +50",
+        "착용 요구치 --40%",
+        "공격 적중 시 10% 확률로 레벨 3 위큰 시전",
+        "힘 +10",
+        "민첩 +15",
+        "적중 회복 속도 +24%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "rite-of-passage",
+      "nameKo": "고대인의 통과의례",
+      "nameEn": "Rite of Passage",
+      "setId": "the-disciple",
+      "base": "데몬하이드부츠",
+      "qlvl": 39,
+      "levelReq": 29,
+      "category": "boots",
+      "mods": [
+        "방어력 +25",
+        "이동 속도 +30%",
+        "프리즈 지속시간 절반",
+        "최대 스태미나 +15~25"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "sazabis-cobalt-redeemer",
+      "nameKo": "사자바이의 코발트 리디머르",
+      "nameEn": "Sazabi's Cobalt Redeemer",
+      "setId": "sazabis-grand-tribute",
+      "base": "크립틱 소드",
+      "qlvl": 34,
+      "levelReq": 73,
+      "category": "sword",
+      "mods": [
+        "데미지 +150%",
+        "냉기 데미지 25~35 추가",
+        "공격 속도 +40%",
+        "악마 상대 데미지 +318%",
+        "파괴되지 않음(내구도 무한)",
+        "민첩 +15",
+        "힘 +5"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "sazabis-ghost-liberator",
+      "nameKo": "사자바이의 고스트 리버레이터",
+      "nameEn": "Sazabi's Ghost Liberator",
+      "setId": "sazabis-grand-tribute",
+      "base": "발록 스킨",
+      "qlvl": 34,
+      "levelReq": 67,
+      "category": "armor",
+      "mods": [
+        "방어력 +400",
+        "적중 회복 속도 +30%",
+        "힘 +25",
+        "악마 상대 공격 등급 +300",
+        "최대 생명력 +50~75"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "sazabis-mental-sheath",
+      "nameKo": "사자바이의 멘틀 쉬쓰",
+      "nameEn": "Sazabi's Mental Sheath",
+      "setId": "sazabis-grand-tribute",
+      "base": "배서넷",
+      "qlvl": 34,
+      "levelReq": 43,
+      "category": "helms",
+      "mods": [
+        "방어력 +100",
+        "모든 스킬 레벨 +1",
+        "화염 저항 +15~20%",
+        "번개 저항 +15~20%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "sigons-gage",
+      "nameKo": "사이곤의 게이지",
+      "nameEn": "Sigon's Gage",
+      "setId": "sigons-complete-steel",
+      "base": "건틀릿",
+      "qlvl": 9,
+      "levelReq": 6,
+      "category": "glove",
+      "mods": [
+        "힘 +10",
+        "공격 등급 +20"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 속도 +30%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigons-guard",
+      "nameKo": "사이곤의 가드",
+      "nameEn": "Sigon's Guard",
+      "setId": "sigons-complete-steel",
+      "base": "타워쉴드",
+      "qlvl": 9,
+      "levelReq": 6,
+      "category": "shlds",
+      "mods": [
+        "모든 스킬 레벨 +1",
+        "블록 확률 +20%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "sigons-sabot",
+      "nameKo": "사이곤의 새보우",
+      "nameEn": "Sigon's Sabot",
+      "setId": "sigons-complete-steel",
+      "base": "그리브",
+      "qlvl": 9,
+      "levelReq": 6,
+      "category": "boots",
+      "mods": [
+        "이동 속도 +20%",
+        "냉기 저항 +40%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 등급 +50"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "마법 아이템 발견 확률 +50%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigons-shelter",
+      "nameKo": "사이곤의 쉘터",
+      "nameEn": "Sigon's Shelter",
+      "setId": "sigons-complete-steel",
+      "base": "고딕플레이트",
+      "qlvl": 9,
+      "levelReq": 6,
+      "category": "armor",
+      "mods": [
+        "방어력 +25%",
+        "번개 저항 +30%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격자 받는 데미지 +20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigons-visor",
+      "nameKo": "사이곤의 바이저",
+      "nameEn": "Sigon's Visor",
+      "setId": "sigons-complete-steel",
+      "base": "그레이트헬름",
+      "qlvl": 9,
+      "levelReq": 6,
+      "category": "helms",
+      "mods": [
+        "최대 마나 +30",
+        "방어력 +25"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigons-wrap",
+      "nameKo": "사이곤의 랩",
+      "nameEn": "Sigon's Wrap",
+      "setId": "sigons-complete-steel",
+      "base": "플레이트벨트",
+      "qlvl": 9,
+      "levelReq": 6,
+      "category": "belts",
+      "mods": [
+        "화염 저항 +20%",
+        "최대 생명력 +20"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spiritual-custodian",
+      "nameKo": "다크 애드히어런트",
+      "nameEn": "Spiritual Custodian",
+      "setId": "the-disciple",
+      "base": "더스크 슈라우드",
+      "qlvl": 39,
+      "levelReq": 43,
+      "category": "armor",
+      "mods": [
+        "방어력 +305~415",
+        "화염 저항 +24%",
+        "피격 시 25% 확률로 레벨 3 노바 시전",
+        "독 데미지 125~175 추가(지속)"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "tal-rashas-adjudication",
+      "nameKo": "탈 라샤의 어쥬디케이션",
+      "nameEn": "Tal Rasha's Adjudication",
+      "setId": "tal-rashas-wrappings",
+      "base": "아뮬렛",
+      "qlvl": 26,
+      "levelReq": 67,
+      "category": "amule",
+      "mods": [
+        "번개 저항 +33%",
+        "소서리스 전용 스킬 레벨 +2",
+        "최대 생명력 +50",
+        "번개 데미지 3~32 추가",
+        "최대 마나 +42"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "캐스팅 속도 +10%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tal-rashas-fire-spun-cloth",
+      "nameKo": "탈 라샤의 파인-스펀 클로쓰",
+      "nameEn": "Tal Rasha's Fire-Spun Cloth",
+      "setId": "tal-rashas-wrappings",
+      "base": "메쉬벨트",
+      "qlvl": 26,
+      "levelReq": 53,
+      "category": "belts",
+      "mods": [
+        "착용 요구치 --20%",
+        "최대 마나 +30",
+        "민첩 +20",
+        "받는 피해의 37%가 마나로 전환",
+        "마법 아이템 발견 확률 +10~15%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "방어력 +60"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "캐스팅 속도 +10%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tal-rashas-horadric-crest",
+      "nameKo": "탈 라샤의 호라드릭 크레스트",
+      "nameEn": "Tal Rasha's Horadric Crest",
+      "setId": "tal-rashas-wrappings",
+      "base": "데스마스크",
+      "qlvl": 26,
+      "levelReq": 66,
+      "category": "helms",
+      "mods": [
+        "최대 마나 +30",
+        "최대 생명력 +60",
+        "방어력 +45",
+        "모든 속성 저항 +15%",
+        "생명력 흡수 +10%",
+        "마나 흡수 +10%"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "tal-rashas-howling-wind",
+      "nameKo": "탈 라샤의 가이언쉽",
+      "nameEn": "Tal Rasha's Howling Wind",
+      "setId": "tal-rashas-wrappings",
+      "base": "래커드 플레이트",
+      "qlvl": 26,
+      "levelReq": 71,
+      "category": "armor",
+      "mods": [
+        "착용 요구치 --60%",
+        "받는 마법 데미지 -15",
+        "마법 아이템 발견 확률 +88%",
+        "냉기 저항 +40%",
+        "화염 저항 +40%",
+        "번개 저항 +40%",
+        "방어력 +400"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐스팅 속도 +10%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tal-rashas-lidless-eye",
+      "nameKo": "탈 라샤의 리드리스 아이",
+      "nameEn": "Tal Rasha's Lidless Eye",
+      "setId": "tal-rashas-wrappings",
+      "base": "스월링 크리스탈",
+      "qlvl": 26,
+      "levelReq": 65,
+      "category": "sorce",
+      "mods": [
+        "최대 생명력 +57",
+        "최대 마나 +77",
+        "에너지 +10",
+        "캐스팅 속도 +20%",
+        "화염 숙련 스킬 레벨 +1~2",
+        "라이트닝 마스터리 스킬 레벨 +1~2",
+        "콜드 마스터리 스킬 레벨 +1~2"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "소서리스 전용 스킬 레벨 +1"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "대상 화염 저항 -15%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "대상 번개 저항 -15%"
+          ]
+        },
+        {
+          "piecesRequired": 5,
+          "mods": [
+            "냉기 스킬 데미지 +15%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tancreds-crowbill",
+      "nameKo": "탄크레드의 크로우빌",
+      "nameEn": "Tancred's Crowbill",
+      "setId": "tancreds-battlegear",
+      "base": "밀리터리픽",
+      "qlvl": 27,
+      "levelReq": 20,
+      "category": "axes",
+      "mods": [
+        "공격 등급 +75",
+        "데미지 +80%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 마나 +20"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "공격 속도 +20%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tancreds-hobnails",
+      "nameKo": "탄크레드의 헙네일즈",
+      "nameEn": "Tancred's Hobnails",
+      "setId": "tancreds-battlegear",
+      "base": "부츠",
+      "qlvl": 27,
+      "levelReq": 20,
+      "category": "boots",
+      "mods": [
+        "스태미나 회복 속도 +25%",
+        "민첩 +10"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "이동 속도 +30%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "힘 +10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tancreds-skull",
+      "nameKo": "탄크레드의 스컬",
+      "nameEn": "Tancred's Skull",
+      "setId": "tancreds-battlegear",
+      "base": "본헬름",
+      "qlvl": 27,
+      "levelReq": 20,
+      "category": "helms",
+      "mods": [
+        "데미지 +10%",
+        "공격 등급 +40"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "모든 속성 저항 +10%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tancreds-spine",
+      "nameKo": "탄크레드의 스파인",
+      "nameEn": "Tancred's Spine",
+      "setId": "tancreds-battlegear",
+      "base": "풀플레이트메일",
+      "qlvl": 27,
+      "levelReq": 20,
+      "category": "armor",
+      "mods": [
+        "최대 생명력 +40",
+        "힘 +15"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 방어력 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tancreds-weird",
+      "nameKo": "탄크레드의 와이어드",
+      "nameEn": "Tancred's Weird",
+      "setId": "tancreds-battlegear",
+      "base": "아뮬렛",
+      "qlvl": 27,
+      "levelReq": 20,
+      "category": "amule",
+      "mods": [
+        "받는 데미지 -2",
+        "받는 마법 데미지 -1"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "마법 아이템 발견 확률 +78%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "공격 등급 +60"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "telling-of-beads",
+      "nameKo": "텔링 오브 비드",
+      "nameEn": "Telling of Beads",
+      "setId": "the-disciple",
+      "base": "아뮬렛",
+      "qlvl": 39,
+      "levelReq": 30,
+      "category": "amule",
+      "mods": [
+        "독 저항 +35~50%",
+        "모든 스킬 레벨 +1",
+        "냉기 저항 +18%",
+        "공격자 받는 데미지 +8~10"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "trang-ouls-claws",
+      "nameKo": "트랑-울의 클러스",
+      "nameEn": "Trang-Oul's Claws",
+      "setId": "trang-ouls-avatar",
+      "base": "헤비브레이서",
+      "qlvl": 32,
+      "levelReq": 45,
+      "category": "glove",
+      "mods": [
+        "방어력 +30",
+        "캐스팅 속도 +20%",
+        "냉기 저항 +30%",
+        "네크로맨서 소환 마법 레벨 +2"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "독 스킬 데미지 +25%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trang-ouls-girth",
+      "nameKo": "트랑-울의 거즈",
+      "nameEn": "Trang-Oul's Girth",
+      "setId": "trang-ouls-avatar",
+      "base": "트롤 벨트",
+      "qlvl": 32,
+      "levelReq": 47,
+      "category": "belts",
+      "mods": [
+        "방어력 +75~100",
+        "최대 스태미나 +30",
+        "생명력 재생 +5",
+        "최대 생명력 +66",
+        "프리즈 면역",
+        "착용 요구치 --40%",
+        "최대 마나 +25~50"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "냉기 저항 +40%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trang-ouls-guise",
+      "nameKo": "트랑-울의 가이즈",
+      "nameEn": "Trang-Oul's Guise",
+      "setId": "trang-ouls-avatar",
+      "base": "본 비지즈",
+      "qlvl": 32,
+      "levelReq": 65,
+      "category": "helms",
+      "mods": [
+        "방어력 +80~100",
+        "적중 회복 속도 +25%",
+        "공격자 받는 데미지 +20",
+        "최대 마나 +150",
+        "생명력 재생 +5"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "trang-ouls-scales",
+      "nameKo": "트랑-울의 스케일스",
+      "nameEn": "Trang-Oul's Scales",
+      "setId": "trang-ouls-avatar",
+      "base": "카오스아머",
+      "qlvl": 32,
+      "levelReq": 49,
+      "category": "armor",
+      "mods": [
+        "착용 요구치 --40%",
+        "발사 무기 상대 방어력 +100",
+        "독 저항 +40%",
+        "네크로맨서 저주 레벨 +2",
+        "이동 속도 +40%",
+        "방어력 +150%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "번개 저항 +50%"
+          ]
+        },
+        {
+          "piecesRequired": 5,
+          "mods": [
+            "받는 데미지 -25%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trang-ouls-wing",
+      "nameKo": "트랑-울의 윙",
+      "nameEn": "Trang-Oul's Wing",
+      "setId": "trang-ouls-avatar",
+      "base": "캔터 트로피",
+      "qlvl": 32,
+      "levelReq": 54,
+      "category": "necro",
+      "mods": [
+        "방어력 +125",
+        "힘 +25",
+        "민첩 +15",
+        "화염 저항 +38~45%",
+        "블록 확률 +30%",
+        "독 저항 +40%",
+        "네크로맨서 독과 뼈 마법 레벨 +2"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "대상 독 저항 -25%"
+          ]
+        },
+        {
+          "piecesRequired": 4,
+          "mods": [
+            "생명력 재생 +15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vidalas-ambush",
+      "nameKo": "비달라의 앰부쉬",
+      "nameEn": "Vidala's Ambush",
+      "setId": "vidalas-rig",
+      "base": "레더아머",
+      "qlvl": 19,
+      "levelReq": 14,
+      "category": "armor",
+      "mods": [
+        "방어력 +50",
+        "민첩 +11"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "화염 저항 +24%"
+          ]
+        },
+        {
+          "piecesRequired": 3,
+          "mods": [
+            "캐릭터 레벨당 방어력 +20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vidalas-barb",
+      "nameKo": "비달라의 바아브",
+      "nameEn": "Vidala's Barb",
+      "setId": "vidalas-rig",
+      "base": "롱배틀보우",
+      "qlvl": 19,
+      "levelReq": 14,
+      "category": "bows",
+      "mods": [
+        "최소 번개 데미지 +1",
+        "최대 번개 데미지 +20"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vidalas-fetlock",
+      "nameKo": "비달라의 페트락",
+      "nameEn": "Vidala's Fetlock",
+      "setId": "vidalas-rig",
+      "base": "라이트플레이트부츠",
+      "qlvl": 19,
+      "levelReq": 14,
+      "category": "boots",
+      "mods": [
+        "최대 스태미나 +150",
+        "이동 속도 +30%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "모든 속성 저항 +8%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vidalas-snare",
+      "nameKo": "비달라의 스네어",
+      "nameEn": "Vidala's Snare",
+      "setId": "vidalas-rig",
+      "base": "아뮬렛",
+      "qlvl": 19,
+      "levelReq": 14,
+      "category": "amule",
+      "mods": [
+        "최대 생명력 +15",
+        "냉기 저항 +20%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "마법 아이템 발견 확률 +50%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warlords-authority",
+      "nameKo": "Warlord's Authority",
+      "nameEn": "Warlord's Authority",
+      "setId": "warlords-glory",
+      "base": "플레이트벨트",
+      "qlvl": 100,
+      "levelReq": 1,
+      "category": "belts",
+      "mods": [
+        "번개 저항 +20%",
+        "최대 생명력 +25"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "캐릭터 레벨당 공격 등급 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warlords-conquest",
+      "nameKo": "Warlord's Conquest",
+      "nameEn": "Warlord's Conquest",
+      "setId": "warlords-glory",
+      "base": "건틀릿",
+      "qlvl": 100,
+      "levelReq": 1,
+      "category": "glove",
+      "mods": [
+        "힘 +15",
+        "공격 등급 +45"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 속도 +20%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warlords-crushers",
+      "nameKo": "Warlord's Crushers",
+      "nameEn": "Warlord's Crushers",
+      "setId": "warlords-glory",
+      "base": "그리브",
+      "qlvl": 100,
+      "levelReq": 1,
+      "category": "boots",
+      "mods": [
+        "이동 속도 +20%",
+        "화염 저항 +20%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "마법 아이템 발견 확률 +75%"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warlords-lust",
+      "nameKo": "Warlord's Lust",
+      "nameEn": "Warlord's Lust",
+      "setId": "warlords-glory",
+      "base": "그레이트헬름",
+      "qlvl": 100,
+      "levelReq": 1,
+      "category": "helms",
+      "mods": [
+        "최대 생명력 +30",
+        "방어력 +15"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "공격 등급 +25",
+            "캐릭터 레벨당 방어력 +16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warlords-mantle",
+      "nameKo": "Warlord's Mantle",
+      "nameEn": "Warlord's Mantle",
+      "setId": "warlords-glory",
+      "base": "풀플레이트메일",
+      "qlvl": 100,
+      "levelReq": 1,
+      "category": "armor",
+      "mods": [
+        "방어력 +25%",
+        "냉기 저항 +30%"
+      ],
+      "partialBonuses": [
+        {
+          "piecesRequired": 2,
+          "mods": [
+            "최대 마나 +20"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wihtstans-guard",
+      "nameKo": "위트스탄의 가드",
+      "nameEn": "Wihtstan's Guard",
+      "setId": "orphans-call",
+      "base": "라운드쉴드",
+      "qlvl": 41,
+      "levelReq": 29,
+      "category": "shlds",
+      "mods": [
+        "방어력 +175%",
+        "블록 속도 +40%",
+        "블록 확률 +55%",
+        "프리즈 지속시간 절반",
+        "시야 범위 +5"
+      ],
+      "partialBonuses": []
+    },
+    {
+      "id": "wilhelms-pride",
+      "nameKo": "빌헬름의 프라이드",
+      "nameEn": "Wilhelm's Pride",
+      "setId": "orphans-call",
+      "base": "배틀벨트",
+      "qlvl": 41,
+      "levelReq": 42,
+      "category": "belts",
+      "mods": [
+        "방어력 +75%",
+        "마나 흡수 +5%",
+        "냉기 저항 +10%",
+        "생명력 흡수 +5%"
+      ],
+      "partialBonuses": []
+    }
+  ]
+}
