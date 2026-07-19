@@ -1,1 +1,197 @@
-[]
+[
+  {
+    "class": "아마존",
+    "stat": "fcr",
+    "frames": [
+      { "frame": 19, "value": 0 },
+      { "frame": 18, "value": 7 },
+      { "frame": 17, "value": 14 },
+      { "frame": 16, "value": 22 },
+      { "frame": 15, "value": 32 },
+      { "frame": 14, "value": 48 },
+      { "frame": 13, "value": 68 },
+      { "frame": 12, "value": 99 },
+      { "frame": 11, "value": 152 }
+    ],
+    "uncertainNote": "데코이/발키리 등 캐스팅 스킬 전용 프레임(공격 스킬 IAS와 별개). maxroll 원자료엔 무기 종류별(활/석궁·양손검/맨손/기타 양손계열) 4개 표가 있었으나, 액션 플래그만 다르고 실제 프레임 전환 %는 4종 모두 동일하여 단일 표로 통합함."
+  },
+  { "class": "어쌔신", "stat": "fcr", "frames": [
+    { "frame": 16, "value": 0 }, { "frame": 15, "value": 8 }, { "frame": 14, "value": 16 },
+    { "frame": 13, "value": 27 }, { "frame": 12, "value": 42 }, { "frame": 11, "value": 65 },
+    { "frame": 10, "value": 102 }, { "frame": 9, "value": 174 }
+  ] },
+  { "class": "바바리안", "stat": "fcr", "frames": [
+    { "frame": 13, "value": 0 }, { "frame": 12, "value": 9 }, { "frame": 11, "value": 20 },
+    { "frame": 10, "value": 37 }, { "frame": 9, "value": 63 }, { "frame": 8, "value": 105 },
+    { "frame": 7, "value": 200 }
+  ] },
+  { "class": "드루이드", "form": "인간", "stat": "fcr", "frames": [
+    { "frame": 18, "value": 0 }, { "frame": 17, "value": 4 }, { "frame": 16, "value": 10 },
+    { "frame": 15, "value": 19 }, { "frame": 14, "value": 30 }, { "frame": 13, "value": 46 },
+    { "frame": 12, "value": 68 }, { "frame": 11, "value": 99 }, { "frame": 10, "value": 163 }
+  ] },
+  { "class": "드루이드", "form": "늑대인간", "stat": "fcr", "frames": [
+    { "frame": 16, "value": 0 }, { "frame": 15, "value": 6 }, { "frame": 14, "value": 14 },
+    { "frame": 13, "value": 26 }, { "frame": 12, "value": 40 }, { "frame": 11, "value": 60 },
+    { "frame": 10, "value": 95 }, { "frame": 9, "value": 157 }
+  ],
+    "uncertainNote": "변신 상태는 캐스팅 불가이므로 이 표는 실질적으로 사용되지 않음(변신 직전/직후 캐스팅 스킬 참고용). 실전 참고는 fbr/fhr 늑대인간 표 참고." },
+  { "class": "드루이드", "form": "곰인간", "stat": "fcr", "frames": [
+    { "frame": 16, "value": 0 }, { "frame": 15, "value": 7 }, { "frame": 14, "value": 15 },
+    { "frame": 13, "value": 26 }, { "frame": 12, "value": 40 }, { "frame": 11, "value": 63 },
+    { "frame": 10, "value": 99 }, { "frame": 9, "value": 163 }
+  ],
+    "uncertainNote": "변신 상태는 캐스팅 불가이므로 이 표는 실질적으로 사용되지 않음(변신 직전/직후 캐스팅 스킬 참고용). 실전 참고는 fbr/fhr 곰인간 표 참고." },
+  { "class": "네크로맨서", "stat": "fcr", "frames": [
+    { "frame": 15, "value": 0 }, { "frame": 14, "value": 9 }, { "frame": 13, "value": 18 },
+    { "frame": 12, "value": 30 }, { "frame": 11, "value": 48 }, { "frame": 10, "value": 75 },
+    { "frame": 9, "value": 125 }
+  ] },
+  { "class": "네크로맨서", "form": "뱀파이어(트랭오울)", "stat": "fcr", "frames": [
+    { "frame": 23, "value": 0 }, { "frame": 22, "value": 6 }, { "frame": 21, "value": 11 },
+    { "frame": 20, "value": 18 }, { "frame": 19, "value": 24 }, { "frame": 18, "value": 35 },
+    { "frame": 17, "value": 48 }, { "frame": 16, "value": 65 }, { "frame": 15, "value": 86 },
+    { "frame": 14, "value": 120 }, { "frame": 13, "value": 180 }
+  ] },
+  { "class": "팔라딘", "stat": "fcr", "frames": [
+    { "frame": 15, "value": 0 }, { "frame": 14, "value": 9 }, { "frame": 13, "value": 18 },
+    { "frame": 12, "value": 30 }, { "frame": 11, "value": 48 }, { "frame": 10, "value": 75 },
+    { "frame": 9, "value": 125 }
+  ] },
+  { "class": "소서리스", "stat": "fcr", "frames": [
+    { "frame": 13, "value": 0 }, { "frame": 12, "value": 9 }, { "frame": 11, "value": 20 },
+    { "frame": 10, "value": 37 }, { "frame": 9, "value": 63 }, { "frame": 8, "value": 105 },
+    { "frame": 7, "value": 200 }
+  ] },
+  { "class": "소서리스", "form": "라이트닝/체인 라이트닝", "stat": "fcr", "frames": [
+    { "frame": 19, "value": 0 }, { "frame": 18, "value": 7 }, { "frame": 17, "value": 15 },
+    { "frame": 16, "value": 23 }, { "frame": 15, "value": 35 }, { "frame": 14, "value": 52 },
+    { "frame": 13, "value": 78 }, { "frame": 12, "value": 117 }, { "frame": 11, "value": 194 }
+  ] },
+
+  { "class": "아마존", "stat": "fhr", "frames": [
+    { "frame": 11, "value": 0 }, { "frame": 10, "value": 6 }, { "frame": 9, "value": 13 },
+    { "frame": 8, "value": 20 }, { "frame": 7, "value": 32 }, { "frame": 6, "value": 52 },
+    { "frame": 5, "value": 86 }, { "frame": 4, "value": 174 }, { "frame": 3, "value": 600 }
+  ] },
+  { "class": "어쌔신", "stat": "fhr", "frames": [
+    { "frame": 9, "value": 0 }, { "frame": 8, "value": 7 }, { "frame": 7, "value": 15 },
+    { "frame": 6, "value": 27 }, { "frame": 5, "value": 48 }, { "frame": 4, "value": 86 },
+    { "frame": 3, "value": 200 }
+  ] },
+  { "class": "바바리안", "stat": "fhr", "frames": [
+    { "frame": 9, "value": 0 }, { "frame": 8, "value": 7 }, { "frame": 7, "value": 15 },
+    { "frame": 6, "value": 27 }, { "frame": 5, "value": 48 }, { "frame": 4, "value": 86 },
+    { "frame": 3, "value": 200 }
+  ] },
+  { "class": "드루이드", "form": "인간(한손 타격무기: 도끼/둔기/메이스/셉터/검/토잉액스/완드)", "stat": "fhr", "frames": [
+    { "frame": 14, "value": 0 }, { "frame": 13, "value": 3 }, { "frame": 12, "value": 7 },
+    { "frame": 11, "value": 13 }, { "frame": 10, "value": 19 }, { "frame": 9, "value": 29 },
+    { "frame": 8, "value": 42 }, { "frame": 7, "value": 63 }, { "frame": 6, "value": 99 },
+    { "frame": 5, "value": 174 }, { "frame": 4, "value": 456 }
+  ] },
+  { "class": "드루이드", "form": "인간(기타 무기: 창/자벨린/보우/스태프 등)", "stat": "fhr", "frames": [
+    { "frame": 13, "value": 0 }, { "frame": 12, "value": 5 }, { "frame": 11, "value": 10 },
+    { "frame": 10, "value": 16 }, { "frame": 9, "value": 26 }, { "frame": 8, "value": 39 },
+    { "frame": 7, "value": 56 }, { "frame": 6, "value": 86 }, { "frame": 5, "value": 152 },
+    { "frame": 4, "value": 377 }
+  ] },
+  { "class": "드루이드", "form": "늑대인간", "stat": "fhr", "frames": [
+    { "frame": 7, "value": 0 }, { "frame": 6, "value": 9 }, { "frame": 5, "value": 20 },
+    { "frame": 4, "value": 42 }, { "frame": 3, "value": 86 }, { "frame": 2, "value": 280 }
+  ] },
+  { "class": "드루이드", "form": "곰인간", "stat": "fhr", "frames": [
+    { "frame": 13, "value": 0 }, { "frame": 12, "value": 5 }, { "frame": 11, "value": 10 },
+    { "frame": 10, "value": 16 }, { "frame": 9, "value": 24 }, { "frame": 8, "value": 37 },
+    { "frame": 7, "value": 54 }, { "frame": 6, "value": 86 }, { "frame": 5, "value": 152 },
+    { "frame": 4, "value": 360 }
+  ] },
+  { "class": "네크로맨서", "stat": "fhr", "frames": [
+    { "frame": 13, "value": 0 }, { "frame": 12, "value": 5 }, { "frame": 11, "value": 10 },
+    { "frame": 10, "value": 16 }, { "frame": 9, "value": 26 }, { "frame": 8, "value": 39 },
+    { "frame": 7, "value": 56 }, { "frame": 6, "value": 86 }, { "frame": 5, "value": 152 },
+    { "frame": 4, "value": 377 }
+  ] },
+  { "class": "네크로맨서", "form": "뱀파이어(트랭오울)", "stat": "fhr",
+    "frames": [
+      { "frame": 15, "value": 0 }, { "frame": 14, "value": 2 }, { "frame": 13, "value": 6 },
+      { "frame": 12, "value": 10 }, { "frame": 11, "value": 16 }, { "frame": 10, "value": 24 },
+      { "frame": 9, "value": 34 }, { "frame": 8, "value": 48 }, { "frame": 7, "value": 72 },
+      { "frame": 6, "value": 117 }, { "frame": 5, "value": 208 }
+    ],
+    "uncertain": true,
+    "uncertainNote": "maxroll.gg 단일 출처만 확인, 2차 소스(utplay 등)에는 뱀파이어 폼 FHR 표가 없어 교차검증 못함."
+  },
+  { "class": "팔라딘", "form": "스피어/스태프", "stat": "fhr", "frames": [
+    { "frame": 13, "value": 0 }, { "frame": 12, "value": 3 }, { "frame": 11, "value": 7 },
+    { "frame": 10, "value": 13 }, { "frame": 9, "value": 20 }, { "frame": 8, "value": 32 },
+    { "frame": 7, "value": 48 }, { "frame": 6, "value": 75 }, { "frame": 5, "value": 129 },
+    { "frame": 4, "value": 280 }
+  ] },
+  { "class": "팔라딘", "form": "기타 무기", "stat": "fhr", "frames": [
+    { "frame": 9, "value": 0 }, { "frame": 8, "value": 7 }, { "frame": 7, "value": 15 },
+    { "frame": 6, "value": 27 }, { "frame": 5, "value": 48 }, { "frame": 4, "value": 86 },
+    { "frame": 3, "value": 200 }
+  ] },
+  { "class": "소서리스", "stat": "fhr", "frames": [
+    { "frame": 15, "value": 0 }, { "frame": 14, "value": 5 }, { "frame": 13, "value": 9 },
+    { "frame": 12, "value": 14 }, { "frame": 11, "value": 20 }, { "frame": 10, "value": 30 },
+    { "frame": 9, "value": 42 }, { "frame": 8, "value": 60 }, { "frame": 7, "value": 86 },
+    { "frame": 6, "value": 142 }, { "frame": 5, "value": 280 }
+  ] },
+
+  { "class": "아마존", "form": "한손 타격무기(도끼/둔기/메이스/셉터/검/토잉액스/완드)", "stat": "fbr", "frames": [
+    { "frame": 17, "value": 0 }, { "frame": 16, "value": 4 }, { "frame": 15, "value": 6 },
+    { "frame": 14, "value": 11 }, { "frame": 13, "value": 15 }, { "frame": 12, "value": 23 },
+    { "frame": 11, "value": 29 }, { "frame": 10, "value": 40 }, { "frame": 9, "value": 46 },
+    { "frame": 8, "value": 80 }, { "frame": 7, "value": 120 }, { "frame": 6, "value": 200 },
+    { "frame": 5, "value": 480 }
+  ] },
+  { "class": "아마존", "form": "기타 한손무기(자벨린/스피어 등)", "stat": "fbr", "frames": [
+    { "frame": 5, "value": 0 }, { "frame": 4, "value": 13 }, { "frame": 3, "value": 32 },
+    { "frame": 2, "value": 86 }, { "frame": 1, "value": 600 }
+  ] },
+  { "class": "어쌔신", "stat": "fbr", "frames": [
+    { "frame": 5, "value": 0 }, { "frame": 4, "value": 13 }, { "frame": 3, "value": 32 },
+    { "frame": 2, "value": 86 }, { "frame": 1, "value": 600 }
+  ] },
+  { "class": "바바리안", "stat": "fbr", "frames": [
+    { "frame": 7, "value": 0 }, { "frame": 6, "value": 9 }, { "frame": 5, "value": 20 },
+    { "frame": 4, "value": 42 }, { "frame": 3, "value": 86 }
+  ],
+    "uncertainNote": "86% 이후 2프레임 브레이크포인트가 존재한다는 자료도 있으나 출처마다 수치가 다름(180%/280% 등 불일치)이라 확정치만 수록." },
+  { "class": "드루이드", "form": "인간", "stat": "fbr", "frames": [
+    { "frame": 11, "value": 0 }, { "frame": 10, "value": 6 }, { "frame": 9, "value": 13 },
+    { "frame": 8, "value": 20 }, { "frame": 7, "value": 32 }, { "frame": 6, "value": 52 },
+    { "frame": 5, "value": 86 }, { "frame": 4, "value": 174 }, { "frame": 3, "value": 600 }
+  ] },
+  { "class": "드루이드", "form": "늑대인간", "stat": "fbr", "frames": [
+    { "frame": 9, "value": 0 }, { "frame": 8, "value": 7 }, { "frame": 7, "value": 15 },
+    { "frame": 6, "value": 27 }, { "frame": 5, "value": 48 }, { "frame": 4, "value": 86 },
+    { "frame": 3, "value": 200 }
+  ] },
+  { "class": "드루이드", "form": "곰인간", "stat": "fbr", "frames": [
+    { "frame": 12, "value": 0 }, { "frame": 11, "value": 5 }, { "frame": 10, "value": 10 },
+    { "frame": 9, "value": 16 }, { "frame": 8, "value": 27 }, { "frame": 7, "value": 40 },
+    { "frame": 6, "value": 65 }, { "frame": 5, "value": 109 }, { "frame": 4, "value": 223 }
+  ],
+    "uncertainNote": "곰인간(Werebear)은 기본 애니메이션 속도가 다른 폼과 달라(256이 아닌 200) 프레임 베이스가 다름 — 별도 확인됨(diablo.fandom Faster Block Rate)." },
+  { "class": "네크로맨서", "stat": "fbr", "frames": [
+    { "frame": 11, "value": 0 }, { "frame": 10, "value": 6 }, { "frame": 9, "value": 13 },
+    { "frame": 8, "value": 20 }, { "frame": 7, "value": 32 }, { "frame": 6, "value": 52 },
+    { "frame": 5, "value": 86 }, { "frame": 4, "value": 174 }, { "frame": 3, "value": 600 }
+  ] },
+  { "class": "팔라딘", "stat": "fbr", "frames": [
+    { "frame": 5, "value": 0 }, { "frame": 4, "value": 13 }, { "frame": 3, "value": 32 },
+    { "frame": 2, "value": 86 }, { "frame": 1, "value": 600 }
+  ] },
+  { "class": "팔라딘", "form": "홀리쉴드", "stat": "fbr", "frames": [
+    { "frame": 2, "value": 0 }, { "frame": 1, "value": 86 }
+  ],
+    "uncertainNote": "홀리쉴드는 EFBR에 +50 고정 보너스가 붙어 기본부터 2프레임 시작, 별도 표." },
+  { "class": "소서리스", "stat": "fbr", "frames": [
+    { "frame": 9, "value": 0 }, { "frame": 8, "value": 7 }, { "frame": 7, "value": 15 },
+    { "frame": 6, "value": 27 }, { "frame": 5, "value": 48 }, { "frame": 4, "value": 86 },
+    { "frame": 3, "value": 200 }
+  ] }
+]
