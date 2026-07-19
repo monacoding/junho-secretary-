@@ -1,8 +1,11 @@
 node_modules/
 .env
+.env.forge
 data/*.json
 tmp/
 secretary/
+secretary-forge/*
+!secretary-forge/PERSONA.md
 preview-*.png
 *.log
 .DS_Store

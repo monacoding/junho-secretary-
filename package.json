@@ -6,6 +6,7 @@
   "main": "src/claude-telegram.js",
   "scripts": {
     "claude:tg": "node src/claude-telegram.js",
+    "forge:tg": "bash deploy/forge-run.sh",
     "secretary": "node src/secretary.js",
     "ai:brief": "node src/ai-brief.js",
     "brief:morning": "node src/morning-brief.js",
@@ -34,6 +35,7 @@
     "bg": "node src/bg.js",
     "analyze:senior": "node src/senior-analytics.js",
     "analyze:shorts": "node src/shorts-analytics.js",
+    "qc:video": "node src/video-qc.js",
     "org": "node src/org-cli.js",
     "webhook": "node src/webhook.js"
   },

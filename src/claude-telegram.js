@@ -59,6 +59,18 @@ const RELAY_SYS = [
   "발행처럼 되돌리기 어려운 공개 작업은 실행 전에 형한테 한 번 확인해.",
 ].join(" ");
 
+// 릴레이 페르소나 오버라이드: RELAY_PERSONA_FILE 이 있으면 그 파일 내용으로 정체성/역할을 갈아끼운다.
+// (예: 패턴포지 총괄 '한소연' 봇 — 같은 코드/두뇌, 다른 페르소나·다른 봇 토큰·다른 SECRETARY_DIR)
+// 없으면 기본값(한준호). 봇마다 프로세스가 분리되므로 모듈 로드 시 한 번만 결정한다.
+const RELAY_SYS_ACTIVE = (() => {
+  const f = process.env.RELAY_PERSONA_FILE;
+  if (f) {
+    try { return readFileSync(f, "utf8").trim(); }
+    catch { console.warn(`⚠️ RELAY_PERSONA_FILE 못 읽음(${f}) — 기본 한준호 페르소나로 진행`); }
+  }
+  return RELAY_SYS;
+})();
+
 // 채팅별 세션: TTL 안이면 resume(맥락 유지), 아니면 새 session-id 발급.
 function relaySession(chatId, now) {
   const SESS_TTL = Number(process.env.RELAY_SESSION_TTL_MS || 6 * 3600000);
@@ -87,6 +99,12 @@ function isResumeMiss(r) {
 function isApiTransient(r) {
   const s = `${(r && r.out) || ""} ${(r && r.err) || ""}`;
   return /API Error:\s*(5\d\d|429)|Overloaded|overloaded_error|rate.?limit|Too Many Requests/i.test(s);
+}
+// claude CLI 로그인 만료/유실 신호가 stdout/stderr 로 샌 경우. 이 문구를 형한테 그대로 릴레이하면
+// "Not logged in · Please run /login" 이 알림처럼 계속 날아간다 → 삼키고 사람용 안내로 치환.
+function isAuthError(r) {
+  const s = `${(r && r.out) || ""} ${(r && r.err) || ""}`;
+  return /Not logged in|Please run \/login|Invalid API key|authentication_error|OAuth token has expired/i.test(s);
 }
 
 // ── 한 메시지 처리: 풀 클로드(한준호)에게 릴레이 → 답을 텔레그램으로 ─────
@@ -133,7 +151,7 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
     const ctx = mem.buildContextBlock({ chatId, now, turns: 10, clipLen: 200 });
     return ctx ? `${ctx}\n\n---\n[지금 형이 보낸 메시지]\n${text}` : text;
   };
-  const callOnce = (opt) => runText(promptFor(opt), { ...opt, appendSystemPrompt: RELAY_SYS, timeoutMs: deps.timeoutMs });
+  const callOnce = (opt) => runText(promptFor(opt), { ...opt, appendSystemPrompt: RELAY_SYS_ACTIVE, timeoutMs: deps.timeoutMs });
   let reply;
   try {
     let r = await callOnce(sessOpt);
@@ -151,7 +169,14 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
       await sleep(backoffs[i]);
       r = await callOnce(sessOpt);
     }
-    if (isApiTransient(r)) reply = "형, 지금 클로드 서버가 잠깐 몰려서(과부하) 답이 막혔어 😥 1~2분만 있다 다시 말 걸어줘!";
+    // 로그인 만료/유실 → 한 박자 뒤 한 번 더(토큰 자동 리프레시가 붙을 수도). 그래도면 원문 대신 사람용 안내.
+    if (isAuthError(r) && !deps.noSession) {
+      console.log(`[${chatId}] ⚠️ claude 로그인 신호 감지 → 재시도`);
+      await sleep(2000);
+      r = await callOnce(sessOpt);
+    }
+    if (isAuthError(r)) reply = "형, 나 잠깐 클로드 로그인이 풀렸어(토큰 만료). 맥 터미널에서 `claude` 실행 후 `/login` 한 번만 해주면 바로 정상 돌아와 🙏 (이 안내는 예전처럼 'Not logged in' 원문 그대로 안 보내려고 내가 바꾼 거야)";
+    else if (isApiTransient(r)) reply = "형, 지금 클로드 서버가 잠깐 몰려서(과부하) 답이 막혔어 😥 1~2분만 있다 다시 말 걸어줘!";
     else if (r && !r.ok && /시간 초과/.test(r.error || "")) reply = "형, 이거 이미지·영상 만드는 무거운 작업이라 제한 시간 안에 못 끝냈어 ⏳ 작게 쪼개서(예: '씬3 라벨만 다시') 시켜주거나, 오래 걸리는 건 백그라운드로 돌리자.";
     else reply = r && r.ok && r.out ? r.out : "형, 미안 지금 답을 못 만들었어. 다시 한 번 말해줄래?";
   } catch (e) { reply = `형, 처리 중 막혔어: ${e.message}`; }
