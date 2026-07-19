@@ -8,6 +8,7 @@ import { RunewordsTab } from "./tabs/RunewordsTab";
 import { RunesCubeTab } from "./tabs/RunesCubeTab";
 import { CraftingTab } from "./tabs/CraftingTab";
 import { BreakpointsTab } from "./tabs/BreakpointsTab";
+import { FarmingTab } from "./tabs/FarmingTab";
 import { ItemsTab } from "./tabs/ItemsTab";
 
 function Content() {
@@ -23,6 +24,7 @@ function Content() {
         { id: "crafting", title: "크래프팅", content: <CraftingTab /> },
         { id: "breakpoints", title: "브레이크포인트", content: <BreakpointsTab /> },
         { id: "items", title: "아이템", content: <ItemsTab /> },
+        { id: "farming", title: "파밍", content: <FarmingTab /> },
       ]}
     />
   );
