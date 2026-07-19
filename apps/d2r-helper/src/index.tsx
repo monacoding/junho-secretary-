@@ -8,6 +8,7 @@ import { RunewordsTab } from "./tabs/RunewordsTab";
 import { RunesCubeTab } from "./tabs/RunesCubeTab";
 import { CraftingTab } from "./tabs/CraftingTab";
 import { BreakpointsTab } from "./tabs/BreakpointsTab";
+import { ItemsTab } from "./tabs/ItemsTab";
 
 function Content() {
   const [activeTab, setActiveTab] = useState("runewords");
@@ -21,6 +22,7 @@ function Content() {
         { id: "runes-cube", title: "룬·큐브", content: <RunesCubeTab /> },
         { id: "crafting", title: "크래프팅", content: <CraftingTab /> },
         { id: "breakpoints", title: "브레이크포인트", content: <BreakpointsTab /> },
+        { id: "items", title: "아이템", content: <ItemsTab /> },
       ]}
     />
   );
