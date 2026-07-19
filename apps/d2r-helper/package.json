@@ -1,6 +1,6 @@
 {
   "name": "d2r-helper",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Diablo II: Resurrected 참고용 Steam Deck Decky Loader 플러그인",
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "watch": "rollup -c -w",
     "test": "vitest run",
     "validate-data": "tsx scripts/validate-data.ts",
+    "check-typos": "tsx scripts/check-data-typos.ts",
     "package": "node scripts/package.mjs"
   },
   "license": "BSD-3-Clause",

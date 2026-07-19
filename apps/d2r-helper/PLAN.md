@@ -75,8 +75,8 @@
 - AC: validate-data 통과(지역 21개), vitest 전체 54건 통과, `pnpm run build` 성공(렌더 확인)
 
 ### T2.4 v0.2 마감
-- [ ] 데이터 오탈자 검수 패스 (스크립트로 nameKo 누락/중복 id 검출)
-- AC: package 산출물 생성
+- [x] 데이터 오탈자 검수 패스 (스크립트로 nameKo 누락/중복 id 검출)
+- AC: package 산출물 생성 — scripts/check-data-typos.ts(`pnpm run check-typos`) 신설: nameKo 누락, id 중복(파일 내부 + uniques.json↔sets.json 교차), 룬워드/크래프팅/파밍의 룬 id 참조, 세트↔세트아이템 상호참조 무결성 검사, 이상 0건. nameKo===nameEn(미번역 추정) 52건은 CONVERT-MANUAL-REVIEW.md 기존 기록(유니크 36+세트아이템 13+세트 3)과 정확히 일치 확인(신규 문제 아님). validate-data(8개 파일 전량 OK) + vitest 54건 통과 + `pnpm run build` 성공 재확인. version 0.1.0→0.2.0 갱신 후 `pnpm run package` → out/d2r-helper-v0.2.0.zip 생성 확인.
 
 ---
 
@@ -117,6 +117,7 @@
 ---
 
 ## 검증 필요 (데이터 입력 중 불확실 항목 기록)
+- **[해결] T2.4에서 발견: `data/breakpoints.json` 커밋 누락 복구**: T1.3에서 이미 완성돼 있던 브레이크포인트 34건(9~11번 항목 검증 필요 절 기존 서술과 내용 일치)이 실제로는 한 번도 커밋되지 않고 워킹트리에만 남아 있었음(HEAD 기준 파일은 여전히 `[]`) — T2.4 QA 중 발견해 별도 커밋으로 반영. `breakpointTableSchema`(scripts/validate-data.ts)와 `BreakpointTable`(src/types.ts)에는 `uncertain`/`uncertainNote` 필드가 선언돼 있지 않아(zod가 미선언 키를 조용히 strip) 파일 안의 우려 표시 6건이 스키마상 드러나지 않고 UI에도 노출되지 않음 — FarmingZone/RuneRange처럼 타입에 필드를 추가해 표시하는 건 T2.4 범위 밖이라 후속 과제로 남김.
 - **[해결] runewords.json / crafts.json 입력 완료**: 과거 빈 배열이던 두 파일 입력 완료 — runewords.json 94건(AC 룬워드 수 ≥ 85 충족), crafts.json 36건. validate-data(zod) 통과. 상세 검수는 아래 항목 참조.
 - **[수정] runewords.json `patchAdded` 표기 정리**: 23건이 `"1.10 (구 래더 전용, 현재 비래더 가능)"`처럼 서술형 문자열이라 RunewordsTab의 좁은 패치 필드에 긴 문장이 그대로 노출됐고, 래더 여부는 이미 `ladderOnly` 불리언과 중복이었음 — 순수 버전 `"1.10"`으로 통일(현 patchAdded 값: 1.09/1.10/1.11/2.4/2.6). zod가 `z.string()`이라 검증으로는 안 걸리던 문제.
 - `data/breakpoints.json`: 아마존/바바리안/소서리스 기본 FCR, 소서리스 라이트닝 FCR(117%→12프레임, 194%→11프레임)은 표본 대조로 확인됨. 그 외 네크로맨서 뱀파이어(트랭오울) 폼, 드루이드 늑대·곰인간 전 스탯 표는 전수 대조하지 못함 — 이미 파일 내 `uncertain`/`uncertainNote`로 표시된 항목(네크로 뱀파이어 FHR, 바바리안 FBR 2차 브레이크포인트, 곰인간 FBR 애니메이션 베이스)은 그대로 유효하니 유지.
