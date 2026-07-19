@@ -118,6 +118,13 @@
 - **[블로커] runewords.json / crafts.json 미입력**: T1.3 빌더가 시간 초과로 중단되어 두 파일이 빈 배열(`[]`) 상태. T1.3 AC(룬워드 수 ≥ 85) 미충족 — 룬워드·크래프팅 데이터 입력을 이어서 완료해야 함. 검수 대상에서 제외됨(대조할 데이터 없음).
 - `data/breakpoints.json`: 아마존/바바리안/소서리스 기본 FCR, 소서리스 라이트닝 FCR(117%→12프레임, 194%→11프레임)은 표본 대조로 확인됨. 그 외 네크로맨서 뱀파이어(트랭오울) 폼, 드루이드 늑대·곰인간 전 스탯 표는 전수 대조하지 못함 — 이미 파일 내 `uncertain`/`uncertainNote`로 표시된 항목(네크로 뱀파이어 FHR, 바바리안 FBR 2차 브레이크포인트, 곰인간 FBR 애니메이션 베이스)은 그대로 유효하니 유지.
 - `data/cube_recipes.json`: `gem-magic-weapon-socket-low/mid/high`(매직 무기 소켓 생성 시 결과 아이템레벨 산정 방식)는 출처 간 서술이 엇갈려 표본 검증 범위에서 확인 못함 — uncertain 유지.
+- `data/runewords.json` 검수(94건, validate-data 통과, 소켓 수=룬 개수·룬 id 유효성·중복 id 전수 대조 통과): 룬 조합·소켓·레벨요구는 표본 대조로 대부분 정확했음(Enigma/Infinity/Grief/Spirit/Insight/Fortitude/Call to Arms/Last Wish/Beast/Phoenix/Doom 등 20여 종 대조, 2.6 신규 헬름 5종 Shael+Io 세트도 패치노트와 일치). 발견 후 수정 완료: `leaf`(꽃잎) mods에 `캐릭터 레벨당 방어력 +None` 파싱 버그(값 누락 템플릿 잔재)와 `flickering-flame`에서 잘못 복사된 것으로 보이는 "화염 스킬 데미지 +3%" 항목이 섞여 있었음 — 실제 Leaf(1.09, Tir+Ral, 스태프) 공식 옵션 기준 "방어력 +10"(레벨당 아님, 고정값)으로 정정하고 화염 스킬 데미지 항목 제거.
+- **[확인 필요] `nameKo` 한글명 오역 의심 4건**: 자동 변환 과정에서 뜻이 어긋나거나 부자연스러운 번역으로 보이나, 공식 로컬라이제이션 원문을 직접 대조하지 못해 정정하지 않고 표시만 해둠 — 공식 용어 확인 후 일괄 수정 필요.
+  - `delirium`: 현재 "대표위원"(delegate/representative 의미) — "Delirium"(섬망/광기)과 무관해 보임.
+  - `lawbringer`: 현재 "법률위반"(법 위반이라는 뜻) — "Lawbringer"(법을 가져오는 자)와 반대 뉘앙스로 보임.
+  - `pattern`: 현재 "은어"(은어=속어/jargon 또는 물고기 이름) — "Pattern"(무늬/패턴)과 무관해 보임.
+  - `rhyme`: 현재 "제왕 운시" — 부자연스러운 조어로 보임, 공식 표기(예: "라임" 음역 등) 대조 필요.
+- `data/runes.json`(이번 PR 범위 밖, 기존 파일): `hel` 룬의 `level` 필드가 0으로 기록돼 있음. 실제 헬 룬 요구 레벨은 33(다른 룬들의 +2 간격 순서상 Dol=31 다음)이며, `myth` 룬워드(hel+amn+nef, levelReq 33)의 "레벨=룬 중 최고 레벨" 정합성 검증 중 이 값으로만 33이 맞아떨어져 발견됨 — runewords.json 쪽은 정정 불필요(33 그대로 정확), runes.json의 hel level=0만 별도로 고쳐야 룬 탭 표시가 정확해짐.
 
 ## 명시적 비범위
 - 맵/좌표, 자동 줍기, 아이템 필터, 메모리·패킷 접근 일체
