@@ -21,16 +21,16 @@
   - CubeRecipe { id, category: 'rune'|'gem'|'upgrade'|'socket'|'uber'|'misc', inputs: string[], output: string, notesKo? }
   - CraftRecipe { id, type: 'blood'|'caster'|'safety'|'hitpower', slot, base, rune, gem, fixedMods: string[] }
   - BreakpointTable { class, form?, stat: 'fcr'|'fhr'|'fbr', frames: { frame: number, value: number }[] }
-- [ ] scripts/validate-data.ts: zod 스키마로 data/*.json 전수 검증, pnpm run validate-data 등록
+- [x] scripts/validate-data.ts: zod 스키마로 data/*.json 전수 검증, pnpm run validate-data 등록
 - AC: 빈 배열 JSON 5개로 validate 통과
 
 ### T1.3 Tier 1 데이터 입력
-- [ ] runes.json: 룬 33종 전량 (엘~조드), 한/영 병기
-- [ ] runewords.json: 룬워드 전량 (오리지널+확장+2.4/2.5/2.6 신규, 약 90종)
-- [ ] cube_recipes.json: 룬 3:1 합성, 보석 합성, 아이템 업그레이드, 소켓, 우버 열쇠/장기, 주요 기타 레시피
-- [ ] crafts.json: 4계열 크래프팅 전 슬롯
-- [ ] breakpoints.json: 전 직업 FCR/FHR + 변신(늑대/곰) FCR/FHR, FBR
-- [ ] 불확실 수치는 하단 "검증 필요"에 기록
+- [x] runes.json: 룬 33종 전량 (엘~조드), 한/영 병기
+- [x] runewords.json: 룬워드 전량 (오리지널+확장+2.4/2.5/2.6 신규) — 94종 입력
+- [x] cube_recipes.json: 룬 3:1 합성, 보석 합성, 아이템 업그레이드, 소켓, 우버 열쇠/장기, 주요 기타 레시피
+- [x] crafts.json: 4계열 크래프팅 전 슬롯 — 36종
+- [x] breakpoints.json: 전 직업 FCR/FHR + 변신(늑대/곰) FCR/FHR, FBR
+- [x] 불확실 수치는 하단 "검증 필요"에 기록
 - AC: validate-data 통과, 룬워드 수 ≥ 85
 
 ### T1.4 룬워드 탭
@@ -115,7 +115,8 @@
 ---
 
 ## 검증 필요 (데이터 입력 중 불확실 항목 기록)
-- **[블로커] runewords.json / crafts.json 미입력**: T1.3 빌더가 시간 초과로 중단되어 두 파일이 빈 배열(`[]`) 상태. T1.3 AC(룬워드 수 ≥ 85) 미충족 — 룬워드·크래프팅 데이터 입력을 이어서 완료해야 함. 검수 대상에서 제외됨(대조할 데이터 없음).
+- **[해결] runewords.json / crafts.json 입력 완료**: 과거 빈 배열이던 두 파일 입력 완료 — runewords.json 94건(AC 룬워드 수 ≥ 85 충족), crafts.json 36건. validate-data(zod) 통과. 상세 검수는 아래 항목 참조.
+- **[수정] runewords.json `patchAdded` 표기 정리**: 23건이 `"1.10 (구 래더 전용, 현재 비래더 가능)"`처럼 서술형 문자열이라 RunewordsTab의 좁은 패치 필드에 긴 문장이 그대로 노출됐고, 래더 여부는 이미 `ladderOnly` 불리언과 중복이었음 — 순수 버전 `"1.10"`으로 통일(현 patchAdded 값: 1.09/1.10/1.11/2.4/2.6). zod가 `z.string()`이라 검증으로는 안 걸리던 문제.
 - `data/breakpoints.json`: 아마존/바바리안/소서리스 기본 FCR, 소서리스 라이트닝 FCR(117%→12프레임, 194%→11프레임)은 표본 대조로 확인됨. 그 외 네크로맨서 뱀파이어(트랭오울) 폼, 드루이드 늑대·곰인간 전 스탯 표는 전수 대조하지 못함 — 이미 파일 내 `uncertain`/`uncertainNote`로 표시된 항목(네크로 뱀파이어 FHR, 바바리안 FBR 2차 브레이크포인트, 곰인간 FBR 애니메이션 베이스)은 그대로 유효하니 유지.
 - `data/cube_recipes.json`: `gem-magic-weapon-socket-low/mid/high`(매직 무기 소켓 생성 시 결과 아이템레벨 산정 방식)는 출처 간 서술이 엇갈려 표본 검증 범위에서 확인 못함 — uncertain 유지.
 - `data/runewords.json` 검수(94건, validate-data 통과, 소켓 수=룬 개수·룬 id 유효성·중복 id 전수 대조 통과): 룬 조합·소켓·레벨요구는 표본 대조로 대부분 정확했음(Enigma/Infinity/Grief/Spirit/Insight/Fortitude/Call to Arms/Last Wish/Beast/Phoenix/Doom 등 20여 종 대조, 2.6 신규 헬름 5종 Shael+Io 세트도 패치노트와 일치). 발견 후 수정 완료: `leaf`(꽃잎) mods에 `캐릭터 레벨당 방어력 +None` 파싱 버그(값 누락 템플릿 잔재)와 `flickering-flame`에서 잘못 복사된 것으로 보이는 "화염 스킬 데미지 +3%" 항목이 섞여 있었음 — 실제 Leaf(1.09, Tir+Ral, 스태프) 공식 옵션 기준 "방어력 +10"(레벨당 아님, 고정값)으로 정정하고 화염 스킬 데미지 항목 제거.
