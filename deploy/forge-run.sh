@@ -17,8 +17,18 @@ set -a
 set +a
 
 # 데이터·페르소나 격리 (지정 안 하면 기본값). 개인비서 대화/메모리/할일과 완전 분리.
-export SECRETARY_DIR="${SECRETARY_DIR:-$ROOT/secretary-forge}"
-export RELAY_PERSONA_FILE="${RELAY_PERSONA_FILE:-$ROOT/secretary-forge/PERSONA.md}"
+export SECRETARY_DIR="${SECRETARY_DIR:-$HOME/soyeon}"
+export RELAY_PERSONA_FILE="${RELAY_PERSONA_FILE:-$HOME/soyeon/PERSONA.md}"
+# 부하 에이전트의 직속 상사(조직 총괄)를 한소연으로 — .env.forge 에 값이 없어도 보장.
+export ORG_LEAD="${ORG_LEAD:-한소연}"
+# 사용자(태형)를 부르는 호칭을 '오빠'로 — 한소연 봇의 하드코딩 문구가 '형' 대신 '오빠'로 나가게.
+export USER_CALL="${USER_CALL:-오빠}"
+# 봇 자신의 이름을 '한소연'으로 — 페르소나·프롬프트 자기지칭이 '한준호' 대신 '한소연'으로.
+export BOT_NAME="${BOT_NAME:-한소연}"
+# 한소연 본인(릴레이·지휘자 분해/합성)은 fable 5 — 한준호(.env 의 opus)와 분리.
+export CLAUDE_MODEL="${CLAUDE_MODEL:-claude-fable-5}"
+# 부하 에이전트·익명 워커는 sonnet 유지.
+export WORKER_MODEL="${WORKER_MODEL:-claude-sonnet-5}"
 # 개인 일정 기반 자동 브리핑은 회사봇엔 불필요 — 명시 안 하면 끈다.
 export DAILY_BRIEF_TIME="${DAILY_BRIEF_TIME:-}"
 
