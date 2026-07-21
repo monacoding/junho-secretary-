@@ -15,6 +15,7 @@ import { ROOT, config } from "./config.js";
 import { hasCoupangCreds, bestCategory, search, CATEGORIES } from "./coupang.js";
 import { scoutProduct } from "./coupang-scout.js";
 import { DISCLOSURE, DISCLOSURE_TOP_HTML } from "./coupang-post.js";
+import { stockPhotos } from "./coupang-photos.js";
 import { hasClient, createPost, ensureCategory } from "./wpapi.js";
 import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
@@ -48,8 +49,9 @@ const CATS = (process.env.COUPANG_CATEGORIES || "1010,1006,1008,1007,1011,1004,1
 const STORE = join(ROOT, "data", "coupang.json");
 // 쇼츠 대기열 — 요청 1건 = 파일 1개. 워커가 오래된 것부터 하나씩 집어간다.
 const SHORTS_QUEUE_DIR = join(ROOT, "data", "shorts-queue");
-// 비교 섹션 제목 — 이미지 크기를 대표/비교로 나눠 주는 경계로도 쓴다.
 const RELATED_HEADING = "## 같이 비교해 볼 만한 상품";
+// 본문 사진 총 4장 = 대표 상품 사진 1장 + 상황 사진 3장.
+const PHOTO_COUNT = Number(process.env.COUPANG_PHOTO_COUNT || 3);
 
 function loadState() {
   if (!existsSync(STORE)) return { postedIds: [], catIndex: 0 };
@@ -194,24 +196,26 @@ async function cycle() {
 
   // 본문 중간의 [[이미지]] 마커를 실제 상품 사진으로 교체. 마커가 없으면 맨 앞에 넣는다.
   const hero = `[![${name}](${pick.productImage})](${pick.productUrl})\n\n*▲ ${name}*`;
-  const withImage = body.includes("[[이미지]]")
-    ? body.replace(/\[\[이미지\]\]/g, hero)
-    : `${hero}\n\n${body}`;
+  // 상황 사진 3장을 소제목 사이에 흩어 대표 사진까지 총 4장이 되게 한다.
+  const photos = await stockPhotos(pick.productName, PHOTO_COUNT);
+  const spread = spreadPhotos(body, photos);
+  const withImage = spread.includes("[[이미지]]")
+    ? spread.replace(/\[\[이미지\]\]/g, hero)
+    : `${hero}\n\n${spread}`;
 
-  // 같은 카테고리 대안 상품 — 이미지와 링크가 함께 붙어 글이 풍성해지고 선택지도 넓어진다.
-  const related = await relatedProducts(pick);
+  // 같은 카테고리 대안 상품 — 사진 없이 링크·가격만. 사진은 본문 4장으로 이미 충분하다.
+  const related = await relatedProducts(pick, brief);
   const relatedBlock = related.length
     ? [
         "",
         RELATED_HEADING,
         "",
-        ...related.flatMap((p) => [
-          `[![${mdText(p.productName)}](${p.productImage})](${p.productUrl})`,
-          "",
-          `**[${mdText(p.productName)}](${p.productUrl})** · ${Number(p.productPrice).toLocaleString()}원` +
-            `${p.isRocket ? " · 로켓배송" : ""}`,
-          "",
-        ]),
+        ...related.map(
+          (p) =>
+            `- **[${mdText(p.productName)}](${p.productUrl})** · ` +
+            `${Number(p.productPrice).toLocaleString()}원${p.isRocket ? " · 로켓배송" : ""}`
+        ),
+        "",
       ].join("\n")
     : "";
 
@@ -270,32 +274,56 @@ export function mdText(name) {
   return String(name || "").replace(/[[\]]/g, "").replace(/\s{2,}/g, " ").trim();
 }
 
-// 쿠팡 상품 사진은 원본이 918~2000px 로 제각각이라 그대로 두면 글마다 크기가 널뛴다.
-// 대표 사진과 비교 사진의 폭을 나눠 고정해 본문 리듬을 맞춘다.
+// 쿠팡 상품 사진은 원본이 918~2000px 로 제각각이고 스톡 사진은 가로형이라, 폭을 하나로 묶는다.
 export function sizeImages(html) {
-  const style = (px) =>
-    `loading="lazy" style="max-width:min(100%,${px}px);height:auto;display:block;` +
-    `margin:1.4em auto;border-radius:8px;" `;
-  const marker = `<h2>${RELATED_HEADING.replace(/^##\s*/, "")}</h2>`;
-  const at = html.indexOf(marker);
-  if (at === -1) return html.replace(/<img /g, `<img ${style(440)}`);
-  return (
-    html.slice(0, at).replace(/<img /g, `<img ${style(440)}`) +
-    html.slice(at).replace(/<img /g, `<img ${style(220)}`)
+  return html.replace(
+    /<img /g,
+    `<img loading="lazy" style="max-width:min(100%,560px);height:auto;display:block;` +
+      `margin:1.4em auto;border-radius:8px;" `
   );
+}
+
+// 상황 사진을 본문 소제목(##) 앞에 하나씩 끼워 넣어 글 전체에 고르게 퍼뜨린다.
+// 첫 소제목 앞은 대표 상품 사진 자리라 건너뛴다.
+export function spreadPhotos(body, photos) {
+  if (!photos.length) return body;
+  const lines = body.split("\n");
+  const slots = lines
+    .map((l, i) => (/^##\s/.test(l) ? i : -1))
+    .filter((i) => i >= 0)
+    .slice(1);
+  if (!slots.length) return body;
+
+  // 뒤에서부터 끼워 넣어야 앞쪽 인덱스가 밀리지 않는다.
+  const pairs = slots.slice(0, photos.length).map((at, i) => ({ at, photo: photos[i] }));
+  for (const { at, photo } of pairs.reverse()) {
+    const credit = photo.photographer ? ` (사진: ${mdText(photo.photographer)}/Pexels)` : " (사진: Pexels)";
+    lines.splice(at, 0, `![${mdText(photo.alt)}](${photo.url})`, "", `*이해를 돕는 상황 사진${credit}*`, "");
+  }
+  return lines.join("\n");
 }
 
 // 본문에 곁들일 비슷한 상품 2~3개. 스카우트가 검색으로 찾은 상품이면 그 키워드를,
 // 아니면 상품명 앞부분을 검색어로 쓴다. 실패해도 글은 나가야 하므로 빈 배열로 삼킨다.
-async function relatedProducts(pick) {
+async function relatedProducts(pick, brief = {}) {
   const src = String(pick._source || "");
-  const keyword = src.startsWith("검색:")
-    ? src.slice(3)
-    : pick.productName.replace(/[,(].*$/, "").split(/\s+/).slice(0, 3).join(" ");
+  const words = pick.productName.replace(/[,(].*$/, "").split(/\s+/).filter(Boolean);
+  // 좁은 검색어부터 넓은 쪽으로 — 브랜드명이 앞에 붙은 상품명은 검색 결과가 0건이 되기 쉽다.
+  const candidates = [
+    src.startsWith("검색:") ? src.slice(3) : "",
+    ...(brief.keywords || []).map((k) => k.keyword),
+    words.slice(1, 3).join(" "),
+    words.slice(-2).join(" "),
+  ].filter(Boolean);
+
   try {
-    const list = (await search(keyword, 12)).filter(
-      (p) => String(p.productId) !== String(pick.productId) && p.productImage
-    );
+    let list = [];
+    for (const keyword of candidates) {
+      list = (await search(keyword, 12)).filter(
+        (p) => String(p.productId) !== String(pick.productId) && p.productImage
+      );
+      if (list.length >= 3) break;
+    }
     // 가격대가 너무 튀면 비교 대상이 못 된다(3만원 글에 8만원 상품). 0.5~2배 안에서 먼저 고른다.
     const base = Number(pick.productPrice) || 0;
     const near = list.filter((p) => {

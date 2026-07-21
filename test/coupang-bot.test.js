@@ -1,7 +1,7 @@
 // 쿠팡 자동 발행 글의 마크다운 조립 회귀 테스트 — 상품명 대괄호와 이미지 크기 고정.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mdText, sizeImages } from "../src/coupang-bot.js";
+import { mdText, sizeImages, spreadPhotos } from "../src/coupang-bot.js";
 import { mdToHtml } from "../src/markdown.js";
 
 test("mdText: 상품명의 대괄호를 걷어낸다", () => {
@@ -24,20 +24,30 @@ test("대괄호 상품명을 넣어도 마크다운 링크가 깨지지 않는�
   assert.ok(fixed.includes("KC인증 넥밴드 선풍기 보러 가기"));
 });
 
-test("sizeImages: 대표 사진 440px, 비교 사진 220px 로 폭을 고정한다", () => {
-  const html = mdToHtml(
-    "![대표](https://img/a.jpg)\n\n## 같이 비교해 볼 만한 상품\n\n![비교](https://img/b.jpg)"
-  );
-  const out = sizeImages(html);
-  const [head, tail] = out.split("<h2>같이 비교해 볼 만한 상품</h2>");
-
-  assert.ok(head.includes("max-width:min(100%,440px)"));
-  assert.ok(tail.includes("max-width:min(100%,220px)"));
-  assert.ok(!tail.includes("440px"));
+test("sizeImages: 모든 사진의 폭을 하나로 묶는다", () => {
+  const out = sizeImages(mdToHtml("![대표](https://img/a.jpg)\n\n![상황](https://img/b.jpg)"));
+  assert.equal((out.match(/max-width:min\(100%,560px\)/g) || []).length, 2);
   assert.equal((out.match(/loading="lazy"/g) || []).length, 2);
 });
 
-test("sizeImages: 비교 섹션이 없어도 대표 크기를 적용한다", () => {
-  const out = sizeImages(mdToHtml("![대표](https://img/a.jpg)"));
-  assert.ok(out.includes("max-width:min(100%,440px)"));
+test("spreadPhotos: 첫 소제목은 건너뛰고 이후 소제목 앞에 한 장씩 끼운다", () => {
+  const body = ["도입 문단", "", "## 첫째", "내용1", "", "## 둘째", "내용2", "", "## 셋째", "내용3"].join("\n");
+  const photos = [
+    { url: "https://p/1.jpg", alt: "장면1", photographer: "김작가" },
+    { url: "https://p/2.jpg", alt: "장면2", photographer: "" },
+  ];
+  const out = spreadPhotos(body, photos);
+
+  assert.equal((out.match(/!\[/g) || []).length, 2);
+  assert.ok(out.indexOf("https://p/1.jpg") < out.indexOf("## 둘째"), "첫 사진은 둘째 소제목 앞");
+  assert.ok(out.indexOf("## 첫째") < out.indexOf("https://p/1.jpg"), "첫 소제목 앞에는 안 넣는다");
+  assert.ok(out.indexOf("https://p/2.jpg") < out.indexOf("## 셋째"));
+  assert.ok(out.includes("(사진: 김작가/Pexels)"));
+  assert.ok(out.includes("(사진: Pexels)"), "작가명이 없으면 출처만 적는다");
+});
+
+test("spreadPhotos: 사진이 없거나 소제목이 없으면 본문을 그대로 둔다", () => {
+  const body = "## 하나뿐인 소제목\n내용";
+  assert.equal(spreadPhotos(body, []), body);
+  assert.equal(spreadPhotos(body, [{ url: "https://p/1.jpg", alt: "x" }]), body);
 });
