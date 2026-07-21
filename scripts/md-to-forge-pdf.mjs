@@ -19,6 +19,7 @@ const docNo = docNoArg || `PF-${String(d.getFullYear()).slice(2)}${pad(d.getMont
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const inline = (s) => esc(s)
   .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+  .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
   .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
   .replace(/`([^`]+)`/g, "<code>$1</code>");
 
@@ -41,6 +42,14 @@ function mdToHtml(md) {
       html += '<table>';
       if (head) html += "<thead><tr>" + head.map((c) => `<th>${inline(c)}</th>`).join("") + "</tr></thead>";
       html += "<tbody>" + bodyRows.filter((r) => !isSep(r)).map((r) => "<tr>" + cells(r).map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+      continue;
+    }
+    // 콜아웃: > 로 시작하는 연속 블록 → 강조 박스
+    if (/^\s*>\s?/.test(line)) {
+      closeList();
+      const quote = [];
+      while (i < lines.length && /^\s*>\s?/.test(lines[i])) { quote.push(lines[i].replace(/^\s*>\s?/, "")); i++; }
+      html += `<div class="callout">` + quote.filter((q) => q.trim()).map((q) => `<p>${inline(q)}</p>`).join("") + `</div>`;
       continue;
     }
     let m;
@@ -92,7 +101,10 @@ strong { color: ${INK}; }
 a { color: #b4451f; text-decoration: none; word-break: break-all; }
 code { background: #efece6; padding: 1px 4px; border-radius: 3px; font-size: 9pt; color: #8a3413; }
 hr { border: none; border-top: 1px dashed #ded9d0; margin: 16px 0; }
-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9pt; background: #fff; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9pt; background: #fff; font-variant-numeric: tabular-nums; page-break-inside: avoid; }
+.callout { background: #fdf1ea; border-left: 4px solid ${EMBER}; border-radius: 0 4px 4px 0; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+.callout p { margin: 3px 0; color: #4a3428; }
+em { font-style: normal; color: ${STEEL}; font-size: 0.92em; }
 th { background: ${INK}; color: #fff; text-align: left; padding: 6px 8px; font-weight: 700; border-bottom: 2px solid ${EMBER}; }
 td { border: 1px solid #e5e1da; padding: 5px 8px; vertical-align: top; }
 tbody tr:nth-child(even) { background: #f7f4ef; }
