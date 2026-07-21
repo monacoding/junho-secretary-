@@ -53,6 +53,8 @@ const TOPIC_MEMORY = Number(process.env.COUPANG_TOPIC_MEMORY || 120);
 const STORE = join(ROOT, "data", "coupang.json");
 // 쇼츠 대기열 — 요청 1건 = 파일 1개. 워커가 오래된 것부터 하나씩 집어간다.
 const SHORTS_QUEUE_DIR = join(ROOT, "data", "shorts-queue");
+// 워커가 하루 2편만 올리므로 큐를 짧게 유지한다(오래된 상품으로 영상 만드는 것 방지).
+const SHORTS_QUEUE_MAX = Number(process.env.COUPANG_SHORTS_QUEUE_MAX || 3);
 const RELATED_HEADING = "## 같이 비교해 볼 만한 상품";
 // 본문 사진 총 4장 = 대표 상품 사진 1장 + 상황 사진 3장.
 const PHOTO_COUNT = Number(process.env.COUPANG_PHOTO_COUNT || 3);
@@ -389,6 +391,13 @@ async function relatedProducts(pick, brief = {}) {
 // 파일 단위라 글 봇(쓰기)과 쇼츠 워커(읽고 삭제)가 같은 JSON 을 다투지 않는다.
 function queueShorts(product, brief = {}) {
   mkdirSync(SHORTS_QUEUE_DIR, { recursive: true });
+  // 유튜브는 하루 몇 편까지만 올린다(스팸 판정 회피). 글은 그보다 훨씬 빨리 나가니
+  // 큐가 무한정 쌓인다 — 대기가 이미 차 있으면 넣지 않는다(최신 상품 우선).
+  const pending = readdirSync(SHORTS_QUEUE_DIR).filter((f) => f.endsWith(".json")).length;
+  if (pending >= SHORTS_QUEUE_MAX) {
+    console.log(`🎬 쇼츠 대기열 가득참(${pending}건) — 이번 편은 영상 안 만든다`);
+    return;
+  }
   const payload = {
     productId: String(product.productId),
     productName: product.productName,
