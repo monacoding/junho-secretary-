@@ -74,7 +74,6 @@ function runClaude(product, file, brief = {}) {
     "아래 상품에 대해 독자에게 진짜 도움이 되는 소개 글을 써줘.",
     "",
     `상품명: ${product.productName}`,
-    `가격: ${product.productPrice}원`,
     `카테고리: ${product.categoryName || CATEGORIES[product._categoryId] || ""}`,
     product.isRocket ? "로켓배송 상품" : "",
     brief.angle ? `\n[이 글의 각도] ${brief.angle}` : "",
@@ -90,7 +89,9 @@ function runClaude(product, file, brief = {}) {
     "  솔직한 단점·주의점 한 단락(반드시 포함) → 이런 사람에게 추천",
     "- 후기에서 나온 실제 불만을 숨기지 마. 단점을 쓰는 글이 더 신뢰받고 더 잘 팔려.",
     "- 광고처럼 들리지 않게 솔직하고 담백하게. 없는 기능·효능을 지어내지 말 것",
-    "- 가격/사양은 바뀔 수 있으니 단정적 수치 남발 금지",
+    "- ⚠️ 가격은 절대 쓰지 마. 금액도, 할인율도, '2만원대'·'만원 이하' 같은 가격대 표현도 금지.",
+    "  쿠팡 가격은 수시로 바뀌어서 글에 박아두면 곧 틀린 정보가 된다. 가격은 링크에서 확인하게 두면 된다.",
+    "- 제목에도 가격·할인율을 넣지 마",
     "- 본문 흐름상 상품 사진이 들어가면 좋은 위치에 `[[이미지]]` 를 한 줄로 딱 한 번 넣어.",
     "  (시스템이 실제 상품 이미지로 바꿔 끼운다)",
     "- ⚠️ 상품 이미지 URL·구매 링크·수수료 문구는 직접 넣지 마. (시스템이 자동으로 붙임)",
@@ -211,9 +212,7 @@ async function cycle() {
         RELATED_HEADING,
         "",
         ...related.map(
-          (p) =>
-            `- **[${mdText(p.productName)}](${p.productUrl})** · ` +
-            `${Number(p.productPrice).toLocaleString()}원${p.isRocket ? " · 로켓배송" : ""}`
+          (p) => `- **[${mdText(p.productName)}](${p.productUrl})**${p.isRocket ? " · 로켓배송" : ""}`
         ),
         "",
       ].join("\n")
@@ -226,7 +225,9 @@ async function cycle() {
     "---",
     "",
     "### 🛒 가격·재고 확인하기",
-    `**[${name} 보러 가기](${pick.productUrl})**  ·  ${Number(pick.productPrice).toLocaleString()}원~`,
+    `**[${name} 보러 가기](${pick.productUrl})**`,
+    "",
+    "*가격과 재고는 자주 바뀌니 링크에서 확인하는 게 정확해요.*",
     relatedBlock,
     "",
     `> ${DISCLOSURE}`,
@@ -360,20 +361,20 @@ function queueShorts(product, brief = {}) {
 
 // 서지우에게 넘길 쇼츠 제작 브리프.
 export function shortsBrief(product, brief = {}) {
-  const price = Number(product.productPrice).toLocaleString();
   return [
     `살까말까 채널 쇼츠 신규 제작+업로드 과제. 상품은 내가 골라뒀어.`,
     ``,
     `상품명: ${product.productName}`,
-    `가격: ${price}원${product.isRocket ? " · 로켓배송" : ""}`,
+    product.isRocket ? `로켓배송 상품` : "",
     `상품 이미지: ${product.productImage}`,
     `제휴 링크: ${product.productUrl}`,
     brief.hook ? `추천 훅(참고, 더 좋은 게 있으면 바꿔도 됨): ${brief.hook}` : "",
-    brief.reason ? `이 상품을 고른 이유: ${brief.reason.replace(/\n/g, " ")}` : "",
     ``,
     `제작 지시:`,
-    `1. 상품 페이지를 직접 확인해 가격·할인율·리뷰수·옵션을 사실대로 파악해라. 확인 안 된 수치·효능은 절대 말하지 마라.`,
-    `2. 기존 살까말까 쇼츠(ads/salkkamalkka/)의 톤과 파이프라인 규칙을 따라라 — 세로 27~35초, 첫 3초 강한 훅, TTS 는 숫자를 한글 발음으로(만사백칠십 원), 자막은 숫자 표기(cap 오버라이드).`,
+    `1. ⚠️ 가격은 말하지도, 자막에 쓰지도 마라. 금액·할인율·'만원대' 같은 가격대 표현 전부 금지.`,
+    `   쿠팡 가격은 수시로 바뀌어서 영상에 박으면 곧 틀린 정보가 된다. 가격은 설명란 링크에서 확인하게 두면 된다.`,
+    `   대신 이 상품이 어떤 불편을 푸는지, 어떤 상황에 좋은지로 승부해라. 확인 안 된 수치·효능은 절대 말하지 마라.`,
+    `2. 기존 살까말까 쇼츠(ads/salkkamalkka/)의 톤과 파이프라인 규칙을 따라라 — 세로 27~35초, 첫 3초 강한 훅, TTS 는 숫자를 한글 발음으로(리뷰 삼천백육십오 개), 자막은 숫자 표기(cap 오버라이드).`,
     `3. 상품 이미지는 위 URL 에서 받아 쓰고, 부족한 실사는 Pexels 로 채워라. 생성 연출 컷을 섞으면 더 좋다.`,
     `4. 완성본은 src/video-qc.js 검수 게이트를 통과해야만 업로드. 실패 시 최대 2회 수정 재렌더, 그래도 실패면 보류하고 사유를 보고해라.`,
     `5. ads/salkkamalkka/ 에 다음 번호로 저장. 설명란에 구매 링크와 "이 영상은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다." 고지문 필수. 태그 살까말까/shorts.`,
