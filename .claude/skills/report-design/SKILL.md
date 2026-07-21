@@ -50,6 +50,14 @@ thead { display: table-header-group; }                /* 페이지 넘어가면 
 - SVG 함정: 텍스트 안의 `<` 는 `&lt;` 로 이스케이프해야 한다 (파싱 에러로 도해가 통째로 안 나옴).
 - 각 도해에도 액션 타이틀(결론 문장)을 제목으로 박는다.
 
+## 5.6 실물 이미지 소싱 — 그리는 것 + 가져오는 것 병행
+- 구글 이미지는 직접 긁지 않는다(차단·라이선스 불명). 대신 위키미디어 커먼즈 API 로 검색한다.
+  `curl "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=<검색어>&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=1400&format=json"`
+- extmetadata 의 LicenseShortName 을 확인하고, 캡션에 *(출처: Wikimedia Commons, CC BY-SA 4.0)* 식으로 표기한다. 태형 개인 참고자료(비상업)용이라 CC 계열이면 충분하고, 발행·상업 전환 시엔 라이선스 재검토.
+- 다운로드는 md 옆 `figures/web/` 에 저장, 반드시 Read 로 열어 품질 검수 — 클립아트급·저해상도·주제 어긋난 이미지는 버린다 (검색어를 영문 전문용어로 좁히면 명중률 높음).
+- 좋은 조합: 내 코드생성 도해(단순화 버전) + 커먼즈 원본(전체 정보 버전) 나란히 — Moody 선도에서 검증된 패턴.
+- 큰 이미지·사진은 렌더러가 max-height 88mm 로 제한해 페이지 빈 공간을 막는다.
+
 ## 6. 검수 루프 (필수)
 1. 렌더 후 `sips -s format png <pdf> --out <png>` 로 1페이지를 뽑아 Read 로 눈검수한다 (겹침·잘림·고아 제목).
 2. 장문이면 마지막 페이지도 확인 (`qpdf --split-pages` 또는 Chrome 재렌더 범위 지정).

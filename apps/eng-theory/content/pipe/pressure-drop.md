@@ -73,6 +73,8 @@ Re = ρvD/μ
 
 ![그림 2. Moody 선도 — Colebrook 식 실계산 (층류 64/Re, 난류는 ε/D 별 곡선)](figures/fig-moody.svg)
 
+![그림 3. 실무 참조용 Moody 선도 원본 — 전체 ε/D 범위와 재질별 조도표 포함 *(출처: Wikimedia Commons, CC BY-SA 4.0)*](figures/web/moody-original.png)
+
 ### 2.4 피팅·밸브는 K 계수로 더한다
 
 ΔP_minor = ΣK · (ρv²/2)
@@ -98,7 +100,7 @@ Re = ρvD/μ
 
 *저압 가스(BOG 라인 등)는 절대 ΔP 가 작아도 P₁ 대비 비율이 커서 압축성 취급이 필요해지기 쉽다.*
 
-![그림 3. 기체 배관 계산법 결정 흐름 — 10%/40% 룰](figures/fig-gas-decision.svg)
+![그림 4. 기체 배관 계산법 결정 흐름 — 10%/40% 룰](figures/fig-gas-decision.svg)
 
 ### 3.2 등온 유동이 설계 기본값이다 — 보수적이라서
 
@@ -129,7 +131,7 @@ G² = [ P₁² − P₂² ] / [ P₁·(RT/M)·( f·L/D + 2·ln(P₁/P₂) ) ]
 - 수직관: 기포류 → 슬러그류 → 천류(churn) → 환상류 → 분무류.
 - 판정 도구: Baker 선도(수평), Mandhane 선도, Taitel-Dukler 기계론적 지도(이론 기반, 가장 일반적).
 
-![그림 4. 수평관 유동양식 6종 — 기체 유량 증가에 따른 전이](figures/fig-flow-regimes.svg)
+![그림 5. 수평관 유동양식 6종 — 기체 유량 증가에 따른 전이](figures/fig-flow-regimes.svg)
 
 > 슬러그류는 압력 맥동·기계 하중을 유발한다 — 설계상 회피하거나 슬러그캐처로 대응한다.
 
@@ -137,6 +139,8 @@ G² = [ P₁² − P₂² ] / [ P₁·(RT/M)·( f·L/D + 2·ln(P₁/P₂) ) ]
 
 - 액체 홀드업 H_L: 단면 중 액체 면적 분율. 기체가 더 빨리 흐르므로(슬립) 유량비로 계산한 무슬립 홀드업 λ_L 보다 크다.
 - 정수두항은 혼합밀도 ρ_m = ρ_L·H_L + ρ_G·(1−H_L) 로 계산한다 — 수직·경사관에선 홀드업 예측 정확도가 곧 압력강하 정확도.
+
+![사진 1. 해양 플랫폼의 라이저 — 다상 수직 유동의 대표 현장, 정수두항이 지배한다 *(출처: Wikimedia Commons, CC BY-SA 3.0)*](figures/web/riser-photo.jpg)
 
 ### 4.3 균질 모델(HEM) — 잘 섞인 유동의 최속 개산
 
@@ -164,7 +168,7 @@ X² = (dP/dL)_L / (dP/dL)_G
 | 난류–층류 (tv) | 10 |
 | 층류–층류 (vv) | 5 |
 
-![그림 5. Lockhart-Martinelli 이상 배율 곡선 — X 가 작을수록(기체 지배) 배율이 커진다](figures/fig-lm.svg)
+![그림 6. Lockhart-Martinelli 이상 배율 곡선 — X 가 작을수록(기체 지배) 배율이 커진다](figures/fig-lm.svg)
 
 *저압·저유속에서 합리적, 압력·질량유속 증가 시 오차 커짐 — 그래도 단순해서 여전히 개산 표준.*
 

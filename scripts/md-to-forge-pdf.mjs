@@ -111,7 +111,7 @@ hr { border: none; border-top: 1px dashed #ded9d0; margin: 16px 0; }
 table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9pt; background: #fff; font-variant-numeric: tabular-nums; page-break-inside: avoid; }
 .callout { background: #fdf1ea; border-left: 4px solid ${EMBER}; border-radius: 0 4px 4px 0; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
 figure { margin: 12px 0; text-align: center; page-break-inside: avoid; }
-figure img { max-width: 100%; border: 1px solid #eeeae3; border-radius: 6px; background: #fff; }
+figure img { max-width: 100%; max-height: 88mm; width: auto; border: 1px solid #eeeae3; border-radius: 6px; background: #fff; }
 figcaption { font-size: 8pt; color: ${STEEL}; margin-top: 4px; }
 .callout p { margin: 3px 0; color: #4a3428; }
 em { font-style: normal; color: ${STEEL}; font-size: 0.92em; }
