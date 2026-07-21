@@ -9,6 +9,7 @@ import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
 import { hasImageAgent, generateImage } from "./image-agent.js";
+import { auditRules } from "./audit-rules.js";
 
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 const STATUS = process.env.COUPANG_STATUS || process.env.WORDPRESS_STATUS || "publish";
@@ -67,6 +68,7 @@ function runClaude(url, hint, file, { stream = false } = {}) {
     "- 솔직하고 담백하게. 없는 기능을 지어내지 말 것",
     "- 본문에 상품 이미지가 도움되면 1장만 ![설명](이미지URL) 형태로 넣어도 됨",
     "- ⚠️ 구매 링크와 수수료 문구는 넣지 마. (시스템이 자동으로 붙임)",
+    auditRules(),
     "",
     `완성한 글(마크다운)만 파일 "${file}" 에 저장하고, 게시는 하지 마.`,
     "끝나면 마지막 줄에 정확히 DONE 만 출력하고 종료.",

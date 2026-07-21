@@ -20,6 +20,7 @@ import { hasClient, createPost, ensureCategory } from "./wpapi.js";
 import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
+import { auditRules } from "./audit-rules.js";
 
 const ONCE = process.argv.includes("--once");
 const DRY = process.argv.includes("--dry-run");
@@ -379,6 +380,7 @@ export function shortsBrief(product, brief = {}) {
     `4. 완성본은 src/video-qc.js 검수 게이트를 통과해야만 업로드. 실패 시 최대 2회 수정 재렌더, 그래도 실패면 보류하고 사유를 보고해라.`,
     `5. ads/salkkamalkka/ 에 다음 번호로 저장. 설명란에 구매 링크와 "이 영상은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다." 고지문 필수. 태그 살까말까/shorts.`,
     `6. 대기·감시 작업 금지, 동기적으로 끝내고 마지막 줄에 영상 URL 과 QC 요약을 출력해라.`,
+    auditRules(),
   ]
     .filter(Boolean)
     .join("\n");

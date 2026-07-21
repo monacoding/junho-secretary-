@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.junho.content-audit</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/gimtaehyeong/junho/src/content-audit.js</string>
+    <string>--fix</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/gimtaehyeong/junho</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <!-- 6시간마다 — 이미 나간 영상·글을 되짚어 대사 끊김·자막 잘림·손상 파일·고지문 누락을 찾고,
+       같은 결함이 3회 반복되면 제작 규칙(secretary/audit/RULES.md)으로 승격해 다음 제작에 주입한다.
+       업로드 전 게이트(video-qc.js)가 놓친 것과, 게이트 자체의 사각지대를 잡는 게 목적. -->
+  <key>StartInterval</key>
+  <integer>21600</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/content-audit.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/content-audit.err</string>
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>
