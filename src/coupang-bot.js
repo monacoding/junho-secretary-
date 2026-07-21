@@ -10,6 +10,7 @@
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { ROOT, config } from "./config.js";
 import { hasCoupangCreds, bestCategory, search, CATEGORIES } from "./coupang.js";
 import { scoutProduct } from "./coupang-scout.js";
@@ -47,6 +48,8 @@ const CATS = (process.env.COUPANG_CATEGORIES || "1010,1006,1008,1007,1011,1004,1
 const STORE = join(ROOT, "data", "coupang.json");
 // 쇼츠 대기열 — 요청 1건 = 파일 1개. 워커가 오래된 것부터 하나씩 집어간다.
 const SHORTS_QUEUE_DIR = join(ROOT, "data", "shorts-queue");
+// 비교 섹션 제목 — 이미지 크기를 대표/비교로 나눠 주는 경계로도 쓴다.
+const RELATED_HEADING = "## 같이 비교해 볼 만한 상품";
 
 function loadState() {
   if (!existsSync(STORE)) return { postedIds: [], catIndex: 0 };
@@ -187,38 +190,40 @@ async function cycle() {
   }
   const { title, body } = splitTitle(article);
 
+  const name = mdText(pick.productName);
+
   // 본문 중간의 [[이미지]] 마커를 실제 상품 사진으로 교체. 마커가 없으면 맨 앞에 넣는다.
-  const hero = `![${pick.productName}](${pick.productImage})`;
-  let withImage = body.includes("[[이미지]]")
-    ? body.replace(/\[\[이미지\]\]/g, `${hero}\n*▲ ${pick.productName}*`)
-    : `${hero}\n*▲ ${pick.productName}*\n\n${body}`;
+  const hero = `[![${name}](${pick.productImage})](${pick.productUrl})\n\n*▲ ${name}*`;
+  const withImage = body.includes("[[이미지]]")
+    ? body.replace(/\[\[이미지\]\]/g, hero)
+    : `${hero}\n\n${body}`;
 
   // 같은 카테고리 대안 상품 — 이미지와 링크가 함께 붙어 글이 풍성해지고 선택지도 넓어진다.
   const related = await relatedProducts(pick);
   const relatedBlock = related.length
     ? [
         "",
-        "## 같이 비교해 볼 만한 상품",
+        RELATED_HEADING,
         "",
         ...related.flatMap((p) => [
-          `**[${p.productName}](${p.productUrl})** · ${Number(p.productPrice).toLocaleString()}원` +
-            `${p.isRocket ? " · 로켓배송" : ""}`,
+          `[![${mdText(p.productName)}](${p.productImage})](${p.productUrl})`,
           "",
-          `[![${p.productName}](${p.productImage})](${p.productUrl})`,
+          `**[${mdText(p.productName)}](${p.productUrl})** · ${Number(p.productPrice).toLocaleString()}원` +
+            `${p.isRocket ? " · 로켓배송" : ""}`,
           "",
         ]),
       ].join("\n")
     : "";
 
+  // 하단 CTA 에는 사진을 다시 넣지 않는다 — 맨 위 대표 사진과 같은 컷이라 중복이다.
   const finalBody = [
     withImage,
-    relatedBlock,
+    "",
     "---",
     "",
     "### 🛒 가격·재고 확인하기",
-    `[![${pick.productName}](${pick.productImage})](${pick.productUrl})`,
-    "",
-    `**[${pick.productName} 보러 가기](${pick.productUrl})**  ·  ${Number(pick.productPrice).toLocaleString()}원~`,
+    `**[${name} 보러 가기](${pick.productUrl})**  ·  ${Number(pick.productPrice).toLocaleString()}원~`,
+    relatedBlock,
     "",
     `> ${DISCLOSURE}`,
   ].join("\n");
@@ -233,7 +238,7 @@ async function cycle() {
   }
   const post = await createPost({
     title,
-    content: DISCLOSURE_TOP_HTML + "\n" + mdToHtml(finalBody),
+    content: DISCLOSURE_TOP_HTML + "\n" + sizeImages(mdToHtml(finalBody)),
     status: STATUS,
     categories,
   });
@@ -259,6 +264,27 @@ async function cycle() {
   return true;
 }
 
+// 쿠팡 상품명에는 "[KC인증]" 처럼 대괄호가 흔하다. 그대로 마크다운 링크/이미지에 넣으면
+// [텍스트](url) 문법이 깨져 링크가 날 URL 로 새어 나온다. 표시용으로 대괄호만 걷어낸다.
+export function mdText(name) {
+  return String(name || "").replace(/[[\]]/g, "").replace(/\s{2,}/g, " ").trim();
+}
+
+// 쿠팡 상품 사진은 원본이 918~2000px 로 제각각이라 그대로 두면 글마다 크기가 널뛴다.
+// 대표 사진과 비교 사진의 폭을 나눠 고정해 본문 리듬을 맞춘다.
+export function sizeImages(html) {
+  const style = (px) =>
+    `loading="lazy" style="max-width:min(100%,${px}px);height:auto;display:block;` +
+    `margin:1.4em auto;border-radius:8px;" `;
+  const marker = `<h2>${RELATED_HEADING.replace(/^##\s*/, "")}</h2>`;
+  const at = html.indexOf(marker);
+  if (at === -1) return html.replace(/<img /g, `<img ${style(440)}`);
+  return (
+    html.slice(0, at).replace(/<img /g, `<img ${style(440)}`) +
+    html.slice(at).replace(/<img /g, `<img ${style(220)}`)
+  );
+}
+
 // 본문에 곁들일 비슷한 상품 2~3개. 스카우트가 검색으로 찾은 상품이면 그 키워드를,
 // 아니면 상품명 앞부분을 검색어로 쓴다. 실패해도 글은 나가야 하므로 빈 배열로 삼킨다.
 async function relatedProducts(pick) {
@@ -267,8 +293,16 @@ async function relatedProducts(pick) {
     ? src.slice(3)
     : pick.productName.replace(/[,(].*$/, "").split(/\s+/).slice(0, 3).join(" ");
   try {
-    const list = await search(keyword, 8);
-    return list.filter((p) => String(p.productId) !== String(pick.productId)).slice(0, 3);
+    const list = (await search(keyword, 12)).filter(
+      (p) => String(p.productId) !== String(pick.productId) && p.productImage
+    );
+    // 가격대가 너무 튀면 비교 대상이 못 된다(3만원 글에 8만원 상품). 0.5~2배 안에서 먼저 고른다.
+    const base = Number(pick.productPrice) || 0;
+    const near = list.filter((p) => {
+      const v = Number(p.productPrice) || 0;
+      return base > 0 && v >= base * 0.5 && v <= base * 2;
+    });
+    return (near.length >= 2 ? near : list).slice(0, 3);
   } catch {
     return [];
   }
@@ -357,7 +391,10 @@ async function main() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-main().catch((err) => {
-  console.error("치명적 오류:", err.message);
-  process.exitCode = 1;
-});
+// 직접 실행할 때만 루프를 돈다. (테스트가 mdText/sizeImages 만 import 해도 발행이 시작되면 안 된다)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error("치명적 오류:", err.message);
+    process.exitCode = 1;
+  });
+}
