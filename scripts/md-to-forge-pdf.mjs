@@ -3,7 +3,7 @@
 // 브랜딩: 잉크 그라파이트 + 엠버 오렌지(용광로), 패턴+스파크 심볼, PF-NNN 문서번호. ARGUS(한준호)와 별개.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
+import { resolve, dirname } from "node:path";
 
 const [, , mdPath, pdfPath, title = "PatternForge 리포트", docNoArg] = process.argv;
 if (!mdPath || !pdfPath) { console.error("사용: node md-to-forge-pdf.mjs <md> <pdf> <제목> [문서번호]"); process.exit(1); }
@@ -53,6 +53,13 @@ function mdToHtml(md) {
       continue;
     }
     let m;
+    // 도해: ![캡션](경로) — md 파일 기준 상대경로를 file:// 절대경로로
+    if ((m = line.match(/^\s*!\[([^\]]*)\]\(([^)]+)\)\s*$/))) {
+      closeList();
+      const src = /^https?:/.test(m[2]) ? m[2] : `file://${resolve(dirname(mdPath), m[2])}`;
+      html += `<figure><img src="${esc(src)}" alt="${esc(m[1])}">` + (m[1] ? `<figcaption>${inline(m[1])}</figcaption>` : "") + `</figure>`;
+      i++; continue;
+    }
     if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { closeList(); html += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`; i++; continue; }
     if (/^\s*---+\s*$/.test(line)) { closeList(); html += "<hr>"; i++; continue; }
     if ((m = line.match(/^\s*[-*]\s+(.*)$/))) { if (list !== "ul") { closeList(); html += "<ul>"; list = "ul"; } html += `<li>${inline(m[1])}</li>`; i++; continue; }
@@ -103,6 +110,9 @@ code { background: #efece6; padding: 1px 4px; border-radius: 3px; font-size: 9pt
 hr { border: none; border-top: 1px dashed #ded9d0; margin: 16px 0; }
 table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9pt; background: #fff; font-variant-numeric: tabular-nums; page-break-inside: avoid; }
 .callout { background: #fdf1ea; border-left: 4px solid ${EMBER}; border-radius: 0 4px 4px 0; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+figure { margin: 12px 0; text-align: center; page-break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #eeeae3; border-radius: 6px; background: #fff; }
+figcaption { font-size: 8pt; color: ${STEEL}; margin-top: 4px; }
 .callout p { margin: 3px 0; color: #4a3428; }
 em { font-style: normal; color: ${STEEL}; font-size: 0.92em; }
 th { background: ${INK}; color: #fff; text-align: left; padding: 6px 8px; font-weight: 700; border-bottom: 2px solid ${EMBER}; }
