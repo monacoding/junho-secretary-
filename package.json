@@ -23,7 +23,7 @@
     "coupang:tg": "node src/coupang-telegram.js",
     "service:install": "bash deploy/mac-install.sh",
     "service:uninstall": "bash deploy/mac-uninstall.sh",
-    "test": "node --test",
+    "test": "USER_CALL=형 BOT_NAME=한준호 ORG_LEAD=한준호 node --test 'test/*.test.js'",
     "conductor": "node src/conductor-cli.js",
     "agent": "node src/agent-cli.js",
     "brief:stock": "node src/stock-brief.js",
