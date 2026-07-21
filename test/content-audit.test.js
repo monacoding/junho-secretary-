@@ -19,7 +19,9 @@ const IMGS = '<img src="a"><img src="b"><img src="c"><img src="d">';
 const types = (p) => A.auditPostHtml(p).map((d) => d.type);
 
 test("정상 글은 결함 없음", () => {
-  assert.deepEqual(types(post(`<p>${DISC}</p>${IMGS}<p>시원하게 쓸 만합니다.</p>`)), []);
+  // 고지문 상단 + 사진 4장 + 비교 훅 도입 + 문장 종결 — 모든 규칙을 만족하는 글.
+  const html = `<p>${DISC}</p>${IMGS}<p>목에 거는 거 vs 손에 드는 거, 둘 중 뭘 살지 고민했다. 결론부터 말하면 시원하게 쓸 만합니다.</p>`;
+  assert.deepEqual(types(post(html)), []);
 });
 
 test("고지문이 하단에만 있으면 상단 누락으로 잡는다", () => {
@@ -35,6 +37,20 @@ test("가격 표현이 남아 있으면 잡는다", () => {
   const t = types(post(`<p>${DISC}</p>${IMGS}<p>19,800원에 살 수 있어요.</p>`));
   assert.ok(t.includes("price_leak"));
   assert.ok(types(post(`<p>${DISC}</p>${IMGS}<p>2만 원 정도 합니다.</p>`)).includes("price_leak"));
+});
+
+test("도입부가 비교 구도가 아니면 잡는다", () => {
+  const flat = `<p>${DISC}</p>${IMGS}<p>이 제품은 여름철에 쓰기 좋은 넥밴드 선풍기입니다.</p>`;
+  assert.ok(types(post(flat)).includes("weak_hook"));
+});
+
+test("비교 구도로 열면 훅 결함 없음 — 제목이든 첫 문단이든", () => {
+  const body = `<p>${DISC}</p>${IMGS}<p>목에 거는 거랑 손에 드는 거 둘 중 뭘 살지 3일 고민했다.</p>`;
+  assert.ok(!types(post(body)).includes("weak_hook"));
+
+  const byTitle = { id: 2, title: { rendered: "손선풍기 vs 넥밴드, 뭘 살까" },
+    content: { rendered: `<p>${DISC}</p>${IMGS}<p>올여름 잘 썼습니다.</p>` } };
+  assert.ok(!types(byTitle).includes("weak_hook"));
 });
 
 test("문장 중간에서 끝난 본문을 잡는다", () => {

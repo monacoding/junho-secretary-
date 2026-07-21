@@ -39,10 +39,16 @@ const DEFECT_SPEC = {
   no_disclosure_top: { sev: "critical", rule: "쿠팡 글은 본문 최상단(링크·이미지보다 먼저)에 대가성 고지문을 넣어라. 하단만 있으면 반려된다." },
   few_images:        { sev: "minor",    rule: "쿠팡 글에는 사진을 4장 넣어라(상품컷 1 + 상황컷 3)." },
   price_leak:        { sev: "major",    rule: "글·영상에 금액·할인율·'만원대' 같은 가격 표현을 쓰지 마라. 가격은 링크에서 확인하게 둔다." },
+  weak_hook:         { sev: "major",    rule: "글 제목·첫 문단과 쇼츠 첫 3초는 '뭘 살지 고민하는 비교 구도'로 열어라 — 두 선택지를 저울질하는 장면이 진입 훅이다. 가격으로 비교하지는 마라." },
   truncated_post:    { sev: "major",    rule: "글 본문이 문장 중간에서 끝나지 않게 생성 결과의 마지막 문장 종결을 확인해라." },
 };
 
 const sh = (cmd, args) => spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+
+// 도입부가 "뭘 살지 고민하는 비교 구도"로 열리는지 — 형이 정한 진입 훅 규칙(2026-07-21).
+// 판정은 신호어 기반이라 완벽하진 않다. 그래서 자동 수정은 하지 않고 알려만 준다.
+const HOOK_RE = /\bvs\b|둘 중|둘 다|어느 쪽|어느 걸|뭐가 나을까|뭐가 더|뭐가 다른|뭘 살|살까 말까|살까말까|고민|비교|차이|대신 |사려다|~냐/i;
+const hasCompareHook = (text) => HOOK_RE.test(String(text || ""));
 
 function ensureDirs() {
   mkdirSync(AUDIT_DIR, { recursive: true });
@@ -134,6 +140,15 @@ export function auditVideo(mp4) {
       segBad.map((s) => `${s.seg} -${s.lost}s`).join(", "));
   }
 
+  // 첫 세그의 대사·자막이 비교 구도로 열리는지(쇼츠는 첫 3초가 전부다).
+  const scriptFile = join(ADS_DIR, `${name}.script.json`);
+  if (existsSync(scriptFile)) {
+    const seg0 = (readJson(scriptFile, {}).script || [])[0];
+    if (seg0 && !hasCompareHook(seg0.say) && !hasCompareHook(seg0.cap)) {
+      add("weak_hook", `첫 3초가 비교 구도로 안 열림: "${String(seg0.say || "").slice(0, 40)}…"`);
+    }
+  }
+
   const gaps = longGaps(file);
   if (gaps.length) add("long_gap", `${gaps.length}곳 무음 (최장 ${Math.max(...gaps).toFixed(2)}s)`);
 
@@ -172,6 +187,11 @@ export function auditPostHtml(post) {
   if (imgs < 4) add("few_images", `사진 ${imgs}장 (기준 4장)`);
   const priceHit = stripTags(html).match(PRICE_RE);
   if (priceHit) add("price_leak", `가격 표현 발견: "${priceHit[0]}"`);
+  const intro = stripTags(html).replace(/이 포스팅은 쿠팡 파트너스[^.]*\./, "").trim().slice(0, 300);
+  if (!hasCompareHook(stripTags(post.title?.rendered || post.title || "")) && !hasCompareHook(intro)) {
+    add("weak_hook", `도입부가 비교 구도로 안 열림: "${intro.slice(0, 50)}…"`);
+  }
+
   const text = stripTags(html);
   if (text && !/[.!?~”"』\]]$|[다요죠음함]$/.test(text.slice(-1) === "" ? text : text.trim())) {
     add("truncated_post", `본문이 문장 중간에서 끝남: "…${text.slice(-40)}"`);
