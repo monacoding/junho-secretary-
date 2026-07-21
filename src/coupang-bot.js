@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { ROOT, config } from "./config.js";
 import { hasCoupangCreds, bestCategory, search, CATEGORIES } from "./coupang.js";
 import { scoutProduct } from "./coupang-scout.js";
+import { DISCLOSURE, DISCLOSURE_TOP_HTML } from "./coupang-post.js";
 import { hasClient, createPost, ensureCategory } from "./wpapi.js";
 import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
@@ -34,8 +35,8 @@ const LIMIT = Number(process.env.COUPANG_LIMIT || 20);
 const STATUS = process.env.COUPANG_STATUS || process.env.WORDPRESS_STATUS || "publish";
 const WP_CATEGORY = process.env.COUPANG_WP_CATEGORY || "쇼핑추천";
 
-const DISCLOSURE =
-  "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+// 대가성 고지문은 coupang-post.js 것을 공유한다. 상단(DISCLOSURE_TOP_HTML)·하단 양쪽에 넣는데,
+// 상단 표시가 쿠팡 파트너스 필수 요건이다(2026-07 반려 이력).
 
 // 로테이션할 쿠팡 카테고리 ID 목록 (.env COUPANG_CATEGORIES 로 덮어쓰기).
 const CATS = (process.env.COUPANG_CATEGORIES || "1010,1006,1008,1007,1011,1004,1014,1017")
@@ -232,7 +233,7 @@ async function cycle() {
   }
   const post = await createPost({
     title,
-    content: mdToHtml(finalBody),
+    content: DISCLOSURE_TOP_HTML + "\n" + mdToHtml(finalBody),
     status: STATUS,
     categories,
   });
