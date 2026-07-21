@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, config } from "./config.js";
 import { hasCoupangCreds, bestCategory, search, CATEGORIES } from "./coupang.js";
-import { scoutProduct } from "./coupang-scout.js";
+import { scoutProduct, filterByTopics } from "./coupang-scout.js";
 import { DISCLOSURE, DISCLOSURE_TOP_HTML } from "./coupang-post.js";
 import { stockPhotos } from "./coupang-photos.js";
 import { hasClient, createPost, ensureCategory } from "./wpapi.js";
@@ -47,6 +47,9 @@ const CATS = (process.env.COUPANG_CATEGORIES || "1010,1006,1008,1007,1011,1004,1
   .map((s) => s.trim())
   .filter(Boolean);
 
+// 최근 몇 개 품목까지 "이미 다뤘음"으로 차단할지. 넉넉히 잡아야 같은 물건이 안 돈다.
+const TOPIC_MEMORY = Number(process.env.COUPANG_TOPIC_MEMORY || 120);
+
 const STORE = join(ROOT, "data", "coupang.json");
 // 쇼츠 대기열 — 요청 1건 = 파일 1개. 워커가 오래된 것부터 하나씩 집어간다.
 const SHORTS_QUEUE_DIR = join(ROOT, "data", "shorts-queue");
@@ -55,12 +58,30 @@ const RELATED_HEADING = "## 같이 비교해 볼 만한 상품";
 const PHOTO_COUNT = Number(process.env.COUPANG_PHOTO_COUNT || 3);
 
 function loadState() {
-  if (!existsSync(STORE)) return { postedIds: [], catIndex: 0 };
+  const empty = { postedIds: [], postedTopics: [], catIndex: 0 };
+  if (!existsSync(STORE)) return empty;
   try {
-    return JSON.parse(readFileSync(STORE, "utf8"));
+    const s = JSON.parse(readFileSync(STORE, "utf8"));
+    if (!Array.isArray(s.postedTopics)) s.postedTopics = [];
+    return s;
   } catch {
-    return { postedIds: [], catIndex: 0 };
+    return empty;
   }
+}
+
+// 최근 발행한 품목 라벨 — 이게 다음 선정의 차단 목록이 된다.
+// productId 만 걸러선 같은 목선풍기가 다른 판매자 id 로 계속 올라온다(2026-07 중복 이슈).
+function recentTopics(state) {
+  const seen = new Set();
+  const out = [];
+  for (const t of [...state.postedTopics].reverse()) {
+    const label = String(t?.label || "").trim();
+    if (!label || seen.has(label)) continue;
+    seen.add(label);
+    out.push(label);
+    if (out.length >= TOPIC_MEMORY) break;
+  }
+  return out;
 }
 function saveState(s) {
   mkdirSync(join(ROOT, "data"), { recursive: true });
@@ -147,15 +168,23 @@ async function cycle() {
   const categoryId2 = CATS[(state.catIndex + 1) % CATS.length];
   state.catIndex = (state.catIndex + 2) % CATS.length;
 
+  const topics = recentTopics(state);
+
   let pick, brief = {};
   if (SCOUT) {
     const scouted = await scoutProduct({
       excludeIds: posted,
+      excludeTopics: topics,
       categoryIds: [categoryId, categoryId2],
     });
     if (scouted.ok) {
       pick = scouted.product;
       brief = scouted;
+    } else if (scouted.exhausted) {
+      // 남은 후보가 전부 기발행 품목이면 폴백도 중복이다. 이번 사이클은 그냥 건너뛴다.
+      console.log("   새로 올릴 품목이 없어요. 다음 사이클에서 다시 조사합니다.");
+      saveState(state);
+      return false;
     } else {
       console.log(`   ⚠️ 스카우트 실패(${scouted.error}) — 카테고리 베스트로 폴백`);
     }
@@ -163,7 +192,11 @@ async function cycle() {
   if (!pick) {
     console.log(`📦 카테고리 ${categoryId}(${CATEGORIES[categoryId] || ""}) 베스트 조회…`);
     const products = await bestCategory(categoryId, LIMIT);
-    pick = products.find((p) => !posted.has(String(p.productId)));
+    // 폴백 경로도 품목 차단을 똑같이 통과해야 한다.
+    pick = filterByTopics(
+      products.filter((p) => !posted.has(String(p.productId))),
+      topics
+    )[0];
     if (pick) pick._categoryId = categoryId;
   }
   if (!pick) {
@@ -260,6 +293,13 @@ async function cycle() {
 
   // 4) 기록 (중복 방지 + 피드)
   state.postedIds.push(String(pick.productId));
+  // 품목 라벨이 다음 사이클의 차단 목록이 된다. 라벨을 못 받았으면 상품명으로라도 남긴다.
+  state.postedTopics.push({
+    id: String(pick.productId),
+    label: (brief.label || "").trim() || pick.productName,
+    name: pick.productName,
+    at: new Date().toISOString(),
+  });
   saveState(state);
   appendToFeed({
     title,

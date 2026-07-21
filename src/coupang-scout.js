@@ -22,14 +22,46 @@ function seasonKST() {
   return "초겨울";
 }
 
+// ── 0) 품목 차단 ──────────────────────────────────────────────────
+// productId 만으로는 중복을 못 막는다 — 같은 목선풍기가 판매자마다 다른 id 로 올라오기 때문.
+// 그래서 발행할 때마다 "품목 라벨"(예: 목걸이 선풍기)을 같이 기록해두고, 그 품목은 다시 안 고른다.
+function norm(s) {
+  return String(s || "").toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
+}
+
+// 상품명이 이 품목에 해당하나? (붙여쓰기 차이·수식어를 흡수하려고 두 가지로 본다)
+export function matchesTopic(name, topic) {
+  const nn = norm(name);
+  const nt = norm(topic);
+  if (!nn || nt.length < 3) return false;
+  if (nn.includes(nt)) return true;
+  const parts = String(topic).split(/\s+/).map(norm).filter((t) => t.length >= 2);
+  return parts.length >= 2 && parts.every((t) => nn.includes(t));
+}
+
+export function filterByTopics(candidates, topics = []) {
+  if (!topics.length) return candidates;
+  return candidates.filter((p) => !topics.some((t) => matchesTopic(p.productName, t)));
+}
+
 // ── 1) 트렌드 조사 ────────────────────────────────────────────────
 // 반환: { keywords: [{keyword, why}], note }
-export async function researchTrends() {
+export async function researchTrends({ recentTopics = [] } = {}) {
   const date = todayKST();
   const prompt = [
     "너는 한국 이커머스 상품 소싱 담당자야. 지금 실제로 잘 팔릴 상품 키워드를 찾아야 해.",
     `오늘은 ${date}, 계절은 ${seasonKST()}이야.`,
     "",
+    recentTopics.length
+      ? [
+          "[이미 다 쓴 품목 — 절대 다시 뽑지 마]",
+          recentTopics.join(", "),
+          "위 품목과 같은 물건은 물론이고, 이름만 다르고 하는 일이 같은 것도 금지야.",
+          "(예: '목선풍기'를 이미 썼으면 넥밴드 선풍기·목걸이 선풍기·휴대용 넥팬도 전부 같은 품목이다)",
+          "쓸 키워드가 없어 보이면 계절 밖 카테고리(주방·수납·차량·반려동물·헬스·문구)로 넓혀서 찾아.",
+          "",
+        ].join("\n")
+      : "",
     "WebSearch 로 다음을 직접 조사해:",
     "- 지금 한국에서 검색·판매가 급상승 중인 생활 소비재 (네이버쇼핑 트렌드, 쿠팡 인기, 커뮤니티 화제)",
     "- 이 계절/시기 특유의 수요 (날씨, 명절·행사, 개학·휴가 등)",
@@ -88,8 +120,8 @@ export async function collectCandidates(keywords = [], { excludeIds = new Set(),
 }
 
 // ── 3) 판단 ───────────────────────────────────────────────────────
-// 반환: { index, reason, angle, hook }
-export async function judge(candidates, { note = "" } = {}) {
+// 반환: { index, reason, angle, hook, label }
+export async function judge(candidates, { note = "", recentTopics = [] } = {}) {
   const list = candidates
     .map(
       (p, i) =>
@@ -102,6 +134,11 @@ export async function judge(candidates, { note = "" } = {}) {
     "너는 제휴 마케팅 상품 선정 책임자야. 아래 후보 중 딱 하나만 골라.",
     `오늘은 ${todayKST()}, ${seasonKST()}이야.`,
     note ? `\n[이번 트렌드 조사 요약]\n${note}` : "",
+    recentTopics.length
+      ? `\n[이미 발행한 품목 — 이 품목에 해당하는 후보는 절대 고르지 마]\n${recentTopics.join(", ")}\n` +
+        "이름이 달라도 하는 일이 같으면 같은 품목이다(목선풍기=넥밴드 선풍기=목걸이 선풍기).\n" +
+        "후보가 전부 이 품목뿐이면, 그중 아무거나 고르지 말고 index 에 -1 을 넣어."
+      : "",
     "",
     "[후보]",
     list,
@@ -116,20 +153,26 @@ export async function judge(candidates, { note = "" } = {}) {
     "angle 과 hook 에는 가격·할인율을 넣지 마 — 쿠팡 가격은 수시로 바뀌어서 콘텐츠에 박으면 곧 틀린 정보가 된다.",
     "(reason 은 내부 판단 기록이니 가격을 근거로 써도 된다)",
     "",
+    "label 은 이 상품의 품목을 브랜드·수식어 없이 일반명사로 (예: '목걸이 선풍기', '냉감 쿨매트').",
+    "다음부터 같은 품목을 다시 안 고르려고 기록해두는 값이니 정확하게 써.",
+    "",
     "JSON 만 출력해. 다른 말 금지.",
-    '{"index":숫자,"reason":"이걸 고른 이유 2~3줄","angle":"블로그 글의 각도 한 줄(가격 언급 금지)","hook":"쇼츠 첫 3초에 쓸 훅 한 문장(과장·허위·가격 금지)"}',
+    '{"index":숫자,"label":"품목 일반명","reason":"이걸 고른 이유 2~3줄","angle":"블로그 글의 각도 한 줄(가격 언급 금지)","hook":"쇼츠 첫 3초에 쓸 훅 한 문장(과장·허위·가격 금지)"}',
   ]
     .filter(Boolean)
     .join("\n");
 
   const r = await runClaudeJson(prompt, { timeoutMs: SCOUT_TIMEOUT_MS, model: WORKER_MODEL });
   const idx = Number(r.data?.index);
+  // -1 = "후보가 전부 이미 다룬 품목". 아무거나 집어 중복을 내느니 이번 사이클을 거른다.
+  if (r.ok && idx === -1) return { ok: false, exhausted: true, error: "후보가 전부 이미 다룬 품목" };
   if (!r.ok || !Number.isInteger(idx) || idx < 0 || idx >= candidates.length) {
     return { ok: false, error: r.error || "선택 실패" };
   }
   return {
     ok: true,
     index: idx,
+    label: String(r.data.label || ""),
     reason: String(r.data.reason || ""),
     angle: String(r.data.angle || ""),
     hook: String(r.data.hook || ""),
@@ -138,25 +181,40 @@ export async function judge(candidates, { note = "" } = {}) {
 
 // ── 전체 파이프라인 ───────────────────────────────────────────────
 // 반환: { product, reason, angle, hook, keywords, note, fallback }
-export async function scoutProduct({ excludeIds = new Set(), categoryIds = [], log = console.log } = {}) {
+export async function scoutProduct({
+  excludeIds = new Set(),
+  excludeTopics = [],
+  categoryIds = [],
+  log = console.log,
+} = {}) {
   log("🔎 웹에서 지금 뭐가 팔리는지 조사 중…");
-  const trends = await researchTrends();
+  const trends = await researchTrends({ recentTopics: excludeTopics });
   if (trends.ok) {
     log(`   키워드: ${trends.keywords.map((k) => k.keyword).join(", ")}`);
   } else {
     log(`   ⚠️ 트렌드 조사 실패(${trends.error}) — 골드박스/베스트로만 진행`);
   }
 
-  const candidates = await collectCandidates(trends.keywords, { excludeIds, categoryIds });
+  const raw = await collectCandidates(trends.keywords, { excludeIds, categoryIds });
+  // 이미 다룬 품목은 후보 단계에서 먼저 쳐낸다(판단 모델에 기대기 전에).
+  const candidates = filterByTopics(raw, excludeTopics);
+  if (raw.length !== candidates.length) {
+    log(`   기발행 품목 ${raw.length - candidates.length}개 제외`);
+  }
   if (!candidates.length) return { ok: false, error: "후보 없음(모두 발행했거나 API 응답 빔)" };
   log(`   후보 ${candidates.length}개 수집`);
 
-  const verdict = await judge(candidates, { note: trends.note });
+  const verdict = await judge(candidates, { note: trends.note, recentTopics: excludeTopics });
+  if (verdict.exhausted) {
+    log("   ⚠️ 후보가 전부 이미 다룬 품목 — 이번 사이클은 건너뜀");
+    return { ok: false, exhausted: true, error: verdict.error };
+  }
   if (!verdict.ok) {
     log(`   ⚠️ 판단 실패(${verdict.error}) — 첫 후보로 폴백`);
     return {
       ok: true,
       product: candidates[0],
+      label: "",
       reason: "자동 판단 실패로 인기순 1순위 폴백",
       angle: "",
       hook: "",
@@ -172,6 +230,7 @@ export async function scoutProduct({ excludeIds = new Set(), categoryIds = [], l
   return {
     ok: true,
     product,
+    label: verdict.label,
     reason: verdict.reason,
     angle: verdict.angle,
     hook: verdict.hook,
