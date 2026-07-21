@@ -82,7 +82,10 @@ h1 { font-size: 15pt; color: ${INK}; margin: 4px 0 10px; }
 h2 { font-size: 12pt; color: ${INK}; margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 2px solid ${EMBER}; display: table; padding-right: 14px; }
 h3 { font-size: 10.5pt; color: #3d434f; margin: 12px 0 6px; }
 h3::before { content: "◆ "; color: ${EMBER}; font-size: 7.5pt; vertical-align: 1px; }
-p { margin: 6px 0; }
+p { margin: 6px 0; orphans: 3; widows: 3; }
+h2, h3 { page-break-after: avoid; }
+tr { page-break-inside: avoid; }
+thead { display: table-header-group; }
 ul, ol { margin: 6px 0; padding-left: 18px; }
 li { margin: 3px 0; }
 strong { color: ${INK}; }
