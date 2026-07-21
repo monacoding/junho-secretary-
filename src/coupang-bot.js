@@ -12,6 +12,7 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, config } from "./config.js";
 import { hasCoupangCreds, bestCategory, CATEGORIES } from "./coupang.js";
+import { scoutProduct } from "./coupang-scout.js";
 import { hasClient, createPost, ensureCategory } from "./wpapi.js";
 import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
@@ -19,6 +20,10 @@ import { personaBlock } from "./prompts.js";
 
 const ONCE = process.argv.includes("--once");
 const DRY = process.argv.includes("--dry-run");
+// 웹 조사 기반 자동 선정(기본 on). --no-scout 이면 예전 카테고리 로테이션만 쓴다.
+const SCOUT = !process.argv.includes("--no-scout");
+// 발행 후 서지우에게 쇼츠 제작을 위임할지 (기본 on). --no-shorts 로 끔.
+const SHORTS = !process.argv.includes("--no-shorts") && process.env.COUPANG_SHORTS !== "0";
 
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 const INTERVAL_MS = Number(process.env.COUPANG_INTERVAL_MS || 8 * 3600 * 1000); // 8h
@@ -51,7 +56,7 @@ function saveState(s) {
 }
 
 // claude(구독)로 상품 소개 글 본문을 파일에 쓰게 한다. (게시는 우리가 직접 함)
-function runClaude(product, file) {
+function runClaude(product, file, brief = {}) {
   const prompt = [
     personaBlock(),
     "너는 쿠팡 베스트셀러 상품을 소개하는 한국어 블로그 작성자야.",
@@ -61,6 +66,8 @@ function runClaude(product, file) {
     `가격: ${product.productPrice}원`,
     `카테고리: ${product.categoryName || CATEGORIES[product._categoryId] || ""}`,
     product.isRocket ? "로켓배송 상품" : "",
+    brief.angle ? `\n[이 글의 각도] ${brief.angle}` : "",
+    brief.reason ? `[이 상품을 고른 이유] ${brief.reason.replace(/\n/g, " ")}` : "",
     "",
     "요구사항:",
     "- 첫 줄은 '# 제목' (클릭하고 싶되 과장·허위는 금지)",
@@ -108,25 +115,43 @@ async function cycle() {
   const state = loadState();
   const posted = new Set(state.postedIds);
 
-  // 카테고리 로테이션
+  // 다음 사이클에 섞어 볼 카테고리 2개(로테이션) — 스카우트 후보 풀에 같이 넣는다.
   const categoryId = CATS[state.catIndex % CATS.length];
-  state.catIndex = (state.catIndex + 1) % CATS.length;
+  const categoryId2 = CATS[(state.catIndex + 1) % CATS.length];
+  state.catIndex = (state.catIndex + 2) % CATS.length;
 
-  console.log(`📦 카테고리 ${categoryId}(${CATEGORIES[categoryId] || ""}) 베스트 조회…`);
-  const products = await bestCategory(categoryId, LIMIT);
-  const pick = products.find((p) => !posted.has(String(p.productId)));
+  let pick, brief = {};
+  if (SCOUT) {
+    const scouted = await scoutProduct({
+      excludeIds: posted,
+      categoryIds: [categoryId, categoryId2],
+    });
+    if (scouted.ok) {
+      pick = scouted.product;
+      brief = scouted;
+    } else {
+      console.log(`   ⚠️ 스카우트 실패(${scouted.error}) — 카테고리 베스트로 폴백`);
+    }
+  }
   if (!pick) {
-    console.log("   새로 올릴 상품이 없어요(모두 게시함). 다음 카테고리에서 시도하세요.");
+    console.log(`📦 카테고리 ${categoryId}(${CATEGORIES[categoryId] || ""}) 베스트 조회…`);
+    const products = await bestCategory(categoryId, LIMIT);
+    pick = products.find((p) => !posted.has(String(p.productId)));
+    if (pick) pick._categoryId = categoryId;
+  }
+  if (!pick) {
+    console.log("   새로 올릴 상품이 없어요(모두 게시함). 다음 사이클에서 다시 시도합니다.");
     saveState(state);
     return false;
   }
-  pick._categoryId = categoryId;
   console.log(`   선택: ${pick.productName} (${pick.productPrice}원)`);
 
   if (DRY) {
     console.log("🧪 DRY RUN — 글 생성/발행은 건너뜁니다.");
     console.log(`   링크: ${pick.productUrl}`);
     console.log(`   이미지: ${pick.productImage}`);
+    if (brief.angle) console.log(`   글 각도: ${brief.angle}`);
+    if (brief.hook) console.log(`   쇼츠 훅: ${brief.hook}`);
     return true;
   }
 
@@ -134,7 +159,7 @@ async function cycle() {
   mkdirSync(join(ROOT, "tmp"), { recursive: true });
   const file = join(ROOT, "tmp", `coupang-${pick.productId}-${Date.now()}.md`);
   console.log("✍️  claude 로 소개글 작성 중…");
-  const r = await runClaude(pick, file);
+  const r = await runClaude(pick, file, brief);
   if (!r.ok) {
     console.error(`❌ 글 생성 실패: ${r.error}`);
     return false;
@@ -191,7 +216,48 @@ async function cycle() {
     coupangUrl: pick.productUrl,
     createdAt: new Date().toISOString(),
   });
+
+  // 5) 쇼츠는 서지우(유튜브 총괄)에게 위임. 20~40분 걸리므로 detached 로 던지고 즉시 반환한다.
+  if (SHORTS) delegateShorts(pick, brief);
   return true;
+}
+
+// 서지우에게 쇼츠 제작을 맡긴다. bg 러너로 분리 실행 → 완료 시 텔레그램 자동 보고.
+function delegateShorts(product, brief = {}) {
+  const price = Number(product.productPrice).toLocaleString();
+  const task = [
+    `살까말까 채널 쇼츠 신규 제작+업로드 과제. 상품은 내가 골라뒀어.`,
+    ``,
+    `상품명: ${product.productName}`,
+    `가격: ${price}원${product.isRocket ? " · 로켓배송" : ""}`,
+    `상품 이미지: ${product.productImage}`,
+    `제휴 링크: ${product.productUrl}`,
+    brief.hook ? `추천 훅(참고, 더 좋은 게 있으면 바꿔도 됨): ${brief.hook}` : "",
+    brief.reason ? `이 상품을 고른 이유: ${brief.reason.replace(/\n/g, " ")}` : "",
+    ``,
+    `제작 지시:`,
+    `1. 상품 페이지를 직접 확인해 가격·할인율·리뷰수·옵션을 사실대로 파악해라. 확인 안 된 수치·효능은 절대 말하지 마라.`,
+    `2. 기존 살까말까 쇼츠(ads/salkkamalkka/)의 톤과 파이프라인 규칙을 따라라 — 세로 27~35초, 첫 3초 강한 훅, TTS 는 숫자를 한글 발음으로(만사백칠십 원), 자막은 숫자 표기(cap 오버라이드).`,
+    `3. 상품 이미지는 위 URL 에서 받아 쓰고, 부족한 실사는 Pexels 로 채워라. 생성 연출 컷을 섞으면 더 좋다.`,
+    `4. 완성본은 src/video-qc.js 검수 게이트를 통과해야만 업로드. 실패 시 최대 2회 수정 재렌더, 그래도 실패면 보류하고 사유를 보고해라.`,
+    `5. ads/salkkamalkka/ 에 다음 번호로 저장. 설명란에 구매 링크와 "이 영상은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다." 고지문 필수. 태그 살까말까/shorts.`,
+    `6. 대기·감시 작업 금지, 동기적으로 끝내고 마지막 줄에 영상 URL 과 QC 요약을 출력해라.`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const label = `쇼츠-${product.productName.slice(0, 14)}`;
+  try {
+    const child = spawn(
+      process.execPath,
+      [join(ROOT, "src", "bg.js"), label, process.execPath, join(ROOT, "src", "agent-cli.js"), "seo-ji-woo", task],
+      { cwd: ROOT, env: process.env, detached: true, stdio: "ignore" }
+    );
+    child.unref();
+    console.log(`🎬 쇼츠 제작을 서지우에게 위임했어 (백그라운드: ${label})`);
+  } catch (e) {
+    console.error(`⚠️ 쇼츠 위임 실패: ${e.message} (글 발행은 정상)`);
+  }
 }
 
 async function main() {
@@ -207,7 +273,8 @@ async function main() {
   }
 
   console.log(
-    `🤖 쿠팡 자동 포스팅 봇 시작 — 카테고리 로테이션: ${CATS.join(", ")}` +
+    `🤖 쿠팡 자동 수익 루프 시작 — 선정: ${SCOUT ? "웹 트렌드 조사" : "카테고리 로테이션"}` +
+      ` / 쇼츠: ${SHORTS ? "서지우 위임" : "끔"} / 글 상태: ${STATUS}` +
       (ONCE || DRY ? "" : ` / 간격 ${Math.round(INTERVAL_MS / 3600000)}시간`)
   );
 
