@@ -16,7 +16,7 @@ import { hasCoupangCreds, bestCategory, search, CATEGORIES } from "./coupang.js"
 import { scoutProduct, filterByTopics } from "./coupang-scout.js";
 import { DISCLOSURE, DISCLOSURE_TOP_HTML } from "./coupang-post.js";
 import { stockPhotos } from "./coupang-photos.js";
-import { hasClient, createPost, ensureCategory } from "./wpapi.js";
+import { hasClient, createPost, ensureCategory, uploadMedia } from "./wpapi.js";
 import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
@@ -284,11 +284,19 @@ async function cycle() {
   } catch {
     /* 카테고리 실패해도 글은 올린다 */
   }
+  // 대표이미지 — 홈이 뉴스 포털 구성이라 카드·헤드라인이 전부 대표이미지를 쓴다.
+  // 이걸 안 걸면 홈 전체가 사진 없는 텍스트 카드로만 채워진다(실측: 발행 40건 중 대표이미지 0건).
+  const featuredMedia = await uploadFeatured(pick).catch((e) => {
+    console.warn(`   ⚠️ 대표이미지 등록 실패(${e.message}) — 사진 없이 발행`);
+    return null;
+  });
   const post = await createPost({
     title,
     content: DISCLOSURE_TOP_HTML + "\n" + sizeImages(mdToHtml(finalBody)),
     status: STATUS,
     categories,
+    featuredMedia,
+    excerpt: leadExcerpt(body),
   });
   const link = post.link || `(#${post.id})`;
   console.log(`✅ 발행 완료! ${link}`);
@@ -385,6 +393,40 @@ async function relatedProducts(pick, brief = {}) {
   } catch {
     return [];
   }
+}
+
+// 상품 사진을 미디어 라이브러리에 올려 대표이미지 ID 를 얻는다. 실패는 호출자가 삼킨다.
+async function uploadFeatured(product) {
+  if (!product.productImage) return null;
+  const r = await fetch(product.productImage);
+  if (!r.ok) throw new Error(`상품 사진 내려받기 실패 (${r.status})`);
+  const buffer = Buffer.from(await r.arrayBuffer());
+  const ext = (product.productImage.match(/\.(jpe?g|png|webp)/i)?.[1] || "jpg").toLowerCase();
+  const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+  const { id } = await uploadMedia({ buffer, filename: `coupang-${product.productId}.${ext}`, mimeType: mime });
+  return id;
+}
+
+// 홈 카드에 쓸 발췌문 — 본문 도입부에서 뽑는다.
+// WP 자동 발췌는 본문 맨 앞부터 자르는데, 쿠팡 글은 그 자리가 대가성 고지문이라
+// 홈 카드가 전부 "이 포스팅은 쿠팡 파트너스…"로 도배됐다(실측).
+export function leadExcerpt(body, max = 110) {
+  const text = String(body || "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")   // 이미지
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // 링크는 글자만
+    .replace(/\*\*?/g, "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#")) // 소제목은 발췌문이 아니다
+    .map((l) => l.replace(/^[>*\-\s]+/, ""))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (text.length <= max) return text;
+  // 문장 경계에서 끊어 말이 중간에 잘리지 않게.
+  const cut = text.slice(0, max);
+  const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+  return (stop > 40 ? cut.slice(0, stop + 1) : cut).trim() + "…";
 }
 
 // 쇼츠 제작 요청을 큐 디렉토리에 파일 하나로 떨궈둔다.

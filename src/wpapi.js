@@ -125,6 +125,7 @@ export async function createPost({
   status = "publish",
   categories = [],
   featuredMedia,
+  excerpt,
 } = {}) {
   return wp("POST", "/posts", {
     title,
@@ -132,6 +133,9 @@ export async function createPost({
     status,
     ...(categories.length ? { categories } : {}),
     ...(featuredMedia ? { featured_media: featuredMedia } : {}),
+    // 발췌문을 안 주면 WP 가 본문 앞부분을 잘라 쓴다. 쿠팡 글은 첫 문단이 전부 대가성 고지문이라
+    // 홈 카드가 전부 같은 문장으로 도배됐다(실측) — 호출자가 실제 도입부를 넘길 수 있게 한다.
+    ...(excerpt ? { excerpt } : {}),
   });
 }
 

@@ -1,133 +1,304 @@
-// Ollama 스타일 홈 디자인 시스템 — 한 곳에서 관리.
-//   · OLLAMA_CSS : 디자인 토큰 + 컴포넌트 CSS (WordPress 본문 주입 + 미리보기 공용)
+// detail.press 홈 디자인 시스템 — 한 곳에서 관리.
+//   · OLLAMA_CSS : 디자인 토큰 + 컴포넌트 CSS (WordPress 전역 추가 CSS + 미리보기 공용)
 //   · homeBlocks(cats) : WordPress 블록 마크업으로 된 뉴스룸 홈 (wp-fix.js 가 사용)
 //   · previewHtml(...) : 동일 CSS 로 렌더링한 정적 미리보기 (자격증명 없이 결과 확인용)
 //
-// 철학(DESIGN ollama): 종이처럼 흰 캔버스, 단일 읽기 칼럼(720px), 36px 라운드 헤딩,
-// 검은 알약(pill) CTA, 소프트그레이 스니펫 알약, 1px 헤어라인 카드(12px),
-// 그라데이션·그림자 없음, 섹션 사이 88px 공기. 시스템이 곧 문서다.
+// 구성(레퍼런스: theguru.co.kr 같은 국내 뉴스 포털):
+//   상단 네이비 내비바(브랜드 + 카테고리) → 대형 헤드라인(사진 위 제목) → 4칸 헤드라인 스트립
+//   → 섹션 블록(제목 + 하단 실선 + 더보기 + 3칸 카드) 반복 → 본문/사이드바 2단 → 푸터.
+//   폭은 1240px. 테마(twentytwentyfour)의 좁은 본문 폭을 벗어나야 해서 뷰포트 기준으로 브레이크아웃한다.
+//
+// 클래스 접두사 olla- 는 초기 디자인(Ollama 풍 단칸 레이아웃)에서 온 이름이다. 지금 구성과는
+// 무관하지만, 전역 CSS 덮어쓰기 가드(wp-fix.js)와 코어 방어막 선택자가 이 이름에 걸려 있어 유지한다.
 
 // ── 디자인 토큰 + 컴포넌트 CSS ─────────────────────────────────────────────
 // WP 다른 페이지에 영향 없도록 전부 `.olla-home` 아래로 스코프.
 // WordPress 블록 클래스(.wp-block-post*)와 미리보기 시맨틱 클래스를 함께 타겟 → 한 벌로 양쪽 커버.
+// 웹폰트 @import 는 넣지 않는다. WordPress.com SafeCSS 가 @import 를 제거하므로
+// (실측: 저장된 추가 CSS 에 0건) 웹폰트는 한 번도 로드된 적이 없었다.
+// 미리보기에서만 폰트가 보여 "미리보기≠실제"를 만드는 함정이라 걷어냈다.
 export const OLLAMA_CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap');
-
 .olla-home{
-  --ink:#000;--ink-deep:#090909;--charcoal:#525252;--body:#737373;--mute:#a3a3a3;
-  --canvas:#ffffff;--soft:#fafafa;--dark:#171717;--hairline:#e5e5e5;--hairline-strong:#d4d4d4;
-  font-family:-apple-system,system-ui,"Inter",Segoe UI,Roboto,sans-serif;
+  --ink:#111827;--ink-deep:#000000;--charcoal:#374151;--body:#6b7280;--mute:#9ca3af;
+  --canvas:#ffffff;--soft:#f6f7f9;--dark:#0f1b2d;--navy:#12243d;--accent:#1a6fd4;
+  --hairline:#e5e7eb;--hairline-strong:#d1d5db;
+  font-family:-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif;
   color:var(--body);background:var(--canvas);
-  max-width:720px;margin:0 auto;padding:0 24px 88px;
+  padding:0 0 64px;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
-.olla-home :where(h1,h2,h3,h4){
-  font-family:"SF Pro Rounded","Nunito",system-ui,-apple-system,sans-serif;
-  color:var(--ink);letter-spacing:0;margin:0;
+/* 테마 본문 폭(좁은 constrained 레이아웃)을 벗어나 화면 폭 기준 1240px 로 넓힌다.
+ * 부모가 몇 px 이든 상관없이 동작하는 유일한 방법이라 left/transform 브레이크아웃을 쓴다.
+ * 100vw 대신 calc(100vw - 32px) 로 잡아 세로 스크롤바가 생겨도 가로 스크롤이 안 난다. */
+.olla-home{position:relative;left:50%;transform:translateX(-50%);width:min(1240px,calc(100vw - 32px));max-width:none}
+/* 바깥 폭만 넓히면 소용없다 — 테마의 constrained 레이아웃 규칙
+ * (.is-layout-constrained > :where(...){max-width:content-size}) 가 안쪽 블록을 다시 620px 로 묶는다
+ * (실측: .olla-home 은 1240px 인데 자식 섹션이 전부 670px 로 눌려 내비가 두 줄로 접혔다).
+ * 코어 규칙은 :where() 라 특이도 (0,1,0) — 클래스 두 개로 이긴다. */
+ * 코어가 wp:html 로 넣은 평범한 div(내비바·섹션헤더·푸터)도 같은 규칙에 걸리므로
+ * 클래스 선택자만으로는 부족하다 — .olla-home 을 두 번 써서 특이도를 (0,2,0)으로 올린다. */
+.olla-home.olla-home > *,
+.olla-home .wp-block-group,.olla-home .wp-block-query,.olla-home .wp-block-post-template{
+  max-width:none;width:auto;margin-left:0;margin-right:0;
 }
-.olla-home a{color:var(--ink)}
+.olla-home :where(h1,h2,h3,h4){color:var(--ink);letter-spacing:-.01em;margin:0;font-weight:700}
+.olla-home a{color:var(--ink);text-decoration:none}
 .olla-home p{margin:0}
 
-/* ── 히어로 ────────────────────────────────────────── */
-.olla-hero{text-align:center;padding-top:72px}
-.olla-hero .mascot{display:block;margin:0 auto;color:var(--ink)}
-.olla-hero h1{font-size:36px;font-weight:600;line-height:1.11;margin-top:24px}
-.olla-hero .sub{font-size:16px;color:var(--body);line-height:1.5;margin-top:12px}
-.olla-snippet{
-  display:inline-flex;align-items:center;gap:10px;margin-top:28px;
-  background:var(--soft);border-radius:9999px;padding:12px 22px;
-  font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:15px;color:var(--ink);
+/* ── 상단 내비바 ────────────────────────────────────── */
+.olla-hero{
+  background:var(--dark);border-radius:6px;
+  display:flex;align-items:center;gap:24px;flex-wrap:wrap;
+  padding:0 24px;min-height:60px;margin-top:8px;
 }
-.olla-snippet .muted{color:var(--mute)}
-.olla-cta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
-.olla-home a.olla-cta{
-  display:inline-flex;align-items:center;gap:6px;
-  background:var(--ink);color:#fff;border-radius:9999px;padding:9px 22px;height:36px;
-  font-size:14px;font-weight:600;text-decoration:none;box-sizing:border-box;
+.olla-home .olla-hero h1{
+  font-size:22px;font-weight:800;color:#fff;letter-spacing:.02em;
+  padding-right:24px;border-right:1px solid rgba(255,255,255,.18);line-height:60px;
 }
-.olla-home a.olla-cta:hover{background:var(--ink-deep)}
-.olla-home a.olla-cta.ghost{background:var(--canvas);color:var(--ink);border:1px solid var(--hairline-strong)}
-.olla-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
-.olla-pill{
-  background:var(--soft);border-radius:9999px;padding:8px 16px;height:36px;
-  display:inline-flex;align-items:center;font-size:14px;color:var(--ink);text-decoration:none;box-sizing:border-box;
+.olla-home .olla-hero .sub{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.14em;text-transform:uppercase}
+.olla-pills{display:flex;gap:0;flex-wrap:wrap;align-items:center}
+.olla-home a.olla-pill{
+  color:rgba(255,255,255,.88);font-size:15px;font-weight:600;
+  padding:0 14px;line-height:60px;display:inline-block;
+}
+.olla-home a.olla-pill:hover{color:#fff;background:rgba(255,255,255,.08)}
+
+/* ── 섹션 헤더 ──────────────────────────────────────── */
+.olla-section{margin-top:56px}
+.olla-secthead{
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-bottom:2px solid var(--navy);padding-bottom:10px;margin-bottom:22px;
+}
+.olla-secthead h2{font-size:24px;font-weight:800;color:var(--navy)}
+.olla-secthead a{font-size:13px;color:var(--body)}
+.olla-secthead a:hover{color:var(--accent)}
+
+/* ── 글 그리드 (WP query + 미리보기 공용) ─────────────────────────────────
+ * 코어와 정면으로 부딪히는 구간이라 특이도(specificity)를 명시해 둔다.
+ * 소스 순서에 기대지 않고 특이도만으로 이긴다 → !important 불필요.
+ *
+ *   코어  .wp-block-post-template.is-flex-container                    = (0,2,0)
+ *   우리  .olla-home ul.wp-block-post-template                         = (0,2,2)  타입 2개로 승
+ *
+ *   코어  ….is-flex-container.is-flex-container.columns-3>li{width:33%} = (0,4,1)
+ *   우리  ….is-flex-container.is-flex-container[class*="columns-"]>li   = (0,5,1)  클래스 5개로 승
+ *         ([class*=…] 속성 선택자도 클래스 열에 카운트 → columns-N 을 열거할 필요가 없다)
+ *
+ * 이 li 리셋이 없으면: 그리드가 셀을 224px 주는데 코어가 그 안에서 카드를 다시 33%(≈60px)로
+ * 눌러 한글 제목이 한 글자씩 세로로 쪼개진다. 마크업에서 displayLayout 을 뺐지만(grid() 참고),
+ * 에디터나 코어가 그 클래스를 되살려도 안 깨지도록 방어막을 함께 둔다. */
+/* align-items:start — 예전엔 stretch 라 같은 행의 카드 높이가 제일 긴 카드에 맞춰졌고,
+ * 짧은 텍스트 카드는 아래가 통째로 빈 회색 판으로 남았다(실측: 스트립·최신 기사 전 구간). */
+.olla-home ul.wp-block-post-template,.olla-home .olla-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:28px 24px;
+  list-style:none;margin:0;padding:0;align-items:start;
+}
+.olla-home .olla-cols-1 ul.wp-block-post-template,.olla-home .olla-cols-1 .olla-grid{grid-template-columns:1fr}
+.olla-home .olla-cols-2 ul.wp-block-post-template,.olla-home .olla-cols-2 .olla-grid{grid-template-columns:repeat(2,1fr)}
+.olla-home .olla-cols-3 ul.wp-block-post-template,.olla-home .olla-cols-3 .olla-grid{grid-template-columns:repeat(3,1fr)}
+.olla-home .olla-cols-4 ul.wp-block-post-template,.olla-home .olla-cols-4 .olla-grid{grid-template-columns:repeat(4,1fr)}
+
+/* 방어막: 코어가 is-flex-container·columns-N 을 되살려도 셀 폭을 뺏기지 않는다. */
+.olla-home .wp-block-post-template.is-flex-container.is-flex-container[class*="columns-"]>li,
+.olla-home .wp-block-post-template.is-flex-container.is-flex-container>li{
+  width:auto;max-width:none;flex:initial;margin:0;
 }
 
-/* ── 섹션 ──────────────────────────────────────────── */
-.olla-section{margin-top:88px}
-.olla-secthead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
-.olla-secthead h2{font-size:24px;font-weight:600}
-.olla-secthead a{font-size:14px;color:var(--body);text-decoration:none}
-.olla-secthead a:hover{color:var(--ink)}
-
-/* ── 글 그리드 (WP query + 미리보기 공용) ─────────────── */
-.olla-home .wp-block-post-template,.olla-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:24px;
-  list-style:none;margin:0;padding:0;
-}
+/* ── 기사 카드 ──────────────────────────────────────── */
 .olla-home .wp-block-post,.olla-card{
-  border:1px solid var(--hairline);border-radius:12px;padding:16px;background:var(--canvas);
-  display:flex;flex-direction:column;gap:10px;margin:0;
+  display:flex;flex-direction:column;gap:9px;margin:0;padding:0;background:none;border:0;
 }
 .olla-home .wp-block-post-featured-image img,.olla-card .thumb{
-  width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;background:var(--soft);
+  width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--soft);
+  border:1px solid var(--hairline);
 }
+.olla-home .wp-block-post-featured-image{margin:0}
 .olla-home .wp-block-post-terms,.olla-card .terms{
-  font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:1px;color:var(--mute);
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.02em;
 }
-.olla-home .wp-block-post-title,.olla-card h3{font-size:18px;font-weight:600;line-height:1.4}
-.olla-home .wp-block-post-title a,.olla-card h3 a{color:var(--ink);text-decoration:none}
-.olla-home .wp-block-post-title a:hover,.olla-card h3 a:hover{text-decoration:underline}
-.olla-home .wp-block-post-excerpt,.olla-card .excerpt{font-size:14px;color:var(--body);line-height:1.5;margin:0}
+.olla-home .wp-block-post-title,.olla-card h3{font-size:17px;font-weight:700;line-height:1.45}
+.olla-home .wp-block-post-title a,.olla-card h3 a{color:var(--ink)}
+.olla-home .wp-block-post-title a:hover,.olla-card h3 a:hover{color:var(--accent)}
+.olla-home .wp-block-post-excerpt,.olla-card .excerpt{
+  font-size:13px;color:var(--body);line-height:1.6;margin:0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
 .olla-home .wp-block-post-excerpt__more-text{display:none}
 .olla-home .wp-block-post-date,.olla-card .date{font-size:12px;color:var(--mute)}
+/* 날짜를 카드 바닥에 고정 → 같은 행에서 높이가 달라도 하단이 정렬돼 보인다. */
+.olla-home .wp-block-post .wp-block-post-date,.olla-card .date{margin-top:auto;padding-top:2px}
 
-/* ── 히어로 글(최신 1개, 카드 없이 평면 + 큰 이미지) ───── */
-.olla-home .olla-hero-post .wp-block-post-template{grid-template-columns:1fr}
-.olla-home .olla-hero-post .wp-block-post,.olla-herocard{border:none;padding:0;gap:14px}
-.olla-home .olla-hero-post .wp-block-post-featured-image img,.olla-herocard .thumb{aspect-ratio:16/9;border-radius:12px}
-.olla-home .olla-hero-post .wp-block-post-title,.olla-herocard h3{font-size:30px;line-height:1.2}
+/* ── 이미지 있는 카드 / 없는 카드 ────────────────────────────────────────
+ * 홈에 뜨는 글의 상당수는 대표이미지가 없다. 이미지가 "빠진" 카드로 보이지 않게
+ * 처음부터 두 종류의 카드가 있는 것처럼 설계한다.
+ *  · 사진형: 사진이 무게를 지므로 발췌문은 감춘다.
+ *  · 텍스트형: 왼쪽에 굵은 세로 괘선을 두고 발췌문을 4줄까지 보여 부피를 채운다.
+ * 발췌문은 마크업엔 항상 넣고 노출만 CSS 로 가른다(grid() 참고). */
+.olla-home .wp-block-post.has-post-thumbnail .wp-block-post-excerpt{display:none}
+.olla-home .wp-block-post:not(.has-post-thumbnail),.olla-card.is-text{
+  background:var(--soft);padding:18px 18px 18px 20px;border-left:3px solid var(--navy);
+}
+.olla-home .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,.olla-card.is-text h3{
+  font-size:19px;line-height:1.4;
+}
+.olla-home .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,.olla-card.is-text .excerpt{
+  -webkit-line-clamp:4;font-size:13px;color:var(--body);line-height:1.65;
+}
+.olla-home .wp-block-post:not(.has-post-thumbnail):hover,.olla-card.is-text:hover{background:#eef1f5}
+
+/* ── 대형 헤드라인(최신 1건, 사진 위에 제목) ───────────── */
+.olla-home .olla-hero-post{margin-top:20px}
+.olla-home .olla-hero-post .wp-block-post,.olla-herocard{
+  position:relative;background:var(--dark);border:0;padding:0;gap:0;overflow:hidden;border-radius:4px;min-height:360px;
+}
+.olla-home .olla-hero-post .wp-block-post-featured-image img,.olla-herocard .thumb{
+  aspect-ratio:21/9;border:0;border-radius:0;
+}
+/* 사진 아래쪽을 어둡게 깔아야 흰 제목이 읽힌다. */
+.olla-home .olla-hero-post .wp-block-post::after,.olla-herocard::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:72%;pointer-events:none;
+  background:linear-gradient(to top,rgba(6,12,22,.92),rgba(6,12,22,.55) 45%,rgba(6,12,22,0));
+}
+.olla-home .olla-hero-post .wp-block-post-terms,.olla-herocard .terms{
+  position:absolute;left:40px;bottom:calc(100% - 1px);z-index:2;
+}
+.olla-home .olla-hero-post .wp-block-post-title,.olla-herocard h3{
+  position:absolute;left:40px;right:40px;bottom:40px;z-index:2;
+  font-size:38px;line-height:1.28;font-weight:800;color:#fff;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.olla-home .olla-hero-post .wp-block-post-title a,.olla-herocard h3 a{color:#fff}
+.olla-home .olla-hero-post .wp-block-post-title a:hover,.olla-herocard h3 a:hover{color:#fff;text-decoration:underline}
+.olla-home .olla-hero-post .wp-block-post-excerpt,.olla-herocard .excerpt{display:none}
+.olla-home .olla-hero-post .wp-block-post-date,.olla-herocard .date{
+  position:absolute;left:40px;bottom:18px;z-index:2;color:rgba(255,255,255,.72);margin:0;
+}
+/* 사진 없는 글이 헤드라인에 걸려도 네이비 판 위에 제목이 남는다. */
+.olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail),.olla-herocard.is-text{
+  background:var(--dark);padding:0;border-left:0;
+}
+.olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{font-size:38px}
+.olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{display:none}
+.olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail):hover{background:var(--dark)}
+
+/* ── 헤드라인 아래 4칸 스트립 ──────────────────────────── */
+.olla-home .olla-strip{margin-top:14px}
+.olla-home .olla-strip ul.wp-block-post-template{gap:18px}
+.olla-home .olla-strip .wp-block-post-title{font-size:15px;line-height:1.45}
+.olla-home .olla-strip .wp-block-post-featured-image img{aspect-ratio:16/9}
+.olla-home .olla-strip .wp-block-post-excerpt,.olla-home .olla-strip .wp-block-post-date{display:none}
+.olla-home .olla-strip .wp-block-post:not(.has-post-thumbnail){padding:14px}
+.olla-home .olla-strip .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{font-size:15px}
+
+/* ── 본문 + 사이드바 2단 ───────────────────────────────── */
+.olla-home .olla-split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;margin-top:56px}
+.olla-home .olla-side .olla-secthead{border-bottom-color:var(--hairline-strong)}
+.olla-home .olla-side .olla-secthead h2{font-size:18px}
+/* 사이드바는 번호가 붙은 목록 — 사진 없이 제목만. */
+.olla-home .olla-side ul.wp-block-post-template{grid-template-columns:1fr;gap:0;counter-reset:rank}
+.olla-home .olla-side .wp-block-post,.olla-home .olla-side .olla-card{
+  counter-increment:rank;position:relative;
+  padding:13px 0 13px 34px;border-bottom:1px solid var(--hairline);border-left:0;background:none;gap:4px;
+}
+.olla-home .olla-side .wp-block-post::before,.olla-home .olla-side .olla-card::before{
+  content:counter(rank);position:absolute;left:0;top:12px;
+  font-size:15px;font-weight:800;color:var(--accent);width:24px;
+}
+/* 사진 없는 글도 사이드바에선 같은 크기여야 한다 — 텍스트 카드 규칙(0,4,0)을 이기려고
+ * .olla-side 를 끼워 (0,5,0) 으로 올린다. 안 그러면 목록 글씨가 들쭉날쭉해진다. */
+.olla-home .olla-side .wp-block-post-title,
+.olla-home .olla-side .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{
+  font-size:14px;line-height:1.5;font-weight:600;
+}
+.olla-home .olla-side .wp-block-post-featured-image,
+.olla-home .olla-side .wp-block-post-excerpt,
+.olla-home .olla-side .wp-block-post-terms{display:none}
+.olla-home .olla-side .wp-block-post-date{font-size:11px}
+.olla-home .olla-side .wp-block-post:not(.has-post-thumbnail):hover,
+.olla-home .olla-side .wp-block-post:hover{background:none}
+
+/* ── 푸터 ──────────────────────────────────────────── */
+.olla-foot{
+  margin-top:64px;border-top:3px solid var(--navy);padding:24px 0 0;
+  display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+}
+.olla-foot .brand{font-size:18px;font-weight:800;color:var(--navy)}
+.olla-foot p{font-size:12px;color:var(--mute);line-height:1.8}
 
 /* ── 반응형 ────────────────────────────────────────── */
+/* .olla-cols-N 규칙이 (0,3,2) 라, 여기서도 같은 무게로 맞춰야 이긴다.
+ * (미디어쿼리는 특이도에 기여하지 않는다 — 예전엔 소스 순서로만 겨우 이기고 있었다.) */
+@media(max-width:1024px){
+  .olla-home .olla-cols-4 ul.wp-block-post-template,.olla-home .olla-cols-4 .olla-grid{grid-template-columns:repeat(2,1fr)}
+  .olla-home .olla-split{grid-template-columns:1fr;gap:32px}
+}
 @media(max-width:768px){
-  .olla-home .wp-block-post-template,.olla-grid{grid-template-columns:1fr}
-  .olla-hero{padding-top:48px}
-  .olla-hero h1{font-size:28px}
-  .olla-section{margin-top:56px}
-  .olla-snippet{font-size:13px;padding:10px 16px}
+  .olla-home .olla-cols-1 ul.wp-block-post-template,
+  .olla-home .olla-cols-2 ul.wp-block-post-template,
+  .olla-home .olla-cols-3 ul.wp-block-post-template,
+  .olla-home .olla-cols-4 ul.wp-block-post-template,
+  .olla-home .olla-grid{grid-template-columns:1fr}
+  .olla-hero{padding:12px 16px;min-height:0}
+  .olla-home .olla-hero h1{line-height:1.4;border-right:0;padding-right:0}
+  .olla-home a.olla-pill{line-height:2.2;padding:0 10px 0 0;font-size:14px}
+  .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;left:20px;right:20px;bottom:34px}
+  .olla-home .olla-hero-post .wp-block-post-date{left:20px}
+  .olla-section{margin-top:40px}
 }
 `.trim();
 
-// 손그림 라마 대신, detail.press 의 단 하나뿐인 장식: 스트로크-온리 "디테일(돋보기+점)" 마크.
-const MASCOT_SVG = `
-<svg class="mascot" width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <circle cx="27" cy="27" r="17" stroke="currentColor" stroke-width="2.5"/>
-  <line x1="39" y1="39" x2="52" y2="52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="27" cy="27" r="4.5" fill="currentColor"/>
-</svg>`.trim();
+// ── 디자인 토큰(실제 값) ──────────────────────────────────────────────────
+// WordPress.com 의 추가 CSS 처리기(SafeCSS)는 CSS 커스텀 변수 *정의*(`--ink:#111827`)를
+// 제거하면서 `var(--ink)` *참조*는 남겨, 색이 전부 깨진다. 그래서 전역 CSS 로 넣기 전
+// flattenCss() 로 변수를 실제 값으로 풀어 넣는다.
+const TOKENS = {
+  "--ink": "#111827", "--ink-deep": "#000000", "--charcoal": "#374151",
+  "--body": "#6b7280", "--mute": "#9ca3af", "--canvas": "#ffffff",
+  "--soft": "#f6f7f9", "--dark": "#0f1b2d", "--navy": "#12243d", "--accent": "#1a6fd4",
+  "--hairline": "#e5e7eb", "--hairline-strong": "#d1d5db",
+};
+
+// OLLAMA_CSS 에서 var() 참조를 실제 값으로 치환하고 변수 정의 라인을 제거한다.
+// (WordPress.com 추가 CSS 에 그대로 넣을 수 있는 "변수 없는" CSS 를 만든다.)
+export function flattenCss(css = OLLAMA_CSS) {
+  let out = css;
+  // 긴 이름 먼저 치환 → --hairline-strong 이 --hairline 보다 먼저.
+  for (const name of Object.keys(TOKENS).sort((a, b) => b.length - a.length)) {
+    out = out.replaceAll(`var(${name})`, TOKENS[name]);
+  }
+  // 남은 변수 정의 라인(--x: ...;) 제거 — 어차피 SafeCSS 가 지우므로 미리 깔끔히.
+  out = out.replace(/\s*--[\w-]+\s*:\s*[^;}]+;?/g, "");
+  return out.trim();
+}
 
 // ── WordPress 블록 빌더 ───────────────────────────────────────────────────
 
-// 글 카드 그리드(Query Loop). big=true → 히어로(1개 크게, 카드 없이).
+// 글 카드 그리드(Query Loop). big=true → 대형 헤드라인(사진 위 제목).
 function grid({ perPage = 6, columns = 3, categoryId = null, offset = 0, big = false, className = "" } = {}) {
   const query = {
     perPage, pages: 0, offset, postType: "post",
     order: "desc", orderBy: "date", inherit: false,
     ...(categoryId ? { taxQuery: { category: [categoryId] } } : {}),
   };
-  const layout = { type: "grid", columnCount: columns };
-  const attrs = { query, displayLayout: { type: "flex", columns }, ...(className ? { className } : {}) };
+  // displayLayout 을 넘기지 않는다. 코어는 displayLayout.type==="flex" 일 때만 <ul> 에
+  // `is-flex-container columns-N` 을 붙이는데, 거기 딸린 코어 규칙
+  // `…columns-3>li{width:calc(33.33333% - .83333em)}` 가 우리 그리드 셀 안에서 카드를
+  // 다시 33% 로 눌러 붕괴시킨다. 열 배치는 전적으로 우리 CSS(.olla-cols-N)가 맡는다.
+  const classes = [`olla-cols-${columns}`, className].filter(Boolean).join(" ");
+  const attrs = { query, className: classes };
   const inner = [
-    `<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"${big ? "16/9" : "4/3"}"} /-->`,
+    // 썸네일이 없으면 코어가 빈 문자열을 반환한다(빈 박스가 아님) → 마크업 분기가 필요 없다.
+    `<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"${big ? "21/9" : "16/10"}"} /-->`,
     '<!-- wp:post-terms {"term":"category"} /-->',
     `<!-- wp:post-title {"isLink":true,"level":${big ? 2 : 3}} /-->`,
-    ...(big ? ['<!-- wp:post-excerpt {"excerptLength":40} /-->'] : []),
+    // 발췌문은 모든 카드에 넣고, 사진이 있는 카드에서만 CSS 로 감춘다.
+    // 사진 없는 카드가 앙상해 보이지 않게 하는 핵심.
+    `<!-- wp:post-excerpt {"excerptLength":${big ? 40 : 20}} /-->`,
     "<!-- wp:post-date /-->",
   ];
   return [
     `<!-- wp:query ${JSON.stringify(attrs)} -->`,
-    `<div class="wp-block-query${className ? " " + className : ""}">`,
+    `<div class="wp-block-query ${classes}">`,
     "<!-- wp:post-template -->",
     ...inner,
     "<!-- /wp:post-template -->",
@@ -136,11 +307,11 @@ function grid({ perPage = 6, columns = 3, categoryId = null, offset = 0, big = f
   ].join("\n");
 }
 
-// 섹션: 제목(+더보기) 헤더 + 그리드, 위에 88px 공기.
+// 섹션: 제목(+더보기) 헤더 + 그리드.
 function section(headingText, gridHtml, moreLink) {
   const head = [
     '<!-- wp:html -->',
-    `<div class="olla-secthead"><h2>${headingText}</h2>${moreLink ? `<a href="${moreLink}">더보기 →</a>` : ""}</div>`,
+    `<div class="olla-secthead"><h2>${headingText}</h2>${moreLink ? `<a href="${moreLink}">더보기 +</a>` : ""}</div>`,
     '<!-- /wp:html -->',
   ].join("\n");
   return [
@@ -153,43 +324,102 @@ function section(headingText, gridHtml, moreLink) {
   ].join("\n");
 }
 
-// 히어로 인트로(정적): 마스코트 + 36px 헤딩 + 서브카피 + 스니펫 알약 + CTA + 카테고리 알약.
+// ── 카테고리 선별 ─────────────────────────────────────────────────────────
+// 카테고리 이름을 하드코딩하지 않는다. /categories 응답만 신뢰한다.
+// (예전엔 ["에세이","리뷰","쇼핑추천"] 을 박아뒀는데, 에세이·쇼핑추천은 글이 0개인 유령 텀이라
+//  홈에 빈 섹션이 두 개 렌더되고 정작 글이 많은 노트·쇼핑·뉴스는 섹션이 아예 없었다.)
+const CAT_DENY = new Set(["uncategorized", "Uncategorized", "미분류"]);
+const MIN_SECTION_POSTS = 2; // 카드 한 장짜리 섹션은 오히려 초라하다
+const MAX_SECTIONS = 4;
+const MAX_PILLS = 8;
+
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// 글이 실제로 있는 카테고리만, 많은 순. 동점은 id 오름차순으로 고정해
+// 실행할 때마다 홈 본문이 흔들리지 않게 한다(리비전이 더러워진다).
+export function liveCategories(cats = []) {
+  return (Array.isArray(cats) ? cats : [])
+    .filter((c) => c && c.id && c.link && Number(c.count) > 0)
+    .filter((c) => !CAT_DENY.has(c.slug) && !CAT_DENY.has(c.name))
+    .sort((a, b) => b.count - a.count || a.id - b.id);
+}
+
+export function sectionCategories(cats = []) {
+  return liveCategories(cats)
+    .filter((c) => c.count >= MIN_SECTION_POSTS)
+    .slice(0, MAX_SECTIONS);
+}
+
+// 상단 내비바 — 브랜드 + 카테고리 링크. (뉴스 포털의 첫 줄)
 function heroIntro(cats = []) {
-  const pills = ["에세이", "리뷰", "노트", "쇼핑추천"]
-    .map((name) => {
-      const c = cats.find((x) => x.name === name);
-      const label = name === "쇼핑추천" ? "쇼핑" : name;
-      return c ? `<a class="olla-pill" href="${c.link}">${label}</a>` : `<span class="olla-pill">${label}</span>`;
-    })
-    .join("");
+  const live = liveCategories(cats).slice(0, MAX_PILLS);
+  // 전부 실제 텀이라 링크 없는 죽은 <span> 알약이 나올 수 없다.
+  const pills = live.map((c) => `<a class="olla-pill" href="${esc(c.link)}">${esc(c.name)}</a>`).join("");
   return [
     "<!-- wp:html -->",
     '<div class="olla-hero">',
-    MASCOT_SVG,
-    "<h1>작은 디테일에서<br>발견하는 이야기들</h1>",
-    '<p class="sub">에세이 · 리뷰 · 쇼핑 — 오래 들여다볼 가치가 있는 것들</p>',
-    '<div class="olla-snippet"><span class="muted">$</span> open detail.press</div>',
-    '<div class="olla-cta-row"><a class="olla-cta" href="#latest">최신 글 보기 ↓</a></div>',
-    `<div class="olla-pills">${pills}</div>`,
+    "<h1>DETAIL</h1>",
+    '<span class="sub">Daily Pick</span>',
+    pills ? `<nav class="olla-pills">${pills}</nav>` : "",
+    "</div>",
+    "<!-- /wp:html -->",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+// 푸터 — 발행 주체와 제휴 고지. 쿠팡 파트너스 글이 다수라 사이트 차원의 고지를 남긴다.
+function footer() {
+  return [
+    "<!-- wp:html -->",
+    '<div class="olla-foot">',
+    '<div><div class="brand">DETAIL</div><p>detail.press — 사기 전에 한 번 더 들여다보는 곳</p></div>',
+    "<p>이 사이트의 일부 글은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>",
     "</div>",
     "<!-- /wp:html -->",
   ].join("\n");
 }
 
-// 뉴스룸 홈: 스타일 주입 → 히어로 인트로 → 히어로 글 → 최신 → 카테고리 섹션.
+// 뉴스룸 홈: 내비바 → 대형 헤드라인 → 4칸 스트립 → 카테고리 섹션 → 최신/사이드바 2단 → 푸터.
 // 전체를 .olla-home 그룹으로 감싸 CSS 스코프 적용.
+// 주의: OLLAMA_CSS 는 본문 <style> 로 넣으면 WordPress.com 이 sanitize 로 태그를
+// 제거해 CSS 가 날것 텍스트로 노출된다. 따라서 스타일은 본문이 아니라 사이트 전역
+// "추가 CSS"(wpapi.setCustomCss)로 주입한다. 여기서는 마크업만 생성한다.
 export function homeBlocks(cats = []) {
   const body = [];
-  body.push(`<!-- wp:html -->\n<style>\n${OLLAMA_CSS}\n</style>\n<!-- /wp:html -->`);
   body.push(heroIntro(cats));
-  body.push(grid({ perPage: 1, columns: 1, big: true, className: "olla-hero-post olla-section" }));
-  body.push(section('<span id="latest">최신 글</span>', grid({ perPage: 6, columns: 3, offset: 1 })));
-  for (const name of ["에세이", "리뷰", "쇼핑추천"]) {
-    const c = cats.find((x) => x.name === name);
-    if (!c) continue;
-    const label = name === "쇼핑추천" ? "쇼핑" : name;
-    body.push(section(label, grid({ perPage: 3, columns: 3, categoryId: c.id }), c.link));
+  body.push(grid({ perPage: 1, columns: 1, big: true, className: "olla-hero-post" }));
+  body.push(grid({ perPage: 4, columns: 4, offset: 1, className: "olla-strip" }));
+  // 글이 실제로 있는 카테고리만, 많은 순으로. 유령 텀·미분류는 sectionCategories() 가 이미 걸렀다.
+  // cats 가 비어도(API 실패) 헤드라인·최신 글은 그대로 렌더된다.
+  for (const c of sectionCategories(cats)) {
+    body.push(section(esc(c.name), grid({ perPage: 3, columns: 3, categoryId: c.id }), esc(c.link)));
   }
+  // 본문(최신 글 2열) + 사이드바(새로 올라온 글 목록) 2단.
+  // 사이드바를 "많이 본 글"로 하고 싶어도 조회수 API 가 없어(WordPress.com 통계는 별도 권한)
+  // 최신순 목록으로 둔다 — 없는 데이터를 랭킹인 척 보여주지 않는다.
+  body.push(
+    [
+      '<!-- wp:group {"className":"olla-split","layout":{"type":"constrained"}} -->',
+      '<div class="wp-block-group olla-split">',
+      '<!-- wp:group {"className":"olla-main","layout":{"type":"constrained"}} -->',
+      '<div class="wp-block-group olla-main">',
+      '<!-- wp:html --><div class="olla-secthead"><h2 id="latest">최신 기사</h2></div><!-- /wp:html -->',
+      grid({ perPage: 6, columns: 2, offset: 5 }),
+      "</div>",
+      "<!-- /wp:group -->",
+      '<!-- wp:group {"className":"olla-side","layout":{"type":"constrained"}} -->',
+      '<div class="wp-block-group olla-side">',
+      '<!-- wp:html --><div class="olla-secthead"><h2>새로 올라온 글</h2></div><!-- /wp:html -->',
+      grid({ perPage: 8, columns: 1 }),
+      "</div>",
+      "<!-- /wp:group -->",
+      "</div>",
+      "<!-- /wp:group -->",
+    ].join("\n"),
+  );
+  body.push(footer());
   return [
     '<!-- wp:group {"className":"olla-home","layout":{"type":"constrained"}} -->',
     '<div class="wp-block-group olla-home">',
@@ -199,54 +429,121 @@ export function homeBlocks(cats = []) {
   ].join("\n");
 }
 
-// ── 정적 미리보기 (자격증명 없이 결과 확인) ────────────────────────────────
-function card({ title, category, date, excerpt = "", hero = false }) {
-  const cls = hero ? "olla-herocard" : "olla-card";
+// ── 정적 미리보기 = 회귀 하네스 ────────────────────────────────────────────
+// 예전 미리보기는 <div class="olla-card"> 를 그렸다. 그런데 카드 붕괴 버그는
+// <ul class="wp-block-post-template"><li class="wp-block-post"> 경로에서만 터진다.
+// 즉 버그가 있는 코드 경로를 한 번도 지나가지 않아서, 그대로 살려봐야 이번 버그를 못 잡는다.
+// 그래서 ① WP 가 실제로 뱉는 DOM 그대로 렌더하고 ② 코어 CSS 를 우리 CSS "앞에" 깔고
+// ③ OLLAMA_CSS 가 아니라 실제로 배송되는 flattenCss() 결과를 쓴다.
+
+// 코어가 실제로 내보내는 규칙 중 우리와 충돌하는 것만 발췌(라이브 사이트에서 그대로 가져옴).
+const CORE_CSS_SIM = `
+.wp-block-post-template{box-sizing:border-box;list-style:none;margin-bottom:0;margin-top:0;max-width:100%;padding:0}
+.wp-block-post-template.is-flex-container{display:flex;flex-direction:row;flex-wrap:wrap;gap:1.25em}
+.wp-block-post-template.is-flex-container>li{margin:0;width:100%}
+@media (min-width:600px){
+  .wp-block-post-template.is-flex-container.is-flex-container.columns-3>li{width:calc(33.33333% - .83333em)}
+}
+:where(.is-layout-flow)>:where(:not(:first-child)){margin-block-start:24px}
+`.trim();
+
+// WP 의 post-template 마크업을 그대로 흉내낸다. thumb 없으면 featured-image 를 아예 안 그린다(코어와 동일).
+function wpCard({ title, category, date, excerpt = "", image = "" }, { big = false } = {}) {
+  const li = ["wp-block-post", "post", "type-post", "status-publish", image ? "has-post-thumbnail" : ""]
+    .filter(Boolean)
+    .join(" ");
+  const h = big ? "h2" : "h3";
   return [
-    `<article class="${cls}">`,
-    `<div class="thumb"></div>`,
-    `<div class="terms">${category}</div>`,
-    `<h3><a href="#">${title}</a></h3>`,
-    hero && excerpt ? `<p class="excerpt">${excerpt}</p>` : "",
-    `<div class="date">${date}</div>`,
-    "</article>",
-  ].filter(Boolean).join("\n");
+    `<li class="${li}">`,
+    image
+      ? `<figure class="wp-block-post-featured-image"><a href="#"><img src="${esc(image)}" alt=""></a></figure>`
+      : "",
+    `<div class="taxonomy-category wp-block-post-terms"><a href="#" rel="tag">${esc(category || "")}</a></div>`,
+    `<${h} class="wp-block-post-title"><a href="#">${esc(title)}</a></${h}>`,
+    excerpt
+      ? `<div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">${esc(excerpt)}</p></div>`
+      : "",
+    `<div class="wp-block-post-date"><time>${esc(date || "")}</time></div>`,
+    "</li>",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+// ulClass 로 코어 클래스를 강제 주입할 수 있다 → 방어막(li width 리셋)이 실제로 이기는지 검증용.
+function wpGrid(items, { columns = 3, big = false, ulClass = "", wrapClass = "" } = {}) {
+  const ul = ["wp-block-post-template", "is-layout-flow", "wp-block-post-template-is-layout-flow", ulClass]
+    .filter(Boolean)
+    .join(" ");
+  return [
+    `<div class="wp-block-query olla-cols-${columns} ${wrapClass}">`,
+    `<ul class="${ul}">`,
+    items.map((p) => wpCard(p, { big })).join("\n"),
+    "</ul>",
+    "</div>",
+  ].join("\n");
 }
 
 export function previewHtml({ posts = [], cats = [] } = {}) {
   const hero = posts[0];
-  const latest = posts.slice(1, 7);
-  const pills = ["에세이", "리뷰", "노트", "쇼핑"]
-    .map((l) => `<span class="olla-pill">${l}</span>`).join("");
-  const grid3 = (items) => `<div class="olla-grid">${items.map((p) => card(p)).join("")}</div>`;
-  const sec = (title, items, more = true) =>
-    `<div class="olla-section"><div class="olla-secthead"><h2>${title}</h2>${more ? '<a href="#">더보기 →</a>' : ""}</div>${grid3(items)}</div>`;
+  const strip = posts.slice(1, 5);
+  const latest = posts.slice(5, 11);
+  const live = liveCategories(cats).slice(0, MAX_PILLS);
+  const pills = live.map((c) => `<a class="olla-pill" href="#">${esc(c.name)}</a>`).join("");
+  const sec = (title, inner, more = true) =>
+    `<div class="olla-section"><div class="olla-secthead"><h2>${esc(title)}</h2>${
+      more ? '<a href="#">더보기 +</a>' : ""
+    }</div>${inner}</div>`;
   const byCat = (name) => posts.filter((p) => p.category === name).slice(0, 3);
+
+  const catSections = sectionCategories(cats)
+    .map((c) => (byCat(c.name).length ? sec(c.name, wpGrid(byCat(c.name), { columns: 3 })) : ""))
+    .filter(Boolean)
+    .join("\n");
+
+  // 방어막 검증: 코어 클래스를 일부러 붙인 그리드. 여기 카드가 안 쪼그라들면 li 리셋이 살아있는 것.
+  const guard = sec(
+    "⚠ 방어막 테스트 (코어 클래스 강제 주입 — 이 카드들이 정상 폭이면 통과)",
+    wpGrid(latest.slice(0, 3), { columns: 3, ulClass: "is-flex-container columns-3" }),
+    false,
+  );
+
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>detail.press — 미리보기 (Ollama 스타일)</title>
+<title>detail.press — 홈 미리보기</title>
 <style>
-${OLLAMA_CSS}
+/* ① WordPress 코어 CSS (실제 로드 순서대로 우리 CSS 앞에) */
+${CORE_CSS_SIM}
+/* ② 실제로 사이트에 배송되는 CSS — OLLAMA_CSS 원본이 아니라 flatten 된 결과 */
+${flattenCss()}
 body{margin:0;background:#fff}
-/* 미리보기 전용: 실제로는 대표이미지가 들어갈 자리를 옅게 표시 */
-.olla-home .thumb{background:#eef0f2;position:relative}
-.olla-home .thumb::after{content:"IMAGE";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c2c7cc;font:500 12px/1 "JetBrains Mono",monospace;letter-spacing:2px}
 </style></head>
 <body>
 <div class="wp-block-group olla-home">
   <div class="olla-hero">
-    ${MASCOT_SVG}
-    <h1>작은 디테일에서<br>발견하는 이야기들</h1>
-    <p class="sub">에세이 · 리뷰 · 쇼핑 — 오래 들여다볼 가치가 있는 것들</p>
-    <div class="olla-snippet"><span class="muted">$</span> open detail.press</div>
-    <div class="olla-cta-row"><a class="olla-cta" href="#latest">최신 글 보기 ↓</a></div>
-    <div class="olla-pills">${pills}</div>
+    <h1>DETAIL</h1>
+    <span class="sub">Daily Pick</span>
+    ${pills ? `<nav class="olla-pills">${pills}</nav>` : ""}
   </div>
-  ${hero ? `<div class="olla-hero-post olla-section">${card({ ...hero, hero: true })}</div>` : ""}
-  <div id="latest"></div>
-  ${sec("최신 글", latest, false)}
-  ${["에세이", "리뷰", "쇼핑"].map((n) => byCat(n).length ? sec(n, byCat(n)) : "").join("")}
+  ${hero ? `<div class="olla-hero-post">${wpGrid([hero], { columns: 1, big: true })}</div>` : ""}
+  ${strip.length ? wpGrid(strip, { columns: 4, wrapClass: "olla-strip" }) : ""}
+  ${catSections}
+  <div class="olla-split">
+    <div class="olla-main">
+      <div class="olla-secthead"><h2 id="latest">최신 기사</h2></div>
+      ${wpGrid(latest, { columns: 2 })}
+    </div>
+    <div class="olla-side">
+      <div class="olla-secthead"><h2>새로 올라온 글</h2></div>
+      ${wpGrid(posts.slice(0, 8), { columns: 1 })}
+    </div>
+  </div>
+  ${guard}
+  <div class="olla-foot">
+    <div><div class="brand">DETAIL</div><p>detail.press — 사기 전에 한 번 더 들여다보는 곳</p></div>
+    <p>이 사이트의 일부 글은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </div>
 </div>
 </body></html>`;
 }
