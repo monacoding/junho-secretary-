@@ -8,7 +8,7 @@
 //   npm run coupang -- --once      1개만 만들고 종료 (cron/테스트용)
 //   npm run coupang -- --dry-run   상품만 조회해 미리보기 (claude/발행 안 함)
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, config } from "./config.js";
@@ -391,12 +391,15 @@ async function relatedProducts(pick, brief = {}) {
 // 파일 단위라 글 봇(쓰기)과 쇼츠 워커(읽고 삭제)가 같은 JSON 을 다투지 않는다.
 function queueShorts(product, brief = {}) {
   mkdirSync(SHORTS_QUEUE_DIR, { recursive: true });
-  // 유튜브는 하루 몇 편까지만 올린다(스팸 판정 회피). 글은 그보다 훨씬 빨리 나가니
-  // 큐가 무한정 쌓인다 — 대기가 이미 차 있으면 넣지 않는다(최신 상품 우선).
-  const pending = readdirSync(SHORTS_QUEUE_DIR).filter((f) => f.endsWith(".json")).length;
-  if (pending >= SHORTS_QUEUE_MAX) {
-    console.log(`🎬 쇼츠 대기열 가득참(${pending}건) — 이번 편은 영상 안 만든다`);
-    return;
+  // 유튜브는 하루 2편만 올리는데 글은 30분마다 나간다. 큐를 그냥 두면 무한정 쌓이고,
+  // 순서대로 빼면 며칠 전 상품으로 영상을 만들게 된다. 그래서 큐는 항상 "최근 N건"만 유지한다.
+  const pending = readdirSync(SHORTS_QUEUE_DIR).filter((f) => f.endsWith(".json")).sort();
+  const evict = pending.slice(0, Math.max(0, pending.length - (SHORTS_QUEUE_MAX - 1)));
+  for (const f of evict) {
+    rmSync(join(SHORTS_QUEUE_DIR, f), { force: true });
+  }
+  if (evict.length) {
+    console.log(`🎬 대기열이 차서 오래된 ${evict.length}건은 내보냈어 (최근 ${SHORTS_QUEUE_MAX}건만 유지)`);
   }
   const payload = {
     productId: String(product.productId),
