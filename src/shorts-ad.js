@@ -13,11 +13,23 @@ import { writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const FONT = "/System/Library/Fonts/AppleSDGothicNeo.ttc";
+// 굵은 자막을 원하지만 이 ffmpeg 빌드는 drawtext 에 fontindex 가 없고(ttc 안의 Bold 를 못 고름),
+// fontconfig 로 style=Bold 를 넘기면 한글이 두부(□)로 깨진다 — 실측 확인. 대신 검은 외곽선(borderw)을
+// 두껍게 줘서 획을 굵혀 읽히게 한다.
 const W = 1080, H = 1920;
 const TEMPO = 1.12; // 살짝 빠르게 — 쇼츠는 늘어지면 바로 이탈
-// 세그먼트 끝 여운(초). 0.12 였을 땐 여유가 실측 절단폭(최대 34ms)을 겨우 넘는 수준이라 말끝이
-// 반복적으로 잘렸다 — 자음 받침이 날아가 "툭툭 끊기는" 체감을 만든다. 넉넉히 잡고 남는 건 무음.
-const TAIL_PAD = 0.25;
+// 세그먼트 끝 여운(초) — 말끝이 잘리지 않게 두는 최소한의 무음.
+// TTS 가 뱉는 mp3 는 끝에 이미 0.25~0.3초 무음을 달고 오는데, 예전엔 그 위에 TAIL_PAD 0.25 를
+// 또 얹고 다음 세그 앞무음(~0.06)까지 붙어 장면 전환마다 0.5~0.63초 정적이 생겼다(실측 #48 전 구간).
+// 이제 발화 구간을 실측해 앞뒤 무음을 잘라내고 여기 값만 남긴다 → 전환 공백 약 0.2초.
+const TAIL_PAD = 0.1;
+// 잘라낼 때 발화에 붙여 남기는 여유(초). 무음 판정이 자음 끝을 살짝 먹는 걸 감안한 안전폭.
+const HEAD_KEEP = 0.03;
+const TAIL_KEEP = 0.08;
+// 자막 박스 여백(세로|가로)과, 자막 밑변이 앉을 화면 하단 기준선(px).
+// 500 = 쇼츠 UI 세이프존(하단 480px) 바로 위. 밑변 기준이라 줄 수가 늘어도 세이프존을 안 침범한다.
+const BOX_PAD_Y = 16, BOX_PAD_X = 34;
+const CAPTION_BOTTOM = 500;
 const FETCH_TIMEOUT_MS = 15000;
 // loudnorm 목표는 -14 였는데 뒤에 거는 alimiter(limit=0.55, #13 클리핑 재발 방지용 안전판)가 매번
 // 일정하게 라운드니스를 깎아 실측 결과가 -16.0~-16.8대로 QC 목표(-14±2, 허용 하한 -16) 밑으로 반복
@@ -25,6 +37,11 @@ const FETCH_TIMEOUT_MS = 15000;
 // 안전판(0.55)은 #13 클리핑 사고 재발 방지용이라 그대로 두고, 그 앞단 loudnorm 목표를 alimiter가
 // 깎아낼 몫(~2.4dB)만큼 미리 높여 최종 결과가 -14 근처에 오게 보정한다.
 const LOUDNORM_I = -11.5;
+// 세그먼트 중간본의 오디오는 무압축(PCM)으로 둔다. 예전엔 세그마다 AAC 로 인코딩한 뒤 concat 으로
+// 이어붙였는데, AAC 는 파일마다 앞쪽에 인코더 프라이밍(무음 패딩)이 붙어 이음매마다 미세한 틱이
+// 생겼다(실측: 전환 지점에서 무음 판정이 한 번 끊겼다 다시 시작). 최종 합본에서 어차피 한 번
+// 인코딩하므로 중간본은 PCM 이 낫다. mp4 는 PCM 을 표준으로 담지 못해 컨테이너는 mkv.
+const SEG_AUDIO = ["-c:a", "pcm_s16le", "-ar", "44100"];
 
 // 타임아웃 없는 fetch 는 API 가 무응답이면 buildSegment 전체가 무기한 멈춘다(유일한 안전판이 20분짜리
 // 백그라운드 워치독 하나뿐이었음) — Pexels/이미지 다운로드마다 15초 제한을 걸어 조기에 실패시킨다.
@@ -114,6 +131,30 @@ function measureLoudness(listFile) {
   return JSON.parse(text.slice(start, end + 1));
 }
 
+// 오디오 파일에서 실제 발화가 시작·끝나는 시각(초). TTS mp3 는 앞뒤에 무음을 달고 오는데,
+// 컨테이너 길이만 보면 그 무음까지 "말"로 쳐서 세그먼트가 길어지고 전환마다 정적이 생긴다.
+// silencedetect 로직: 파일 맨 앞에서 시작하는 무음 → 앞무음, 끝까지 이어지는 무음 → 꼬리무음.
+// 임계값 -40dB. -45dB 로 낮춰봤더니 TTS 꼬리 무음의 잡음 바닥(약 -42dB)이 "무음"에 못 미쳐
+// 아예 검출되지 않았고, 트리밍이 통째로 무력화됐다(실측: 전환 공백 0.43초 그대로).
+// 검출 지점 뒤로 TAIL_KEEP+TAIL_PAD 만큼 여유가 남으므로 말끝이 잘릴 위험은 없다.
+export function speechBounds(file, fallbackDur) {
+  const r = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", file,
+    "-af", "silencedetect=n=-40dB:d=0.03", "-f", "null", "-"], { encoding: "utf8" });
+  const log = r.stderr || "";
+  const events = [];
+  for (const m of log.matchAll(/silence_(start|end):\s*(-?[\d.]+)/g)) {
+    events.push({ kind: m[1], t: parseFloat(m[2]) });
+  }
+  let start = 0;
+  if (events[0]?.kind === "start" && events[0].t <= 0.02 && events[1]?.kind === "end") {
+    start = events[1].t;
+  }
+  // 마지막 이벤트가 start 로 끝나면(닫히지 않은 무음) 그 지점부터 파일 끝까지가 꼬리무음이다.
+  const last = events[events.length - 1];
+  const end = last?.kind === "start" && last.t > start ? last.t : fallbackDur;
+  return { start, end };
+}
+
 // mp3 길이(초)
 const durationOf = (f) =>
   parseFloat(sh("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
@@ -122,6 +163,10 @@ const durationOf = (f) =>
 const esc = (s) => s.replace(/\\/g, "\\\\").replace(/:/g, "\\:").replace(/'/g, "’").replace(/,/g, "\\,");
 
 // 한 줄이 화면을 넘지 않게 어절 단위로 접는다(drawtext 는 자동 줄바꿈이 없다).
+// 한글은 글자폭이 대략 fontsize 와 같아, 좌우 여백(박스 패딩 + 화면 마진)을 빼고 나눈 값이 한 줄 한도다.
+function maxCharsFor(fontsize) {
+  return Math.max(8, Math.floor((W - 2 * BOX_PAD_X - 60) / fontsize));
+}
 function wrap(text, maxChars = 13) {
   const out = [];
   let line = "";
@@ -156,18 +201,28 @@ function splitByDuration(text, chunks) {
 }
 
 // 자막 필터 — 발화 타임스탬프에 맞춰 청크별로 켜고 끈다. 대사와 자막이 어긋나지 않게.
+// 스타일은 잘 도는 쇼츠들의 공통형을 따른다 — 굵은 흰 글씨 + 검은 외곽선, 글자에 딱 붙는 얇은 박스,
+// 여러 줄이면 가운데 정렬. 예전엔 Regular 폰트에 좌측 정렬 + 두꺼운 박스(24px)라, 두 번째 줄이 짧으면
+// 박스 오른쪽이 텅 빈 채로 남아 지저분했다.
 function capFilter(chunks, hot) {
   const color = hot ? "yellow" : "white";
-  const size = hot ? 70 : 62;
+  const size = hot ? 68 : 60;
   return chunks
     .map(({ text: raw, start, end }) => {
-      const text = wrap(raw);
+      const text = wrap(raw, maxCharsFor(size));
       const s = (start / TEMPO).toFixed(2);
       const e = (end / TEMPO + 0.12).toFixed(2);
-      // y=h-720 — hot(2줄, fontsize 70) 캡션의 박스 하단이 h-620 기준으론 세이프존(하단 480px, y>h-480)을
-      // 30px 침범하는 실측 결함이 있었다(#12 QC 시각검수 사고, vision 판정은 이 실제 침범은 놓치고 다른
-      // 프레임에서 오탐했다 — 좌표 추정이 노이즈가 있어 신뢰 불가, 기하학적으로 여유를 둬야 함).
-      return `drawtext=fontfile='${FONT}':text='${esc(text)}':fontcolor=${color}:fontsize=${size}:box=1:boxcolor=black@0.7:boxborderw=24:x=(w-text_w)/2:y=h-720:enable='between(t,${s},${e})'`;
+      // 위(y)가 아니라 아래를 기준으로 앉힌다 — 줄 수가 1줄이든 3줄이든 자막 밑변이 항상 같은 높이에
+      // 오게. 예전엔 y 고정이라 한 줄짜리 자막이 화면 중앙에 붕 떠 보였다.
+      // 밑변은 세이프존(하단 480px) 위 CAPTION_BOTTOM 에 맞춘다 — 유튜브 쇼츠 UI가 덮는 영역 회피.
+      return (
+        `drawtext=fontfile='${FONT}':text='${esc(text)}':` +
+        // borderw 를 글자색과 같은 색으로 두면 획이 바깥으로 두꺼워진다 — 시스템 폰트의 Bold 를
+        // 못 고르는 제약(위 주석)을 우회하는 합성 굵기. 3 은 'ㅁ·ㅂ' 속공간이 메워져 2 가 상한.
+        `fontcolor=${color}:fontsize=${size}:borderw=2:bordercolor=${color}:` +
+        `box=1:boxcolor=black@0.6:boxborderw=${BOX_PAD_Y}|${BOX_PAD_X}:line_spacing=12:text_align=C:` +
+        `x=(w-text_w)/2:y=h-${CAPTION_BOTTOM}-text_h:enable='between(t,${s},${e})'`
+      );
     })
     .join(",");
 }
@@ -192,16 +247,22 @@ function kenBurns(frames) {
 // 세그먼트 하나 → 자막·내레이션 입힌 9:16 클립
 async function buildSegment(seg, i, dir, used, imgTurn) {
   const mp3 = join(dir, `seg${i}.mp3`);
-  const { chunks, duration } = await ttsTimed(seg.say, mp3);
-  // 예전엔 dur = mp3컨테이너길이/TEMPO + 0.12 였는데, 세그마다 말끝이 13~34ms씩 실제로 잘렸다
-  // (실측: 16-comet 8세그 전부, 배속 후 필요 5.924s vs 실제 세그 오디오 5.901s). 원인은 두 가지가
-  // 겹친 것 — ①mp3 컨테이너 duration 은 인코더 패딩을 포함해 발화 끝과 일치하지 않고 ②atempo 출력이
-  // 계산값보다 짧게 끝나는데 `-t dur` 가 그 지점에서 그냥 잘라버려 무음 대신 말끝이 날아갔다.
-  // 발화가 실제로 끝나는 시각은 ElevenLabs alignment 의 마지막 타임스탬프(duration)가 정확하므로
-  // 그걸 기준으로 잡고(컨테이너 길이와 큰 쪽을 택해 안전하게), 뒤에 말끝 여운을 넉넉히 둔다.
-  // 아래 af 의 apad 와 짝이다 — 모자란 만큼은 무음으로 채워지므로 `-t` 가 잘라도 말은 안 잘린다.
-  const speechEnd = Math.max(duration || 0, durationOf(mp3)) / TEMPO;
+  const { chunks: rawChunks, duration } = await ttsTimed(seg.say, mp3);
+  // 세그먼트 길이는 "실제로 말하는 구간"만으로 잡는다.
+  // 컨테이너 길이를 쓰면 TTS 가 달고 오는 앞뒤 무음까지 세그에 포함되고, 거기에 TAIL_PAD 까지
+  // 얹혀 장면 전환마다 0.5초 넘는 정적이 생겼다(#48 실측: 전환 6곳 전부 0.48~0.63초).
+  // 발화 끝은 무음 판정(실제 음압)만 믿는다 — ElevenLabs alignment 의 마지막 타임스탬프는 꼬리
+  // 무음까지 포함해 컨테이너 끝에 가깝게 찍히는 경우가 많아, 그걸 같이 보면 트리밍이 무력화된다
+  // (1차 수정본 실측: 전환 공백이 0.42초로 거의 안 줄었음).
+  const mp3Dur = durationOf(mp3);
+  const bounds = speechBounds(mp3, mp3Dur);
+  const cutFrom = Math.max(0, bounds.start - HEAD_KEEP);
+  const cutTo = Math.min(mp3Dur, bounds.end + TAIL_KEEP);
+  const speechEnd = (cutTo - cutFrom) / TEMPO;
   const dur = speechEnd + TAIL_PAD;
+
+  // 앞무음을 잘라낸 만큼 자막 타임스탬프도 당긴다 — 안 그러면 자막이 발화보다 늦게 뜬다.
+  const chunks = rawChunks.map((c) => ({ ...c, start: Math.max(0, c.start - cutFrom), end: Math.max(0, c.end - cutFrom) }));
 
   // cap 이 있으면 자막 문구만 교체(예: TTS는 "사천칠백 원", 화면은 "4700원").
   // 타이밍(start/end)은 say 를 발화한 ttsTimed 청크 그대로 쓴다 — say 로 실제 소리를 낸 시점이 기준.
@@ -209,11 +270,14 @@ async function buildSegment(seg, i, dir, used, imgTurn) {
     ? splitByDuration(seg.cap, chunks).map((text, gi) => ({ text, start: chunks[gi].start, end: chunks[gi].end }))
     : chunks;
 
-  const out = join(dir, `seg${i}.mp4`);
+  const out = join(dir, `seg${i}.mkv`);
   const cap = capFilter(capChunks, seg.hot);
   // apad: 오디오가 dur 보다 짧으면 무음으로 채운다. `-t dur` 가 자르는 건 무음뿐이 되고,
   // 비디오와 오디오 길이가 세그 단위로 정확히 일치해 합본에서 어긋남이 누적되지 않는다(#13 대책 유지).
-  const af = `[1:a]atempo=${TEMPO},apad[a]`;
+  // 이음매 10ms 페이드인 — 잘라낸 지점의 파형 단차가 이어붙일 때 "틱" 소리로 들린다.
+  // 앞쪽 10ms 는 어차피 무음 구간(HEAD_KEEP)이라 발화에는 영향이 없다.
+  const trim = `atrim=start=${cutFrom.toFixed(3)}:end=${cutTo.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.01`;
+  const af = `[1:a]${trim},atempo=${TEMPO},apad[a]`;
 
   if (seg.img) {
     const img = await download(seg.img, join(dir, `img${i}.jpg`));
@@ -227,7 +291,7 @@ async function buildSegment(seg, i, dir, used, imgTurn) {
       `pad=${W}:${H}:(ow-iw)/2:180:white,` +
       `zoompan=z='${kb.z}':x='${kb.x}':y='${kb.y}':d=${frames}:s=${W}x${H}:fps=30,${cap}[v];${af}`,
       "-map", "[v]", "-map", "[a]", "-t", String(dur),
-      "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", out]);
+      "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", ...SEG_AUDIO, out]);
   } else if (seg.clip) {
     // grok ref2v 등으로 미리 생성해둔 로컬 연출 클립. 반복 재생(loop)하면 부자연스러운 개그 컷이 튀므로
     // narration이 클립 원본보다 길면 마지막 프레임을 정지 연장해 채운다.
@@ -250,15 +314,15 @@ async function buildSegment(seg, i, dir, used, imgTurn) {
         `[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=30,trim=duration=${clipDur},setpts=PTS-STARTPTS[main];` +
         `[1:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},` +
         `zoompan=z='${kb.z}':x='${kb.x}':y='${kb.y}':d=${tailFrames}:s=${W}x${H}:fps=30[tail];` +
-        `[main][tail]concat=n=2:v=1:a=0,${cap}[v];[2:a]atempo=${TEMPO},apad[a]`,
+        `[main][tail]concat=n=2:v=1:a=0,${cap}[v];[2:a]${trim},atempo=${TEMPO},apad[a]`,
         "-map", "[v]", "-map", "[a]", "-t", String(dur),
-        "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", out]);
+        "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", ...SEG_AUDIO, out]);
     } else {
       sh("ffmpeg", ["-y", "-i", seg.clip, "-i", mp3,
         "-filter_complex",
         `[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=30,${cap}[v];${af}`,
         "-map", "[v]", "-map", "[a]", "-t", String(dur),
-        "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", out]);
+        "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", ...SEG_AUDIO, out]);
     }
   } else {
     const url = seg.vid ? await brollById(seg.vid) : await findBroll(seg.q, Math.min(dur, 8), used);
@@ -269,7 +333,7 @@ async function buildSegment(seg, i, dir, used, imgTurn) {
       "-filter_complex",
       `[0:v]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=30,${cap}[v];${af}`,
       "-map", "[v]", "-map", "[a]", "-t", String(dur),
-      "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "44100", out]);
+      "-c:v", "libx264", "-preset", "medium", "-pix_fmt", "yuv420p", ...SEG_AUDIO, out]);
   }
   // 자막 표시구간(로컬, TEMPO 반영 전)도 함께 반환 — QC 싱크 검수용 캡션 매니페스트를 만드는 데 쓴다.
   return { out, dur, capChunks };
