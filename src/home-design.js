@@ -34,9 +34,12 @@ export const OLLAMA_CSS = `
 /* 바깥 폭만 넓히면 소용없다 — 테마의 constrained 레이아웃 규칙
  * (.is-layout-constrained > :where(...){max-width:content-size}) 가 안쪽 블록을 다시 620px 로 묶는다
  * (실측: .olla-home 은 1240px 인데 자식 섹션이 전부 670px 로 눌려 내비가 두 줄로 접혔다).
- * 코어 규칙은 :where() 라 특이도 (0,1,0) — 클래스 두 개로 이긴다. */
+ * 코어 규칙은 :where() 라 특이도 (0,1,0) — 클래스 두 개로 이긴다.
  * 코어가 wp:html 로 넣은 평범한 div(내비바·섹션헤더·푸터)도 같은 규칙에 걸리므로
- * 클래스 선택자만으로는 부족하다 — .olla-home 을 두 번 써서 특이도를 (0,2,0)으로 올린다. */
+ * 클래스 선택자만으로는 부족하다 — .olla-home 을 두 번 써서 특이도를 (0,2,0)으로 올린다.
+ * 주의: 이 주석 블록이 중간에서 닫힌 적이 있다(줄 끝에 별-슬래시가 하나 더 붙어서).
+ * 그러면 남은 주석 문장이 아래 셀렉터 앞에 그대로 붙어 규칙이 통째로 무효가 된다 —
+ * 실제로 배포된 CSS 가 그 상태였고, hero 가 668px 로 눌렸던 원인이다. */
 .olla-home.olla-home > *,
 .olla-home .wp-block-group,.olla-home .wp-block-query,.olla-home .wp-block-post-template{
   max-width:none;width:auto;margin-left:0;margin-right:0;
@@ -315,7 +318,7 @@ function section(headingText, gridHtml, moreLink) {
     '<!-- /wp:html -->',
   ].join("\n");
   return [
-    '<!-- wp:group {"className":"olla-section","layout":{"type":"constrained"}} -->',
+    '<!-- wp:group {"className":"olla-section"} -->',
     '<div class="wp-block-group olla-section">',
     head,
     gridHtml,
@@ -401,15 +404,15 @@ export function homeBlocks(cats = []) {
   // 최신순 목록으로 둔다 — 없는 데이터를 랭킹인 척 보여주지 않는다.
   body.push(
     [
-      '<!-- wp:group {"className":"olla-split","layout":{"type":"constrained"}} -->',
+      '<!-- wp:group {"className":"olla-split"} -->',
       '<div class="wp-block-group olla-split">',
-      '<!-- wp:group {"className":"olla-main","layout":{"type":"constrained"}} -->',
+      '<!-- wp:group {"className":"olla-main"} -->',
       '<div class="wp-block-group olla-main">',
       '<!-- wp:html --><div class="olla-secthead"><h2 id="latest">최신 기사</h2></div><!-- /wp:html -->',
       grid({ perPage: 6, columns: 2, offset: 5 }),
       "</div>",
       "<!-- /wp:group -->",
-      '<!-- wp:group {"className":"olla-side","layout":{"type":"constrained"}} -->',
+      '<!-- wp:group {"className":"olla-side"} -->',
       '<div class="wp-block-group olla-side">',
       '<!-- wp:html --><div class="olla-secthead"><h2>새로 올라온 글</h2></div><!-- /wp:html -->',
       grid({ perPage: 8, columns: 1 }),
@@ -421,7 +424,7 @@ export function homeBlocks(cats = []) {
   );
   body.push(footer());
   return [
-    '<!-- wp:group {"className":"olla-home","layout":{"type":"constrained"}} -->',
+    '<!-- wp:group {"className":"olla-home"} -->',
     '<div class="wp-block-group olla-home">',
     body.join("\n\n"),
     "</div>",
