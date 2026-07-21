@@ -8,7 +8,6 @@
   <array>
     <string>/opt/homebrew/bin/node</string>
     <string>/Users/gimtaehyeong/junho/src/coupang-bot.js</string>
-    <string>--once</string>
   </array>
   <key>WorkingDirectory</key>
   <string>/Users/gimtaehyeong/junho</string>
@@ -17,20 +16,18 @@
     <key>PATH</key>
     <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
   </dict>
-  <!-- 하루 3회 KST 09/15/21시 — 웹 트렌드 조사로 상품 자동 선정 →
-       detail.press 글 발행 → 쇼츠 제작은 서지우에게 백그라운드 위임.
-       상주 프로세스 대신 launchd 가 매번 1사이클씩 띄운다(크래시 루프 방지). -->
-  <key>StartCalendarInterval</key>
-  <array>
-    <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
-    <dict><key>Hour</key><integer>15</integer><key>Minute</key><integer>0</integer></dict>
-    <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>0</integer></dict>
-  </array>
+  <!-- 상주 루프 — 한 편(트렌드 조사 → 상품 선정 → detail.press 발행 → 쇼츠 대기열 투입)을
+       끝내면 쿨다운만 쉬고 바로 다음 편으로 이어간다. 하루 편수 상한 없음.
+       KeepAlive 로 죽으면 되살리되, ThrottleInterval 로 크래시 폭주는 막는다. -->
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>300</integer>
   <key>StandardOutPath</key>
   <string>/Users/gimtaehyeong/junho/secretary/bg/coupang-auto.log</string>
   <key>StandardErrorPath</key>
   <string>/Users/gimtaehyeong/junho/secretary/bg/coupang-auto.err</string>
-  <key>RunAtLoad</key>
-  <false/>
 </dict>
 </plist>

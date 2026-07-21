@@ -19,6 +19,7 @@
     "home:preview": "node src/home-preview.js",
     "wp:popular": "node src/popular-update.js",
     "coupang": "node src/coupang-bot.js",
+    "coupang:shorts": "node src/coupang-shorts-worker.js",
     "coupang:manual": "node src/coupang-manual.js",
     "coupang:tg": "node src/coupang-telegram.js",
     "service:install": "bash deploy/mac-install.sh",

@@ -8,10 +8,10 @@
 //   npm run coupang -- --once      1개만 만들고 종료 (cron/테스트용)
 //   npm run coupang -- --dry-run   상품만 조회해 미리보기 (claude/발행 안 함)
 import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, config } from "./config.js";
-import { hasCoupangCreds, bestCategory, CATEGORIES } from "./coupang.js";
+import { hasCoupangCreds, bestCategory, search, CATEGORIES } from "./coupang.js";
 import { scoutProduct } from "./coupang-scout.js";
 import { hasClient, createPost, ensureCategory } from "./wpapi.js";
 import { mdToHtml, splitTitle } from "./markdown.js";
@@ -26,7 +26,10 @@ const SCOUT = !process.argv.includes("--no-scout");
 const SHORTS = !process.argv.includes("--no-shorts") && process.env.COUPANG_SHORTS !== "0";
 
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
-const INTERVAL_MS = Number(process.env.COUPANG_INTERVAL_MS || 8 * 3600 * 1000); // 8h
+// 한 편을 다 올리면 이 쿨다운만 쉬고 바로 다음 편으로 이어간다(하루 몇 편 상한 없음).
+const COOLDOWN_MS = Number(process.env.COUPANG_COOLDOWN_MS || 10 * 60 * 1000); // 10분
+// 사이클이 실패했을 때 쉬는 시간(연속 실패로 API 를 두들기지 않도록 더 길게).
+const FAIL_BACKOFF_MS = Number(process.env.COUPANG_FAIL_BACKOFF_MS || 30 * 60 * 1000); // 30분
 const LIMIT = Number(process.env.COUPANG_LIMIT || 20);
 const STATUS = process.env.COUPANG_STATUS || process.env.WORDPRESS_STATUS || "publish";
 const WP_CATEGORY = process.env.COUPANG_WP_CATEGORY || "쇼핑추천";
@@ -41,6 +44,8 @@ const CATS = (process.env.COUPANG_CATEGORIES || "1010,1006,1008,1007,1011,1004,1
   .filter(Boolean);
 
 const STORE = join(ROOT, "data", "coupang.json");
+// 쇼츠 대기열 — 요청 1건 = 파일 1개. 워커가 오래된 것부터 하나씩 집어간다.
+const SHORTS_QUEUE_DIR = join(ROOT, "data", "shorts-queue");
 
 function loadState() {
   if (!existsSync(STORE)) return { postedIds: [], catIndex: 0 };
@@ -69,13 +74,20 @@ function runClaude(product, file, brief = {}) {
     brief.angle ? `\n[이 글의 각도] ${brief.angle}` : "",
     brief.reason ? `[이 상품을 고른 이유] ${brief.reason.replace(/\n/g, " ")}` : "",
     "",
+    "먼저 조사부터 해. WebSearch 로 이 상품(또는 같은 유형 제품)의 실제 스펙, 사용자 후기에서 반복되는 장점과 불만,",
+    "고를 때 갈리는 기준을 찾아봐. 조사한 사실만 글에 반영하고, 못 찾은 건 쓰지 마.",
+    "",
     "요구사항:",
     "- 첫 줄은 '# 제목' (클릭하고 싶되 과장·허위는 금지)",
-    "- 800~1200자, 자연스러운 한국어 마크다운, 소제목(##) 활용",
-    "- 어떤 사람에게 좋은지, 장점, 고를 때 팁을 구체적으로",
-    "- 광고처럼 들리지 않게 솔직하고 담백하게. 없는 기능을 지어내지 말 것",
+    "- 1500~2200자, 자연스러운 한국어 마크다운, 소제목(##) 3~5개",
+    "- 구성: 어떤 상황에서 필요한지(도입) → 이 제품이 푸는 문제 → 고를 때 갈리는 기준 →",
+    "  솔직한 단점·주의점 한 단락(반드시 포함) → 이런 사람에게 추천",
+    "- 후기에서 나온 실제 불만을 숨기지 마. 단점을 쓰는 글이 더 신뢰받고 더 잘 팔려.",
+    "- 광고처럼 들리지 않게 솔직하고 담백하게. 없는 기능·효능을 지어내지 말 것",
     "- 가격/사양은 바뀔 수 있으니 단정적 수치 남발 금지",
-    "- ⚠️ 상품 이미지/구매 링크/수수료 문구는 절대 넣지 마. (시스템이 자동으로 붙임)",
+    "- 본문 흐름상 상품 사진이 들어가면 좋은 위치에 `[[이미지]]` 를 한 줄로 딱 한 번 넣어.",
+    "  (시스템이 실제 상품 이미지로 바꿔 끼운다)",
+    "- ⚠️ 상품 이미지 URL·구매 링크·수수료 문구는 직접 넣지 마. (시스템이 자동으로 붙임)",
     "",
     `완성한 글(마크다운)만 파일 "${file}" 에 저장해. 게시는 하지 마.`,
     "끝나면 마지막 줄에 정확히 DONE 만 출력하고 종료.",
@@ -173,15 +185,39 @@ async function cycle() {
     return false;
   }
   const { title, body } = splitTitle(article);
+
+  // 본문 중간의 [[이미지]] 마커를 실제 상품 사진으로 교체. 마커가 없으면 맨 앞에 넣는다.
+  const hero = `![${pick.productName}](${pick.productImage})`;
+  let withImage = body.includes("[[이미지]]")
+    ? body.replace(/\[\[이미지\]\]/g, `${hero}\n*▲ ${pick.productName}*`)
+    : `${hero}\n*▲ ${pick.productName}*\n\n${body}`;
+
+  // 같은 카테고리 대안 상품 — 이미지와 링크가 함께 붙어 글이 풍성해지고 선택지도 넓어진다.
+  const related = await relatedProducts(pick);
+  const relatedBlock = related.length
+    ? [
+        "",
+        "## 같이 비교해 볼 만한 상품",
+        "",
+        ...related.flatMap((p) => [
+          `**[${p.productName}](${p.productUrl})** · ${Number(p.productPrice).toLocaleString()}원` +
+            `${p.isRocket ? " · 로켓배송" : ""}`,
+          "",
+          `[![${p.productName}](${p.productImage})](${p.productUrl})`,
+          "",
+        ]),
+      ].join("\n")
+    : "";
+
   const finalBody = [
-    body,
-    "",
+    withImage,
+    relatedBlock,
     "---",
     "",
-    `![${pick.productName}](${pick.productImage})`,
-    "",
     "### 🛒 가격·재고 확인하기",
-    `**[${pick.productName} 보러 가기](${pick.productUrl})**  ·  ${pick.productPrice}원~`,
+    `[![${pick.productName}](${pick.productImage})](${pick.productUrl})`,
+    "",
+    `**[${pick.productName} 보러 가기](${pick.productUrl})**  ·  ${Number(pick.productPrice).toLocaleString()}원~`,
     "",
     `> ${DISCLOSURE}`,
   ].join("\n");
@@ -217,15 +253,52 @@ async function cycle() {
     createdAt: new Date().toISOString(),
   });
 
-  // 5) 쇼츠는 서지우(유튜브 총괄)에게 위임. 20~40분 걸리므로 detached 로 던지고 즉시 반환한다.
-  if (SHORTS) delegateShorts(pick, brief);
+  // 5) 쇼츠는 대기열에 넣는다. 서지우 워커가 하나씩 끝내고 다음 걸 집어간다(동시 제작 방지).
+  if (SHORTS) queueShorts(pick, brief);
   return true;
 }
 
-// 서지우에게 쇼츠 제작을 맡긴다. bg 러너로 분리 실행 → 완료 시 텔레그램 자동 보고.
-function delegateShorts(product, brief = {}) {
+// 본문에 곁들일 비슷한 상품 2~3개. 스카우트가 검색으로 찾은 상품이면 그 키워드를,
+// 아니면 상품명 앞부분을 검색어로 쓴다. 실패해도 글은 나가야 하므로 빈 배열로 삼킨다.
+async function relatedProducts(pick) {
+  const src = String(pick._source || "");
+  const keyword = src.startsWith("검색:")
+    ? src.slice(3)
+    : pick.productName.replace(/[,(].*$/, "").split(/\s+/).slice(0, 3).join(" ");
+  try {
+    const list = await search(keyword, 8);
+    return list.filter((p) => String(p.productId) !== String(pick.productId)).slice(0, 3);
+  } catch {
+    return [];
+  }
+}
+
+// 쇼츠 제작 요청을 큐 디렉토리에 파일 하나로 떨궈둔다.
+// 파일 단위라 글 봇(쓰기)과 쇼츠 워커(읽고 삭제)가 같은 JSON 을 다투지 않는다.
+function queueShorts(product, brief = {}) {
+  mkdirSync(SHORTS_QUEUE_DIR, { recursive: true });
+  const payload = {
+    productId: String(product.productId),
+    productName: product.productName,
+    productPrice: product.productPrice,
+    productImage: product.productImage,
+    productUrl: product.productUrl,
+    isRocket: Boolean(product.isRocket),
+    hook: brief.hook || "",
+    reason: brief.reason || "",
+    task: shortsBrief(product, brief),
+    queuedAt: new Date().toISOString(),
+  };
+  const file = join(SHORTS_QUEUE_DIR, `${Date.now()}-${product.productId}.json`);
+  writeFileSync(file, JSON.stringify(payload, null, 2), "utf8");
+  const waiting = readdirSync(SHORTS_QUEUE_DIR).filter((f) => f.endsWith(".json")).length;
+  console.log(`🎬 쇼츠 대기열에 넣었어 (대기 ${waiting}건) — 서지우가 순서대로 만든다`);
+}
+
+// 서지우에게 넘길 쇼츠 제작 브리프.
+export function shortsBrief(product, brief = {}) {
   const price = Number(product.productPrice).toLocaleString();
-  const task = [
+  return [
     `살까말까 채널 쇼츠 신규 제작+업로드 과제. 상품은 내가 골라뒀어.`,
     ``,
     `상품명: ${product.productName}`,
@@ -245,19 +318,6 @@ function delegateShorts(product, brief = {}) {
   ]
     .filter(Boolean)
     .join("\n");
-
-  const label = `쇼츠-${product.productName.slice(0, 14)}`;
-  try {
-    const child = spawn(
-      process.execPath,
-      [join(ROOT, "src", "bg.js"), label, process.execPath, join(ROOT, "src", "agent-cli.js"), "seo-ji-woo", task],
-      { cwd: ROOT, env: process.env, detached: true, stdio: "ignore" }
-    );
-    child.unref();
-    console.log(`🎬 쇼츠 제작을 서지우에게 위임했어 (백그라운드: ${label})`);
-  } catch (e) {
-    console.error(`⚠️ 쇼츠 위임 실패: ${e.message} (글 발행은 정상)`);
-  }
 }
 
 async function main() {
@@ -274,30 +334,27 @@ async function main() {
 
   console.log(
     `🤖 쿠팡 자동 수익 루프 시작 — 선정: ${SCOUT ? "웹 트렌드 조사" : "카테고리 로테이션"}` +
-      ` / 쇼츠: ${SHORTS ? "서지우 위임" : "끔"} / 글 상태: ${STATUS}` +
-      (ONCE || DRY ? "" : ` / 간격 ${Math.round(INTERVAL_MS / 3600000)}시간`)
+      ` / 쇼츠: ${SHORTS ? "대기열 → 서지우" : "끔"} / 글 상태: ${STATUS}` +
+      (ONCE || DRY ? "" : ` / 한 편 끝나면 ${Math.round(COOLDOWN_MS / 60000)}분 뒤 바로 다음 편`)
   );
 
-  // 한 번 실행
-  try {
-    await cycle();
-  } catch (err) {
-    console.error("사이클 오류:", err.message);
-  }
-
-  if (ONCE || DRY) return;
-
-  // 정기 반복 (중복 실행 방지를 위해 setTimeout 체인)
-  const loop = async () => {
+  // 한 편 끝나면 쿨다운만 쉬고 바로 다음 편. 상한 없이 계속 돈다.
+  let n = 0;
+  for (;;) {
+    let ok = false;
     try {
-      await cycle();
+      ok = await cycle();
     } catch (err) {
       console.error("사이클 오류:", err.message);
     }
-    setTimeout(loop, INTERVAL_MS);
-  };
-  setTimeout(loop, INTERVAL_MS);
+    if (ONCE || DRY) return;
+    const wait = ok ? COOLDOWN_MS : FAIL_BACKOFF_MS;
+    console.log(`⏭️  ${++n}편째 완료(${ok ? "성공" : "실패/건너뜀"}). ${Math.round(wait / 60000)}분 뒤 다음 편.\n`);
+    await sleep(wait);
+  }
 }
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 main().catch((err) => {
   console.error("치명적 오류:", err.message);
