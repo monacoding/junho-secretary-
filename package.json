@@ -16,6 +16,7 @@
     "setup:site": "node src/setup-site.js",
     "wp:tool": "node src/wp-tool.js",
     "wp:fix": "node src/wp-fix.js",
+    "press": "node src/press-cli.js",
     "home:preview": "node src/home-preview.js",
     "wp:popular": "node src/popular-update.js",
     "coupang": "node src/coupang-bot.js",
