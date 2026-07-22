@@ -109,7 +109,17 @@ export async function getAbstract(doi) {
   if (!res.ok) return null;
   const data = await res.json();
   const core = data["abstracts-retrieval-response"]?.coredata || {};
-  const desc = core["dc:description"];
+  let desc = core["dc:description"];
+  // Abstract Retrieval 이 초록을 안 주는 저널이 있다(구형 Solar Energy Materials 등).
+  // 같은 논문도 Article Retrieval 쪽에는 dc:description 이 들어 있어서, 그쪽으로 한 번 더 물어본다.
+  // (예전엔 여기서 null 을 뱉고 끝나 "초록 접근 불가"로 오판했다 — 실제로는 받을 수 있었다.)
+  if (!desc) {
+    const alt = await fetch(`${BASE}/article/doi/${encodeURIComponent(doi)}`, { headers: headers() });
+    if (alt.ok) {
+      const aj = await alt.json();
+      desc = aj["full-text-retrieval-response"]?.coredata?.["dc:description"];
+    }
+  }
   if (!desc) return null;
   // dc:description 은 문자열이거나 { para } 구조일 수 있음
   if (typeof desc === "string") return desc.trim();
