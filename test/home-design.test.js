@@ -489,6 +489,31 @@ test("본문+랭킹 2단은 2:1 존과 같은 817/393 열 폭을 쓴다", () => 
   assert.ok(split[0].includes("align-items:start"), "짧은 열이 늘어나면 열 안쪽에 빈 여백이 생긴다");
 });
 
+test("본문+랭킹 2단은 769~1024px 에서도 두 열을 지키고 랭킹 썸네일만 접는다", () => {
+  const css = flattenCss();
+  // 1024px 구간은 열을 지킨다 — 열을 풀면 랭킹 한 줄이 화면을 가로질러 제목 열이
+  // 261 → 860px 이 되고 존 높이가 776 → 1577px 이 된다(1024px 라이브 실측).
+  const mid = css.slice(css.indexOf("@media(max-width:1024px)"), css.indexOf("@media(max-width:768px)"));
+  assert.ok(!mid.includes(".olla-home .olla-split{grid-template-columns:1fr"), "1024px 에선 열을 풀지 않는다");
+  // 대신 좁은 열에서 못 버티는 랭킹 썸네일만 접는다 — [숫자][제목] 두 열(원본 m_arl_004).
+  // (0,4,0) 이라 모바일 랭킹 규칙보다 무거우므로 769px 아래로는 내려가면 안 된다.
+  const band = css.slice(css.indexOf("@media(min-width:769px) and (max-width:1024px)"), css.indexOf("@media(max-width:768px)"));
+  assert.ok(
+    band.includes(".olla-home .olla-side.olla-side .wp-block-post{grid-template-columns:40px minmax(0,1fr)}"),
+    "769~1024 에서 랭킹 줄은 [숫자][제목] 두 열이다",
+  );
+  assert.ok(
+    band.includes(".olla-home .olla-side.olla-side .wp-block-post-featured-image{display:none}"),
+    "썸네일 92px 칸을 제목에 되돌려준다",
+  );
+  // 줄 높이 62px 을 세우는 게 자리표시자의 역할이라 통째로 지우면 줄이 얕아진다.
+  assert.ok(/\.olla-home \.olla-side\.olla-side \.wp-block-post::before\{[^}]*width:0/.test(band), "자리표시자는 폭만 0 으로 접는다");
+  assert.ok(!/\.olla-home \.olla-side\.olla-side \.wp-block-post::before\{[^}]*display:none/.test(band), "자리표시자를 없애면 줄 높이가 무너진다");
+  // 세로로 푸는 건 열 폭이 478 / 228 로 떨어지는 768px 부터다.
+  const narrow = css.slice(css.indexOf("@media(max-width:768px)"));
+  assert.ok(narrow.includes(".olla-home .olla-split{grid-template-columns:1fr"));
+});
+
 // ── 2:1 존 (더구루 .column.m15.comlay + .hdl_018_02, design/theguru-spec.md 1-3 #11·4-5) ──
 // 카드 행만 다섯 줄 반복하면 지면이 평평해진다. 글이 넉넉한 섹션은 좌 중형 헤드라인 + 우 리스트로 편다.
 test("글이 5편 이상인 섹션은 카드 행 대신 2:1 존으로 나간다", () => {
