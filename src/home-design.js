@@ -460,6 +460,69 @@ body.home{overflow-x:hidden}
 .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail),
 .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail):hover{background:none;border-left:0}
 
+/* ── 2:1 존 — 더구루 .column.m15.comlay 실측(reset_cache.css:75~79, 스펙 1-3 #11·#15) ──
+ * 더구루 메인은 4열 카드 행만 반복하지 않는다. 카드 행 사이에 "좌 중형 헤드라인 + 우 썸네일 리스트"
+ * 2:1 존을 끼워 지면에 리듬을 만든다. 같은 크기 카드가 다섯 줄 이어지면 지면이 평평해지고,
+ * 어느 기사가 큰 기사인지 지면이 말해주지 않는다.
+ * 실측 좌표는 이렇다 — 래퍼를 좌우 15px 씩 바깥으로 빼서(m15) 1270 을 만들고 66.7% / 33.3% 로
+ * 쪼갠 뒤 자식마다 15px 여백을 주니, 실제 콘텐츠 폭이 817 / 393 이고 사이 간격이 30px 이 된다.
+ * 817 은 원본이 중형 헤드라인에만 따로 서빙하는 이미지 폭(817x470)과 정확히 같다.
+ * fr 로 817:393 을 주면 1240 에서 그 값이 그대로 떨어진다(817 + 30 + 393 = 1240). */
+.olla-home .olla-duo{
+  display:grid;grid-template-columns:817fr 393fr;gap:30px;align-items:start;
+}
+/* 코어의 흐름 레이아웃 규칙이 두 번째 자식에 margin-block-start:24px 을 얹는다 —
+ * 그리드에선 열을 만들지 못하고 오른쪽 열만 24px 아래로 내려앉는다. */
+.olla-home .olla-duo > *{margin-top:0}
+/* 썸네일 왼쪽 5px 바가 섹션 색을 다시 찍는 게 원본의 시그니처다(스펙 4-6).
+ * 기본값(시안)은 리스트 규칙이 이미 갖고 있으니 나머지 세 톤만 덮는다. */
+.olla-home .olla-duo.olla-tone-red .olla-list .wp-block-post::after{background:var(--c-red)}
+.olla-home .olla-duo.olla-tone-sub .olla-list .wp-block-post::after{background:var(--c-sub)}
+.olla-home .olla-duo.olla-tone-green .olla-list .wp-block-post::after{background:var(--c-green)}
+
+/* ── 중형 헤드라인 — 더구루 .hdl_018_02 실측(index-cnts.css:209~227) ────────────
+ * 검정(#222) 판 위에 사진을 깔고, 아래 115px 그림자 위에 흰 제목을 얹는다.
+ * 대형 히어로(40px 제목이 사진 옆 검정 여백에서 시작)와는 배치가 다르다 — 여긴 제목이
+ * 사진 위에 직접 올라간다. 제목·부제 모두 원본이 .ofe 로 한 줄 말줄임이다(스펙 4-5) —
+ * 두 줄로 흐르면 사진을 가려서 사진과 글자가 서로를 잡아먹는다. */
+.olla-home .olla-mid .wp-block-post{
+  position:relative;display:block;background:#222222;border:0;border-radius:0;padding:0;gap:0;margin:0;
+}
+/* 카드의 텍스트 박스 padding(17px)이 남으면 제목의 left:20px 위에 얹혀 정렬선이 어긋난다. */
+.olla-home .olla-mid .wp-block-post > *{padding:0}
+.olla-home .olla-mid .wp-block-post-featured-image{display:block;margin:0;line-height:0}
+.olla-home .olla-mid .wp-block-post-featured-image img{
+  width:100%;aspect-ratio:16/9;object-fit:cover;border:0;border-radius:0;opacity:.9;
+}
+.olla-home .olla-mid .wp-block-post::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:115px;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,0));
+}
+.olla-home .olla-mid .wp-block-post-title{
+  position:absolute;left:20px;right:20px;bottom:44px;z-index:3;margin:0;
+  font-size:26px;line-height:32px;height:32px;font-weight:700;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 0 5px rgba(0,0,0,.85);
+}
+.olla-home .olla-mid .wp-block-post-title a{color:#fff}
+.olla-home .olla-mid .wp-block-post-title a:hover{color:#fff;text-decoration:underline}
+/* 부제 자리 — 원본은 흰 글씨 한 줄이다. 사진 없는 글에도 같은 크기여야 하므로
+ * 텍스트 카드 규칙(발췌를 4줄로 늘리는 (0,4,0))을 함께 눌러 둔다. */
+.olla-home .olla-mid .wp-block-post-excerpt,
+.olla-home .olla-mid .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{
+  position:absolute;left:20px;right:20px;bottom:14px;z-index:3;margin:0;
+  font-size:13px;line-height:20px;height:20px;min-height:0;flex:none;color:#ffffff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.06em;
+  text-shadow:0 0 5px rgba(0,0,0,.85);
+}
+.olla-home .olla-mid .wp-block-post-date{display:none}
+/* 사진 없는 글이 걸리면 figure 가 아예 없어 높이가 0 이 된다 — 검정 판을 직접 세운다.
+ * 텍스트 카드의 연회색 배경·좌측 괘선도 여기선 걷어낸다. */
+.olla-home .olla-mid .wp-block-post:not(.has-post-thumbnail),
+.olla-home .olla-mid .wp-block-post:not(.has-post-thumbnail):hover{
+  background:#222222;border-left:0;min-height:300px;
+}
+
 /* ── 푸터 — 더구루 #footer 실측(index_cache.css:113~127) ──────────────────────
  * 원본 푸터는 화면 전체를 #333740 로 덮고 안쪽을 전부 가운데 정렬한다. 흰 바탕에 얇은 선
  * 하나로 끝내는 블로그 푸터와 인상이 다르다 — 지면의 아래쪽 무게를 헤더와 같은 색으로 받는다.
@@ -493,6 +556,9 @@ body.home{overflow-x:hidden}
 @media(max-width:1024px){
   .olla-home .olla-cols-4 ul.wp-block-post-template,.olla-home .olla-cols-4 .olla-grid{grid-template-columns:repeat(2,1fr)}
   .olla-home .olla-split{grid-template-columns:1fr;gap:32px}
+  /* 2:1 을 유지하면 오른쪽 열이 300px 아래로 내려가 155px 썸네일이 열의 절반을 먹는다 — 세로로 푼다. */
+  .olla-home .olla-duo{grid-template-columns:1fr;gap:24px}
+  .olla-home .olla-mid .wp-block-post-title{font-size:22px;line-height:28px;height:28px;bottom:40px}
   /* 사진이 정렬선을 다 먹으면 왼쪽 검정 여백이 사라져 제목이 갈 곳이 없다 → 사진 위에 얹는 모드로 바꾼다.
    * 좌우 218px 마스크는 이때 사진 한가운데까지 먹어 들어가므로 접는다. */
   .olla-home .olla-hero-post .wp-block-post-featured-image{max-width:none}
@@ -609,6 +675,9 @@ body.home{overflow-x:hidden}
   }
   .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;line-height:32px;max-height:96px;left:20px;right:20px;bottom:52px}
   .olla-home .olla-hero-post .wp-block-post-date{left:20px;bottom:24px}
+  /* 390px 화면에서 사진 높이가 219px(16:9)뿐이라 26px 제목은 사진의 8분의 1을 덮는다. */
+  .olla-home .olla-mid .wp-block-post-title{font-size:20px;line-height:26px;height:26px;bottom:34px;left:15px;right:15px}
+  .olla-home .olla-mid .wp-block-post-excerpt{bottom:10px;left:15px;right:15px;font-size:12px;line-height:18px;height:18px}
   /* ── 모바일 사이드 랭킹 — 더구루 .m_arl_004 실측(mobile_main-cnts.css:239~250) ────
    * 데스크톱 랭킹(.arl_076)은 [29px 숫자][90x60 썸네일][17px 2줄 제목]으로 한 줄 62px 인데,
    * 좁은 화면에서 원본은 아예 다른 블록을 쓴다 — 썸네일을 버리고 텍스트 한 줄만 남긴다.
@@ -673,8 +742,8 @@ export function flattenCss(css = OLLAMA_CSS) {
 
 // ── WordPress 블록 빌더 ───────────────────────────────────────────────────
 
-// 글 카드 그리드(Query Loop). big=true → 대형 헤드라인(사진 위 제목).
-function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null, offset = 0, big = false, className = "" } = {}) {
+// 글 카드 그리드(Query Loop). big=true → 대형 헤드라인(사진 위 제목), mid=true → 2:1 존의 중형 헤드라인.
+function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null, offset = 0, big = false, mid = false, className = "" } = {}) {
   // 카테고리는 하나(categoryId) 또는 여럿(categoryIds) 으로 건다.
   // 여럿을 거는 이유: 헤드라인에 제휴 글이 못 올라오게 뉴스 부서만 묶어야 한다.
   const ids = categoryIds?.length ? categoryIds : categoryId ? [categoryId] : null;
@@ -694,14 +763,16 @@ function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null,
     // 코어는 aspectRatio 를 img 에 인라인 style 로 박는다 → CSS 로는 못 이긴다. 여기서 3:2 로 맞춘다
     // (더구루 메인 썸네일은 .bf32 = 66.7% 하나뿐, 16:9 헬퍼는 정의만 있고 0회 사용).
     // 히어로만 5:3 — 원본이 히어로에만 1000x600 을 따로 서빙한다(스펙 4-1).
-    `<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"${big ? "5/3" : "3/2"}"} /-->`,
+    // 중형 헤드라인은 817x470(≈16:9.2) 이라 코어가 주는 16/9 로 근사한다.
+    `<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"${big ? "5/3" : mid ? "16/9" : "3/2"}"} /-->`,
     // 카테고리 라벨은 넣지 않는다 — 더구루 데스크톱 메인엔 뱃지 마크업 자체가 없고(스펙 3-3),
     // 우리 지면에선 바로 위 섹션 헤더가 이미 같은 이름을 말하고 있다.
-    `<!-- wp:post-title {"isLink":true,"level":${big ? 2 : 3}} /-->`,
+    `<!-- wp:post-title {"isLink":true,"level":${big || mid ? 2 : 3}} /-->`,
     // 발췌문은 모든 카드에 넉넉히 넣는다. 사진 카드는 CSS 가 2줄에서 자르므로 길어도 손해가 없고,
     // 사진 없는 카드는 이 글이 사진 자리를 대신 채워야 해서 짧으면 아래가 빈 판으로 남는다
     // (20단어면 3줄도 못 채웠다). 자르는 건 전적으로 CSS 높이가 맡는다.
-    `<!-- wp:post-excerpt {"excerptLength":${big ? 40 : 55}} /-->`,
+    // 중형 헤드라인 부제는 어차피 한 줄에서 잘리므로 짧게 뽑는다.
+    `<!-- wp:post-excerpt {"excerptLength":${big ? 40 : mid ? 20 : 55}} /-->`,
     "<!-- wp:post-date /-->",
   ];
   return [
@@ -718,6 +789,21 @@ function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null,
 // 섹션 강조색 로테이션 — 더구루는 섹션마다 밑줄·제목 색을 바꿔 지면에 리듬을 준다.
 // 첫 섹션은 기본색(시안)이라 클래스가 없다.
 const SECTION_TONES = ["", "olla-tone-red", "olla-tone-sub", "olla-tone-green"];
+
+// 2:1 존 — 좌 중형 헤드라인 1건 + 우 썸네일 리스트 4건 (더구루 .column.m15.comlay, 스펙 1-3 #11).
+// 톤 클래스를 래퍼에도 달아 리스트 썸네일 좌측 5px 바가 섹션 색을 따라가게 한다.
+function duoZone(categoryId, tone = "") {
+  const cls = ["olla-duo", tone].filter(Boolean).join(" ");
+  return [
+    `<!-- wp:group {"className":"${cls}"} -->`,
+    `<div class="wp-block-group ${cls}">`,
+    grid({ perPage: 1, columns: 1, categoryId, mid: true, className: "olla-mid" }),
+    // 리스트 4건 = 4×103 + 3×19 = 469px 로, 왼쪽 817px 사진(16:9 → 460px)과 밑단이 거의 맞는다.
+    grid({ perPage: DUO_LIST_POSTS, columns: 1, offset: 1, categoryId, className: "olla-list" }),
+    "</div>",
+    "<!-- /wp:group -->",
+  ].join("\n");
+}
 
 // 섹션: 제목(+더보기) 헤더 + 그리드.
 function section(headingText, gridHtml, moreLink, tone = "") {
@@ -745,6 +831,11 @@ const CAT_DENY = new Set(["uncategorized", "Uncategorized", "미분류"]);
 const MIN_SECTION_POSTS = 2; // 카드 한 장짜리 섹션은 오히려 초라하다
 const MAX_SECTIONS = 5;
 const MAX_PILLS = 8;
+// 2:1 존은 중형 헤드라인 1건 + 리스트 4건을 쓴다 — 글이 그만큼 있는 섹션만 이 배치로 간다.
+// 4열 카드 행은 4편이 딱 차야 격자가 안 비는데, 5편 이상인 섹션은 카드로 두면 나머지가 버려진다.
+// 그래서 "글이 넉넉한 섹션일수록 큰 배치"라는 규칙 하나로 지면 리듬과 노출량을 같이 해결한다.
+const DUO_LIST_POSTS = 4;
+const DUO_MIN_POSTS = 1 + DUO_LIST_POSTS;
 
 // 편집국 부서 순서 — 글 수가 아니라 편집 우선순위로 줄을 세운다.
 // 제휴 글(쇼핑)이 압도적으로 많아서 count 순으로 두면 홈 전체를 상품 리뷰가 점령하고,
@@ -846,11 +937,15 @@ export function homeBlocks(cats = []) {
   // (스펙 1-3 #6·#8·#12), 실폭 1240÷4 = 310, 카드 286px, 갭 24px 이다(스펙 1-2).
   // 지금까지 섹션만 3열이라 카드가 397px 로 부풀어, 바로 위 4칸 스트립과 열 폭이 어긋났다.
   // 지면 전체가 같은 격자를 쓰는 게 포털처럼 보이는 이유다 — 행마다 폭이 달라지면 잡지가 된다.
+  // 글이 5편 이상인 섹션은 카드 행 대신 2:1 존(중형 헤드라인 + 리스트)으로 나간다 —
+  // 카드 행만 다섯 줄 반복하면 지면이 평평해진다(더구루도 카드 행 사이에 이 존을 끼운다, 스펙 1-3).
   sectionCategories(cats).forEach((c, i) => {
     const tone = SECTION_TONES[i % SECTION_TONES.length];
-    body.push(
-      section(esc(c.name), grid({ perPage: 4, columns: 4, categoryId: c.id, className: "olla-cards" }), esc(c.link), tone),
-    );
+    const inner =
+      c.count >= DUO_MIN_POSTS
+        ? duoZone(c.id, tone)
+        : grid({ perPage: 4, columns: 4, categoryId: c.id, className: "olla-cards" });
+    body.push(section(esc(c.name), inner, esc(c.link), tone));
   });
   // 본문(최신 글 2열) + 사이드바(새로 올라온 글 목록) 2단.
   // 사이드바를 "많이 본 글"로 하고 싶어도 조회수 API 가 없어(WordPress.com 통계는 별도 권한)
@@ -957,15 +1052,25 @@ export function previewHtml({ posts = [], cats = [] } = {}) {
     `<div class="olla-section"><div class="${["olla-secthead", tone].filter(Boolean).join(" ")}"><h2>${esc(title)}</h2>${
       more ? '<a href="#">더보기 +</a>' : ""
     }</div>${inner}</div>`;
-  const byCat = (name) => posts.filter((p) => p.category === name).slice(0, 4);
+  const byCat = (name) => posts.filter((p) => p.category === name);
 
   // 색 로테이션도 미리보기에서 그대로 보여야 한다 — homeBlocks() 와 같은 순서로 매긴다.
+  // 2:1 존 분기도 homeBlocks() 와 같은 기준(글 5편 이상)으로 갈라야 미리보기가 라이브를 대변한다.
   const catSections = sectionCategories(cats)
-    .map((c, i) =>
-      byCat(c.name).length
-        ? sec(c.name, wpGrid(byCat(c.name), { columns: 4, wrapClass: "olla-cards" }), true, SECTION_TONES[i % SECTION_TONES.length])
-        : "",
-    )
+    .map((c, i) => {
+      const mine = byCat(c.name);
+      if (!mine.length) return "";
+      const tone = SECTION_TONES[i % SECTION_TONES.length];
+      const inner =
+        c.count >= DUO_MIN_POSTS
+          ? `<div class="${["olla-duo", tone].filter(Boolean).join(" ")}">${wpGrid(mine.slice(0, 1), {
+              columns: 1,
+              big: true,
+              wrapClass: "olla-mid",
+            })}${wpGrid(mine.slice(1, 1 + DUO_LIST_POSTS), { columns: 1, wrapClass: "olla-list" })}</div>`
+          : wpGrid(mine.slice(0, 4), { columns: 4, wrapClass: "olla-cards" });
+      return sec(c.name, inner, true, tone);
+    })
     .filter(Boolean)
     .join("\n");
 

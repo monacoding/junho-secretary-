@@ -35,7 +35,9 @@ test("카드 행은 스트립·섹션 모두 4열이고 카드도 4장씩이다"
   // 카드 그리드(.olla-cards)에 붙은 열 클래스가 전부 4열인지 본다.
   // 열 클래스는 블록 속성 JSON 과 div class 양쪽에 나오므로 div 쪽만 센다.
   const cardGrids = [...html.matchAll(/class="wp-block-query olla-cols-(\d)[^"]*olla-cards"/g)].map((m) => m[1]);
-  assert.equal(cardGrids.length, 1 + sectionCategories(CATS).length, "상단 스트립 + 섹션 수만큼 카드 행이 있다");
+  // 글이 5편 이상인 섹션은 카드 행이 아니라 2:1 존으로 나간다 — 그만큼 카드 행이 줄어든다.
+  const duoSections = sectionCategories(CATS).filter((c) => c.count >= 5).length;
+  assert.equal(cardGrids.length, 1 + sectionCategories(CATS).length - duoSections, "상단 스트립 + 카드 행 섹션 수");
   assert.ok(cardGrids.every((n) => n === "4"), `카드 행이 4열이 아니다: ${cardGrids.join(",")}`);
   // 열이 4칸이면 카드도 4장이어야 행이 찬다.
   assert.ok(!/"perPage":3\b/.test(html), "3장짜리 카드 행이 남아 있으면 4열에 빈 칸이 생긴다");
@@ -155,7 +157,14 @@ test("카드는 1px #dedede 테두리로 통째로 둘러싸인다 (라운드·�
 test("썸네일은 전부 3:2 다 (CSS 와 블록 속성 양쪽)", () => {
   const css = flattenCss();
   assert.ok(css.includes("aspect-ratio:3/2"), "카드 썸네일 CSS 는 3:2");
-  assert.ok(!css.includes("aspect-ratio:16/10") && !css.includes("aspect-ratio:16/9"), "16:9·16:10 잔재가 남으면 안 된다");
+  assert.ok(!css.includes("aspect-ratio:16/10"), "16:10 은 더구루에 없는 비율이다");
+  // 16:9 는 중형 헤드라인(817x470 ≈ 16:9.2, 스펙 4-1) 한 곳에만 허용한다 —
+  // 일반 카드로 새어 나가면 더구루가 메인에서 한 번도 안 쓰는 .bf169 를 되살리는 셈이다.
+  const wide = [...css.matchAll(/([^{}]*)\{[^}]*aspect-ratio:16\/9/g)].map((m) => m[1].trim());
+  assert.ok(
+    wide.every((sel) => sel.includes(".olla-mid")),
+    `16:9 가 중형 헤드라인 밖으로 샜다: ${wide.join(" | ")}`,
+  );
   // 코어가 aspectRatio 를 img 인라인 style 로 박기 때문에 마크업에서도 3/2 여야 CSS 가 진다.
   const html = homeBlocks(CATS);
   assert.ok(html.includes('"aspectRatio":"3/2"'), "블록 속성이 16/10 이면 인라인 style 이 CSS 를 이긴다");
@@ -335,8 +344,73 @@ test("랭킹 1~3위만 숫자가 검고 제목이 굵다", () => {
 test("최신 기사는 카드가 아니라 썸네일 리스트로 나간다", () => {
   const html = homeBlocks(CATS);
   assert.ok(html.includes("olla-list"), "카드만 반복하면 지면이 평평해진다 — 리스트를 섞는다");
-  // 리스트가 걸린 그리드는 최신 기사(offset 5, 6건) 하나뿐이어야 한다.
-  assert.equal((html.match(/olla-list/g) || []).length, 2, "query 속성과 div 클래스에 한 번씩만");
+  // 리스트가 걸리는 그리드는 최신 기사(offset 5) + 2:1 존마다 하나씩이고,
+  // 클래스 문자열은 query 속성과 div class 양쪽에 한 번씩 나온다.
+  const duoSections = sectionCategories(CATS).filter((c) => c.count >= 5).length;
+  assert.equal((html.match(/olla-list/g) || []).length, 2 * (1 + duoSections));
+});
+
+// ── 2:1 존 (더구루 .column.m15.comlay + .hdl_018_02, design/theguru-spec.md 1-3 #11·4-5) ──
+// 카드 행만 다섯 줄 반복하면 지면이 평평해진다. 글이 넉넉한 섹션은 좌 중형 헤드라인 + 우 리스트로 편다.
+test("글이 5편 이상인 섹션은 카드 행 대신 2:1 존으로 나간다", () => {
+  const html = homeBlocks(CATS);
+  const duo = sectionCategories(CATS).filter((c) => c.count >= 5);
+  assert.ok(duo.length > 0, "테스트 데이터에 2:1 존이 될 섹션이 있어야 의미가 있다");
+  assert.equal((html.match(/class="wp-block-group olla-duo/g) || []).length, duo.length);
+  // 존 안은 중형 헤드라인 1건 + 리스트 4건이다.
+  assert.ok(html.includes("olla-mid"), "중형 헤드라인 그리드가 있어야 한다");
+  assert.ok(/"perPage":1,[^}]*"offset":0[^}]*\}[\s\S]{0,400}olla-mid/.test(html), "중형 헤드라인은 1건");
+  assert.ok(/"perPage":4,[^}]*"offset":1/.test(html), "리스트는 그 다음 4건");
+  // 카드 행으로 남은 섹션이 2:1 존으로 바뀌면 안 된다 — 4편짜리는 4열 격자가 딱 찬다.
+  assert.ok(html.includes("olla-cols-4"), "글이 4편뿐인 섹션은 그대로 카드 행");
+});
+
+test("2:1 존은 817 / 393 두 열이고 사이가 30px 이다", () => {
+  const css = flattenCss();
+  const zone = css.match(/\.olla-home \.olla-duo\{[^}]*\}/);
+  assert.ok(zone, "2:1 존 규칙이 있어야 한다");
+  // 817 + 30 + 393 = 1240 — 원본 m15 comlay 를 실측해 푼 값이고, 817 은 중형 헤드라인 이미지 폭이다.
+  assert.ok(zone[0].includes("grid-template-columns:817fr 393fr"), "2:1 이 아니라 실측 비율이어야 한다");
+  assert.ok(zone[0].includes("gap:30px"));
+  // 코어 흐름 레이아웃이 두 번째 자식에 얹는 margin-block-start:24px 를 지워야 열이 어긋나지 않는다.
+  assert.ok(css.includes(".olla-home .olla-duo > *{margin-top:0}"));
+  // 좁은 화면에선 세로로 푼다.
+  const at = css.indexOf("@media(max-width:1024px)");
+  assert.ok(at > 0 && css.slice(at).includes(".olla-home .olla-duo{grid-template-columns:1fr"));
+});
+
+test("중형 헤드라인은 검정 판 위 16:9 사진 + 흰 제목 26px 한 줄이다", () => {
+  const html = homeBlocks(CATS);
+  assert.ok(html.includes('"aspectRatio":"16/9"'), "817x470 은 16:9.2 — 코어가 주는 16/9 로 근사한다");
+  const css = flattenCss();
+  const box = css.match(/\.olla-home \.olla-mid \.wp-block-post\{[^}]*\}/);
+  assert.ok(box, "중형 헤드라인 규칙이 있어야 한다");
+  assert.ok(box[0].includes("background:#222222"), "원본 .hdl_018_02 배경은 #222");
+  assert.ok(box[0].includes("border:0"), "카드 테두리를 물려받으면 헤드라인이 아니다");
+  const title = css.match(/\.olla-home \.olla-mid \.wp-block-post-title\{[^}]*\}/);
+  assert.ok(title, "중형 헤드라인 제목 규칙이 있어야 한다");
+  for (const v of ["font-size:26px", "color:#fff", "white-space:nowrap", "text-overflow:ellipsis", "position:absolute"]) {
+    assert.ok(title[0].includes(v), `중형 헤드라인 제목에 ${v} 가 빠졌다`);
+  }
+  // 사진 아랫단 115px 그림자가 없으면 밝은 사진 위 흰 글자가 묻힌다.
+  const shade = css.match(/\.olla-home \.olla-mid \.wp-block-post::after\{[^}]*\}/);
+  assert.ok(shade && shade[0].includes("height:115px"));
+  // 사진 없는 글이 걸려도 판이 무너지지 않아야 한다.
+  assert.ok(/\.olla-home \.olla-mid \.wp-block-post:not\(\.has-post-thumbnail\)[^{]*\{[^}]*min-height:300px/.test(css));
+});
+
+test("2:1 존 리스트의 5px 바는 섹션 색을 따라간다", () => {
+  const html = homeBlocks(CATS);
+  // 톤 클래스가 헤더에만 있고 존 래퍼에 없으면 바 색을 고를 수 없다.
+  const zones = [...html.matchAll(/class="wp-block-group olla-duo([^"]*)"/g)].map((m) => m[1].trim());
+  assert.ok(zones.length > 0);
+  const css = flattenCss();
+  for (const [cls, hex] of [["olla-tone-red", "#a6170c"], ["olla-tone-sub", "#bd7acc"], ["olla-tone-green", "#03968b"]]) {
+    assert.ok(
+      css.includes(`.olla-home .olla-duo.${cls} .olla-list .wp-block-post::after{background:${hex}}`),
+      `${cls} 톤의 컬러 바 규칙이 없다`,
+    );
+  }
 });
 
 test("리스트 항목은 [155px 썸네일][제목·발췌] 2열 그리드다", () => {
@@ -402,8 +476,9 @@ const mobileCss = () => {
 test("카드 그리드에는 모바일 목록 표식(olla-cards)이 붙는다", () => {
   const html = homeBlocks(CATS);
   assert.ok(html.includes("olla-strip olla-cards"), "헤드라인 아래 4칸 스트립");
-  // 스트립 1개 + 섹션 5개 = 6개 그리드, 각각 query 속성과 div 클래스에 한 번씩.
-  assert.equal((html.match(/olla-cards/g) || []).length, 12);
+  // 스트립 1개 + 카드 행으로 남은 섹션(2:1 존이 된 섹션은 빠진다), 각각 query 속성과 div 클래스에 한 번씩.
+  const cardSections = sectionCategories(CATS).filter((c) => c.count < 5).length;
+  assert.equal((html.match(/olla-cards/g) || []).length, 2 * (1 + cardSections));
   assert.ok(!html.includes("olla-hero-post olla-cards"), "히어로는 목록으로 접히면 안 된다");
 });
 
