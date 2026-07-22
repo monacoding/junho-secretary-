@@ -24,13 +24,25 @@ export const OLLAMA_CSS = `
   --hairline:#e5e7eb;--hairline-strong:#d1d5db;
   font-family:-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif;
   color:var(--body);background:var(--canvas);
-  padding:0 0 64px;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
-/* 테마 본문 폭(좁은 constrained 레이아웃)을 벗어나 화면 폭 기준 1240px 로 넓힌다.
- * 부모가 몇 px 이든 상관없이 동작하는 유일한 방법이라 left/transform 브레이크아웃을 쓴다.
- * 100vw 대신 calc(100vw - 32px) 로 잡아 세로 스크롤바가 생겨도 가로 스크롤이 안 난다. */
-.olla-home{position:relative;left:50%;transform:translateX(-50%);width:min(1240px,calc(100vw - 32px));max-width:none}
+/* 폭은 테마와 싸우지 않고 워드프레스 정식 경로로 얻는다 — homeBlocks() 가 바깥 그룹에 align:full 을
+ * 주면 테마가 알아서 화면 전체 폭을 내주고, 여기서 max-width 로 1240 까지만 쓰고 가운데 정렬한다.
+ * 예전엔 left:50% + translateX(-50%) 로 억지 브레이크아웃을 했는데, 테마가 거는 margin-inline:auto
+ * 가 그 위에 겹쳐 창이 넓을수록 오른쪽으로 밀렸다(1680px 에서 왼쪽 336 / 오른쪽 104, 실측).
+ * 특이도 싸움으로 margin 을 0 으로 눌러도 테마가 이겨서, 원인 자체를 없애는 쪽으로 갔다.
+ * align:full 을 받은 요소에는 테마가 margin:-104px 를 걸어 전역 좌우 여백을 상쇄한다(전체폭 구현 방식).
+ * 그래서 여기서 max-width + margin:auto 로 가운데를 잡으려 하면 그 음수 여백과 싸우게 되고,
+ * 실제로 특이도에서 밀려 왼쪽에 딱 붙었다(1920px 에서 왼 0 / 오 680, 실측).
+ * 그래서 폭 제한을 margin 이 아니라 padding 으로 건다 — 요소는 화면 전체를 덮은 채로 두고,
+ * 좌우 padding 을 (화면폭-1240)/2 로 줘 내용만 가운데 1240px 에 앉힌다. 음수 여백과 충돌하지 않는다.
+ * %가 아니라 vw 를 쓰는 이유: %는 부모 콘텐츠 박스(=화면폭-208) 기준이라 계산이 어긋난다. */
+.olla-home.olla-home{
+  max-width:none;
+  padding-left:max(16px,calc((100vw - 1240px) / 2));
+  padding-right:max(16px,calc((100vw - 1240px) / 2));
+  padding-bottom:64px;
+}
 /* 바깥 폭만 넓히면 소용없다 — 테마의 constrained 레이아웃 규칙
  * (.is-layout-constrained > :where(...){max-width:content-size}) 가 안쪽 블록을 다시 620px 로 묶는다
  * (실측: .olla-home 은 1240px 인데 자식 섹션이 전부 670px 로 눌려 내비가 두 줄로 접혔다).
@@ -244,6 +256,10 @@ export const OLLAMA_CSS = `
   .olla-hero{padding:12px 16px;min-height:0}
   .olla-home .olla-hero h1{line-height:1.4;border-right:0;padding-right:0}
   .olla-home a.olla-pill{line-height:2.2;padding:0 10px 0 0;font-size:14px}
+  /* 좁은 화면에선 21:9 사진이 너무 납작해 아래가 빈 남색 판으로 남는다. 4:3 으로 세워
+   * 제목이 사진 위에 얹히게 하고, 데스크톱용 최소 높이(360px)는 푼다. */
+  .olla-home .olla-hero-post .wp-block-post{min-height:0}
+  .olla-home .olla-hero-post .wp-block-post-featured-image img{aspect-ratio:4/3}
   .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;left:20px;right:20px;bottom:34px}
   .olla-home .olla-hero-post .wp-block-post-date{left:20px}
   .olla-section{margin-top:40px}
@@ -424,8 +440,10 @@ export function homeBlocks(cats = []) {
   );
   body.push(footer());
   return [
-    '<!-- wp:group {"className":"olla-home"} -->',
-    '<div class="wp-block-group olla-home">',
+    // align:full — 테마가 본문 폭(620px)으로 묶지 않고 화면 전체를 내주게 하는 코어 정식 경로.
+    // 실제 폭 제한(1240)과 가운데 정렬은 CSS 가 맡는다.
+    '<!-- wp:group {"className":"olla-home","align":"full"} -->',
+    '<div class="wp-block-group alignfull olla-home">',
     body.join("\n\n"),
     "</div>",
     "<!-- /wp:group -->",
