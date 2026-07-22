@@ -114,6 +114,22 @@ test("모든 카드에 발췌문이 들어가고, 텍스트 카드용 CSS 가 �
   assert.ok(!/has-post-thumbnail .wp-block-post-excerpt\{display:none\}/.test(css), "사진 카드도 발췌문을 보여준다");
 });
 
+// 사진 없는 카드에 연회색 판 + 네이비 괘선을 깔면, 상단 스트립 4칸 중 두 칸과 3분할 존 두 열이
+// 한꺼번에 회색이 되어 첫 화면이 "사진 못 구한 신문"으로 읽힌다(실측). 원본 .arl_021_01 의
+// no_img 규칙은 padding-left:0 하나뿐이고 팔레트에도 카드용 회색 배경이 없다(스펙 3-2·4-3).
+test("사진 없는 카드도 흰 바탕 + 1px 테두리 한 벌로 통일한다", () => {
+  const css = flattenCss();
+  const plate = css.match(/^\.olla-home \.wp-block-post:not\(\.has-post-thumbnail\),[^\n]*\n\s*background:[^\n]*$/m);
+  assert.ok(!plate, "카드에 회색 판·좌측 괘선을 다시 깔면 안 된다");
+  assert.ok(!css.includes("#eef1f5"), "회색 판 hover 색이 남으면 안 된다");
+  // 카드 테두리는 사진 유무와 무관하게 한 벌뿐이다.
+  const base = css.match(/\.olla-home \.wp-block-post,\.olla-card\{[^}]*\}/);
+  assert.ok(base && base[0].includes("border:1px solid #dedede"), "카드 테두리는 1px #dedede 하나");
+  // 회색 판을 취소하려고 곳곳에 깔아 뒀던 background:none / border-left:0 도 같이 사라져야 한다.
+  assert.ok(!/:not\(\.has-post-thumbnail\):hover\{background:none/.test(css), "취소용 hover 규칙이 남아 있다");
+  assert.ok(!/border-left:0/.test(css), "취소용 border-left:0 이 남아 있다");
+});
+
 // ── 더구루 이식 1단계: 색 + 자간 + 섹션 헤더 (design/theguru-spec.md 8-4) ────
 test("팔레트는 더구루 실측값이다", () => {
   const css = flattenCss();

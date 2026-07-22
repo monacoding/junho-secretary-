@@ -246,20 +246,21 @@ body.home header.wp-block-template-part{display:none}
 .olla-home .wp-block-post:hover .wp-block-post-featured-image img{opacity:.75}
 
 /* ── 이미지 있는 카드 / 없는 카드 ────────────────────────────────────────
- * 홈에 뜨는 글의 상당수는 대표이미지가 없다. 이미지가 "빠진" 카드로 보이지 않게
- * 처음부터 두 종류의 카드가 있는 것처럼 설계한다.
- *  · 사진형: 3:2 사진 + 제목 2줄 + 발췌 2줄 (더구루 .arl_021_01 원형 그대로).
- *  · 텍스트형: 사진 자리에 연회색 판을 깔고 왼쪽에 굵은 세로 괘선, 발췌를 4줄까지 보여 부피를 채운다.
- * 예전엔 사진형에서 발췌문을 감췄는데, 더구루 카드는 사진·제목·발췌 세 층이 다 있어야 그 비례가 나온다. */
-.olla-home .wp-block-post:not(.has-post-thumbnail),.olla-card.is-text{
-  background:var(--soft);border-left:3px solid var(--navy);
-}
-/* 사진이 없는 만큼 발췌문이 그 자리를 대신 채운다 — 최소 4줄(19×4)이고, 같은 행의 사진 카드가 더
+ * 홈에 뜨는 글의 상당수는 대표이미지가 없다. 여기까지는 그런 카드에 연회색 판을 깔고 왼쪽에
+ * 굵은 네이비 괘선을 세워 "처음부터 두 종류의 카드가 있는 것"처럼 꾸몄다. 그런데 지면 최상단
+ * 4칸 중 두 칸과 3분할 존 두 열의 머리 기사가 한꺼번에 회색이 되니, 첫 화면이 되레
+ * "사진 못 구한 신문"으로 읽혔다(실측: 라이브 상단 스트립 4장 중 2장, 3분할 존 3열 중 2열).
+ * 원본은 이 자리를 아예 장식하지 않는다 — .arl_021_01 의 no_img 규칙은 padding-left:0 하나뿐이고
+ * (index-cnts.css:374, 스펙 4-3) 팔레트에도 카드용 회색 배경은 없다(스펙 3-2).
+ * 그래서 사진 유무와 무관하게 흰 바탕 + 1px #dedede 테두리 한 벌로 통일한다. 사진이 없으면
+ * 제목이 카드 맨 위에서 시작할 뿐이고, hover 도 원본대로 링크의 opacity .75 하나로 끝난다.
+ * 사진형에서 발췌문을 감추지 않는 것도 같은 이유다 — 더구루 카드는 사진·제목·발췌 세 층이
+ * 다 있어야 그 비례가 나온다.
+ * 사진이 없는 만큼 발췌문이 그 자리를 대신 채운다 — 최소 4줄(19×4)이고, 같은 행의 사진 카드가 더
  * 크면 flex 로 남는 높이를 마저 먹는다. 그래서 stretch 를 걸어도 아래가 빈 판으로 남지 않는다. */
 .olla-home .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,.olla-card.is-text .excerpt{
   height:auto;min-height:76px;flex:1 1 auto;
 }
-.olla-home .wp-block-post:not(.has-post-thumbnail):hover,.olla-card.is-text:hover{background:#eef1f5}
 
 /* ── 대형 헤드라인 — 더구루 .hdl_018_01 실측(index-cnts.css:4~30) ─────────────
  * 원본 구조는 "화면 전체를 검정으로 깔고, 1240px 정렬선 오른쪽 끝에 5:3 사진(max 1000px)을 붙이고,
@@ -333,10 +334,9 @@ body.home{overflow-x:hidden}
 }
 /* 사진 없는 글이 헤드라인에 걸리면 figure 자체가 없어 높이가 0 이 된다 — 검정 판을 직접 세운다. */
 .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail),.olla-herocard.is-text{
-  background:none;border-left:0;min-height:420px;
+  min-height:420px;
 }
 .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{display:none}
-.olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail):hover{background:none}
 
 /* ── 헤드라인 아래 4칸 스트립 ────────────────────────────
  * 더구루의 4열 카드 행이 바로 이 자리다. 예전엔 여기만 16:9 썸네일에 15px 제목, 갭 18px 로 줄여
@@ -420,9 +420,6 @@ body.home{overflow-x:hidden}
 /* 랭킹 줄은 [숫자][사진][제목] 세 칸뿐이다 — 발췌·날짜는 자리를 뺏을 뿐이다. */
 .olla-home .olla-side .wp-block-post-excerpt,
 .olla-home .olla-side .wp-block-post-date{display:none}
-.olla-home .olla-side .wp-block-post:not(.has-post-thumbnail),
-.olla-home .olla-side .wp-block-post:not(.has-post-thumbnail):hover,
-.olla-home .olla-side .wp-block-post:hover{background:none;border-left:0}
 /* 사진 없는 줄은 92px 썸네일 칸을 제목에 되돌려준다.
  * 자리표시자를 그대로 두면 우리 지면에선 회색 판이 4위부터 아래로 다섯 개 늘어서 랭킹이
  * "사진이 깨진 목록"으로 읽힌다(실측: 라이브 4~8위 전부 자리표시자). 더구루는 기사마다 사진이
@@ -482,8 +479,6 @@ body.home{overflow-x:hidden}
 /* 원본 리스트에는 날짜 요소가 없다 — 더구루 데스크톱 메인엔 날짜/기자명 필드 자체가
  * 없고 발췌문 첫머리에 텍스트로 섞여 들어갈 뿐이다(스펙 2-3 실측). 자리만 뺏는다. */
 .olla-home .olla-list .wp-block-post-date{display:none}
-.olla-home .olla-list .wp-block-post:not(.has-post-thumbnail),
-.olla-home .olla-list .wp-block-post:not(.has-post-thumbnail):hover{background:none;border-left:0}
 /* 사진 없는 줄은 155px 썸네일 칸을 텍스트에 되돌려준다.
  * 원본 더구루에는 대표이미지 없는 기사가 없지만 우리 지면엔 흔하다. 예전엔 그 칸에 연회색
  * 자리표시자를 깔아 좌표를 지켰는데, 사진 없는 글만 걸리는 자리에서는 빈 회색 판이 세로로
@@ -551,8 +546,6 @@ body.home{overflow-x:hidden}
 .olla-home .olla-hlist .wp-block-post-excerpt,
 .olla-home .olla-hlist .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,
 .olla-home .olla-hlist .wp-block-post-date{display:none}
-.olla-home .olla-hlist .wp-block-post:not(.has-post-thumbnail),
-.olla-home .olla-hlist .wp-block-post:not(.has-post-thumbnail):hover{background:none;border-left:0}
 /* 사진 없는 줄은 155px 썸네일 칸을 제목에 되돌려준다 — 최신 기사 리스트(.olla-list)에서 쓴 원리를
  * 그대로 옮긴 것이다. 3분할 존은 열 폭이 393px 뿐이라 자리표시자가 열의 40%를 회색으로 덮는다
  * (실측: 라이브 3분할 존 리스트 여섯 줄 중 네 줄이 회색 판이었다).
@@ -622,11 +615,9 @@ body.home{overflow-x:hidden}
   text-shadow:0 0 5px rgba(0,0,0,.85);
 }
 .olla-home .olla-mid .wp-block-post-date{display:none}
-/* 사진 없는 글이 걸리면 figure 가 아예 없어 높이가 0 이 된다 — 검정 판을 직접 세운다.
- * 텍스트 카드의 연회색 배경·좌측 괘선도 여기선 걷어낸다. */
-.olla-home .olla-mid .wp-block-post:not(.has-post-thumbnail),
-.olla-home .olla-mid .wp-block-post:not(.has-post-thumbnail):hover{
-  background:#222222;border-left:0;min-height:300px;
+/* 사진 없는 글이 걸리면 figure 가 아예 없어 높이가 0 이 된다 — 검정 판을 직접 세운다. */
+.olla-home .olla-mid .wp-block-post:not(.has-post-thumbnail){
+  min-height:300px;
 }
 
 /* ── 푸터 — 더구루 #footer 실측(index_cache.css:113~127) ──────────────────────
