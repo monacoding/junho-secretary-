@@ -22,7 +22,7 @@ export const OLLAMA_CSS = `
   --ink:#222222;--ink-deep:#000000;--charcoal:#363636;--body:#808080;--mute:#999999;
   --canvas:#ffffff;--soft:#f6f7f9;--dark:#333740;--navy:#333740;--accent:#2abfe5;
   --c-red:#a6170c;--c-sub:#bd7acc;--c-green:#03968b;
-  --hairline:#dedede;--hairline-strong:#848484;--line-list:#e0e0e0;
+  --hairline:#dedede;--hairline-strong:#848484;--line-list:#e0e0e0;--line-thin:#dddddd;
   font-family:-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif;
   font-size:13px;color:var(--charcoal);background:var(--canvas);
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
@@ -462,6 +462,76 @@ body.home{overflow-x:hidden}
   .olla-home .olla-cols-3 ul.wp-block-post-template,
   .olla-home .olla-cols-4 ul.wp-block-post-template,
   .olla-home .olla-grid{grid-template-columns:1fr}
+  /* ── 모바일 섹션 헤더 — 더구루 .mts01 실측(theme_title/index.css:218~226) ──────
+   * 데스크톱은 26px 컬러 제목 + 지면 폭을 가로지르는 1px 컬러 밑줄인데, 모바일은
+   * 18px 검정 bold + 글자 폭만큼의 2px 검정 밑줄이고 섹션 색 구분이 아예 없다.
+   * 좁은 화면에서 컬러 밑줄이 화면을 가로지르면 줄이 제목보다 커 보인다.
+   * 클래스를 두 번 써 (0,3,0) 으로 올린 건 사이드바 위젯 헤더 규칙과 같은 무게로 맞추기 위해서다
+   * (같은 무게면 뒤에 오는 이쪽이 이긴다). 더보기는 원본대로 우측 절대배치. */
+  .olla-home .olla-secthead.olla-secthead{
+    position:relative;display:block;border:0;padding:0;margin-bottom:12px;
+  }
+  .olla-home .olla-secthead.olla-secthead h2{
+    display:inline-block;font-size:18px;font-weight:700;color:var(--ink);
+    border-bottom:2px solid var(--ink);padding-bottom:1px;
+  }
+  .olla-home .olla-secthead.olla-secthead a{
+    position:absolute;right:0;top:4px;font-size:12px;color:var(--mute);
+  }
+  /* ── 모바일 목록 행 — 더구루 .m_arl_010 실측(mobile_main-cnts.css:143~175) ─────
+   * 더구루 모바일은 데스크톱과 정반대다 — 텍스트가 왼쪽, 썸네일이 오른쪽(32.17%)이고,
+   * 카드 테두리 대신 아래 1px 구분선 하나로 줄을 나눈다. 한 줄이 100px 안쪽이라
+   * 첫 화면에 대여섯 건이 들어온다. 지금까지 우리 모바일은 3:2 사진을 머리에 인 카드를
+   * 그대로 세로로 쌓아서 한 화면에 두 건밖에 안 들어왔다 — 같은 기사 수에 스크롤이 세 배였다.
+   * 그래서 4칸 스트립·섹션 카드·최신 리스트를 좁은 화면에선 전부 이 한 줄로 접는다.
+   * 데스크톱 카드/리스트 규칙을 눌러야 하므로 선택자 무게를 (0,3,0) 이상으로 맞춰 둔다. */
+  .olla-home .olla-cards ul.wp-block-post-template,
+  .olla-home .olla-list ul.wp-block-post-template{gap:0}
+  .olla-home .olla-cards .wp-block-post,
+  .olla-home .olla-list .wp-block-post{
+    display:grid;grid-template-columns:minmax(0,1fr) 32.17%;grid-template-rows:auto auto;
+    gap:0;padding:12px 0;background:none;border:0;border-bottom:1px solid var(--line-thin);
+  }
+  /* 사진 없는 글은 오른쪽 칸을 비워두지 않고 텍스트가 줄 전체를 쓴다(원본 li.on_img 유무와 같다). */
+  .olla-home .olla-cards .wp-block-post:not(.has-post-thumbnail),
+  .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail){grid-template-columns:1fr}
+  /* 텍스트는 왼쪽 열(제목 1행·날짜 2행), 사진은 오른쪽 열에서 두 행을 걸친다.
+   * DOM 순서는 figure 가 맨 앞이지만 grid-column 으로 못 박으면 순서와 무관하게 자리가 잡힌다. */
+  .olla-home .olla-cards .wp-block-post > :not(.wp-block-post-featured-image),
+  .olla-home .olla-list .wp-block-post > :not(.wp-block-post-featured-image){
+    grid-column:1;padding:0 13px 0 0;
+  }
+  .olla-home .olla-cards .wp-block-post-featured-image,
+  .olla-home .olla-list .wp-block-post-featured-image{
+    grid-column:2;grid-row:1 / span 2;align-self:center;margin:0;line-height:0;
+  }
+  /* 데스크톱에서 못박아 둔 155x103(리스트)·3:2(카드) 대신 열 폭에 맞춰 늘린다.
+   * 코어가 img 에 인라인으로 박아 둔 aspect-ratio:3/2 가 여기선 오히려 높이를 대신 잡아 준다. */
+  .olla-home .olla-cards .wp-block-post-featured-image img,
+  .olla-home .olla-list .wp-block-post-featured-image img{width:100%;height:auto}
+  /* 제목 16px 2줄. 원본은 letter-spacing 을 -1px(px 단위!)로 주는데 16px 에서 -1px 은 -0.0625em
+   * 이라 우리 전역 -0.06em 과 사실상 같다 — 따로 지정하지 않는다. */
+  .olla-home .olla-cards .wp-block-post-title,
+  .olla-home .olla-list .wp-block-post-title,
+  .olla-home .olla-cards .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,
+  .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{
+    grid-column:1;grid-row:1;margin:0;
+    font-size:16px;font-weight:400;line-height:20px;height:40px;overflow:hidden;color:var(--ink);
+  }
+  /* 원본은 이 자리에 기자명을 13px 회색으로 둔다 — 우리는 같은 자리에 날짜를 넣는다. */
+  .olla-home .olla-cards .wp-block-post-date,
+  .olla-home .olla-list .wp-block-post-date{
+    display:block;grid-column:1;grid-row:2;margin:6px 0 0;font-size:13px;color:var(--mute);
+  }
+  /* 한 줄에 남는 건 제목과 날짜뿐이다 — 카테고리·발췌·리스트의 컬러 바와 자리표시자는 접는다. */
+  .olla-home .olla-cards .wp-block-post-terms,
+  .olla-home .olla-cards .wp-block-post-excerpt,
+  .olla-home .olla-cards .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,
+  .olla-home .olla-list .wp-block-post-terms,
+  .olla-home .olla-list .wp-block-post-excerpt,
+  .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,
+  .olla-home .olla-list .wp-block-post::before,
+  .olla-home .olla-list .wp-block-post::after{display:none}
   .olla-hero{padding:12px 16px;min-height:0}
   .olla-home .olla-hero h1{line-height:1.4;border-right:0;padding-right:0}
   .olla-home a.olla-pill{line-height:2.2;padding:0 10px 0 0;font-size:14px}
@@ -476,17 +546,6 @@ body.home{overflow-x:hidden}
   }
   .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;line-height:32px;max-height:96px;left:20px;right:20px;bottom:52px}
   .olla-home .olla-hero-post .wp-block-post-date{left:20px;bottom:24px}
-  /* 좁은 화면에서 155px 썸네일을 그대로 두면 360px 폭에서 제목 열이 185px 밖에 안 남아
-   * 17px 제목이 열 글자에서 끊긴다. 썸네일을 120x80 으로 줄이고 발췌를 한 줄로 접어
-   * 텍스트 높이(3+52+6+19=80)를 사진 높이에 다시 맞춘다. */
-  .olla-home .olla-list .wp-block-post{grid-template-columns:120px minmax(0,1fr)}
-  .olla-home .olla-list .wp-block-post::before,
-  .olla-home .olla-list .wp-block-post::after{height:80px}
-  .olla-home .olla-list .wp-block-post-featured-image img{width:120px;height:80px}
-  .olla-home .olla-list .wp-block-post-excerpt,
-  .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{
-    margin-top:6px;height:19px;
-  }
   .olla-section{margin-top:40px}
 }
 `.trim();
@@ -502,6 +561,8 @@ const TOKENS = {
   "--soft": "#f6f7f9", "--dark": "#333740", "--navy": "#333740", "--accent": "#2abfe5",
   "--c-red": "#a6170c", "--c-sub": "#bd7acc", "--c-green": "#03968b",
   "--hairline": "#dedede", "--hairline-strong": "#848484", "--line-list": "#e0e0e0",
+  // 모바일 목록 구분선(스펙 3-2 line-thin) — 카드 테두리(#dedede)보다 한 톤 진하다.
+  "--line-thin": "#dddddd",
 };
 
 // OLLAMA_CSS 에서 var() 참조를 실제 값으로 치환하고 변수 정의 라인을 제거한다.
@@ -670,12 +731,15 @@ export function homeBlocks(cats = []) {
   // 헤드라인과 상단 스트립은 뉴스 부서로 한정한다 — 제휴 글이 하루 3편씩 올라와서
   // 최신순으로 두면 사이트 첫 화면이 늘 상품 리뷰가 된다.
   body.push(grid({ perPage: 1, columns: 1, big: true, categoryIds: newsIds, className: "olla-hero-post" }));
-  body.push(grid({ perPage: 4, columns: 4, offset: 1, categoryIds: newsIds, className: "olla-strip" }));
+  // olla-cards — 좁은 화면에서 더구루 모바일 목록 행(m_arl_010)으로 접히는 카드 그리드 표식.
+  body.push(grid({ perPage: 4, columns: 4, offset: 1, categoryIds: newsIds, className: "olla-strip olla-cards" }));
   // 글이 실제로 있는 카테고리만, 많은 순으로. 유령 텀·미분류는 sectionCategories() 가 이미 걸렀다.
   // cats 가 비어도(API 실패) 헤드라인·최신 글은 그대로 렌더된다.
   sectionCategories(cats).forEach((c, i) => {
     const tone = SECTION_TONES[i % SECTION_TONES.length];
-    body.push(section(esc(c.name), grid({ perPage: 3, columns: 3, categoryId: c.id }), esc(c.link), tone));
+    body.push(
+      section(esc(c.name), grid({ perPage: 3, columns: 3, categoryId: c.id, className: "olla-cards" }), esc(c.link), tone),
+    );
   });
   // 본문(최신 글 2열) + 사이드바(새로 올라온 글 목록) 2단.
   // 사이드바를 "많이 본 글"로 하고 싶어도 조회수 API 가 없어(WordPress.com 통계는 별도 권한)
@@ -785,7 +849,7 @@ export function previewHtml({ posts = [], cats = [] } = {}) {
   const catSections = sectionCategories(cats)
     .map((c, i) =>
       byCat(c.name).length
-        ? sec(c.name, wpGrid(byCat(c.name), { columns: 3 }), true, SECTION_TONES[i % SECTION_TONES.length])
+        ? sec(c.name, wpGrid(byCat(c.name), { columns: 3, wrapClass: "olla-cards" }), true, SECTION_TONES[i % SECTION_TONES.length])
         : "",
     )
     .filter(Boolean)
@@ -817,7 +881,7 @@ body{margin:0;background:#fff}
     ${pills ? `<nav class="olla-pills">${pills}</nav>` : ""}
   </div>
   ${hero ? `<div class="olla-hero-post">${wpGrid([hero], { columns: 1, big: true })}</div>` : ""}
-  ${strip.length ? wpGrid(strip, { columns: 4, wrapClass: "olla-strip" }) : ""}
+  ${strip.length ? wpGrid(strip, { columns: 4, wrapClass: "olla-strip olla-cards" }) : ""}
   ${catSections}
   <div class="olla-split">
     <div class="olla-main">

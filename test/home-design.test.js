@@ -357,6 +357,69 @@ test("리스트에는 카테고리·날짜가 없다 (원본 데스크톱 메인
   );
 });
 
+// ── 모바일 지면 (더구루 6장, design/theguru-spec.md 6-5·6-6) ────────────────
+// 모바일은 텍스트 좌 / 썸네일 우(32.17%) 한 줄, 섹션 헤더는 18px 검정 bold + 글자 폭 2px 밑줄.
+// 좁은 화면에서만 걸려야 하므로 규칙이 @media(max-width:768px) 안에 있는지도 함께 본다.
+const mobileCss = () => {
+  const css = flattenCss();
+  const at = css.indexOf("@media(max-width:768px)");
+  assert.ok(at > 0, "모바일 브레이크포인트 블록이 있어야 한다");
+  return css.slice(at);
+};
+
+test("카드 그리드에는 모바일 목록 표식(olla-cards)이 붙는다", () => {
+  const html = homeBlocks(CATS);
+  assert.ok(html.includes("olla-strip olla-cards"), "헤드라인 아래 4칸 스트립");
+  // 스트립 1개 + 섹션 5개 = 6개 그리드, 각각 query 속성과 div 클래스에 한 번씩.
+  assert.equal((html.match(/olla-cards/g) || []).length, 12);
+  assert.ok(!html.includes("olla-hero-post olla-cards"), "히어로는 목록으로 접히면 안 된다");
+});
+
+test("모바일에서 카드·리스트는 [텍스트][썸네일 32.17%] 한 줄로 접힌다", () => {
+  const css = mobileCss();
+  const row = css.match(/\.olla-home \.olla-cards \.wp-block-post,\s*\.olla-home \.olla-list \.wp-block-post\{[^}]*\}/);
+  assert.ok(row, "모바일 목록 행 규칙이 있어야 한다");
+  assert.ok(row[0].includes("grid-template-columns:minmax(0,1fr) 32.17%"), "원본 lt_mcell 폭이 곧 좌표다");
+  assert.ok(row[0].includes("border:0") && row[0].includes("border-bottom:1px solid #dddddd"), "카드 테두리 대신 구분선 하나");
+  // 사진이 오른쪽이라는 게 데스크톱과의 결정적 차이다 — DOM 은 figure 가 먼저다.
+  const fig = css.match(/\.olla-home \.olla-cards \.wp-block-post-featured-image,\n[^{]*\{[^}]*\}/);
+  assert.ok(fig && fig[0].includes("grid-column:2"), "썸네일이 오른쪽 열이어야 m_arl_010 이다");
+  const txt = css.match(/\.olla-home \.olla-cards \.wp-block-post > :not\(\.wp-block-post-featured-image\),\n[^{]*\{[^}]*\}/);
+  assert.ok(txt && txt[0].includes("grid-column:1"), "텍스트는 왼쪽 열");
+  // 사진 없는 글이 오른쪽 칸을 빈 채로 남기면 줄마다 제목 폭이 달라진다.
+  assert.ok(css.includes(".olla-home .olla-list .wp-block-post:not(.has-post-thumbnail){grid-template-columns:1fr}"));
+});
+
+test("모바일 목록 행에는 제목 16px 2줄과 날짜만 남는다", () => {
+  const css = mobileCss();
+  const t = css.match(/\.olla-home \.olla-cards \.wp-block-post-title,\n[^{]*\{[^}]*\}/);
+  assert.ok(t, "모바일 제목 규칙이 있어야 한다");
+  for (const v of ["font-size:16px", "line-height:20px", "height:40px", "grid-row:1"]) {
+    assert.ok(t[0].includes(v), `모바일 제목에 ${v} 가 빠졌다`);
+  }
+  const d = css.match(/\.olla-home \.olla-cards \.wp-block-post-date,\n[^{]*\{[^}]*\}/);
+  assert.ok(d && d[0].includes("font-size:13px") && d[0].includes("#999999"), "원본 기자명 자리(13px #999)에 날짜를 넣는다");
+  // 카테고리·발췌·리스트 컬러 바는 좁은 화면에서 줄 높이만 잡아먹는다.
+  const hidden = css.match(/\.olla-home \.olla-cards \.wp-block-post-terms,[^{]*\{display:none\}/);
+  assert.ok(hidden, "카테고리·발췌를 접는 규칙이 있어야 한다");
+  for (const sel of [".wp-block-post-excerpt", ".olla-list .wp-block-post::after"]) {
+    assert.ok(hidden[0].includes(sel), `${sel} 도 함께 접혀야 한다`);
+  }
+});
+
+test("모바일 섹션 헤더는 18px 검정 bold + 글자 폭만큼의 2px 검정 밑줄이다", () => {
+  const css = mobileCss();
+  const box = css.match(/\.olla-home \.olla-secthead\.olla-secthead\{[^}]*\}/);
+  assert.ok(box && box[0].includes("border:0"), "지면을 가로지르는 컬러 밑줄은 모바일에서 접는다");
+  const h = css.match(/\.olla-home \.olla-secthead\.olla-secthead h2\{[^}]*\}/);
+  assert.ok(h, "모바일 섹션 제목 규칙이 있어야 한다");
+  assert.ok(h[0].includes("font-size:18px") && h[0].includes("color:#222222"));
+  assert.ok(h[0].includes("display:inline-block") && h[0].includes("border-bottom:2px solid #222222"), "밑줄은 글자 폭만큼만");
+  // 더보기는 원본대로 우측 절대배치.
+  const more = css.match(/\.olla-home \.olla-secthead\.olla-secthead a\{[^}]*\}/);
+  assert.ok(more && more[0].includes("position:absolute") && more[0].includes("right:0"));
+});
+
 // ── SafeCSS 제약: WordPress.com 이 지우는 것을 애초에 만들지 않는다 ──────────
 test("flatten 된 CSS 에 var()·변수정의·@import 가 남지 않는다", () => {
   const css = flattenCss();
