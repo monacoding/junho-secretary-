@@ -199,7 +199,12 @@ export function auditPostHtml(post) {
   return defects;
 }
 
-// 쿠팡 카테고리 최근 글을 훑는다.
+// 쿠팡 제휴 글 판정 — 본문에 쿠팡 링크가 있으면 제휴 글이다.
+// (카테고리로 보면 분류가 실패한 글을 놓친다. 실제로 고지문이 필요한 기준은 링크 유무다.)
+export const isCoupangPost = (html) => /(?:link\.)?coupang\.com/i.test(String(html || ""));
+
+// 최근 글 중 쿠팡 제휴 글만 훑는다.
+// (여기 규칙은 전부 제휴 글 전용이다 — 조선 뉴스 같은 다른 글에 적용하면 고지문이 잘못 붙는다.)
 export async function auditPosts({ limit = 10, fix = false } = {}) {
   if (!hasClient()) {
     console.log("  ⚠️ WordPress 자격증명 없음 — 글 감사 건너뜀");
@@ -211,6 +216,7 @@ export async function auditPosts({ limit = 10, fix = false } = {}) {
   });
   const out = [];
   for (const p of Array.isArray(posts) ? posts : []) {
+    if (!isCoupangPost(p.content?.rendered || p.content || "")) continue;
     const defects = auditPostHtml(p);
     if (!defects.length) continue;
     console.log(`  📝 ${stripTags(p.title?.rendered || "").slice(0, 30)} — ${defects.map((d) => d.type).join(", ")}`);

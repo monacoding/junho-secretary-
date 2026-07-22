@@ -13,7 +13,7 @@ import { auditRules } from "./audit-rules.js";
 
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 const STATUS = process.env.COUPANG_STATUS || process.env.WORDPRESS_STATUS || "publish";
-const WP_CATEGORY = process.env.COUPANG_WP_CATEGORY || "쇼핑추천";
+export const WP_CATEGORY = process.env.COUPANG_WP_CATEGORY || "쇼핑추천";
 
 export const DISCLOSURE =
   "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
