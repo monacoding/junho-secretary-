@@ -1114,6 +1114,29 @@ body.home{overflow-x:hidden}
   }
   .olla-section{margin-top:40px}
 }
+/* ── 641~768px 의 목록 — 더구루 모바일 #container.col02 실측(스펙 6-2·6-3) ─────────
+ * 위 블록이 768px 아래에서 지면을 한 열로 접는데, 그 한 열이 이 구간에선 너무 넓다.
+ * 목록 줄은 [텍스트 + 오른쪽 썸네일 32.17%] 인데 줄 폭이 736px 이 되면 그 32.17% 가
+ * 237x158 짜리 사진이 되어(실측 768px) 줄 하나가 183px 로 부푼다. 같은 목록의 사진 없는
+ * 줄은 91px 이라 줄 높이가 사진 유무로 정확히 두 배 차이 나고, 왼쪽에는 16px 제목 한 줄만
+ * 놓인 채 95px 이 통째로 빈다. 지면 전체로는 문서가 6320px(768) 까지 늘어 — 390px 폰(4644)
+ * 보다 오히려 1700px 더 길다. 화면이 넓어졌는데 스크롤이 길어지는 구간인 셈이다.
+ * 원본 모바일은 이 폭을 한 열로 쓰지 않는다 — 641~960px 에서 #container.col02 가 지면을
+ * 두 열로 가르고, 그래서 줄 폭이 480px 을 넘지 않아 썸네일도 154px 에서 멈춘다.
+ * 같은 원리를 우리 지면 모양에 맞춰 옮긴다. 우리 홈은 블록이 세로로 쌓인 한 덩어리라
+ * 가를 대상이 블록이 아니라 목록 줄이다 — 줄을 두 열로 세우면 줄 폭이 356px 로 떨어져
+ * 썸네일이 114px, 줄 높이가 100px 로 앉는다(390px 폰의 115x77·101px 과 같은 리듬이다).
+ * 열 사이 24px 은 카드 그리드 갭 그대로다(스펙 1-2).
+ * 사이드 랭킹(.olla-side)은 두 열로 가르지 않는다 — 순위는 세로로 이어져야 읽히고,
+ * 원본 모바일 랭킹(m_arl_004)도 열 건을 한 열로 쌓는다(스펙 5-3).
+ * 부서 머리 기사(.olla-tcol .olla-cards)도 제외한다 — 글이 한 건뿐이라 두 열로 두면
+ * 2.15:1 머리 사진이 왼쪽 절반에만 앉고 오른쪽이 통째로 빈다. (0,4,1) 로 되돌린다. */
+@media(min-width:641px) and (max-width:768px){
+  .olla-home .olla-cards ul.wp-block-post-template,
+  .olla-home .olla-list ul.wp-block-post-template,
+  .olla-home .olla-hlist ul.wp-block-post-template{grid-template-columns:repeat(2,1fr);gap:0 24px}
+  .olla-home .olla-tcol .olla-cards ul.wp-block-post-template{grid-template-columns:1fr}
+}
 `.trim();
 
 // ── 디자인 토큰(실제 값) ──────────────────────────────────────────────────

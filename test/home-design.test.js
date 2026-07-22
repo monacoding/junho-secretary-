@@ -71,6 +71,32 @@ test("4열 카드 행은 769~1024px 에서도 4열을 지키고 제목만 접는
   assert.ok(narrow.includes(".olla-home .olla-cols-4 ul.wp-block-post-template"));
 });
 
+// 768px 아래에서 지면을 한 열로 접는데, 641~768px 에서는 그 한 열이 너무 넓다 —
+// 줄 폭 736px 의 32.17% 가 237x158 사진이 되어 목록 줄이 183px 로 부풀고(사진 없는 줄은 91px),
+// 문서가 6320px 까지 늘어 390px 폰(4644)보다 오히려 길어진다(라이브 실측).
+// 원본 모바일도 641~960px 은 한 열로 안 쓴다(#container.col02, 스펙 6-2·6-3).
+test("목록은 641~768px 에서 두 열로 서고 랭킹·부서 머리 기사는 예외다", () => {
+  const css = flattenCss();
+  const band = css.slice(css.indexOf("@media(min-width:641px) and (max-width:768px)"));
+  assert.ok(band.length, "641~768 구간 블록이 있어야 한다");
+  for (const family of [".olla-cards", ".olla-list", ".olla-hlist"]) {
+    assert.ok(band.includes(`.olla-home ${family} ul.wp-block-post-template`), `${family} 가 두 열로 서야 한다`);
+  }
+  assert.ok(band.includes("grid-template-columns:repeat(2,1fr);gap:0 24px"), "열 사이는 카드 그리드와 같은 24px");
+  // 순위는 세로로 이어져야 읽힌다 — 원본 모바일 랭킹(m_arl_004)도 한 열이다.
+  assert.ok(!band.includes(".olla-side"), "사이드 랭킹은 두 열로 가르지 않는다");
+  // 부서 머리 기사는 글이 한 건뿐이라 두 열로 두면 오른쪽 절반이 통째로 빈다. (0,4,1) 로 되돌린다.
+  assert.ok(
+    band.includes(".olla-home .olla-tcol .olla-cards ul.wp-block-post-template{grid-template-columns:1fr}"),
+    "부서 머리 기사는 한 열로 되돌린다",
+  );
+  // 이 블록은 768px 블록보다 뒤에 와야 같은 무게에서 이긴다.
+  assert.ok(
+    css.indexOf("@media(min-width:641px) and (max-width:768px)") > css.indexOf("@media(max-width:768px)"),
+    "768px 블록 뒤에 와야 한 열 규칙을 덮는다",
+  );
+});
+
 test("CSS 에 코어 li width 를 되돌리는 방어막이 있다", () => {
   const css = flattenCss();
   assert.ok(css.includes('[class*="columns-"]>li'), "코어가 columns-N 을 되살려도 이겨야 한다");
