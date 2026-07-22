@@ -482,9 +482,14 @@ body.home{overflow-x:hidden}
  * 썸네일 왼쪽에 붙는 5px 컬러 바가 섹션 색을 다시 찍는 시그니처 디테일이다.
  * 바는 ::after 다 — 형제(figure)보다 나중에 그려져야 사진 위에 얹힌다. */
 .olla-home .olla-list ul.wp-block-post-template{gap:19px 24px}
+/* 줄 높이 103px 은 제목·발췌가 아니라 줄 자체가 들고 있어야 한다 — 원본도 링크 상자에 height:103px 을 주고
+ * 안쪽 글자는 max-height 로만 자른다(index-cnts.css:469~473). 예전엔 그 103px 을 제목 height:52px 로
+ * 대신 세웠는데, 그러면 제목이 한 줄인 줄에서 26px 이 제목 상자 안에 갇혀 제목과 발췌문 사이가
+ * 통째로 빈다(실측: 라이브 최신 기사 여섯 줄 전부 제목 1줄 + 틈 36px).
+ * 행 트랙을 auto 1fr 로 두면 남는 높이가 마지막 줄 아래로 흘러 글자 덩어리가 위에서 붙는다. */
 .olla-home .olla-list .wp-block-post{
-  position:relative;
-  display:grid;grid-template-columns:155px minmax(0,1fr);align-content:start;
+  position:relative;min-height:103px;
+  display:grid;grid-template-columns:155px minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start;
   gap:0;padding:0;background:none;border:0;
 }
 /* 카드의 좌우 17px 패딩을 지우고, 대신 텍스트 열에만 20px 을 준다 = 원본 padding-left 175px. */
@@ -500,12 +505,16 @@ body.home{overflow-x:hidden}
 .olla-home .olla-list .wp-block-post-featured-image img{
   width:155px;height:103px;object-fit:cover;border:0;
 }
-/* 3 + 52 + 10 + 38 = 103px — 썸네일 높이와 정확히 같아 줄 밑단이 딱 떨어진다.
+/* 최대 3 + 52 + 10 + 38 = 103px — 두 줄짜리 제목이 걸린 줄이 썸네일 높이와 정확히 맞아떨어진다.
+ * height 가 아니라 max-height 다. 한 줄짜리 제목까지 52px 상자에 가두면 남는 26px 이 제목과
+ * 발췌문 사이에 틈으로 남는다(스펙 8-1 도 하드코딩 height 를 옮기지 말라고 못 박는다).
+ * height:auto 를 같이 써야 실제로 풀린다 — 카드 제목 기본 규칙이 height:54px 을 걸어 두기 때문에
+ * max-height 만 얹으면 54 가 52 로 깎일 뿐 한 줄짜리 제목도 여전히 52px 상자에 갇힌다(실측).
  * 사진 없는 글도 목록에선 같은 크기여야 하므로 텍스트 카드 규칙(0,4,0)을 함께 눌러 둔다. */
 .olla-home .olla-list .wp-block-post-title,
 .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{
   grid-column:2;grid-row:1;margin:3px 0 0;
-  font-size:17px;font-weight:700;line-height:26px;height:52px;overflow:hidden;color:var(--ink);
+  font-size:17px;font-weight:700;line-height:26px;height:auto;max-height:52px;overflow:hidden;color:var(--ink);
 }
 .olla-home .olla-list .wp-block-post-title a{color:var(--ink)}
 .olla-home .olla-list .wp-block-post-excerpt,
@@ -798,8 +807,10 @@ body.home{overflow-x:hidden}
  * 모바일 블록의 한 줄 규칙이 맡아야 해서, (0,4,0) 인 이 규칙이 거기까지 내려가면 안 된다. */
 @media(min-width:769px) and (max-width:1024px){
   .olla-home .olla-duo .olla-list ul.wp-block-post-template{gap:0}
+  /* 줄 높이를 세우는 103px 바닥과 auto 1fr 행 트랙은 155px 썸네일이 왼쪽에 설 때의 좌표다 —
+   * 썸네일이 오른쪽으로 넘어간 이 줄에서는 되돌려야 91px 리듬이 나온다. */
   .olla-home .olla-duo .olla-list .wp-block-post{
-    display:grid;grid-template-columns:minmax(0,1fr) 32.17%;
+    display:grid;grid-template-columns:minmax(0,1fr) 32.17%;grid-template-rows:auto;min-height:0;
     gap:0;padding:12px 0;background:none;border:0;border-bottom:1px solid var(--line-thin);
   }
   .olla-home .olla-duo .olla-list .wp-block-post:not(.has-post-thumbnail){grid-template-columns:1fr}
@@ -893,10 +904,11 @@ body.home{overflow-x:hidden}
   .olla-home .olla-cards ul.wp-block-post-template,
   .olla-home .olla-list ul.wp-block-post-template,
   .olla-home .olla-hlist ul.wp-block-post-template{gap:0}
+  /* 데스크톱 리스트 줄이 들고 있는 103px 바닥은 155px 썸네일 좌표다 — 한 줄로 접힌 여기선 되돌린다. */
   .olla-home .olla-cards .wp-block-post,
   .olla-home .olla-list .wp-block-post,
   .olla-home .olla-hlist .wp-block-post{
-    display:grid;grid-template-columns:minmax(0,1fr) 32.17%;grid-template-rows:auto auto;
+    display:grid;grid-template-columns:minmax(0,1fr) 32.17%;grid-template-rows:auto auto;min-height:0;
     gap:0;padding:12px 0;background:none;border:0;border-bottom:1px solid var(--line-thin);
   }
   /* 사진 없는 글은 오른쪽 칸을 비워두지 않고 텍스트가 줄 전체를 쓴다(원본 li.on_img 유무와 같다). */

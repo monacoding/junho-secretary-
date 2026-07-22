@@ -633,6 +633,10 @@ test("리스트 항목은 [155px 썸네일][제목·발췌] 2열 그리드다", 
   assert.ok(row, "리스트 항목 규칙이 있어야 한다");
   assert.ok(row[0].includes("grid-template-columns:155px minmax(0,1fr)"), "썸네일 열 폭이 곧 원본 좌표다");
   assert.ok(row[0].includes("border:0") && row[0].includes("background:none"), "카드 테두리를 물려받으면 리스트가 아니다");
+  // 103px 을 세우는 건 줄 자신이다(원본 <a>{height:103px}). 제목 상자에 대신 맡기면 한 줄짜리
+  // 제목에서 남는 26px 이 제목과 발췌문 사이 틈으로 남는다.
+  assert.ok(row[0].includes("min-height:103px"), "줄 높이 바닥은 줄이 들고 있어야 한다");
+  assert.ok(row[0].includes("grid-template-rows:auto 1fr"), "남는 높이는 마지막 줄 아래로 흘러야 한다");
   assert.ok(
     css.includes('.olla-home .olla-list .wp-block-post > :not(.wp-block-post-featured-image){padding:0 0 0 20px}'),
     "155 + 20 = 원본 padding-left:175px",
@@ -673,13 +677,17 @@ test("사진 없는 줄은 썸네일 칸을 텍스트에 되돌려준다", () =>
   assert.ok(!text[0].includes("height"), "높이를 다시 잡으면 사진 줄과 밑단이 어긋난다");
 });
 
-test("리스트 제목은 17px bold 2줄, 발췌는 12px 2줄이고 합이 썸네일 높이와 같다", () => {
+test("리스트 제목은 17px bold 최대 2줄, 발췌는 12px 2줄이고 합이 썸네일 높이와 같다", () => {
   const css = flattenCss();
   const t = css.match(/\.olla-home \.olla-list \.wp-block-post-title,\n[^{]*\{[^}]*\}/);
   assert.ok(t, "리스트 제목 규칙이 있어야 한다");
-  for (const v of ["font-size:17px", "font-weight:700", "line-height:26px", "height:52px", "margin:3px 0 0"]) {
+  for (const v of ["font-size:17px", "font-weight:700", "line-height:26px", "max-height:52px", "margin:3px 0 0"]) {
     assert.ok(t[0].includes(v), `리스트 제목에 ${v} 가 빠졌다`);
   }
+  // height 로 못 박으면 한 줄짜리 제목이 52px 상자에 갇혀 발췌문과의 사이가 36px 벌어진다.
+  assert.ok(!/[^-]height:52px/.test(t[0]), "제목 높이는 max-height 로만 잡는다");
+  // 카드 제목 기본 규칙의 height:54px 을 명시적으로 풀지 않으면 max-height 는 54 를 52 로 깎을 뿐이다.
+  assert.ok(t[0].includes("height:auto"), "카드 제목 기본 높이를 풀어야 max-height 가 실제로 먹는다");
   const ex = css.match(/\.olla-home \.olla-list \.wp-block-post-excerpt,\n[^{]*\{[^}]*\}/);
   assert.ok(ex, "리스트 발췌 규칙이 있어야 한다");
   assert.ok(ex[0].includes("height:38px") && ex[0].includes("margin:10px 0 0"));
