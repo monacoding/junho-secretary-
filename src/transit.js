@@ -1,6 +1,8 @@
 // 대중교통 통근 소요시간 — ODsay 경로탐색. 부동산 후보지→직장 도어투도어 비교.
 // 중요: ODsay 앱은 서비스 URI(detail.press)로 도메인 검증 → 호출 시 Referer 헤더 필수.
 // 인증키 ODSAY_KEY, 도메인 ODSAY_REFERER(기본 https://detail.press).
+import { USER_CALL } from "./config.js";
+
 const BASE = "https://api.odsay.com/v1/api";
 
 // 자주 쓰는 지점 좌표(경도 x, 위도 y). 근사값 — 정확 좌표는 필요시 보정.
@@ -61,14 +63,14 @@ export async function compareCommute(fromNames, toName, { deps = {} } = {}) {
 }
 
 export function formatCommute(res) {
-  if (!res.ok) return `형, 통근 계산 실패 😢 ${res.error}`;
+  if (!res.ok) return `${USER_CALL}, 통근 계산 실패 😢 ${res.error}`;
   const b = res.best;
   const tr = [b.subwayTransit ? `지하철 ${b.subwayTransit}회` : "", b.busTransit ? `버스 ${b.busTransit}회` : ""].filter(Boolean).join("+") || "환승 없음";
-  return `형, ${res.from}→${res.to} 통근이야\n  최속 ${b.totalTime}분 · ${tr} · 요금 ${b.payment}원 · 도보 ${b.walk}m\n  (대안 경로 ${res.count}개 중 가장 빠른 것)`;
+  return `${USER_CALL}, ${res.from}→${res.to} 통근이야\n  최속 ${b.totalTime}분 · ${tr} · 요금 ${b.payment}원 · 도보 ${b.walk}m\n  (대안 경로 ${res.count}개 중 가장 빠른 것)`;
 }
 
 export function formatCompare(res) {
-  const L = [`형, ${res.to}까지 통근 비교야 (빠른 순)`];
+  const L = [`${USER_CALL}, ${res.to}까지 통근 비교야 (빠른 순)`];
   res.results.forEach((r, i) => {
     if (r.ok) { const b = r.best; L.push(`  ${i + 1}. ${r.from} — ${b.totalTime}분 · 환승 지하철${b.subwayTransit}/버스${b.busTransit} · ${b.payment}원`); }
     else L.push(`  · ${r.from} — 실패(${r.error})`);

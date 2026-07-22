@@ -197,6 +197,7 @@ export async function publishItem(pick) {
     category: WP_CATEGORY,
     urls: [pick.link],
     image,
+    inlineImage: false,
     stream: true,
   });
   if (!r.ok) return { ok: false, error: r.error, pick };

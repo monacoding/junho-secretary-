@@ -1,5 +1,7 @@
 // 한국부동산원 R-ONE 부동산통계 — 지역별 아파트 매매가격지수 → 상승률 순위.
 // realestate.js(실거래가)와 짝: 이쪽은 "지수·추세(상승률)", 저쪽은 "실제 거래가". 인증키 REB_STATS_KEY.
+import { USER_CALL } from "./config.js";
+
 const BASE = "https://www.reb.or.kr/r-one/openapi";
 
 // 통계표 — (월) 지역별 아파트 매매지수 = 시도·권역 상승률용, (분기) 시군구별 = 더 세밀.
@@ -68,8 +70,8 @@ export async function riseRanking({ months = 3, top = 10, now = new Date(), deps
 }
 
 export function formatRanking(res) {
-  if (!res.ok) return `형, 부동산원 상승률을 못 가져왔어 😢 ${res.error}`;
-  const L = [`형, 전국 아파트 매매가격 상승률 순위야 (한국부동산원 지수, 최근 ${res.months}개월, ${fmtMonth(res.asOf)} 기준)`];
+  if (!res.ok) return `${USER_CALL}, 부동산원 상승률을 못 가져왔어 😢 ${res.error}`;
+  const L = [`${USER_CALL}, 전국 아파트 매매가격 상승률 순위야 (한국부동산원 지수, 최근 ${res.months}개월, ${fmtMonth(res.asOf)} 기준)`];
   L.push("", "상승 TOP:");
   res.up.filter((r) => r.change > 0).forEach((r, i) => L.push(`  ${i + 1}. ${r.region} ${sign(r.change)} (지수 ${r.index})`));
   if (res.down?.length) {

@@ -4,12 +4,12 @@
 // 외부 의존성 0 — node 내장 + claude 주입(deps.runJson).
 import { mkdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "./config.js";
+import { ROOT, USER_CALL, BOT_NAME } from "./config.js";
 import { runClaudeJson } from "./claude-agent.js";
 import { todayKst } from "./secretary-store.js";
 import { atomicWrite, atomicWriteJson } from "./util.js";
 
-const TONE = "너는 '한준호', 태형 형의 동생 같은 개인 비서야.";
+const TONE = `너는 '${BOT_NAME}', 태형 ${USER_CALL}의 동생 같은 개인 비서야.`;
 
 function dir() { return process.env.SECRETARY_DIR || join(ROOT, "secretary"); }
 function skillsDir() { return join(dir(), "skills"); }
@@ -102,7 +102,7 @@ export async function authorSkill(description, { context = "", deps = {}, now = 
   const runJson = deps.runJson || runClaudeJson;
   const prompt = [
     TONE,
-    "형이 알려준/방금 잘 통한 작업을 '재사용 가능한 절차'로 정리해 스킬로 만들어.",
+    `${USER_CALL}이 알려준/방금 잘 통한 작업을 '재사용 가능한 절차'로 정리해 스킬로 만들어.`,
     context ? `참고 맥락:\n${context}` : "",
     `만들 스킬 설명: "${description}"`,
     "name(짧은 한국어 이름), triggers(이 스킬을 꺼낼 한국어 키워드 3~5개), body(마크다운 단계별 방법, 간결하게)를 정해.",
@@ -123,7 +123,7 @@ export async function autoAuthorFromTopic(topicName, facts, { deps = {}, now = n
   if (!facts?.length) return { ok: false, error: "no_facts" };
   const prompt = [
     TONE,
-    `아래는 "${topicName}"에 대해 학습해 신뢰도가 높은 사실들이야. 형이 이 주제를 물으면 잘 답하도록 '핵심 요약 + 답변 방법' 스킬로 정리해.`,
+    `아래는 "${topicName}"에 대해 학습해 신뢰도가 높은 사실들이야. ${USER_CALL}이 이 주제를 물으면 잘 답하도록 '핵심 요약 + 답변 방법' 스킬로 정리해.`,
     facts.map((f) => `- ${f}`).join("\n"),
     "name, triggers(주제 관련 한국어 키워드 3~5개), body(핵심 요점 + 답변 시 짚을 포인트)를 정해.",
     '출력은 JSON만: {"name":"","triggers":["",""],"body":""}',

@@ -104,7 +104,9 @@ function parseMeta(text) {
 
 // 주제로 기사 작성·발행. image 가 주어지면 그 사진을 대표 이미지로 사용.
 // 반환: { ok, title, link, status, error }
-export async function writeArticle({ topic, category = null, makeImage = true, image = null, urls = [], stream = false } = {}) {
+// inlineImage=false 면 사진을 대표 이미지로만 쓰고 본문 맨 위에는 넣지 않는다.
+// (테마가 대표 이미지를 글 상단에 이미 표시해서, 뉴스 기사에서 같은 사진이 두 번 나왔다.)
+export async function writeArticle({ topic, category = null, makeImage = true, image = null, urls = [], stream = false, inlineImage = true } = {}) {
   if (!topic && !urls.length) return { ok: false, error: "주제 또는 URL이 없습니다." };
 
   mkdirSync(join(ROOT, "tmp"), { recursive: true });
@@ -150,7 +152,7 @@ export async function writeArticle({ topic, category = null, makeImage = true, i
     /* 카테고리 실패해도 발행 */
   }
 
-  const content = mdToHtml((imgUrl ? `![${title}](${imgUrl})\n\n` : "") + article);
+  const content = mdToHtml((imgUrl && inlineImage ? `![${title}](${imgUrl})\n\n` : "") + article);
   const post = await createPost({ title, content, status: STATUS, categories, featuredMedia });
   const link = post.link || `(#${post.id})`;
 

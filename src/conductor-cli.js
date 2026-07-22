@@ -3,6 +3,7 @@
 //   npm run conductor -- "<목표>" --yes   # 승인 필요한 작업도 자동 승인(주의)
 import "./config.js";
 import { runConductor } from "./conductor.js";
+import { makeCrossCheck } from "./cross-check.js";
 import { notifyProgress } from "./progress.js";
 
 const args = process.argv.slice(2);
@@ -18,7 +19,12 @@ async function main() {
   console.log(`🎼 지휘자 가동: "${goal}"\n`);
   notifyProgress(`🎼 지휘자 가동 — ${goal.slice(0, 100)}`);
 
+  // 교차검증(CONDUCTOR_CROSSCHECK=claude|codex|gemini)이 켜져 있으면 독립 검증자를 deps 로 주입.
+  const crossCheck = makeCrossCheck();
+  if (crossCheck) console.log(`🔀 교차검증 켜짐: ${process.env.CONDUCTOR_CROSSCHECK}\n`);
+
   const r = await runConductor(goal, {
+    deps: crossCheck ? { crossCheck } : {},
     approve: autoYes ? async () => true : async (t) => {
       console.log(`⚠️  승인 필요(되돌리기 어려움): [${t.id}] ${t.task} — --yes 없이는 보류함`);
       notifyProgress(`🔒 승인 필요 — [${t.id}] ${t.task.slice(0, 80)} (되돌리기 어려워 보류)`);

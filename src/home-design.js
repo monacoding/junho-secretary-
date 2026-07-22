@@ -37,6 +37,20 @@ export const OLLAMA_CSS = `
  * 그래서 폭 제한을 margin 이 아니라 padding 으로 건다 — 요소는 화면 전체를 덮은 채로 두고,
  * 좌우 padding 을 (화면폭-1240)/2 로 줘 내용만 가운데 1240px 에 앉힌다. 음수 여백과 충돌하지 않는다.
  * %가 아니라 vw 를 쓰는 이유: %는 부모 콘텐츠 박스(=화면폭-208) 기준이라 계산이 어긋난다. */
+/* 기사 페이지 — 테마 기본값은 제목이 세리프(Cardo) 40px 라 블로그처럼 보인다.
+ * 뉴스 기사는 제목·본문이 같은 산세리프 계열이어야 신문처럼 읽힌다. 폭도 620 → 700 으로 살짝 넓혔다. */
+body.single .wp-block-post-title{
+  font-family:-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif;
+  font-size:34px;line-height:1.35;letter-spacing:-.02em;font-weight:800;color:#0f1b2d;
+}
+body.single .wp-block-post-content{font-size:17.5px;line-height:1.85;color:#1f2937}
+body.single .wp-block-post-content p{margin:0 0 20px}
+body.single .wp-block-post-content h2{
+  font-size:22px;font-weight:700;color:#0f1b2d;margin:40px 0 14px;
+  padding-bottom:8px;border-bottom:1px solid #e5e7eb;
+}
+body.single .wp-block-post-content h3{font-size:19px;font-weight:700;color:#0f1b2d;margin:32px 0 10px}
+body.single :where(.wp-block-post-title,.wp-block-post-content,.wp-block-post-date,.wp-block-post-terms){max-width:700px}
 /* 홈에서만 테마 기본 헤더(사이트 제목 + 소개/블로그/연락 메뉴)를 숨긴다.
  * 홈 본문 첫 줄이 이미 우리 내비바(.olla-hero)라, 둘이 겹쳐 상단 바가 이중으로 보였다.
  * 글 페이지에는 우리 내비바가 없으니 테마 헤더를 그대로 둔다 — body.home 으로만 한정. */

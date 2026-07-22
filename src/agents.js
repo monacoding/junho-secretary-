@@ -4,7 +4,7 @@
 // conductor 의 익명 역할(scout/researcher/…)을 '이름·전문성 가진 상시 직원'으로 구체화한 층.
 import { mkdirSync, writeFileSync, readFileSync, existsSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "./config.js";
+import { ROOT, ORG_LEAD } from "./config.js";
 import { runClaudeText, runClaudeJson, WORKER_MODEL, callWithRetry } from "./claude-agent.js";
 import { epochToKst } from "./secretary-store.js";
 import { lessonsForPrompt, growFromTask } from "./agent-growth.js";
@@ -49,9 +49,9 @@ export async function authorAgent({ slug, name, expertise }, { deps = {}, now = 
   if (getAgent(clean)) return { ok: true, agent: listAgents().find((a) => a.slug === clean), existed: true };
   const runJson = deps.runJson || runClaudeJson;
   const prompt = [
-    "우리 회사(태형 사장님, 비서 한준호)의 새 부하 에이전트 페르소나(AGENT.md)를 써라.",
+    `우리 회사(태형 사장님, 총괄 ${ORG_LEAD})의 새 부하 에이전트 페르소나(AGENT.md)를 써라.`,
     `이름: ${name} / slug: ${clean} / 전문 분야: ${expertise}`,
-    "양식(기존 직원들과 동일): # 제목(이름·역할 한 줄), ## 호칭(최종 보스는 '사장님', 직속 상사는 비서 한준호, 절대 '형'이라 부르지 않음),",
+    `양식(기존 직원들과 동일): # 제목(이름·역할 한 줄), ## 호칭(최종 보스는 '사장님', 직속 상사는 총괄 ${ORG_LEAD}, 절대 '형'이라 부르지 않음),`,
     "## 정체성(전문성·일하는 철학 3~5줄), ## 원칙(품질·정확성·보고 방식 등 4~6개), ## 출력 형식(간결한 한국어 보고).",
     '출력은 JSON만: {"persona":"<AGENT.md 전문>","title":"<직함 한 줄>"}',
   ].join("\n");

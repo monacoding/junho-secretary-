@@ -3,12 +3,12 @@
 // 외부 의존성 0 — node 내장 + claude 주입(deps.runJson/runText) + secretary-store KST.
 import { mkdirSync, writeFileSync, readFileSync, existsSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "./config.js";
+import { ROOT, ORG_LEAD, USER_CALL } from "./config.js";
 import { runClaudeJson } from "./claude-agent.js";
 import { epochToKst, todayKst } from "./secretary-store.js";
 import { atomicWrite, atomicWriteJson } from "./util.js";
 
-const TONE = "너는 '한준호', 태형 형의 동생 같은 개인 비서야. 형을 '형'이라 부르고 다정한 반말로 짧게.";
+const TONE = `너는 '${ORG_LEAD}', 태형 사장님의 리서치 담당이야. 새로 알게 된 핵심만 간결하게 정리해.`;
 
 function dir() { return process.env.SECRETARY_DIR || join(ROOT, "secretary"); }
 function learnDir() { return join(dir(), "learn"); }
@@ -261,7 +261,7 @@ export function dailyLearnBrief(now = new Date()) {
   const jobs = listTopics();
   const learnedToday = jobs.filter((j) => j.todayDate === today && j.todayCount > 0);
   if (!learnedToday.length) return null; // 보낼 게 없으면 null(스팸 방지)
-  const L = [`형, 오늘의 학습 브리핑이야 📚 (${today})`];
+  const L = [`${USER_CALL}, 오늘의 학습 브리핑이야 📚 (${today})`];
   for (const j of learnedToday) {
     const todays = readTodaysFacts(j.slug, today).slice(0, 5);
     L.push(`\n🧠 ${j.topic} — 오늘 ${j.todayCount}개 배움`);

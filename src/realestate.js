@@ -5,6 +5,7 @@
 import { runClaudeJson } from "./claude-agent.js";
 import { readCache, writeCache, pruneCache } from "./cache.js";
 import { sleep as defaultSleep } from "./util.js";
+import { USER_CALL } from "./config.js";
 
 const BASE = "https://apis.data.go.kr/1613000";
 const CACHE = "realestate-cache.json";
@@ -184,9 +185,9 @@ export async function analyzeTrades(input, { months = 3, withInsight = false, fo
 
 // 텔레그램용 정제 텍스트(볼드 없이).
 export function formatReply(res) {
-  if (!res.ok) return `형, 실거래를 못 가져왔어 😢 ${res.error}`;
+  if (!res.ok) return `${USER_CALL}, 실거래를 못 가져왔어 😢 ${res.error}`;
   const s = res.stats;
-  const L = [`형, ${res.region} ${res.type} 실거래 시세야 (최근 ${res.months.length}개월·${res.source})`];
+  const L = [`${USER_CALL}, ${res.region} ${res.type} 실거래 시세야 (최근 ${res.months.length}개월·${res.source})`];
   L.push("");
   L.push(`거래 ${s.count}건`);
   L.push(`평균 ${won(s.avg)} · 중앙값 ${won(s.median)}`);

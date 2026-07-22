@@ -8,7 +8,7 @@
 import http from "node:http";
 import { mkdirSync, readFileSync, appendFileSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, config } from "./config.js";
+import { ROOT, config, USER_CALL, BOT_NAME } from "./config.js";
 import { runClaudeText } from "./claude-agent.js";
 import { sendMessage } from "./telegram.js";
 import { epochToKst } from "./secretary-store.js";
@@ -26,8 +26,8 @@ function logPath() { return join(dir(), "webhooks", "log.jsonl"); }
 export function loadHooks() {
   try { return JSON.parse(readFileSync(hooksPath(), "utf8")); } catch { /* 시드 생성 */ }
   const seed = {
-    note: { action: "notify", desc: "빠른 메모/알림 — 페이로드를 형 텔레그램으로 전달" },
-    junho: { action: "claude", desc: "한준호 자유 처리 — message 필드를 한준호가 읽고 알아서 처리" },
+    note: { action: "notify", desc: `빠른 메모/알림 — 페이로드를 ${USER_CALL} 텔레그램으로 전달` },
+    junho: { action: "claude", desc: `${BOT_NAME} 자유 처리 — message 필드를 ${BOT_NAME}가 읽고 알아서 처리` },
     stock: { action: "claude", prompt: "주가/시장 알림 신호야. 내용을 확인하고 중요하면 형에게 요점만 보고해.", desc: "시세 알림 등 시장 신호" },
   };
   try { mkdirSync(dir(), { recursive: true }); writeFileSync(hooksPath(), JSON.stringify(seed, null, 2) + "\n"); } catch { /* best-effort */ }
@@ -59,7 +59,7 @@ export async function handleHook(name, payload, { hooks = null, deps = {} } = {}
   }
   if (hook.action === "claude") {
     const prompt = [
-      "너는 한준호, 태형 형의 개인 비서다. 외부 웹훅 신호가 방금 도착했다 — 형이 보낸 메시지가 아니라 자동 신호다.",
+      `너는 ${BOT_NAME}, 태형 ${USER_CALL}의 개인 비서다. 외부 웹훅 신호가 방금 도착했다 — ${USER_CALL}이 보낸 메시지가 아니라 자동 신호다.`,
       `훅 이름: ${name}${hook.desc ? ` (${hook.desc})` : ""}`,
       hook.prompt || "",
       "페이로드:", body.slice(0, 4000), "",

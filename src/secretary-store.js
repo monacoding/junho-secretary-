@@ -3,7 +3,7 @@
 // 외부 의존성 0 — node 내장 + config.ROOT 만 사용.
 import { mkdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "./config.js";
+import { ROOT, USER_CALL } from "./config.js";
 import { atomicWrite } from "./util.js";
 
 const KST = "Asia/Seoul";
@@ -18,7 +18,7 @@ export const paths = {
   get todo() { return join(dir(), "todo.md"); },
   get reminders() { return join(dir(), "reminders.md"); },
 };
-const HEADERS = { schedule: "# 형 일정", todo: "# 형 할 일", reminders: "# 형 리마인더" };
+const HEADERS = { schedule: `# ${USER_CALL} 일정`, todo: `# ${USER_CALL} 할 일`, reminders: `# ${USER_CALL} 리마인더` };
 
 // ── KST 시각 유틸 ─────────────────────────────────────────────
 // "YYYY-MM-DD HH:MM"(KST) → epoch ms

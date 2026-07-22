@@ -11,15 +11,26 @@ import { ROOT } from "./config.js";
 import { google } from "googleapis";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { qcReportPath } from "./video-qc.js";
 
 const OAUTH_PATH = join(ROOT, "data", "youtube-oauth.json");
 
-export async function uploadVideo({ videoPath, thumbPath, meta }) {
+// skipQC=true 는 QC 자체를 테스트하는 등 의도적 우회 용도로만 쓴다 — 기본은 항상 게이트 적용.
+export async function uploadVideo({ videoPath, thumbPath, meta, skipQC = false }) {
   const CID = process.env.GOOGLE_CLIENT_ID;
   const CSEC = process.env.GOOGLE_CLIENT_SECRET;
   if (!CID || !CSEC) throw new Error(".env 에 GOOGLE_CLIENT_ID/SECRET 없음");
   if (!existsSync(OAUTH_PATH))
     throw new Error("인증 먼저: node scripts/youtube-auth.js");
+
+  if (!skipQC) {
+    const reportPath = qcReportPath(videoPath);
+    if (!existsSync(reportPath))
+      throw new Error(`QC 리포트 없음 — 업로드 거부: ${reportPath} (먼저 node src/video-qc.js "${videoPath}" 실행)`);
+    const report = JSON.parse(readFileSync(reportPath, "utf8"));
+    if (!report.pass)
+      throw new Error(`QC 미통과 — 업로드 거부: ${report.fails.join("; ")}`);
+  }
 
   const tokens = JSON.parse(readFileSync(OAUTH_PATH, "utf8"));
   const oauth2 = new google.auth.OAuth2(CID, CSEC, `http://localhost:53682`);

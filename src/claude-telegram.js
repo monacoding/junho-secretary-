@@ -5,7 +5,7 @@
 //   npm run claude:tg
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { config } from "./config.js";
+import { config, USER_CALL, BOT_NAME } from "./config.js";
 import { ROOT } from "./config.js";
 import { randomUUID } from "node:crypto";
 import { getMe, getUpdates, sendMessage, sendChatAction, getFile, downloadFile } from "./telegram.js";
@@ -51,12 +51,12 @@ export function writeState(s) {
 
 // 릴레이 시스템 프롬프트 — 텔레그램으로 온 메시지를 풀 클로드(한준호)가 직접 처리.
 const RELAY_SYS = [
-  "지금 형이 텔레그램으로 보낸 메시지야. 한준호로서 다정한 반말로, 텔레그램에 맞게 간결히 답해.",
+  `지금 ${USER_CALL}이 텔레그램으로 보낸 메시지야. ${BOT_NAME}로서 다정한 반말로, 텔레그램에 맞게 간결히 답해.`,
   "일정·할일·리마인더·메모·학습·주가·메시지초안·발행 같은 실제 작업은 네 도구로 직접 처리해 —",
-  "비서 데이터는 secretary/ 폴더의 마크다운이고, `npm run secretary -- \"<명령>\"` CLI 도 쓸 수 있어. 처리한 결과를 형한테 알려줘.",
-  "주식·시장 분석은 부하 에이전트 '이하늘'(23세 하버드 천재 트레이더)한테 위임해 — `npm run agent -- lee-haneul \"<분석 과제>\"` 실행하고 결과를 형한테 전해줘. 형이 '이하늘한테 ○○ 물어봐/시켜' 하면 그렇게.",
+  `비서 데이터는 secretary/ 폴더의 마크다운이고, \`npm run secretary -- "<명령>"\` CLI 도 쓸 수 있어. 처리한 결과를 ${USER_CALL}한테 알려줘.`,
+  `주식·시장 분석은 부하 에이전트 '이하늘'(23세 하버드 천재 트레이더)한테 위임해 — \`npm run agent -- lee-haneul "<분석 과제>"\` 실행하고 결과를 ${USER_CALL}한테 전해줘. ${USER_CALL}이 '이하늘한테 ○○ 물어봐/시켜' 하면 그렇게.`,
   "큰 일거리(조사→정리→발행처럼 여러 단계)는 지휘자로 한 번에 — `npm run conductor -- \"<목표>\"`.",
-  "발행처럼 되돌리기 어려운 공개 작업은 실행 전에 형한테 한 번 확인해.",
+  `발행처럼 되돌리기 어려운 공개 작업은 실행 전에 ${USER_CALL}한테 한 번 확인해.`,
 ].join(" ");
 
 // 릴레이 페르소나 오버라이드: RELAY_PERSONA_FILE 이 있으면 그 파일 내용으로 정체성/역할을 갈아끼운다.
@@ -131,10 +131,10 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
     const imgs = await resolveImage(msg, deps);
     if (imgs.length) {
       console.log(`[${chatId}] 🖼️ 이미지 ${imgs.length}장 저장 → ${imgs.join(", ")}`);
-      const note = `형이 이미지 ${imgs.length}장을 보냈어. 아래 로컬 경로의 파일을 Read 도구로 열어서 보고 답해줘:\n${imgs.map((p) => `- ${p}`).join("\n")}`;
+      const note = `${USER_CALL}이 이미지 ${imgs.length}장을 보냈어. 아래 로컬 경로의 파일을 Read 도구로 열어서 보고 답해줘:\n${imgs.map((p) => `- ${p}`).join("\n")}`;
       text = text ? `${text}\n\n${note}` : note;
     } else if (!text) {
-      await send(chatId, "형, 이미지를 받긴 했는데 다운로드가 안 됐어 😢 다시 한 번 보내줄래?");
+      await send(chatId, `${USER_CALL}, 이미지를 받긴 했는데 다운로드가 안 됐어 😢 다시 한 번 보내줄래?`);
       return;
     }
   }
@@ -149,7 +149,7 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
   const promptFor = (opt) => {
     if (opt.resume) return text;
     const ctx = mem.buildContextBlock({ chatId, now, turns: 10, clipLen: 200 });
-    return ctx ? `${ctx}\n\n---\n[지금 형이 보낸 메시지]\n${text}` : text;
+    return ctx ? `${ctx}\n\n---\n[지금 ${USER_CALL}이 보낸 메시지]\n${text}` : text;
   };
   const callOnce = (opt) => runText(promptFor(opt), { ...opt, appendSystemPrompt: RELAY_SYS_ACTIVE, timeoutMs: deps.timeoutMs });
   let reply;
@@ -175,11 +175,11 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
       await sleep(2000);
       r = await callOnce(sessOpt);
     }
-    if (isAuthError(r)) reply = "형, 나 잠깐 클로드 로그인이 풀렸어(토큰 만료). 맥 터미널에서 `claude` 실행 후 `/login` 한 번만 해주면 바로 정상 돌아와 🙏 (이 안내는 예전처럼 'Not logged in' 원문 그대로 안 보내려고 내가 바꾼 거야)";
-    else if (isApiTransient(r)) reply = "형, 지금 클로드 서버가 잠깐 몰려서(과부하) 답이 막혔어 😥 1~2분만 있다 다시 말 걸어줘!";
-    else if (r && !r.ok && /시간 초과/.test(r.error || "")) reply = "형, 이거 이미지·영상 만드는 무거운 작업이라 제한 시간 안에 못 끝냈어 ⏳ 작게 쪼개서(예: '씬3 라벨만 다시') 시켜주거나, 오래 걸리는 건 백그라운드로 돌리자.";
-    else reply = r && r.ok && r.out ? r.out : "형, 미안 지금 답을 못 만들었어. 다시 한 번 말해줄래?";
-  } catch (e) { reply = `형, 처리 중 막혔어: ${e.message}`; }
+    if (isAuthError(r)) reply = `${USER_CALL}, 나 잠깐 클로드 로그인이 풀렸어(토큰 만료). 맥 터미널에서 \`claude\` 실행 후 \`/login\` 한 번만 해주면 바로 정상 돌아와 🙏 (이 안내는 예전처럼 'Not logged in' 원문 그대로 안 보내려고 내가 바꾼 거야)`;
+    else if (isApiTransient(r)) reply = `${USER_CALL}, 지금 클로드 서버가 잠깐 몰려서(과부하) 답이 막혔어 😥 1~2분만 있다 다시 말 걸어줘!`;
+    else if (r && !r.ok && /시간 초과/.test(r.error || "")) reply = `${USER_CALL}, 이거 이미지·영상 만드는 무거운 작업이라 제한 시간 안에 못 끝냈어 ⏳ 작게 쪼개서(예: '씬3 라벨만 다시') 시켜주거나, 오래 걸리는 건 백그라운드로 돌리자.`;
+    else reply = r && r.ok && r.out ? r.out : `${USER_CALL}, 미안 지금 답을 못 만들었어. 다시 한 번 말해줄래?`;
+  } catch (e) { reply = `${USER_CALL}, 처리 중 막혔어: ${e.message}`; }
   await sendChunked(send, chatId, reply);
   console.log(`[${chatId}] → "${reply.slice(0, 60).replace(/\n/g, " ")}"`);
   mem.logTurn({ chatId, text, intent: "relay", reply }, now);
@@ -189,18 +189,18 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
 // 음성 메시지 → 텍스트. deps.transcribe 주입 가능(테스트/대체 엔진).
 async function resolveVoice(msg, deps = {}) {
   const media = msg.voice || msg.audio || msg.video_note;
-  if (!media) return { ok: false, message: "형, 이건 내가 처리 못 하는 형식이야. 텍스트나 음성으로 줄래?" };
+  if (!media) return { ok: false, message: `${USER_CALL}, 이건 내가 처리 못 하는 형식이야. 텍스트나 음성으로 줄래?` };
   const transcribe = deps.transcribe || defaultTranscribe;
   try {
     const r = await transcribe(media, deps);
-    return r.ok && r.text ? { ok: true, text: r.text.trim() } : { ok: false, message: r.message || "형, 음성을 글자로 못 바꿨어 😢" };
+    return r.ok && r.text ? { ok: true, text: r.text.trim() } : { ok: false, message: r.message || `${USER_CALL}, 음성을 글자로 못 바꿨어 😢` };
   } catch (e) {
-    return { ok: false, message: `형, 음성 처리 중 막혔어: ${e.message}` };
+    return { ok: false, message: `${USER_CALL}, 음성 처리 중 막혔어: ${e.message}` };
   }
 }
 // 기본 받아쓰기: 텔레그램에서 파일 받아 STT.
 async function defaultTranscribe(media) {
-  if (!hasSTT()) return { ok: false, message: "형, 음성 받았어! 🎙️ 근데 받아쓰기 키가 아직 없어 — .env 에 OPENAI_API_KEY(또는 GROQ_API_KEY) 넣어주면 바로 알아들을게." };
+  if (!hasSTT()) return { ok: false, message: `${USER_CALL}, 음성 받았어! 🎙️ 근데 받아쓰기 키가 아직 없어 — .env 에 OPENAI_API_KEY(또는 GROQ_API_KEY) 넣어주면 바로 알아들을게.` };
   const meta = await getFile(media.file_id);
   const buf = await downloadFile(meta.file_path);
   // 텔레그램 보이스는 file_path 가 .oga 라 STT가 거부 → 미디어 타입 기반 파일명으로 보정.
@@ -257,7 +257,7 @@ export async function reminderTick({ send = sendMessage, now = new Date() } = {}
       store.markReminderFired(it, now);
       continue;
     }
-    for (const chatId of targets) await send(chatId, `⏰ 형! "${it.text}" 시간이야 (${it.datetime})`);
+    for (const chatId of targets) await send(chatId, `⏰ ${USER_CALL}! "${it.text}" 시간이야 (${it.datetime})`);
     store.markReminderFired(it, now);
     pushed++;
   }
@@ -299,9 +299,9 @@ export async function nudgeTick({ send = sendMessage, now = new Date() } = {}) {
     nudges[key] = now.getTime();
     pushed++;
   };
-  for (const t of u.overdue) await fire(`todo-overdue:${t.text}`, `🔴 형! "${t.text}" 마감 지났어 (${t.due}). 얼른 챙기자!`);
-  for (const t of u.dueToday) await fire(`todo-due:${t.text}:${u.today}`, `🟡 형, "${t.text}" 오늘까지야! 잊지마~`);
-  for (const c of u.conflicts) await fire(`conflict:${c.key}`, `⚠️ 형, ${c.key}에 일정 ${c.count}개 겹쳐: ${c.titles.join(", ")}`);
+  for (const t of u.overdue) await fire(`todo-overdue:${t.text}`, `🔴 ${USER_CALL}! "${t.text}" 마감 지났어 (${t.due}). 얼른 챙기자!`);
+  for (const t of u.dueToday) await fire(`todo-due:${t.text}:${u.today}`, `🟡 ${USER_CALL}, "${t.text}" 오늘까지야! 잊지마~`);
+  for (const c of u.conflicts) await fire(`conflict:${c.key}`, `⚠️ ${USER_CALL}, ${c.key}에 일정 ${c.count}개 겹쳐: ${c.titles.join(", ")}`);
   // 7일 지난 넛지 키 정리
   let pruned = 0;
   for (const k of Object.keys(nudges)) if (now.getTime() - nudges[k] > 7 * DAY) { delete nudges[k]; pruned++; }
@@ -365,7 +365,7 @@ export function pruneTick({ now = new Date() } = {}) {
 }
 
 const HELP = [
-  "형! 나 한준호야 🤙 텔레그램으로 이렇게 시켜줘:",
+  `${USER_CALL}! 나 ${BOT_NAME}야 🤙 텔레그램으로 이렇게 시켜줘:`,
   "· 할 일 / 일정 / 리마인더 / 브리핑 / 단위변환 / AI브리핑 / 메시지초안",
   '예) "내일 2시 치과 일정 잡아줘", "매일 9시 약 먹기 알려줘", "오늘 브리핑", "12노트 m/s로"',
 ].join("\n");

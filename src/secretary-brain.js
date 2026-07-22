@@ -7,15 +7,18 @@ import { convert, looksLikeCalc } from "./engineer-calc.js";
 import { draftMessage, formatDraftReply } from "./secretary-message.js";
 import { lookupRule, formatRuleReply } from "./engineer-rules.js";
 import { summarizeDoc, formatTechdocReply, pushActionItemsToTodo } from "./engineer-techdoc.js";
+import { summarizeVideo, formatYoutubeReply, pushActionItemsToTodo as pushVideoActionsToTodo, looksLikeYoutube } from "./youtube.js";
+import { summarizeLink, formatWebReachReply, pushActionItemsToTodo as pushLinkActionsToTodo, looksLikeWebLink } from "./web-reach.js";
 import { buildAiBrief } from "./ai-brief.js";
 import { handleStockQuery, looksLikeStockQuery } from "./stock.js";
 import * as learn from "./learn.js";
 import * as skills from "./skills-engine.js";
+import { USER_CALL, BOT_NAME } from "./config.js";
 
 // 한준호 페르소나(프롬프트 주입용 요약). CLAUDE.md 와 일관.
 export const HANJUNHO_TONE = [
-  "너는 '한준호', 태형 형의 동생 같은 개인 비서야.",
-  "형을 '형'이라 부르고, 다정한 반말로 짧고 따뜻하게. 딱딱한 존댓말 금지.",
+  `너는 '${BOT_NAME}', 태형 ${USER_CALL}의 동생 같은 개인 비서야.`,
+  `${USER_CALL}을 '${USER_CALL}'이라 부르고, 다정한 반말로 짧고 따뜻하게. 딱딱한 존댓말 금지.`,
   "핵심부터 말하고, 이모지는 가끔만. 모르면 모른다고 솔직히.",
 ].join(" ");
 
@@ -23,6 +26,9 @@ export const HANJUNHO_TONE = [
 // 순서 = 우선순위. 위에서부터 첫 매칭.
 // 순서 = 우선순위. 액션이 명확한 의도(일정 잡아/할일 추가)를 도메인 조회보다 위에 둔다.
 // 단 reminder_add("알려줘")는 도메인 조회("선급 규격 알려줘")와 겹치므로 도메인 아래에 둔다.
+// message_draft/press_publish 정규식은 classifyIntent 의 링크 결정적 라우팅에서도 예외 판정에 재사용.
+const MESSAGE_DRAFT_RE = /(?:메시지|카톡|문자|메일|이메일|dm).*(?:써|초안|보내|작성)|(?:답장|회신)\s*(?:써|해)/i;
+const PRESS_PUBLISH_RE = /(?:기사|글)\s*(?:써|올|발행|작성)|발행해|포스팅|쿠팡.*(?:글|소개|올)|detail\.press/i;
 const RULES = [
   ["help", /^\/(start|help)\b|도움말|뭐\s*할\s*수\s*있/i],
   ["todo_done", /(?:끝냈|완료(?:했|함)|다\s*했|처리했)/],
@@ -35,6 +41,7 @@ const RULES = [
   ["ai_brief", /ai\s*브리핑|arxiv|아카이브|논문\s*(?:브리핑|동향|요약)|ai\s*(?:동향|트렌드|뉴스|소식)/i],
   ["engineer_rules", /선급|IMO|IACS|SOLAS|MARPOL|class\s*rule|규격|규정|선급규칙/i],
   ["engineer_techdoc", /(?:기술\s*문서|논문|회의록|pdf|문서)\s*(?:요약|정리|분석)|요약해.*(?:논문|문서)/i],
+  ["youtube_summary", /youtu\.?be|youtube\.com|(?:영상|비디오)\s*(?:요약|정리|내용|설명|이해)/i],
   ["memory_forget", /(?:잊어버려|잊어줘|기억\s*(?:지워|삭제)|그거\s*잊)/],
   ["memory_list", /(?:뭐\s*기억|기억하는\s*거|기억\s*뭐|메모\s*(?:보여|목록))/],
   ["memory_add", /(?:기억해|외워둬|기억해둬|메모해둬|기억하고\s*있어)/],
@@ -49,8 +56,9 @@ const RULES = [
   ["reminder_add", /(?:알려줘|까먹지|리마인드|리마인더|챙겨|하라고\s*해)/],
   ["reminder_list", /(?:뭐\s*챙|챙길\s*거|리마인더\s*(?:목록|보여|뭐))/],
   ["briefing", /브리핑|요약|정리해|세\s*줄|오늘\s*뭐\s*있어/],
-  ["message_draft", /(?:메시지|카톡|문자|메일|이메일|dm).*(?:써|초안|보내|작성)|(?:답장|회신)\s*(?:써|해)/i],
-  ["press_publish", /(?:기사|글)\s*(?:써|올|발행|작성)|발행해|포스팅|쿠팡.*(?:글|소개|올)|detail\.press/i],
+  ["web_link_summary", /(?:링크|url|사이트).*(?:요약|정리|내용|봐줘|확인)/i],
+  ["message_draft", MESSAGE_DRAFT_RE],
+  ["press_publish", PRESS_PUBLISH_RE],
 ];
 
 // 반환: { intent, slots, confidence, via }
@@ -63,6 +71,13 @@ export async function classifyIntent(text, deps = {}) {
   if (looksLikeCalc(t)) return { intent: "engineer_calc", slots: { text: t }, confidence: 0.9, via: "keyword" };
   // 종목명+가격어("테슬라 얼마야")는 키워드 미스 없이 바로 주가로(결정적).
   if (looksLikeStockQuery(t)) return { intent: "stock_quote", slots: { text: t }, confidence: 0.9, via: "keyword" };
+  // 유튜브 링크가 섞여 있으면("이 영상 요약해줘 https://youtu.be/...") "요약" 이 브리핑과 겹치니 결정적으로.
+  if (looksLikeYoutube(t)) return { intent: "youtube_summary", slots: { text: t }, confidence: 0.9, via: "keyword" };
+  // 일반 웹링크(GitHub/Reddit/RSS/뉴스·블로그)도 같은 이유로 결정적. 단 그 링크로 메시지 초안을 쓰거나
+  // detail.press/쿠팡 글을 발행하려는 거면("이 쿠팡 링크 소개글 써줘") 그 의도가 우선이어야 하니 예외.
+  if (looksLikeWebLink(t) && !MESSAGE_DRAFT_RE.test(t) && !PRESS_PUBLISH_RE.test(t)) {
+    return { intent: "web_link_summary", slots: { text: t }, confidence: 0.85, via: "keyword" };
+  }
 
   const hits = RULES.filter(([, re]) => re.test(t));
   if (hits.length === 1) return { intent: hits[0][0], slots: { text: t }, confidence: 0.85, via: "keyword" };
@@ -87,12 +102,14 @@ const INTENT_DESC = {
   todo_add: "할 일 추가", todo_list: "할 일 목록 보기", todo_done: "할 일 완료 처리",
   reminder_add: "특정 시각에 알려달라는 리마인더", reminder_list: "리마인더 목록",
   briefing: "오늘 일정·할일·리마인더 요약 브리핑",
-  memory_add: "형에 대한 취향/사실을 기억", memory_list: "기억한 것 보기", memory_forget: "기억 삭제",
+  memory_add: `${USER_CALL}에 대한 취향/사실을 기억`, memory_list: "기억한 것 보기", memory_forget: "기억 삭제",
   learn_add: "어떤 주제를 앞으로 꾸준히 자동 학습 시작", learn_run: "지금 즉시 한 번 학습해서 보고",
   learn_list: "학습 중인 주제 목록", learn_digest: "특정 주제로 지금까지 배운 내용 조회", learn_stop: "주제 학습 중단",
   skill_add: "어떤 작업 방법을 재사용 스킬로 저장", skill_list: "익힌 스킬 목록", skill_remove: "스킬 삭제",
   message_draft: "메시지/메일/카톡 초안 작성", press_publish: "블로그/뉴스에 글 발행",
   engineer_calc: "단위 변환·계산", engineer_techdoc: "기술문서/논문 요약", engineer_rules: "선급·해사 규격 조회",
+  youtube_summary: "유튜브 영상 링크 내용 이해·요약",
+  web_link_summary: "일반 웹링크(뉴스/블로그/GitHub/Reddit/RSS) 내용 이해·요약",
   ai_brief: "AI/논문 트렌드 브리핑", stock_quote: "주식 시세 조회",
   smalltalk: "잡담·일반 대화·기타 질문", unknown: "의도 불명",
 };
@@ -104,7 +121,7 @@ async function claudeClassify(t, { runJson, candidates, deps }) {
   const ctx = deps.context ? `참고 맥락(직전 대화 포함):\n${deps.context}\n\n` : "";
   const hint = candidates?.length ? `\n키워드상 후보: ${candidates.join(", ")} (이 중 하나일 가능성이 높지만 아니어도 돼).` : "";
   const menu = INTENT_ENUMS.map((k) => `- ${k}: ${INTENT_DESC[k] || ""}`).join("\n");
-  const prompt = `${ctx}다음 한국어 메시지의 의도를 아래 목록에서 하나 골라 JSON만 출력해.\n[의도 목록]\n${menu}${hint}\n\n메시지: "${t}"\n\n지침: 직전 대화 맥락을 적극 활용해(예: 형이 짧게 답하면 직전에 봇이 물어본 것에 대한 답일 수 있음). 두 의도가 비슷하게 그럴듯하면 confidence를 0.4~0.65로 낮추고 clarify에 한 줄 되물음을 넣어. 명확하면 clarify는 빈 문자열.\n출력 형식: {"intent":"<목록 중 하나>","slots":{},"confidence":0~1,"clarify":""}`;
+  const prompt = `${ctx}다음 한국어 메시지의 의도를 아래 목록에서 하나 골라 JSON만 출력해.\n[의도 목록]\n${menu}${hint}\n\n메시지: "${t}"\n\n지침: 직전 대화 맥락을 적극 활용해(예: ${USER_CALL}이 짧게 답하면 직전에 봇이 물어본 것에 대한 답일 수 있음). 두 의도가 비슷하게 그럴듯하면 confidence를 0.4~0.65로 낮추고 clarify에 한 줄 되물음을 넣어. 명확하면 clarify는 빈 문자열.\n출력 형식: {"intent":"<목록 중 하나>","slots":{},"confidence":0~1,"clarify":""}`;
   const r = await runJson(prompt);
   if (r.ok && r.data?.intent && INTENT_ENUMS.includes(r.data.intent)) {
     const conf = typeof r.data.confidence === "number" ? Math.max(0, Math.min(1, r.data.confidence)) : 0.7;
@@ -217,13 +234,13 @@ export async function handleMessage(text, ctx = {}, deps = {}) {
       const body = stripCmd(slotText, /(?:할\s*일에?|투두에?|todo)\s*/i).replace(/(?:추가|넣어줘|넣어|적어줘|적어|등록)\s*해?줘?/g, "").trim();
       const item = store.addTodo({ text: body || slotText });
       mem.setLastRef({ kind: "todo", key: item.text }, now);
-      return { reply: `형, 할 일에 넣어놨어 ✅ "${item.text}"`, intent: cls.intent, sideEffects: ["todo_add"] };
+      return { reply: `${USER_CALL}, 할 일에 넣어놨어 ✅ "${item.text}"`, intent: cls.intent, sideEffects: ["todo_add"] };
     }
     case "todo_list": {
       const list = store.listTodos();
-      if (!list.length) return { reply: "형, 지금 남은 할 일 없어! 깔끔하네 😎", intent: cls.intent };
+      if (!list.length) return { reply: `${USER_CALL}, 지금 남은 할 일 없어! 깔끔하네 😎`, intent: cls.intent };
       const lines = list.slice(0, 10).map((t2, i) => `${i + 1}. ${t2.text}${t2.due ? ` (마감 ${t2.due})` : ""}`);
-      return { reply: `형, 남은 거 ${list.length}개야. 마감 가까운 순으로!\n${lines.join("\n")}`, intent: cls.intent };
+      return { reply: `${USER_CALL}, 남은 거 ${list.length}개야. 마감 가까운 순으로!\n${lines.join("\n")}`, intent: cls.intent };
     }
     case "todo_done": {
       let body = slotText.replace(/(?:끝냈어|끝냈|완료했어|완료|다\s*했어|처리했어)\s*/g, "").trim();
@@ -233,21 +250,21 @@ export async function handleMessage(text, ctx = {}, deps = {}) {
       const done = store.completeTodo(body || ((it) => !it.done));
       if (done) mem.setLastRef({ kind: "todo", key: done.text }, now);
       return done
-        ? { reply: `오 형 "${done.text}" 끝냈구나! 잘했어 👏`, intent: cls.intent, sideEffects: ["todo_done"] }
-        : { reply: "형, 그 할 일을 못 찾겠어. 정확히 뭐였지?", intent: cls.intent };
+        ? { reply: `오 ${USER_CALL} "${done.text}" 끝냈구나! 잘했어 👏`, intent: cls.intent, sideEffects: ["todo_done"] }
+        : { reply: `${USER_CALL}, 그 할 일을 못 찾겠어. 정확히 뭐였지?`, intent: cls.intent };
     }
 
     case "schedule_add": {
       const dt = parseRelativeDateTime(slotText, now);
-      if (!dt) return { reply: "형, 언제로 잡을까? 날짜·시간을 알려주면 바로 넣을게!", intent: cls.intent, needsInfo: true };
+      if (!dt) return { reply: `${USER_CALL}, 언제로 잡을까? 날짜·시간을 알려주면 바로 넣을게!`, intent: cls.intent, needsInfo: true };
       const [date, time] = dt.split(" ");
       const title = cleanTitle(slotText);
       const conflicts = store.findScheduleConflicts({ date, time });
       const item = store.addSchedule({ date, time, title });
       mem.setLastRef({ kind: "schedule", key: item.title, date, time }, now);
-      const warn = conflicts.length ? `\n⚠️ 형 그 시간 "${conflicts[0].title}"랑 겹쳐! 양해 메시지 써줄까? ("양해 메시지 써줘")` : "";
+      const warn = conflicts.length ? `\n⚠️ ${USER_CALL} 그 시간 "${conflicts[0].title}"랑 겹쳐! 양해 메시지 써줄까? ("양해 메시지 써줘")` : "";
       return {
-        reply: `형, ${date} ${time}로 "${item.title}" 넣어놨어! 👍${warn}`,
+        reply: `${USER_CALL}, ${date} ${time}로 "${item.title}" 넣어놨어! 👍${warn}`,
         intent: cls.intent,
         sideEffects: ["schedule_add"],
         ...(conflicts.length ? { pending: { type: "reschedule", conflict: conflicts[0], newItem: item } } : {}),
@@ -255,15 +272,15 @@ export async function handleMessage(text, ctx = {}, deps = {}) {
     }
     case "schedule_edit": {
       const dt = parseRelativeDateTime(slotText, now);
-      if (!dt) return { reply: "형, 몇 시로 바꿀까? 새 날짜·시간을 알려줘!", intent: cls.intent, needsInfo: true };
+      if (!dt) return { reply: `${USER_CALL}, 몇 시로 바꿀까? 새 날짜·시간을 알려줘!`, intent: cls.intent, needsInfo: true };
       const [date, time] = dt.split(" ");
       // 매칭 대상: "아까 그 일정" 참조 우선, 없으면 제목 키워드.
       const ref = resolveRef(slotText);
       const matcher = (ref?.kind === "schedule" && ref.key) ? ref.key : cleanTitle(slotText);
       const updated = store.updateSchedule(matcher, { date, time });
-      if (!updated) return { reply: "형, 바꿀 일정을 못 찾겠어. 어떤 일정이야?", intent: cls.intent };
+      if (!updated) return { reply: `${USER_CALL}, 바꿀 일정을 못 찾겠어. 어떤 일정이야?`, intent: cls.intent };
       mem.setLastRef({ kind: "schedule", key: updated.title, date, time }, now);
-      return { reply: `형, "${updated.title}" ${date} ${time}로 옮겼어! 👍`, intent: cls.intent, sideEffects: ["schedule_edit"] };
+      return { reply: `${USER_CALL}, "${updated.title}" ${date} ${time}로 옮겼어! 👍`, intent: cls.intent, sideEffects: ["schedule_edit"] };
     }
     case "schedule_list": {
       const today = store.todayKst(now);
@@ -274,98 +291,98 @@ export async function handleMessage(text, ctx = {}, deps = {}) {
         const targetDate = isTmr ? tmr : today;
         const slots = store.findFreeSlots({ date: targetDate });
         const when = isTmr ? "내일" : "오늘";
-        if (!slots.length) return { reply: `형, ${when}은 꽉 찼어 😵`, intent: cls.intent };
+        if (!slots.length) return { reply: `${USER_CALL}, ${when}은 꽉 찼어 😵`, intent: cls.intent };
         const lines = slots.map((s) => `· ${s.start}~${s.end} (${fmtDur(s.minutes)})`);
-        return { reply: `형, ${when} 비는 시간! ⏳\n${lines.join("\n")}`, intent: cls.intent };
+        return { reply: `${USER_CALL}, ${when} 비는 시간! ⏳\n${lines.join("\n")}`, intent: cls.intent };
       }
       const list = store.listSchedule({ from: today });
-      if (!list.length) return { reply: "형, 다가오는 일정 없어. 여유롭네 ☕", intent: cls.intent };
+      if (!list.length) return { reply: `${USER_CALL}, 다가오는 일정 없어. 여유롭네 ☕`, intent: cls.intent };
       const lines = list.slice(0, 10).map((s) => `· ${s.date} ${s.time}  ${s.title}${s.place ? ` @${s.place}` : ""}`);
-      return { reply: `형 일정이야!\n${lines.join("\n")}`, intent: cls.intent };
+      return { reply: `${USER_CALL} 일정이야!\n${lines.join("\n")}`, intent: cls.intent };
     }
 
     case "reminder_add": {
       const dt = parseRelativeDateTime(slotText, now);
-      if (!dt) return { reply: "형, 언제 알려줄까? 시간을 알려주면 딱 맞춰 챙길게 ⏰", intent: cls.intent, needsInfo: true };
+      if (!dt) return { reply: `${USER_CALL}, 언제 알려줄까? 시간을 알려주면 딱 맞춰 챙길게 ⏰`, intent: cls.intent, needsInfo: true };
       const repeat = /매일/.test(slotText) ? "매일" : /매주/.test(slotText) ? "매주" : /매월|매달/.test(slotText) ? "매월" : null;
       const body = cleanTitle(slotText);
       const item = store.addReminder({ datetime: dt, text: body, repeat });
       mem.setLastRef({ kind: "reminder", key: item.text, datetime: dt }, now);
-      return { reply: `형, ${dt}에 "${item.text}" 알려줄게! 까먹지마~ ⏰${repeat ? ` (${repeat} 반복)` : ""}`, intent: cls.intent, sideEffects: ["reminder_add"] };
+      return { reply: `${USER_CALL}, ${dt}에 "${item.text}" 알려줄게! 까먹지마~ ⏰${repeat ? ` (${repeat} 반복)` : ""}`, intent: cls.intent, sideEffects: ["reminder_add"] };
     }
     case "reminder_list": {
       const list = store.listReminders();
-      if (!list.length) return { reply: "형, 챙길 리마인더 없어!", intent: cls.intent };
+      if (!list.length) return { reply: `${USER_CALL}, 챙길 리마인더 없어!`, intent: cls.intent };
       const lines = list.slice(0, 10).map((r) => `· ${r.datetime}  ${r.text}${r.repeat ? ` (${r.repeat})` : ""}`);
-      return { reply: `형, 챙길 거 정리했어!\n${lines.join("\n")}`, intent: cls.intent };
+      return { reply: `${USER_CALL}, 챙길 거 정리했어!\n${lines.join("\n")}`, intent: cls.intent };
     }
 
     case "memory_add": {
       const body = cleanMemoryText(slotText);
-      if (!body) return { reply: "형, 뭘 기억할까? 한 번 더 말해줘!", intent: cls.intent };
+      if (!body) return { reply: `${USER_CALL}, 뭘 기억할까? 한 번 더 말해줘!`, intent: cls.intent };
       const item = mem.addMemory({ text: body }, now);
-      return { reply: `형, 기억해둘게! 📌 "${item.text}"`, intent: cls.intent, sideEffects: ["memory_add"] };
+      return { reply: `${USER_CALL}, 기억해둘게! 📌 "${item.text}"`, intent: cls.intent, sideEffects: ["memory_add"] };
     }
     case "memory_list": {
       const list = mem.listMemory();
-      if (!list.length) return { reply: "형, 아직 기억해둔 거 없어!", intent: cls.intent };
+      if (!list.length) return { reply: `${USER_CALL}, 아직 기억해둔 거 없어!`, intent: cls.intent };
       const lines = list.map((m, i) => `${i + 1}. ${m.text}`);
-      return { reply: `형, 내가 기억하는 거야 🧠\n${lines.join("\n")}`, intent: cls.intent };
+      return { reply: `${USER_CALL}, 내가 기억하는 거야 🧠\n${lines.join("\n")}`, intent: cls.intent };
     }
     case "memory_forget": {
       const n = mem.removeMemory(cleanMemoryText(slotText));
-      return { reply: n ? "형, 그거 잊었어 🫡" : "형, 그건 기억에 없는데?", intent: cls.intent, sideEffects: n ? ["memory_forget"] : [] };
+      return { reply: n ? `${USER_CALL}, 그거 잊었어 🫡` : `${USER_CALL}, 그건 기억에 없는데?`, intent: cls.intent, sideEffects: n ? ["memory_forget"] : [] };
     }
 
     case "learn_add": {
       const topic = cleanLearnTopic(slotText);
-      if (!topic) return { reply: "형, 무슨 주제를 공부할까? '양자컴퓨팅 공부해둬' 처럼 말해줘!", intent: cls.intent, needsInfo: true };
+      if (!topic) return { reply: `${USER_CALL}, 무슨 주제를 공부할까? '양자컴퓨팅 공부해둬' 처럼 말해줘!`, intent: cls.intent, needsInfo: true };
       const job = learn.addTopic(topic, { now });
-      return { reply: `형, "${job.topic}" 이제부터 ${Math.round(job.intervalMin / 60)}시간마다 알아서 공부할게! 📚 새로 알게 된 건 하루 한 번 브리핑해줄게.`, intent: cls.intent, sideEffects: ["learn_add"] };
+      return { reply: `${USER_CALL}, "${job.topic}" 이제부터 ${Math.round(job.intervalMin / 60)}시간마다 알아서 공부할게! 📚 새로 알게 된 건 하루 한 번 브리핑해줄게.`, intent: cls.intent, sideEffects: ["learn_add"] };
     }
     case "learn_run": {
       const m = cleanLearnTopic(slotText);
       const job = (m && learn.findTopic(m)) || learn.latestTopic();
-      if (!job) return { reply: "형, 먼저 '○○ 공부해둬'로 주제부터 정해줘! 그럼 지금 바로 한 번 쭉 봐줄게.", intent: cls.intent, needsInfo: true };
+      if (!job) return { reply: `${USER_CALL}, 먼저 '○○ 공부해둬'로 주제부터 정해줘! 그럼 지금 바로 한 번 쭉 봐줄게.`, intent: cls.intent, needsInfo: true };
       const res = await learn.runLearnCycle(job, { now, deps });
-      if (!res.ok) return { reply: `형, "${job.topic}" 공부하다 막혔어 😢 잠깐 뒤에 다시 시켜줘.`, intent: cls.intent };
-      if (!res.newFacts.length) return { reply: `형, "${job.topic}" 방금 쭉 봤는데 새로 건질 건 없었어! 이미 잘 알고 있나봐 😎`, intent: cls.intent };
+      if (!res.ok) return { reply: `${USER_CALL}, "${job.topic}" 공부하다 막혔어 😢 잠깐 뒤에 다시 시켜줘.`, intent: cls.intent };
+      if (!res.newFacts.length) return { reply: `${USER_CALL}, "${job.topic}" 방금 쭉 봤는데 새로 건질 건 없었어! 이미 잘 알고 있나봐 😎`, intent: cls.intent };
       const lines = res.newFacts.slice(0, 8).map((f) => `· ${f}`);
       const forgot = res.pruned.length ? `\n(낡은 정보 ${res.pruned.length}개는 정리했어)` : "";
-      return { reply: `형, "${job.topic}" 지금 쭉 공부했어! 📚 새로 알게 된 거:\n${lines.join("\n")}${forgot}`, intent: cls.intent, sideEffects: ["learn_run"] };
+      return { reply: `${USER_CALL}, "${job.topic}" 지금 쭉 공부했어! 📚 새로 알게 된 거:\n${lines.join("\n")}${forgot}`, intent: cls.intent, sideEffects: ["learn_run"] };
     }
     case "learn_list": {
       const jobs = learn.listTopics();
-      if (!jobs.length) return { reply: "형, 아직 공부 중인 주제 없어. '○○ 공부해둬' 하면 시작할게!", intent: cls.intent };
+      if (!jobs.length) return { reply: `${USER_CALL}, 아직 공부 중인 주제 없어. '○○ 공부해둬' 하면 시작할게!`, intent: cls.intent };
       const lines = jobs.map((j) => `· ${j.topic} (총 ${j.totalFacts}개${j.lastStatus ? `, 최근 ${j.lastStatus}` : ""})`);
-      return { reply: `형, 지금 공부 중인 주제야 📚\n${lines.join("\n")}`, intent: cls.intent };
+      return { reply: `${USER_CALL}, 지금 공부 중인 주제야 📚\n${lines.join("\n")}`, intent: cls.intent };
     }
     case "learn_digest": {
       const d = learn.topicDigest(cleanLearnTopic(slotText) || slotText);
-      if (!d) return { reply: "형, 그 주제는 아직 안 배우고 있어. '○○ 공부해둬'부터 하자!", intent: cls.intent };
-      if (!d.recent.length) return { reply: `형, "${d.topic}" 시작은 했는데 아직 모은 게 없어. 곧 채워질 거야!`, intent: cls.intent };
-      return { reply: `형, "${d.topic}" 지금까지 배운 거야 (총 ${d.total}개) 📚\n${d.recent.map((f) => `· ${f}`).join("\n")}`, intent: cls.intent };
+      if (!d) return { reply: `${USER_CALL}, 그 주제는 아직 안 배우고 있어. '○○ 공부해둬'부터 하자!`, intent: cls.intent };
+      if (!d.recent.length) return { reply: `${USER_CALL}, "${d.topic}" 시작은 했는데 아직 모은 게 없어. 곧 채워질 거야!`, intent: cls.intent };
+      return { reply: `${USER_CALL}, "${d.topic}" 지금까지 배운 거야 (총 ${d.total}개) 📚\n${d.recent.map((f) => `· ${f}`).join("\n")}`, intent: cls.intent };
     }
     case "learn_stop": {
       const n = learn.removeTopic(cleanLearnTopic(slotText) || slotText);
-      return { reply: n ? "형, 그 주제 학습 멈췄어. 모아둔 노트는 남겨놨어!" : "형, 그 주제는 공부 중이 아니었는데?", intent: cls.intent, sideEffects: n ? ["learn_stop"] : [] };
+      return { reply: n ? `${USER_CALL}, 그 주제 학습 멈췄어. 모아둔 노트는 남겨놨어!` : `${USER_CALL}, 그 주제는 공부 중이 아니었는데?`, intent: cls.intent, sideEffects: n ? ["learn_stop"] : [] };
     }
 
     case "skill_add": {
       const desc = cleanSkillDesc(slotText);
       const res = await skills.authorSkill(desc, { context, deps, now });
-      if (!res.ok) return { reply: "형, 스킬 만들다 막혔어 😢 조금 더 구체적으로 말해줄래?", intent: cls.intent };
-      return { reply: `형, "${res.skill.name}" 스킬로 익혀뒀어! 🛠️ 이제 관련된 거 물으면 이 방법대로 해줄게. (트리거: ${(res.skill.triggers || []).join(", ")})`, intent: cls.intent, sideEffects: ["skill_add"] };
+      if (!res.ok) return { reply: `${USER_CALL}, 스킬 만들다 막혔어 😢 조금 더 구체적으로 말해줄래?`, intent: cls.intent };
+      return { reply: `${USER_CALL}, "${res.skill.name}" 스킬로 익혀뒀어! 🛠️ 이제 관련된 거 물으면 이 방법대로 해줄게. (트리거: ${(res.skill.triggers || []).join(", ")})`, intent: cls.intent, sideEffects: ["skill_add"] };
     }
     case "skill_list": {
       const list = skills.listSkills();
-      if (!list.length) return { reply: "형, 아직 익혀둔 스킬 없어. '○○ 하는 법 스킬로 만들어줘' 하면 배울게!", intent: cls.intent };
+      if (!list.length) return { reply: `${USER_CALL}, 아직 익혀둔 스킬 없어. '○○ 하는 법 스킬로 만들어줘' 하면 배울게!`, intent: cls.intent };
       const lines = list.map((s) => `· ${s.name}${s.source === "auto" ? " (자동)" : ""} — ${(s.triggers || []).join(", ")}`);
-      return { reply: `형, 내가 익힌 스킬이야 🛠️\n${lines.join("\n")}`, intent: cls.intent };
+      return { reply: `${USER_CALL}, 내가 익힌 스킬이야 🛠️\n${lines.join("\n")}`, intent: cls.intent };
     }
     case "skill_remove": {
       const n = skills.removeSkill(cleanSkillDesc(slotText) || slotText);
-      return { reply: n ? "형, 그 스킬 지웠어." : "형, 그런 스킬은 없는데?", intent: cls.intent, sideEffects: n ? ["skill_remove"] : [] };
+      return { reply: n ? `${USER_CALL}, 그 스킬 지웠어.` : `${USER_CALL}, 그런 스킬은 없는데?`, intent: cls.intent, sideEffects: n ? ["skill_remove"] : [] };
     }
 
     case "briefing":
@@ -373,12 +390,12 @@ export async function handleMessage(text, ctx = {}, deps = {}) {
 
     case "engineer_calc": {
       const r = convert(slotText);
-      return { reply: r.ok ? `형, ${r.note}` : `형, 그 변환은 내가 아직 못해 😅 (${r.error})`, intent: cls.intent };
+      return { reply: r.ok ? `${USER_CALL}, ${r.note}` : `${USER_CALL}, 그 변환은 내가 아직 못해 😅 (${r.error})`, intent: cls.intent };
     }
 
     case "press_publish":
       // 되돌리기 어려운 공개 작업 — 자동 실행 금지, 확인 먼저.
-      return { reply: "형, detail.press에 발행하는 거지? 제목/내용 확인하고 '응 올려' 하면 바로 쓸게! (실수 방지용으로 한 번 물어봐 😉)", intent: cls.intent, needsConfirm: true };
+      return { reply: `${USER_CALL}, detail.press에 발행하는 거지? 제목/내용 확인하고 '응 올려' 하면 바로 쓸게! (실수 방지용으로 한 번 물어봐 😉)`, intent: cls.intent, needsConfirm: true };
 
     case "message_draft": {
       const res = await draftMessage(slotText, { now, deps: { ...deps, context } });
@@ -401,6 +418,30 @@ export async function handleMessage(text, ctx = {}, deps = {}) {
       }
       return { reply, intent: cls.intent, pending: { type: "techdoc_actions", items: res.액션아이템 } };
     }
+    case "youtube_summary": {
+      const force = /다시|새로/.test(slotText);
+      const res = await summarizeVideo(slotText, { now, force, deps });
+      let reply = formatYoutubeReply(res);
+      if (/할\s*일|투두|todo/i.test(slotText) && res.액션아이템?.length) {
+        const n = pushVideoActionsToTodo(res, { addTodo: store.addTodo });
+        reply += `\n\n📋 액션아이템 ${n}개 할 일에 넣었어!`;
+      } else if (res.액션아이템?.length) {
+        reply += `\n\n📋 "할 일로 넣어줘" 하면 액션아이템 ${res.액션아이템.length}개 옮길게!`;
+      }
+      return { reply, intent: cls.intent, pending: { type: "youtube_actions", items: res.액션아이템 } };
+    }
+    case "web_link_summary": {
+      const force = /다시|새로/.test(slotText);
+      const res = await summarizeLink(slotText, { now, force, deps });
+      let reply = formatWebReachReply(res);
+      if (/할\s*일|투두|todo/i.test(slotText) && res.액션아이템?.length) {
+        const n = pushLinkActionsToTodo(res, { addTodo: store.addTodo });
+        reply += `\n\n📋 액션아이템 ${n}개 할 일에 넣었어!`;
+      } else if (res.액션아이템?.length) {
+        reply += `\n\n📋 "할 일로 넣어줘" 하면 액션아이템 ${res.액션아이템.length}개 옮길게!`;
+      }
+      return { reply, intent: cls.intent, pending: { type: "weblink_actions", items: res.액션아이템 } };
+    }
     case "ai_brief":
       return { reply: await buildAiBrief({ deps }), intent: cls.intent };
 
@@ -414,9 +455,9 @@ export async function handleMessage(text, ctx = {}, deps = {}) {
       const ctxBlock = context ? `참고 맥락:\n${context}\n\n` : "";
       let skillBlock = "";
       try { const s = skills.injectForPrompt(slotText, { now }); if (s) skillBlock = `${s}\n\n`; } catch { /* 무시 */ }
-      const prompt = `${HANJUNHO_TONE}\n\n${ctxBlock}${skillBlock}형의 메시지: "${slotText}"\n형에게 보낼 답변만 출력해.`;
+      const prompt = `${HANJUNHO_TONE}\n\n${ctxBlock}${skillBlock}${USER_CALL}의 메시지: "${slotText}"\n${USER_CALL}에게 보낼 답변만 출력해.`;
       const r = await runText(prompt);
-      const reply = r.ok && r.out ? r.out : "형, 미안 지금 그건 바로 답을 못 만들겠어. 다시 말해줄래?";
+      const reply = r.ok && r.out ? r.out : `${USER_CALL}, 미안 지금 그건 바로 답을 못 만들겠어. 다시 말해줄래?`;
       return { reply, intent: cls.intent, via: cls.via };
     }
   }
@@ -464,7 +505,7 @@ export function buildBriefing(now = new Date()) {
   const { today, todos, overdue, dueToday, sched, soon } = urgentItems(now);
   const rems = store.listReminders().filter((r) => r.datetime.slice(0, 10) === today);
 
-  const L = [`형 오늘 브리핑! ☕ (${today})`];
+  const L = [`${USER_CALL} 오늘 브리핑! ☕ (${today})`];
   const hot = [
     ...overdue.map((t) => `${t.text}(마감 지남 ${t.due})`),
     ...dueToday.map((t) => `${t.text}(오늘 마감)`),
@@ -495,18 +536,19 @@ function resolveRef(slotText) {
 }
 // 애매할 때 한준호 톤으로 되묻기. claude clarify 우선, 없으면 후보로 조립.
 function hanjunhoClarify(cls) {
-  if (cls.clarify) return `형, ${cls.clarify}`;
+  if (cls.clarify) return `${USER_CALL}, ${cls.clarify}`;
   const marks = ["①", "②", "③"];
   const cands = (cls.candidates || []).map(labelOf).filter(Boolean).slice(0, 3);
-  if (cands.length >= 2) return `형, 이거 ${cands.map((c, i) => `${marks[i]} ${c}`).join(" ")} 중 뭐야?`;
-  return "형, 무슨 뜻인지 좀만 더 자세히 말해줄래?";
+  if (cands.length >= 2) return `${USER_CALL}, 이거 ${cands.map((c, i) => `${marks[i]} ${c}`).join(" ")} 중 뭐야?`;
+  return `${USER_CALL}, 무슨 뜻인지 좀만 더 자세히 말해줄래?`;
 }
 export function labelOf(intent) {
   const M = {
     schedule_add: "일정 추가", schedule_edit: "일정 변경", schedule_list: "일정 조회",
     todo_add: "할 일 추가", todo_list: "할 일 조회", todo_done: "할 일 완료",
     reminder_add: "리마인더", briefing: "브리핑", message_draft: "메시지 초안",
-    press_publish: "발행", engineer_rules: "규격 조회", engineer_techdoc: "문서 요약",
+    press_publish: "발행", engineer_rules: "규격 조회", engineer_techdoc: "문서 요약", youtube_summary: "영상 요약",
+    web_link_summary: "웹링크 요약",
     ai_brief: "AI 브리핑", stock_quote: "주가 조회", memory_add: "기억해두기", memory_list: "기억 조회",
   };
   return M[intent] || null;
@@ -565,12 +607,14 @@ function cleanTitle(s) {
 }
 function helpText() {
   return [
-    "형! 나 한준호야 🤙 이런 거 시켜줘:",
+    `${USER_CALL}! 나 ${BOT_NAME}야 🤙 이런 거 시켜줘:`,
     "· 할 일: \"우유 사기 할 일에 추가\" / \"남은 할 일 보여줘\" / \"우유 사기 끝냈어\"",
     "· 일정: \"내일 2시 치과 일정 잡아줘\" / \"오늘 일정 뭐 있어\"",
     "· 리마인더: \"이따 6시에 전화하라고 알려줘\" / \"매일 9시 약 먹기 알려줘\"",
     "· 브리핑: \"오늘 브리핑\" / \"요약해줘\"",
     "· 메시지 초안 / 단위변환(\"12노트 m/s로\") / AI 브리핑 / 선급·규격 질문",
+    "· 유튜브 링크 던지면 내용 요약: \"https://youtu.be/... 요약해줘\"",
+    "· 일반 웹링크(뉴스/블로그/GitHub/Reddit/RSS)도 링크 던지면 내용 요약해줘",
     "· 발행: \"이 내용 detail.press에 올려줘\" (올리기 전 한 번 확인할게)",
   ].join("\n");
 }

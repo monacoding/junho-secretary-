@@ -6,7 +6,7 @@ import "./config.js";
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, config } from "./config.js";
+import { ROOT, config, USER_CALL } from "./config.js";
 import { sendMessage } from "./telegram.js";
 
 const LIMIT = 4000;
@@ -50,7 +50,7 @@ export function tailOf(text, n = 1400) {
 export function buildReport({ label, ok, output, error }) {
   const head = ok ? "✅ 끝났어" : "⚠️ 실패했어";
   const body = ok ? tailOf(output) : (error || "알 수 없는 오류") + "\n\n" + tailOf(output, 600);
-  return `형! 백그라운드 작업 ${head} — "${label}"\n\n${body}`;
+  return `${USER_CALL}! 백그라운드 작업 ${head} — "${label}"\n\n${body}`;
 }
 
 // 결과를 허용된 모든 채팅에 분할 전송. send/targets 주입 가능(테스트).

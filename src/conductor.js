@@ -21,6 +21,9 @@ export const ROLES = {
 const DEFAULT_CONCURRENCY = Number(process.env.CONDUCTOR_CONCURRENCY || 3);
 const MAX_TASKS = Number(process.env.CONDUCTOR_MAX_TASKS || 8);
 
+// 지휘자(한준호) 자신의 두뇌 — 분해·합성·자기검토용 모델. .env CONDUCTOR_MODEL 로 override.
+const CONDUCTOR_MODEL = process.env.CONDUCTOR_MODEL || "claude-fable-5";
+
 // ── 동시성 제한기(p-limit 경량 구현, 외부 의존성 없음) ───────────────
 export function pLimit(n) {
   const queue = [];
@@ -70,7 +73,7 @@ export async function planTasks(goal, { deps = {}, max = MAX_TASKS, roster = nul
   ].join("\n");
 
   // 분해 실패는 전체 실행을 죽이므로 재시도 가치가 큼 — 일시 오류 + JSON 파싱 실패까지 재시도.
-  const r = await callWithRetry(() => runJson(prompt, { timeoutMs: deps.timeoutMs }), {
+  const r = await callWithRetry(() => runJson(prompt, { timeoutMs: deps.timeoutMs, model: CONDUCTOR_MODEL }), {
     backoffsMs: deps.retryBackoffsMs,
     isRetryable: (x) => isTransientFailure(x) || (x && !x.ok && /JSON 파싱 실패/.test(x.error || "")),
   });
@@ -174,9 +177,9 @@ async function synthesize(goal, results, { deps = {}, reviseIssues = null }) {
     ...(reviseIssues?.length
       ? ["검수자가 지적한 문제 — 이번 합성에서 반드시 바로잡아라:", ...reviseIssues.map((i) => `- ${i}`), ""]
       : []),
-    "중복은 합치고, 상충하면 밝히고, 빠진 게 있으면 한 줄로 짚어라. 형(사용자)이 바로 이해할 결과만 내라.",
+    "중복은 합치고, 상충하면 밝히고, 빠진 게 있으면 한 줄로 짚어라. 사용자가 바로 이해할 결과만 내라.",
   ].join("\n");
-  const r = await callWithRetry(() => runText(prompt, { timeoutMs: deps.timeoutMs }), { backoffsMs: deps.retryBackoffsMs });
+  const r = await callWithRetry(() => runText(prompt, { timeoutMs: deps.timeoutMs, model: CONDUCTOR_MODEL }), { backoffsMs: deps.retryBackoffsMs });
   return r.ok ? r.out : body; // 합성 실패 시 원본 결과라도 반환
 }
 
@@ -274,14 +277,31 @@ export async function runConductor(goal, {
   emit("synthesis", {});
   let synthesis = executed.length ? await synthesize(goal, executed, { deps }) : "(실행된 작업 없음)";
 
-  // ④ 검수 게이트 — 합성 결과를 specialist 가 점검, 불합격이면 지적 반영해 1회 재합성.
+  // ④ 검수 게이트 — 합성 결과를 specialist 가 점검, 불합격이면 지적 반영해 재합성.
+  // OMC 의 team-verify→fix 루프 차용: CONDUCTOR_REVIEW_ROUNDS 만큼(기본 1, 하위호환) 검수-재합성을
+  // 반복하고, 게이트 통과하거나 최대 회차 도달 시 종료(무한 루프 방지).
+  // deps.crossCheck(goal, synthesis) 가 주입되면 생성과 독립된 모델/외부 검증자의 지적도 합쳐 더 엄격하게 본다.
   let reviewResult = null;
   if (review && executed.length) {
-    emit("review", {});
-    reviewResult = await reviewSynthesis(goal, synthesis, { deps });
-    if (!reviewResult.pass && reviewResult.issues.length) {
-      emit("revise", { issues: reviewResult.issues });
-      synthesis = await synthesize(goal, executed, { deps, reviseIssues: reviewResult.issues });
+    const roundsRaw = Number(process.env.CONDUCTOR_REVIEW_ROUNDS);
+    const rounds = Number.isFinite(roundsRaw) && roundsRaw >= 1 ? Math.floor(roundsRaw) : 1;
+    for (let round = 1; round <= rounds; round++) {
+      emit("review", { round });
+      const verdict = await reviewSynthesis(goal, synthesis, { deps });
+      // 교차검증(독립 모델/외부 CLI)이 붙어 있으면 그 지적도 합친다. 실패해도 막지 않음(가용성 우선).
+      if (deps.crossCheck) {
+        try {
+          const cross = await deps.crossCheck(goal, synthesis);
+          if (cross && cross.pass === false && cross.issues?.length) {
+            verdict.pass = false;
+            verdict.issues = [...(verdict.issues || []), ...cross.issues.map((i) => `[교차검증] ${i}`)];
+          }
+        } catch { /* 교차검증 실패 무시 */ }
+      }
+      reviewResult = verdict;
+      if (verdict.pass || !verdict.issues.length) break;
+      emit("revise", { issues: verdict.issues, round });
+      synthesis = await synthesize(goal, executed, { deps, reviseIssues: verdict.issues });
       reviewResult.revised = true;
     }
   }

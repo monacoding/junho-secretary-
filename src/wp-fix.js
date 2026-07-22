@@ -6,8 +6,9 @@
 //
 // 각 단계는 best-effort (플랜/권한으로 막히면 건너뛰고 안내). WordPress.com(토큰) 기준.
 import "./config.js";
-import { hasClient, client, wp, wpcom, updateSettings } from "./wpapi.js";
-import { homeBlocks } from "./home-design.js";
+import fs from "node:fs/promises";
+import { hasClient, client, wp, wpcom, updateSettings, setCustomCss, getCustomCss } from "./wpapi.js";
+import { homeBlocks, flattenCss, sectionCategories } from "./home-design.js";
 
 const DRY = process.argv.includes("--dry-run");
 const HOME_ONLY = process.argv.includes("--home-only");
@@ -17,8 +18,35 @@ const themeArg = (() => {
 })();
 
 const title = (x) => (x?.title?.rendered ?? x?.title ?? "").trim();
-const listType = (type) =>
-  wp("GET", `/${type}?per_page=100&status=publish,draft,pending,private,future`).catch(() => []);
+
+// 인증 실패(401/403)를 빈 배열로 삼키면 안 된다.
+// 예전엔 .catch(() => []) 라서 토큰이 만료돼도 목록이 []가 되고,
+// "'Home' 페이지를 못 찾았어요"(엉뚱한 진단)를 뱉은 뒤 종료코드 0 + "🏁 완료!"까지 찍었다.
+// 아무것도 안 바뀌었는데 성공한 것처럼 보이는 게 가장 위험한 실패다.
+// WordPress.com 의 wp/v2 프록시는 status 에 콤마로 여러 값을 주면 400 으로 거부한다
+// (`status=publish,draft` → Invalid parameter(s): status). 상태별로 나눠 부르고 합친다.
+const STATUSES = ["publish", "draft", "pending", "private", "future"];
+
+const listType = async (type) => {
+  const byId = new Map();
+  for (const status of STATUSES) {
+    try {
+      const items = await wp("GET", `/${type}?per_page=100&status=${status}`);
+      for (const it of items) byId.set(it.id, it);
+    } catch (e) {
+      if (e.status === 401 || e.status === 403) {
+        console.error(`\n⛔ 인증 실패 (${e.status}): ${e.message}`);
+        console.error("   WPCOM_TOKEN 이 만료됐어요. 새로 발급해 .env 의 WPCOM_TOKEN 에 넣고 다시 실행하세요.");
+        console.error("   발급: https://developer.wordpress.com/apps → 앱 선택 → 액세스 토큰");
+        console.error("   (주소창 #access_token=... 값을 그대로 복사하면 됩니다)\n");
+        process.exit(1);
+      }
+      // 그 외 오류는 해당 상태만 건너뛴다(권한에 따라 일부 상태는 못 볼 수 있다).
+      console.warn(`   ⚠️ ${type}(${status}) 조회 실패: ${e.message}`);
+    }
+  }
+  return [...byId.values()];
+};
 
 // 홈페이지 블록(Ollama 스타일)은 src/home-design.js 의 homeBlocks() 가 생성한다.
 
@@ -120,8 +148,50 @@ async function rebuildHome() {
     console.warn("   ⚠️ 'Home' 페이지를 못 찾았어요. setup:site 를 먼저 실행하세요.");
     return;
   }
-  if (DRY) return console.log(`   (dry-run) Home #${home.id} 제목→detail.press + 뉴스룸 구성 + 첫 페이지 지정`);
+
+  // cats 조회는 dry-run 보다 먼저. 그래야 "무엇이 렌더될지"를 미리 보여줄 수 있다
+  // (예전엔 dry-run 이 cats 를 가져오기도 전에 return 해서 확인 게이트가 무의미했다).
   const cats = await wp("GET", "/categories?per_page=100").catch(() => []);
+  const picked = sectionCategories(cats);
+  console.log(`   · 카테고리 ${cats.length}개 → 홈 섹션: ${picked.map((c) => `${c.name}(${c.count})`).join(", ") || "없음"}`);
+
+  if (DRY) {
+    return console.log(
+      `   (dry-run) Home #${home.id} 제목→detail.press + 전역 CSS 주입 + 뉴스룸 구성 + 첫 페이지 지정`,
+    );
+  }
+
+  // 되돌리기용 스냅샷 — 공개 사이트를 덮어쓰기 전에 현재 CSS·홈 본문을 남긴다.
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const prevCss = await getCustomCss()
+    .then((r) => r?.css ?? "")
+    .catch(() => "");
+  const prevHome = await wp("GET", `/pages/${home.id}?context=edit`).catch(() => null);
+  await fs.mkdir("tmp", { recursive: true });
+  const backup = `tmp/wpfix-backup-${stamp}.json`;
+  await fs.writeFile(
+    backup,
+    JSON.stringify({ css: prevCss, homeId: home.id, homeContent: prevHome?.content?.raw ?? null }, null, 2),
+  );
+  console.log(`   💾 백업: ${backup}`);
+
+  // 손으로 넣은 CSS 가 섞여 있으면 멈춘다(우리 것이면 .olla-home 스코프가 있다).
+  if (prevCss.trim() && !prevCss.includes("olla-home") && !process.argv.includes("--replace-css")) {
+    console.warn("   ⛔ 추가 CSS 에 우리 것이 아닌 내용이 있어요. 백업을 확인하고,");
+    console.warn("      덮어써도 되면 --replace-css 를 붙여 다시 실행하세요.");
+    return;
+  }
+
+  // 홈 디자인 CSS 는 본문 <style> 가 sanitize 되므로 사이트 전역 "추가 CSS"로 주입.
+  try {
+    await setCustomCss(
+      "/* olla-home — src/home-design.js 가 생성합니다. 손으로 고치지 마세요(wp:fix 실행 시 덮어씀). */\n" +
+        flattenCss(),
+    );
+    console.log("   ✅ 전역 추가 CSS 주입");
+  } catch (e) {
+    console.warn(`   ⚠️ 전역 CSS 주입 실패: ${e.message}`);
+  }
   try {
     // 제목을 detail.press 로 바꿔 상단 "Home" 중복 제거.
     await wp("POST", `/pages/${home.id}`, { title: "detail.press", content: homeBlocks(cats) });

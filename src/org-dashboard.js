@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { join } from "node:path";
+import { BOT_NAME } from "./config.js";
 
 const COOLDOWN_MS = Number(process.env.ORG_COOLDOWN_MS ?? 90 * 60 * 1000);
 
@@ -188,7 +189,7 @@ export function renderOrgDashboard(company) {
       <ul class="plain">${learnings.map((f) => `<li><span class="t">${f.trust.toFixed(2)}</span>${esc(f.text.slice(0, 84))}</li>`).join("")}</ul></section>
   </div>
   </div>
-  <footer><span>30초마다 자동 갱신 · 읽기 전용</span><span>${running ? "인쇄기 가동 중" : "인쇄기 정지"} · 정지 명령은 한준호에게</span></footer>
+  <footer><span>30초마다 자동 갱신 · 읽기 전용</span><span>${running ? "인쇄기 가동 중" : "인쇄기 정지"} · 정지 명령은 ${BOT_NAME}에게</span></footer>
 </div>
 </body></html>`;
 }

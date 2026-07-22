@@ -9,7 +9,7 @@ import {
   mkdirSync, readFileSync, existsSync, appendFileSync, statSync,
 } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "./config.js";
+import { ROOT, USER_CALL } from "./config.js";
 import { epochToKst, todayKst } from "./secretary-store.js";
 import * as store from "./secretary-store.js";
 import { atomicWrite, atomicWriteJson } from "./util.js";
@@ -146,7 +146,7 @@ export function pruneConversation({ recentKeep = PRUNE_RECENT_KEEP, hardCap = PR
 }
 
 // ── 2) 취향/사실 메모리 (memory.md) ───────────────────────────
-const MEM_HEADER = "# 형 메모리";
+const MEM_HEADER = `# ${USER_CALL} 메모리`;
 
 // "- 아침 약 09:00  ·태그 건강  ·기억 2026-06-27"
 export function parseMemoryLine(line) {
@@ -232,14 +232,14 @@ export function buildContextBlock({ chatId = null, now = new Date(), turns = 6, 
   if (recent.length) {
     parts.push("[최근 대화]");
     for (const t of recent) {
-      if (t.text) parts.push(`형: ${clip(t.text, clipLen)}`);
+      if (t.text) parts.push(`${USER_CALL}: ${clip(t.text, clipLen)}`);
       if (t.reply) parts.push(`나: ${clip(t.reply, clipLen)}`);
     }
   }
 
   const mem = listMemory().slice(0, 10);
   if (mem.length) {
-    parts.push("[형에 대해 기억하는 것]");
+    parts.push(`[${USER_CALL}에 대해 기억하는 것]`);
     for (const m of mem) parts.push(`- ${m.text}`);
   }
 

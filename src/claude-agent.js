@@ -10,7 +10,7 @@ const DEFAULT_TIMEOUT = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 // 모델 티어링: 오케스트레이터(한준호=릴레이 + 지휘자의 분해·합성)는 최상위 모델,
 // 부하 에이전트·익명 워커는 더 가벼운 모델. 상위만 최상위 쓰고 워커는 내려 비용/속도 최적화.
 // 한준호(기본) 모델. .env CLAUDE_MODEL 로 override.
-export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || "claude-fable-5[1m]";
+export const CLAUDE_MODEL = process.env.CLAUDE_MODEL || "claude-opus-4-8[1m]";
 // 부하 에이전트·지휘자 익명 워커용 경량 모델. .env WORKER_MODEL 로 override.
 export const WORKER_MODEL = process.env.WORKER_MODEL || "claude-sonnet-5";
 
