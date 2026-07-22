@@ -295,6 +295,68 @@ test("랭킹 1~3위만 숫자가 검고 제목이 굵다", () => {
   assert.ok(title[0].includes("line-height:27px") && title[0].includes("max-height:54px"));
 });
 
+// ── 썸네일 리스트 (더구루 .arl_069_02, design/theguru-spec.md 4-6) ───────────
+// 항목 높이 103px(=155x0.667), 텍스트 좌표 175px(썸네일 155 + 여백 20),
+// 제목 17px bold 2줄(52px), 발췌 12px 2줄, 썸네일 왼쪽 5px 컬러 바.
+test("최신 기사는 카드가 아니라 썸네일 리스트로 나간다", () => {
+  const html = homeBlocks(CATS);
+  assert.ok(html.includes("olla-list"), "카드만 반복하면 지면이 평평해진다 — 리스트를 섞는다");
+  // 리스트가 걸린 그리드는 최신 기사(offset 5, 6건) 하나뿐이어야 한다.
+  assert.equal((html.match(/olla-list/g) || []).length, 2, "query 속성과 div 클래스에 한 번씩만");
+});
+
+test("리스트 항목은 [155px 썸네일][제목·발췌] 2열 그리드다", () => {
+  const css = flattenCss();
+  const row = css.match(/\.olla-home \.olla-list \.wp-block-post\{[^}]*\}/);
+  assert.ok(row, "리스트 항목 규칙이 있어야 한다");
+  assert.ok(row[0].includes("grid-template-columns:155px minmax(0,1fr)"), "썸네일 열 폭이 곧 원본 좌표다");
+  assert.ok(row[0].includes("border:0") && row[0].includes("background:none"), "카드 테두리를 물려받으면 리스트가 아니다");
+  assert.ok(
+    css.includes('.olla-home .olla-list .wp-block-post > :not(.wp-block-post-featured-image){padding:0 0 0 20px}'),
+    "155 + 20 = 원본 padding-left:175px",
+  );
+});
+
+test("리스트 썸네일은 155x103, 왼쪽에 5px 컬러 바가 붙는다", () => {
+  const css = flattenCss();
+  const img = css.match(/\.olla-home \.olla-list \.wp-block-post-featured-image img\{[^}]*\}/);
+  assert.ok(img, "리스트 썸네일 규칙이 있어야 한다");
+  // 코어가 img 에 aspect-ratio:3/2 를 인라인으로 박는다 → 폭·높이를 둘 다 못박아 무력화한다.
+  assert.ok(img[0].includes("width:155px") && img[0].includes("height:103px"), "155x103 = 3:2");
+  const bar = css.match(/\.olla-home \.olla-list \.wp-block-post::after\{[^}]*\}/);
+  assert.ok(bar, "컬러 바 규칙이 있어야 한다");
+  assert.ok(bar[0].includes("width:5px") && bar[0].includes("background:#2abfe5"), "원본 시그니처는 5px 컬러 바");
+  // 사진이 없어도 줄 좌표가 흔들리면 안 된다 — 자리표시자가 칸을 먼저 깐다.
+  const ph = css.match(/\.olla-home \.olla-list \.wp-block-post::before\{[^}]*\}/);
+  assert.ok(ph && ph[0].includes("height:103px") && ph[0].includes("grid-row:1 / span 2"));
+  // 컬러 바가 ::before 였다면 형제(figure)보다 먼저 그려져 사진에 가린다.
+  assert.ok(
+    css.indexOf(".olla-home .olla-list .wp-block-post::before") <
+      css.indexOf(".olla-home .olla-list .wp-block-post::after"),
+  );
+});
+
+test("리스트 제목은 17px bold 2줄, 발췌는 12px 2줄이고 합이 썸네일 높이와 같다", () => {
+  const css = flattenCss();
+  const t = css.match(/\.olla-home \.olla-list \.wp-block-post-title,\n[^{]*\{[^}]*\}/);
+  assert.ok(t, "리스트 제목 규칙이 있어야 한다");
+  for (const v of ["font-size:17px", "font-weight:700", "line-height:26px", "height:52px", "margin:3px 0 0"]) {
+    assert.ok(t[0].includes(v), `리스트 제목에 ${v} 가 빠졌다`);
+  }
+  const ex = css.match(/\.olla-home \.olla-list \.wp-block-post-excerpt,\n[^{]*\{[^}]*\}/);
+  assert.ok(ex, "리스트 발췌 규칙이 있어야 한다");
+  assert.ok(ex[0].includes("height:38px") && ex[0].includes("margin:10px 0 0"));
+  // 3 + 52 + 10 + 38 = 103 — 썸네일 높이와 정확히 같아야 줄 밑단이 떨어진다.
+  assert.ok(ex[0].includes("min-height:0"), "텍스트 카드용 min-height:76px 를 물려받으면 줄이 늘어난다");
+});
+
+test("리스트에는 카테고리·날짜가 없다 (원본 데스크톱 메인엔 그 필드가 없다)", () => {
+  const css = flattenCss();
+  assert.ok(
+    css.includes(".olla-home .olla-list .wp-block-post-terms,\n.olla-home .olla-list .wp-block-post-date{display:none}"),
+  );
+});
+
 // ── SafeCSS 제약: WordPress.com 이 지우는 것을 애초에 만들지 않는다 ──────────
 test("flatten 된 CSS 에 var()·변수정의·@import 가 남지 않는다", () => {
   const css = flattenCss();

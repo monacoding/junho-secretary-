@@ -378,6 +378,57 @@ body.home{overflow-x:hidden}
 .olla-home .olla-side .wp-block-post:not(.has-post-thumbnail):hover,
 .olla-home .olla-side .wp-block-post:hover{background:none;border-left:0}
 
+/* ── 썸네일 리스트 — 더구루 .arl_069_02 실측(index-cnts.css:35~50) ────────────
+ * 더구루 지면은 카드만으로 채우지 않는다. 4열 카드 사이사이에 "좌측 155px 썸네일 + 우측 제목·발췌"
+ * 리스트를 끼워 리듬을 만든다. 카드만 늘어놓으면 같은 덩어리가 반복돼 지면이 평평해진다.
+ * 실측 좌표는 이렇다 — 항목 높이 103px(=155x0.667, 3:2), 텍스트는 padding-left 175px
+ * (썸네일 155 + 여백 20), 제목 17px bold 줄높이 1.5 두 줄(max-h 52px), 발췌 12px 두 줄(max-h 39px).
+ * 썸네일 왼쪽에 붙는 5px 컬러 바가 섹션 색을 다시 찍는 시그니처 디테일이다.
+ * 워드프레스 DOM 에는 사진 없는 글에 figure 자체가 없다 — 사이드 랭킹과 같은 수법으로
+ * ::before 를 썸네일 자리표시자, ::after 를 컬러 바로 쓴다. ::after 가 형제보다 나중에 그려져
+ * 사진 위에 얹히므로 바가 사진에 가리지 않는다(자리표시자를 ::after 로 쓰면 반대로 사진이 덮인다). */
+.olla-home .olla-list ul.wp-block-post-template{gap:19px 24px}
+.olla-home .olla-list .wp-block-post{
+  position:relative;
+  display:grid;grid-template-columns:155px minmax(0,1fr);align-content:start;
+  gap:0;padding:0;background:none;border:0;
+}
+/* 카드의 좌우 17px 패딩을 지우고, 대신 텍스트 열에만 20px 을 준다 = 원본 padding-left 175px. */
+.olla-home .olla-list .wp-block-post > :not(.wp-block-post-featured-image){padding:0 0 0 20px}
+.olla-home .olla-list .wp-block-post::before{
+  content:"";grid-column:1;grid-row:1 / span 2;height:103px;background:var(--soft);
+}
+.olla-home .olla-list .wp-block-post::after{
+  content:"";position:absolute;left:0;top:0;width:5px;height:103px;z-index:1;background:var(--accent);
+}
+.olla-home .olla-list .wp-block-post-featured-image{
+  grid-column:1;grid-row:1 / span 2;margin:0;line-height:0;
+}
+/* 코어가 img 에 aspect-ratio:3/2 를 인라인으로 박는다 — 155x103 도 3:2 라 폭·높이를 둘 다 못박으면
+ * (그러면 aspect-ratio 는 무시된다) 그대로 맞아떨어진다. 사이드 랭킹 90x60 과 같은 수법이다. */
+.olla-home .olla-list .wp-block-post-featured-image img{
+  width:155px;height:103px;object-fit:cover;border:0;
+}
+/* 3 + 52 + 10 + 38 = 103px — 썸네일 높이와 정확히 같아 줄 밑단이 딱 떨어진다.
+ * 사진 없는 글도 목록에선 같은 크기여야 하므로 텍스트 카드 규칙(0,4,0)을 함께 눌러 둔다. */
+.olla-home .olla-list .wp-block-post-title,
+.olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{
+  grid-column:2;grid-row:1;margin:3px 0 0;
+  font-size:17px;font-weight:700;line-height:26px;height:52px;overflow:hidden;color:var(--ink);
+}
+.olla-home .olla-list .wp-block-post-title a{color:var(--ink)}
+.olla-home .olla-list .wp-block-post-excerpt,
+.olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{
+  grid-column:2;grid-row:2;margin:10px 0 0;flex:none;min-height:0;
+  font-size:12px;line-height:19px;height:38px;overflow:hidden;color:var(--body);letter-spacing:-.03em;
+}
+/* 원본 리스트에는 카테고리·날짜 요소가 없다 — 더구루 데스크톱 메인엔 날짜/기자명 필드 자체가
+ * 없고 발췌문 첫머리에 텍스트로 섞여 들어갈 뿐이다(스펙 2-3 실측). 자리만 뺏는다. */
+.olla-home .olla-list .wp-block-post-terms,
+.olla-home .olla-list .wp-block-post-date{display:none}
+.olla-home .olla-list .wp-block-post:not(.has-post-thumbnail),
+.olla-home .olla-list .wp-block-post:not(.has-post-thumbnail):hover{background:none;border-left:0}
+
 /* ── 푸터 ──────────────────────────────────────────── */
 .olla-foot{
   margin-top:64px;border-top:3px solid var(--navy);padding:24px 0 0;
@@ -425,6 +476,17 @@ body.home{overflow-x:hidden}
   }
   .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;line-height:32px;max-height:96px;left:20px;right:20px;bottom:52px}
   .olla-home .olla-hero-post .wp-block-post-date{left:20px;bottom:24px}
+  /* 좁은 화면에서 155px 썸네일을 그대로 두면 360px 폭에서 제목 열이 185px 밖에 안 남아
+   * 17px 제목이 열 글자에서 끊긴다. 썸네일을 120x80 으로 줄이고 발췌를 한 줄로 접어
+   * 텍스트 높이(3+52+6+19=80)를 사진 높이에 다시 맞춘다. */
+  .olla-home .olla-list .wp-block-post{grid-template-columns:120px minmax(0,1fr)}
+  .olla-home .olla-list .wp-block-post::before,
+  .olla-home .olla-list .wp-block-post::after{height:80px}
+  .olla-home .olla-list .wp-block-post-featured-image img{width:120px;height:80px}
+  .olla-home .olla-list .wp-block-post-excerpt,
+  .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{
+    margin-top:6px;height:19px;
+  }
   .olla-section{margin-top:40px}
 }
 `.trim();
@@ -625,7 +687,9 @@ export function homeBlocks(cats = []) {
       '<!-- wp:group {"className":"olla-main"} -->',
       '<div class="wp-block-group olla-main">',
       '<!-- wp:html --><div class="olla-secthead"><h2 id="latest">최신 기사</h2></div><!-- /wp:html -->',
-      grid({ perPage: 6, columns: 2, offset: 5, categoryIds: newsIds }),
+      // 카드가 아니라 썸네일 리스트다 — 위쪽이 온통 카드(히어로 아래 4칸 + 섹션마다 3칸)라
+      // 여기까지 카드로 채우면 지면이 평평해진다. 더구루도 카드 행 사이에 리스트를 끼워 리듬을 준다.
+      grid({ perPage: 6, columns: 2, offset: 5, categoryIds: newsIds, className: "olla-list" }),
       "</div>",
       "<!-- /wp:group -->",
       '<!-- wp:group {"className":"olla-side"} -->',
@@ -758,7 +822,7 @@ body{margin:0;background:#fff}
   <div class="olla-split">
     <div class="olla-main">
       <div class="olla-secthead"><h2 id="latest">최신 기사</h2></div>
-      ${wpGrid(latest, { columns: 2 })}
+      ${wpGrid(latest, { columns: 2, wrapClass: "olla-list" })}
     </div>
     <div class="olla-side">
       <div class="olla-secthead"><h2>새로 올라온 글</h2></div>
