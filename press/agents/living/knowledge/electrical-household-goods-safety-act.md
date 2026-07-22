@@ -37,6 +37,3 @@
 - KC마크가 없다고 무조건 미인증이 아님 — 안전기준준수대상인지 먼저 확인.
 - "전안법 인증 완료" 같은 판매자 문구는 인증번호(KC 인증번호)로 실제 대조.
 - 안전인증대상은 정기검사 유지 의무가 있어 시간이 지나 인증이 만료·취소된 사례도 존재 — 오래된 제품 리뷰는 재확인.
-
-TOPIC: 전기용품 및 생활용품 안전관리법(전안법)과 KC 4단계 인증
-FILE: press/agents/living/knowledge/electrical-household-goods-safety-act.md
