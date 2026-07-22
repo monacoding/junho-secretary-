@@ -19,7 +19,9 @@ const DRY = process.argv.includes("--dry-run");
 const URL_ARG = process.argv.slice(2).find((a) => /^https?:\/\//i.test(a)) || null;
 const INTERVAL_MS = Number(process.env.SHIPNEWS_INTERVAL_MS || 6 * 60 * 60 * 1000);
 const MAX_AGE_DAYS = Number(process.env.SHIPNEWS_MAX_AGE_DAYS || 5);
-const WP_CATEGORY = process.env.SHIPNEWS_WP_CATEGORY || "뉴스";
+// 카테고리는 조선·해양이다. 예전 기본값 "뉴스" 는 카테고리를 5개로 정리하면서 없앤 이름이라,
+// 그대로 두면 shipnews 글만 유령 "뉴스" 카테고리로 새어 지면이 갈렸다(실측 2026-07-23).
+const WP_CATEGORY = process.env.SHIPNEWS_WP_CATEGORY || "조선·해양";
 const SEEN_FILE = join(ROOT, "data", "shipnews-seen.json");
 const SEEN_KEEP = 400;
 
