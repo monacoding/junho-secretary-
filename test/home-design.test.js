@@ -688,9 +688,15 @@ test("3분할 존은 열 사이가 30px 이고 열 수가 부서 수를 따라�
   // 393px 열에서 26px 컬러 제목을 세 번 세우면 제목이 지면을 잡아먹는다 — 위젯 헤더(17px)로 낮춘다.
   const head = css.match(/\.olla-home \.olla-side \.olla-secthead,\n\.olla-home \.olla-tcol \.olla-secthead\{[^}]*\}/);
   assert.ok(head && head[0].includes("border-top:1px solid #848484"), "열 헤더는 .tit_set.ts01 형태다");
-  // 좁은 화면에선 세로로 푼다 — 1024px 에서 열 폭이 310px 라 썸네일 155px 을 빼면 글자 자리가 없다.
-  const at = css.indexOf("@media(max-width:1024px)");
-  assert.ok(at > 0 && css.slice(at).includes(".olla-home .olla-trio{grid-auto-flow:row"));
+  // 1024px 구간은 열을 지킨다 — 열 폭 (992-60)/3 = 310px 이 더구루 4열 카드 실폭 그대로다.
+  // 여기서 세로로 풀면 머리 카드가 992px 전면 카드가 되어 3:2 사진 하나가 661px 을 먹는다(실측).
+  const mid = css.slice(css.indexOf("@media(max-width:1024px)"), css.indexOf("@media(max-width:768px)"));
+  assert.ok(!mid.includes(".olla-home .olla-trio{grid-auto-flow:row"), "1024px 에선 열을 풀지 않는다");
+  // 대신 좁은 열에서 못 버티는 제목 리스트만 접는다 — 텍스트 좌 + 썸네일 우 32.17%(원본 m_arl_010).
+  assert.ok(mid.includes("grid-template-columns:minmax(0,1fr) 32.17%"), "제목 리스트를 좁은 열 행으로 접는다");
+  // 세로로 푸는 건 열 폭이 225px 로 떨어지는 768px 부터다.
+  const narrow = css.slice(css.indexOf("@media(max-width:768px)"));
+  assert.ok(narrow.includes(".olla-home .olla-trio{grid-auto-flow:row"));
 });
 
 // 열마다 따로 쌓게 두면 머리 기사에 사진이 있는 열만 카드가 커져(실측 394px vs 190px) 그 아래 리스트가
@@ -707,7 +713,7 @@ test("3분할 존 세 열은 [헤더][카드][리스트] 같은 층끼리 같은
   assert.ok(css.includes(".olla-home .olla-tcol .olla-cards{display:flex;flex-direction:column}"));
   assert.ok(css.includes(".olla-home .olla-tcol .olla-cards ul.wp-block-post-template{flex:1 1 auto}"));
   // 열이 세로로 쌓이는 좁은 화면에선 공유 행이 오히려 부서 순서를 섞는다 — 열 상자를 되살린다.
-  const mobile = css.slice(css.indexOf("@media(max-width:1024px)"));
+  const mobile = css.slice(css.indexOf("@media(max-width:768px)"));
   assert.ok(mobile.includes(".olla-home .olla-trio{grid-auto-flow:row;grid-template-rows:none"));
   assert.ok(mobile.includes(".olla-home .olla-tcol{display:block}"));
 });

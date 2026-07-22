@@ -678,11 +678,45 @@ body.home{overflow-x:hidden}
   .olla-home .olla-split{grid-template-columns:1fr;gap:32px}
   /* 2:1 을 유지하면 오른쪽 열이 300px 아래로 내려가 155px 썸네일이 열의 절반을 먹는다 — 세로로 푼다. */
   .olla-home .olla-duo{grid-template-columns:1fr;gap:24px}
-  /* 3분할도 같은 이유다 — 1024px 에서 열 폭이 310px 이라 썸네일 155px 을 빼면 글자 자리가 135px 뿐이다. */
-  .olla-home .olla-trio{grid-auto-flow:row;grid-template-rows:none;gap:32px}
-  /* 열이 세로로 쌓이면 공유 행은 의미가 없다 — 열 상자를 되살려야 [헤더][카드][리스트]가 부서별로
-   * 뭉쳐 다닌다. display:contents 를 그대로 두면 아홉 조각이 한 줄씩 늘어서 부서 순서가 섞인다. */
-  .olla-home .olla-tcol{display:block}
+  /* ── 3분할 존은 이 구간에서도 열을 지킨다 ────────────────────────────────
+   * 1024px 에서 열 폭은 (992 - 60) / 3 = 310px 이고, 이건 더구루 4열 카드의 실폭 그대로다
+   * (1240 ÷ 4 = 310, 스펙 1-2). 즉 머리 카드는 데스크톱 카드를 한 치도 안 줄이고 앉는다.
+   * 예전엔 여기서 열을 세로로 풀었는데, 그러면 머리 카드가 992px 짜리 전면 카드가 되어
+   * 3:2 사진 한 장이 661px 을 먹었다 — 부서 셋이 각각 화면 한 장씩 차지해 3분할 존만
+   * 704 → 2131px 로 세 배가 됐고 문서 전체가 3785 → 7200px 이 됐다(1024px 라이브 실측).
+   * 노트북·아이패드 가로가 통째로 이 구간이라, 지면이 포털이 아니라 사진 슬라이드로 읽혔다.
+   * 좁아져서 실제로 못 버티는 건 열이 아니라 제목 리스트 하나다 — 310px 에서 썸네일 155px 을
+   * 빼면 글자 자리가 135px 뿐이라 17px 제목이 여덟 자에서 꺾인다. 그 줄만 아래에서 접는다. */
+  /* ── 좁은 열의 제목 리스트 — 더구루 .m_arl_010 실측(mobile_main-cnts.css:143~175) ──
+   * 원본도 열이 좁아지면 [좌 155px 썸네일 + 우 텍스트]를 버리고 정반대로 뒤집는다 —
+   * 텍스트가 왼쪽, 썸네일이 오른쪽 32.17%, 카드 테두리 대신 아래 1px 구분선 하나.
+   * 310px 열에서 텍스트 197px + 썸네일 100px 이 되어 16px 제목 두 줄이 열두 자씩 흐른다.
+   * 좁은 화면(768px 이하) 블록이 카드·리스트에 이미 쓰는 것과 같은 모양이라, 화면이 더 줄어도
+   * 줄의 생김새가 안 바뀐다. 날짜는 켜지 않는다 — 원본 hdl_003_01 은 제목 하나뿐이다(스펙 4-6). */
+  .olla-home .olla-hlist ul.wp-block-post-template{gap:0}
+  .olla-home .olla-hlist .wp-block-post{
+    display:grid;grid-template-columns:minmax(0,1fr) 32.17%;
+    gap:0;padding:12px 0;background:none;border:0;border-bottom:1px solid var(--line-thin);
+  }
+  .olla-home .olla-hlist .wp-block-post:not(.has-post-thumbnail){grid-template-columns:1fr}
+  .olla-home .olla-hlist .wp-block-post > :not(.wp-block-post-featured-image){
+    grid-column:1;padding:0 13px 0 0;
+  }
+  .olla-home .olla-hlist .wp-block-post-featured-image{
+    grid-column:2;grid-row:1;align-self:center;margin:0;line-height:0;
+  }
+  /* 데스크톱에서 못박아 둔 155x103 대신 열 폭에 맞춘다 — 코어가 img 에 인라인으로 박아 둔
+   * aspect-ratio:3/2 가 여기선 오히려 높이를 대신 잡아 준다. */
+  .olla-home .olla-hlist .wp-block-post-featured-image img{width:100%;height:auto}
+  .olla-home .olla-hlist .wp-block-post-title,
+  .olla-home .olla-hlist .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{
+    grid-column:1;grid-row:1;margin:0;padding-left:0;
+    font-size:16px;font-weight:400;line-height:20px;height:40px;overflow:hidden;color:var(--ink);
+  }
+  /* 자리표시자(::before)와 좌측 5px 컬러 바(::after)는 썸네일이 왼쪽에 있을 때의 좌표 장치다 —
+   * 썸네일이 오른쪽으로 넘어가면 줄 맨 앞에 정체 모를 색 막대만 남는다. */
+  .olla-home .olla-hlist .wp-block-post::before,
+  .olla-home .olla-hlist .wp-block-post::after{display:none}
   .olla-home .olla-mid .wp-block-post-title{font-size:22px;line-height:28px;height:28px;bottom:40px}
   /* 사진이 정렬선을 다 먹으면 왼쪽 검정 여백이 사라져 제목이 갈 곳이 없다 → 사진 위에 얹는 모드로 바꾼다.
    * 좌우 218px 마스크는 이때 사진 한가운데까지 먹어 들어가므로 접는다. */
@@ -698,6 +732,12 @@ body.home{overflow-x:hidden}
   .olla-home .olla-hero-post .wp-block-post-date{bottom:52px}
 }
 @media(max-width:768px){
+  /* 3분할 존을 세로로 푸는 건 여기서부터다. 열 폭이 (736 - 60) / 3 = 225px 로 떨어지면
+   * 머리 카드의 3:2 사진이 150px 밖에 안 돼 카드가 우표만 해지고, 19px 제목도 여섯 자에서 꺾인다.
+   * 열이 세로로 쌓이면 공유 행은 의미가 없다 — 열 상자를 되살려야 [헤더][카드][리스트]가 부서별로
+   * 뭉쳐 다닌다. display:contents 를 그대로 두면 아홉 조각이 한 줄씩 늘어서 부서 순서가 섞인다. */
+  .olla-home .olla-trio{grid-auto-flow:row;grid-template-rows:none;gap:32px}
+  .olla-home .olla-tcol{display:block}
   .olla-home .olla-cols-1 ul.wp-block-post-template,
   .olla-home .olla-cols-2 ul.wp-block-post-template,
   .olla-home .olla-cols-3 ul.wp-block-post-template,
