@@ -529,6 +529,31 @@ test("본문+랭킹 2단은 2:1 존과 같은 817/393 열 폭을 쓴다", () => 
   assert.ok(split[0].includes("align-items:start"), "짧은 열이 늘어나면 열 안쪽에 빈 여백이 생긴다");
 });
 
+// 코어 흐름 레이아웃이 얹는 margin-block-start 19.2px 를 지우지 않으면 오른쪽 열이 통째로 20px
+// 아래에서 시작하고(실측 1440px: 왼 y2567 / 오른 y2587), 열 안쪽에선 헤더의 margin-bottom 11px 이
+// 그 값과 상쇄되며 밀려나 헤더~목록 사이가 19px 로 벌어진다.
+test("본문+랭킹 2단은 존과 두 열 모두 코어 흐름 여백을 상쇄한다", () => {
+  const css = flattenCss();
+  assert.ok(
+    css.includes(".olla-home .olla-split > *,.olla-home .olla-main > *,.olla-home .olla-side > *{margin-top:0}"),
+    "2:1 존·3분할 존과 같은 상쇄가 여기에도 있어야 한다",
+  );
+});
+
+// 두 열은 각자 위젯이다 — 26px 컬러 섹션 헤더는 지면 폭을 가로지를 때만 쓴다(스펙 1-3 #7).
+test("하단 2단 존의 왼쪽 열 헤더도 오른쪽과 같은 위젯 헤더다", () => {
+  const css = flattenCss();
+  const head = css.match(
+    /\.olla-home \.olla-side \.olla-secthead,\n\.olla-home \.olla-main \.olla-secthead,\n\.olla-home \.olla-tcol \.olla-secthead\{[^}]*\}/,
+  );
+  assert.ok(head, "최신 기사 열 헤더가 위젯 헤더 규칙에 함께 걸려 있어야 한다");
+  assert.ok(head[0].includes("border-top:1px solid #848484"), "위 굵은 선 + 아래 얇은 선");
+  const h2 = css.match(
+    /\.olla-home \.olla-side \.olla-secthead h2,\n\.olla-home \.olla-main \.olla-secthead h2,\n\.olla-home \.olla-tcol \.olla-secthead h2\{[^}]*\}/,
+  );
+  assert.ok(h2 && h2[0].includes("font-size:17px"), "열 헤더 제목은 17px 무채색");
+});
+
 test("본문+랭킹 2단은 769~1024px 에서도 두 열을 지키고 랭킹 썸네일만 접는다", () => {
   const css = flattenCss();
   // 1024px 구간은 열을 지킨다 — 열을 풀면 랭킹 한 줄이 화면을 가로질러 제목 열이
@@ -789,7 +814,7 @@ test("3분할 존은 열 사이가 30px 이고 열 수가 부서 수를 따라�
   assert.ok(css.includes(".olla-home .olla-trio > *,.olla-home .olla-tcol > *{margin-top:0}"), "코어 흐름 여백 상쇄");
   assert.ok(css.includes(".olla-home .olla-tcol .olla-hlist{margin-top:30px}"), "카드와 리스트 사이 30px");
   // 393px 열에서 26px 컬러 제목을 세 번 세우면 제목이 지면을 잡아먹는다 — 위젯 헤더(17px)로 낮춘다.
-  const head = css.match(/\.olla-home \.olla-side \.olla-secthead,\n\.olla-home \.olla-tcol \.olla-secthead\{[^}]*\}/);
+  const head = css.match(/\.olla-home \.olla-tcol \.olla-secthead\{[^}]*\}/);
   assert.ok(head && head[0].includes("border-top:1px solid #848484"), "열 헤더는 .tit_set.ts01 형태다");
   // 1024px 구간은 열을 지킨다 — 열 폭 (992-60)/3 = 310px 이 더구루 4열 카드 실폭 그대로다.
   // 여기서 세로로 풀면 머리 카드가 992px 전면 카드가 되어 3:2 사진 하나가 661px 을 먹는다(실측).

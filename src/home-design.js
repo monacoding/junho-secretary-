@@ -390,16 +390,29 @@ body.home{overflow-x:hidden}
 .olla-home .olla-split{
   display:grid;grid-template-columns:817fr 393fr;gap:30px;align-items:start;margin-top:56px;
 }
+/* 코어 흐름 레이아웃이 첫 자식이 아닌 형제마다 margin-block-start 를 얹는다(실측 19.2px).
+ * 2:1 존·3분할 존에서는 이미 지웠는데 이 존만 빠져 있어, 오른쪽 열이 통째로 20px 아래에서 시작했다
+ * (실측 1440px: 왼쪽 열 y2567 / 오른쪽 열 y2587). 열 안쪽도 같은 규칙에 걸린다 — 헤더에 준
+ * margin-bottom 11px 이 19.2px 과 상쇄되면서 큰 쪽이 이겨, 헤더와 목록 사이가 두 열 모두 19px 로
+ * 벌어져 있었다. 존과 두 열을 한꺼번에 눌러야 헤더 밑 11px 이 실제로 나온다. */
+.olla-home .olla-split > *,.olla-home .olla-main > *,.olla-home .olla-side > *{margin-top:0}
 /* 사이드바는 섹션이 아니라 위젯이라 헤더 형태가 다르다 — 더구루 .tit_set.ts01 실측(theme_title:41~46).
  * 위 굵은 선(#848484) + 아래 얇은 선(#dedede) 사이에 17px 무채색 제목. 컬러 로테이션을 타지 않는다.
  * 3분할 존의 열도 같은 위젯이다 — 26px 컬러 제목을 열마다 세 번 세우면 393px 폭에서 제목이 지면을
- * 잡아먹는다. 원본도 3분할 존 안에서는 열 제목을 skin_tit(17px)로 낮춘다. */
+ * 잡아먹는다. 원본도 3분할 존 안에서는 열 제목을 skin_tit(17px)로 낮춘다.
+ * 하단 2단 존의 왼쪽 열(최신 기사)도 같은 위젯이다. 여기까지 이 열만 26px 컬러 제목 + 1px 컬러
+ * 밑줄이었는데, 그 헤더는 지면 폭을 가로지르라고 만든 것이라 817px 열에 갇히면 옆의 17px 무채색
+ * 헤더와 크기·색·선 굵기가 전부 어긋난다(실측 1440px: 왼 26px 시안 h43 / 오른 17px 회색 h47).
+ * 원본 2:1 존도 두 열이 각자 .tit_set 위젯 헤더를 쓰고, 26px 컬러 제목은 존 바깥에서 존 전체를
+ * 덮을 때만 쓴다(스펙 1-3 #7). 열 헤더 한 벌로 통일한다. */
 .olla-home .olla-side .olla-secthead,
+.olla-home .olla-main .olla-secthead,
 .olla-home .olla-tcol .olla-secthead{
   border-top:1px solid var(--hairline-strong);border-bottom:1px solid var(--hairline);
   padding:11px 0 14px;margin-bottom:11px;
 }
 .olla-home .olla-side .olla-secthead h2,
+.olla-home .olla-main .olla-secthead h2,
 .olla-home .olla-tcol .olla-secthead h2{font-size:17px;color:var(--charcoal);letter-spacing:-.06em}
 /* 열 헤더의 더보기는 부서로 들어가는 길이다 — 26px 섹션 헤더의 컬러 링크보다 한 단계 낮춘다. */
 .olla-home .olla-tcol .olla-secthead a{font-size:12px;color:var(--mute)}
