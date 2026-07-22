@@ -28,7 +28,6 @@ const CYCLE_TIMEOUT_MS = Number(process.env.PRESS_LOOP_CYCLE_MS || 20 * 60 * 100
 
 const LOOP_DIR = join(ROOT, "press", "loop");
 const CYCLES_LOG = join(LOOP_DIR, "cycles.jsonl");
-const SPEC_FILE = join(ROOT, "design", "theguru-spec.md");
 const SITE = "https://detail.press/";
 
 // --until "06:00" → 다음에 오는 그 시각의 타임스탬프. 이미 지났으면 내일 그 시각.
@@ -64,7 +63,6 @@ function pastCycles(limit = 12) {
 }
 
 function buildPrompt(homeHtml, history) {
-  const spec = existsSync(SPEC_FILE) ? readFileSync(SPEC_FILE, "utf8") : "(스펙 문서 아직 없음 — 더구루 HTML(/tmp/guru-d.html, /tmp/guru-m.html)을 직접 읽어라)";
   const done = history.length
     ? history.map((c) => `- [${c.ok ? "반영" : "실패"}] ${c.task}${c.note ? ` — ${c.note}` : ""}`).join("\n")
     : "(첫 사이클)";
@@ -72,8 +70,20 @@ function buildPrompt(homeHtml, history) {
   return `너는 detail.press 홈 UI 를 더구루(theguru.co.kr) 수준으로 끌어올리는 작업을 한다.
 이번 사이클에서 **개선 과제 하나**를 골라 끝까지 완료해라. 여러 개를 건드리지 마라.
 
-## 목표 스펙 (더구루 실측 분석)
-${spec.slice(0, 20000)}
+## 목표 스펙
+\`design/theguru-spec.md\` 를 Read 해라. 더구루 HTML·CSS 를 실측해 만든 807줄짜리 스펙이다.
+레이아웃 골격·타이포 실측값·색 팔레트·카드 구조·랭킹 블록·모바일 대응이 다 들어 있고,
+8장에 "detail.press 이식 시 가능/불가" 표가 있으니 반드시 확인해라.
+원본 CSS 는 \`/tmp/gurucss/\` 에, 원본 HTML 은 \`/tmp/guru-d.html\`·\`/tmp/guru-m.html\` 에 있다.
+
+핵심 수치만 미리 적어둔다 — 상세는 스펙 파일을 봐라.
+- 콘텐츠 폭 1240px, 4열 카드 실폭 286px, 갭 24px
+- 썸네일 3:2 고정(padding-top 66.7%), 카드 테두리 1px #dedede, 라운드·그림자 없음
+- 카드 텍스트 padding 17px + 높이 98px 고정, 제목 2줄·발췌 2줄 클램프
+- 섹션 제목 26px / 카드 제목 19px bold lh1.4 / 리스트 17px / 발췌 12px #808080 / 히어로 40px
+- 전역 letter-spacing -0.06em, 본문 13px #363636, 제목 #222, 보조 #808080
+- 헤더·푸터 #333740, 섹션 강조색 로테이션 #2abfe5 / #a6170c / #bd7acc / #03968b
+- 랭킹: 행 62px, [숫자 29px italic #999][썸네일 90x60][제목 17px], 1~3위만 #222 + 제목 bold
 
 ## 지금까지 한 일
 ${done}
