@@ -37,6 +37,10 @@ export const OLLAMA_CSS = `
  * 그래서 폭 제한을 margin 이 아니라 padding 으로 건다 — 요소는 화면 전체를 덮은 채로 두고,
  * 좌우 padding 을 (화면폭-1240)/2 로 줘 내용만 가운데 1240px 에 앉힌다. 음수 여백과 충돌하지 않는다.
  * %가 아니라 vw 를 쓰는 이유: %는 부모 콘텐츠 박스(=화면폭-208) 기준이라 계산이 어긋난다. */
+/* 홈에서만 테마 기본 헤더(사이트 제목 + 소개/블로그/연락 메뉴)를 숨긴다.
+ * 홈 본문 첫 줄이 이미 우리 내비바(.olla-hero)라, 둘이 겹쳐 상단 바가 이중으로 보였다.
+ * 글 페이지에는 우리 내비바가 없으니 테마 헤더를 그대로 둔다 — body.home 으로만 한정. */
+body.home header.wp-block-template-part{display:none}
 .olla-home.olla-home{
   max-width:none;
   padding-left:max(16px,calc((100vw - 1240px) / 2));
