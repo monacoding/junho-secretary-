@@ -280,6 +280,11 @@ body.home header.wp-block-template-part{display:none}
    * 제목이 사진 위에 얹히게 하고, 데스크톱용 최소 높이(360px)는 푼다. */
   .olla-home .olla-hero-post .wp-block-post{min-height:0}
   .olla-home .olla-hero-post .wp-block-post-featured-image img{aspect-ratio:4/3}
+  /* 4:3 세로 크롭 + 3줄 제목이면 첫 줄이 그라디언트 상단(72% 지점) 위로 넘어가 사진 배경에 흰 글자가
+   * 묻힌다(실측: 밝은 제품사진 위 첫 줄 거의 안 보임). 커버리지를 전체 높이로 늘리고 바닥을 깔아 둔다. */
+  .olla-home .olla-hero-post .wp-block-post::after,.olla-herocard::after{
+    height:100%;background:linear-gradient(to top,rgba(6,12,22,.92),rgba(6,12,22,.6) 45%,rgba(6,12,22,.32));
+  }
   .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;left:20px;right:20px;bottom:34px}
   .olla-home .olla-hero-post .wp-block-post-date{left:20px}
   .olla-section{margin-top:40px}
@@ -313,11 +318,14 @@ export function flattenCss(css = OLLAMA_CSS) {
 // ── WordPress 블록 빌더 ───────────────────────────────────────────────────
 
 // 글 카드 그리드(Query Loop). big=true → 대형 헤드라인(사진 위 제목).
-function grid({ perPage = 6, columns = 3, categoryId = null, offset = 0, big = false, className = "" } = {}) {
+function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null, offset = 0, big = false, className = "" } = {}) {
+  // 카테고리는 하나(categoryId) 또는 여럿(categoryIds) 으로 건다.
+  // 여럿을 거는 이유: 헤드라인에 제휴 글이 못 올라오게 뉴스 부서만 묶어야 한다.
+  const ids = categoryIds?.length ? categoryIds : categoryId ? [categoryId] : null;
   const query = {
     perPage, pages: 0, offset, postType: "post",
     order: "desc", orderBy: "date", inherit: false,
-    ...(categoryId ? { taxQuery: { category: [categoryId] } } : {}),
+    ...(ids ? { taxQuery: { category: ids } } : {}),
   };
   // displayLayout 을 넘기지 않는다. 코어는 displayLayout.type==="flex" 일 때만 <ul> 에
   // `is-flex-container columns-N` 을 붙이는데, 거기 딸린 코어 규칙
@@ -369,8 +377,20 @@ function section(headingText, gridHtml, moreLink) {
 //  홈에 빈 섹션이 두 개 렌더되고 정작 글이 많은 노트·쇼핑·뉴스는 섹션이 아예 없었다.)
 const CAT_DENY = new Set(["uncategorized", "Uncategorized", "미분류"]);
 const MIN_SECTION_POSTS = 2; // 카드 한 장짜리 섹션은 오히려 초라하다
-const MAX_SECTIONS = 4;
+const MAX_SECTIONS = 5;
 const MAX_PILLS = 8;
+
+// 편집국 부서 순서 — 글 수가 아니라 편집 우선순위로 줄을 세운다.
+// 제휴 글(쇼핑)이 압도적으로 많아서 count 순으로 두면 홈 전체를 상품 리뷰가 점령하고,
+// 그러면 구글도 사람도 이 사이트를 산업 매체로 보지 않는다. 쇼핑은 살리되 맨 끝에 둔다.
+const DESK_ORDER = ["조선·해양", "산업·글로벌", "테크·AI", "인사이트", "쇼핑"];
+// 헤드라인·상단 스트립에 올릴 수 있는 부서 — 제휴 글은 여기 못 온다.
+const HEADLINE_DESKS = ["조선·해양", "산업·글로벌", "테크·AI"];
+
+const deskRank = (c) => {
+  const i = DESK_ORDER.indexOf(c.name);
+  return i === -1 ? DESK_ORDER.length : i; // 목록에 없는 카테고리는 뒤로
+};
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -381,7 +401,14 @@ export function liveCategories(cats = []) {
   return (Array.isArray(cats) ? cats : [])
     .filter((c) => c && c.id && c.link && Number(c.count) > 0)
     .filter((c) => !CAT_DENY.has(c.slug) && !CAT_DENY.has(c.name))
-    .sort((a, b) => b.count - a.count || a.id - b.id);
+    // 부서 순서가 먼저, 목록에 없는 카테고리끼리는 글 많은 순. 동점은 id 로 고정해 홈이 흔들리지 않게.
+    .sort((a, b) => deskRank(a) - deskRank(b) || b.count - a.count || a.id - b.id);
+}
+
+// 헤드라인에 올릴 뉴스 부서의 실제 카테고리 ID. 없으면 null → 전체 최신글로 폴백한다.
+export function headlineCategoryIds(cats = []) {
+  const ids = liveCategories(cats).filter((c) => HEADLINE_DESKS.includes(c.name)).map((c) => c.id);
+  return ids.length ? ids : null;
 }
 
 export function sectionCategories(cats = []) {
@@ -427,9 +454,12 @@ function footer() {
 // "추가 CSS"(wpapi.setCustomCss)로 주입한다. 여기서는 마크업만 생성한다.
 export function homeBlocks(cats = []) {
   const body = [];
+  const newsIds = headlineCategoryIds(cats);
   body.push(heroIntro(cats));
-  body.push(grid({ perPage: 1, columns: 1, big: true, className: "olla-hero-post" }));
-  body.push(grid({ perPage: 4, columns: 4, offset: 1, className: "olla-strip" }));
+  // 헤드라인과 상단 스트립은 뉴스 부서로 한정한다 — 제휴 글이 하루 3편씩 올라와서
+  // 최신순으로 두면 사이트 첫 화면이 늘 상품 리뷰가 된다.
+  body.push(grid({ perPage: 1, columns: 1, big: true, categoryIds: newsIds, className: "olla-hero-post" }));
+  body.push(grid({ perPage: 4, columns: 4, offset: 1, categoryIds: newsIds, className: "olla-strip" }));
   // 글이 실제로 있는 카테고리만, 많은 순으로. 유령 텀·미분류는 sectionCategories() 가 이미 걸렀다.
   // cats 가 비어도(API 실패) 헤드라인·최신 글은 그대로 렌더된다.
   for (const c of sectionCategories(cats)) {
@@ -445,13 +475,13 @@ export function homeBlocks(cats = []) {
       '<!-- wp:group {"className":"olla-main"} -->',
       '<div class="wp-block-group olla-main">',
       '<!-- wp:html --><div class="olla-secthead"><h2 id="latest">최신 기사</h2></div><!-- /wp:html -->',
-      grid({ perPage: 6, columns: 2, offset: 5 }),
+      grid({ perPage: 6, columns: 2, offset: 5, categoryIds: newsIds }),
       "</div>",
       "<!-- /wp:group -->",
       '<!-- wp:group {"className":"olla-side"} -->',
       '<div class="wp-block-group olla-side">',
-      '<!-- wp:html --><div class="olla-secthead"><h2>새로 올라온 글</h2></div><!-- /wp:html -->',
-      grid({ perPage: 8, columns: 1 }),
+      '<!-- wp:html --><div class="olla-secthead"><h2>새로 올라온 기사</h2></div><!-- /wp:html -->',
+      grid({ perPage: 8, columns: 1, categoryIds: newsIds }),
       "</div>",
       "<!-- /wp:group -->",
       "</div>",

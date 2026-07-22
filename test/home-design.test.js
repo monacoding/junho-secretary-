@@ -1,19 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { homeBlocks, flattenCss, liveCategories, sectionCategories, previewHtml } from "../src/home-design.js";
+import { homeBlocks, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, previewHtml } from "../src/home-design.js";
 
-// 실제 사이트 분포 그대로 — 프로덕션 데이터가 곧 테스트 케이스다.
-// 에세이·쇼핑추천은 "없는 카테고리"가 아니라 글이 0개인 유령 텀이라는 게 핵심.
+// 실제 사이트 분포 그대로 — 프로덕션 데이터가 곧 테스트 케이스다(편집국 4부서 재편 후, 2026-07-22).
+// 쇼핑이 58편으로 압도적이라는 게 핵심 — 글 수로 줄을 세우면 홈이 전부 제휴 글이 된다.
 const CATS = [
-  { id: 10935853, name: "노트", slug: "노트", link: "https://detail.press/category/노트/", count: 6 },
-  { id: 625112, name: "쇼핑", slug: "쇼핑", link: "https://detail.press/category/쇼핑/", count: 6 },
-  { id: 127493, name: "뉴스", slug: "뉴스", link: "https://detail.press/category/뉴스/", count: 3 },
-  { id: 21478482, name: "라이프", slug: "라이프", link: "https://detail.press/category/라이프/", count: 2 },
-  { id: 46612754, name: "인사이트", slug: "인사이트", link: "https://detail.press/category/인사이트/", count: 2 },
-  { id: 484304, name: "리뷰", slug: "리뷰", link: "https://detail.press/category/리뷰/", count: 1 },
-  { id: 17305812, name: "산업", slug: "산업", link: "https://detail.press/category/산업/", count: 1 },
-  { id: 1450562, name: "에세이", slug: "에세이", link: "https://detail.press/category/에세이/", count: 0 },
-  { id: 392771445, name: "쇼핑추천", slug: "쇼핑추천", link: "https://detail.press/category/쇼핑추천/", count: 0 },
+  { id: 1508, name: "쇼핑", slug: "쇼핑", link: "https://detail.press/category/쇼핑/", count: 58 },
+  { id: 286237, name: "조선·해양", slug: "조선·해양", link: "https://detail.press/category/조선·해양/", count: 4 },
+  { id: 17271, name: "인사이트", slug: "인사이트", link: "https://detail.press/category/인사이트/", count: 4 },
+  { id: 3570, name: "산업·글로벌", slug: "산업·글로벌", link: "https://detail.press/category/산업·글로벌/", count: 3 },
+  { id: 318, name: "테크·AI", slug: "테크·ai", link: "https://detail.press/category/테크·ai/", count: 3 },
   { id: 1, name: "Uncategorized", slug: "uncategorized", link: "https://detail.press/category/uncategorized/", count: 0 },
 ];
 
@@ -40,22 +36,35 @@ test("CSS 에 코어 li width 를 되돌리는 방어막이 있다", () => {
 
 // ── 원인 2: 빈 카테고리가 홈 섹션이 되던 문제 ────────────────────────────────
 test("글 0개인 유령 텀과 미분류는 홈에 노출되지 않는다", () => {
-  const live = liveCategories(CATS);
+  const live = liveCategories([...CATS, { id: 999, name: "에세이", slug: "에세이", link: "https://detail.press/category/에세이/", count: 0 }]);
   const names = live.map((c) => c.name);
-  assert.ok(!names.includes("에세이"), "에세이는 글 0개");
-  assert.ok(!names.includes("쇼핑추천"), "쇼핑추천은 글 0개");
+  assert.ok(!names.includes("에세이"), "글 0개인 텀은 빈 섹션이 된다");
   assert.ok(!names.includes("Uncategorized"));
   assert.ok(live.every((c) => c.count > 0));
 });
 
-test("섹션은 글 2개 이상인 카테고리만, 글 많은 순으로 고른다", () => {
+// ── 편집 정책: 글 수가 아니라 부서 순서 ─────────────────────────────────────
+// 제휴 글이 58편이라 count 순으로 두면 홈 전체가 상품 리뷰가 된다.
+test("섹션은 글 수가 아니라 편집국 부서 순서로 줄 선다", () => {
   const picked = sectionCategories(CATS);
-  assert.deepEqual(picked.map((c) => c.name), ["쇼핑", "노트", "뉴스", "라이프"]);
+  assert.deepEqual(picked.map((c) => c.name), ["조선·해양", "산업·글로벌", "테크·AI", "인사이트", "쇼핑"]);
+  assert.equal(picked.at(-1).name, "쇼핑", "제휴 글은 58편이어도 맨 끝이다");
   assert.ok(picked.every((c) => c.count >= 2), "카드 한 장짜리 섹션은 초라하다");
 });
 
+test("헤드라인은 뉴스 부서로만 채운다 (제휴 글이 첫 화면을 못 먹게)", () => {
+  const ids = headlineCategoryIds(CATS);
+  assert.deepEqual(ids, [286237, 3570, 318], "조선·산업·테크만");
+  assert.ok(!ids.includes(1508), "쇼핑은 헤드라인에 못 온다");
+  assert.ok(!ids.includes(17271), "인사이트는 뉴스가 아니다");
+});
+
+test("뉴스 부서가 하나도 없으면 헤드라인은 전체 최신글로 폴백한다", () => {
+  assert.equal(headlineCategoryIds([CATS[0]]), null, "쇼핑만 있으면 null → 카테고리 조건 없이 렌더");
+  assert.equal(headlineCategoryIds([]), null);
+});
+
 test("동점 카테고리 순서는 결정적이다 (실행마다 홈이 흔들리면 안 된다)", () => {
-  // 쇼핑(6, id 625112) vs 노트(6, id 10935853) → id 오름차순으로 쇼핑이 먼저
   const a = sectionCategories(CATS).map((c) => c.name);
   const b = sectionCategories([...CATS].reverse()).map((c) => c.name);
   assert.deepEqual(a, b);
