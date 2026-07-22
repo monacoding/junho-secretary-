@@ -493,9 +493,19 @@ test("2:1 존은 817 / 393 두 열이고 사이가 30px 이다", () => {
   assert.ok(zone[0].includes("gap:30px"));
   // 코어 흐름 레이아웃이 두 번째 자식에 얹는 margin-block-start:24px 를 지워야 열이 어긋나지 않는다.
   assert.ok(css.includes(".olla-home .olla-duo > *{margin-top:0}"));
-  // 좁은 화면에선 세로로 푼다.
-  const at = css.indexOf("@media(max-width:1024px)");
-  assert.ok(at > 0 && css.slice(at).includes(".olla-home .olla-duo{grid-template-columns:1fr"));
+  // 1024px 구간은 열을 지킨다 — 열을 풀면 중형 헤드라인이 992px 전면 판이 되어
+  // 16:9 사진 하나가 558px, 존 하나가 1051px 을 먹는다(1024px 라이브 실측).
+  const mid = css.slice(css.indexOf("@media(max-width:1024px)"), css.indexOf("@media(max-width:768px)"));
+  assert.ok(!mid.includes(".olla-home .olla-duo{grid-template-columns:1fr"), "1024px 에선 열을 풀지 않는다");
+  // 대신 좁은 열에서 못 버티는 오른쪽 리스트만 접는다 — 텍스트 좌 + 썸네일 우 32.17%(원본 m_arl_010).
+  // (0,4,0) 이라 모바일 한 줄 규칙보다 무거우므로 769px 아래로는 내려가면 안 된다.
+  assert.ok(
+    /@media\(min-width:769px\) and \(max-width:1024px\)\{[\s\S]*?\.olla-home \.olla-duo \.olla-list \.wp-block-post\{[^}]*grid-template-columns:minmax\(0,1fr\) 32\.17%/.test(css),
+    "769~1024 에서 2:1 존 리스트를 좁은 열 행으로 접는다",
+  );
+  // 세로로 푸는 건 열 폭이 497 / 209 로 떨어지는 768px 부터다.
+  const narrow = css.slice(css.indexOf("@media(max-width:768px)"));
+  assert.ok(narrow.includes(".olla-home .olla-duo{grid-template-columns:1fr"));
 });
 
 test("중형 헤드라인은 검정 판 위 16:9 사진 + 흰 제목 26px 한 줄이다", () => {

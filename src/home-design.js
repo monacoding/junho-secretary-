@@ -676,8 +676,12 @@ body.home{overflow-x:hidden}
 @media(max-width:1024px){
   .olla-home .olla-cols-4 ul.wp-block-post-template,.olla-home .olla-cols-4 .olla-grid{grid-template-columns:repeat(2,1fr)}
   .olla-home .olla-split{grid-template-columns:1fr;gap:32px}
-  /* 2:1 을 유지하면 오른쪽 열이 300px 아래로 내려가 155px 썸네일이 열의 절반을 먹는다 — 세로로 푼다. */
-  .olla-home .olla-duo{grid-template-columns:1fr;gap:24px}
+  /* 2:1 존은 이 구간에서도 열을 지킨다 — 세로로 푸는 건 768px 아래에서다.
+   * 열을 풀면 중형 헤드라인이 992px 전면 판이 되어 16:9 사진 한 장이 558px 을 먹었고,
+   * 존 하나가 1051px(화면 한 장 반)이 됐다(1024px 라이브 실측). 3분할 존과 같은 병이다.
+   * 열을 지키면 (992 - 30) 을 817:393 으로 나눠 649 / 313 이 되고, 사진은 365px 로 앉는다.
+   * 좁아져서 실제로 못 버티는 건 열이 아니라 오른쪽 리스트 하나다 — 313px 에서 썸네일 155px 을
+   * 빼면 글자 자리가 138px 뿐이다. 그 줄만 아래 769~1024 블록에서 접는다. */
   /* ── 3분할 존은 이 구간에서도 열을 지킨다 ────────────────────────────────
    * 1024px 에서 열 폭은 (992 - 60) / 3 = 310px 이고, 이건 더구루 4열 카드의 실폭 그대로다
    * (1240 ÷ 4 = 310, 스펙 1-2). 즉 머리 카드는 데스크톱 카드를 한 치도 안 줄이고 앉는다.
@@ -731,7 +735,44 @@ body.home{overflow-x:hidden}
   }
   .olla-home .olla-hero-post .wp-block-post-date{bottom:52px}
 }
+/* ── 769~1024px 의 2:1 존 오른쪽 리스트 — 더구루 .m_arl_010 실측(mobile_main-cnts.css:143~175) ──
+ * 3분할 존 제목 리스트에 이미 쓴 수법을 그대로 옮긴다. 열이 313px 로 좁아지면 [좌 155px 썸네일 +
+ * 우 텍스트]가 안 서니 원본처럼 정반대로 뒤집는다 — 텍스트가 왼쪽, 썸네일이 오른쪽 32.17%,
+ * 카드 테두리 대신 아래 1px 구분선 하나. 313px 열에서 텍스트 200px + 썸네일 101px 이 되고
+ * 줄 높이는 12 + 67 + 12 = 91px 이라 네 줄이 364px — 왼쪽 중형 헤드라인 사진(365px)과 밑단이 맞는다.
+ * 발췌문과 좌측 5px 컬러 바는 접는다. 200px 폭에서 12px 발췌 두 줄은 여섯 자에서 꺾이고,
+ * 썸네일이 오른쪽으로 넘어가면 줄 맨 앞의 컬러 바는 정체 모를 색 막대로만 남는다.
+ * 아래쪽 경계를 769px 로 둔 건 768px 이하에서 이 존이 세로로 풀리기 때문이다 — 그때는
+ * 모바일 블록의 한 줄 규칙이 맡아야 해서, (0,4,0) 인 이 규칙이 거기까지 내려가면 안 된다. */
+@media(min-width:769px) and (max-width:1024px){
+  .olla-home .olla-duo .olla-list ul.wp-block-post-template{gap:0}
+  .olla-home .olla-duo .olla-list .wp-block-post{
+    display:grid;grid-template-columns:minmax(0,1fr) 32.17%;
+    gap:0;padding:12px 0;background:none;border:0;border-bottom:1px solid var(--line-thin);
+  }
+  .olla-home .olla-duo .olla-list .wp-block-post:not(.has-post-thumbnail){grid-template-columns:1fr}
+  .olla-home .olla-duo .olla-list .wp-block-post > :not(.wp-block-post-featured-image){
+    grid-column:1;padding:0 13px 0 0;
+  }
+  .olla-home .olla-duo .olla-list .wp-block-post-featured-image{
+    grid-column:2;grid-row:1;align-self:center;margin:0;line-height:0;
+  }
+  /* 데스크톱에서 못박아 둔 155x103 대신 열 폭에 맞춘다 — 코어가 img 에 인라인으로 박아 둔
+   * aspect-ratio:3/2 가 여기선 오히려 높이를 대신 잡아 준다. */
+  .olla-home .olla-duo .olla-list .wp-block-post-featured-image img{width:100%;height:auto}
+  .olla-home .olla-duo .olla-list .wp-block-post-title,
+  .olla-home .olla-duo .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{
+    grid-column:1;grid-row:1;margin:0;padding-left:0;
+    font-size:16px;font-weight:400;line-height:20px;height:40px;overflow:hidden;color:var(--ink);
+  }
+  .olla-home .olla-duo .olla-list .wp-block-post-excerpt,
+  .olla-home .olla-duo .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,
+  .olla-home .olla-duo .olla-list .wp-block-post::after{display:none}
+}
 @media(max-width:768px){
+  /* 2:1 존을 세로로 푸는 건 여기서부터다. 열 폭이 (736 - 30) 에서 497 / 209 로 떨어지면
+   * 오른쪽 리스트는 썸네일 67px 을 빼고 글자가 109px 밖에 안 남아 제목이 다섯 자에서 꺾인다. */
+  .olla-home .olla-duo{grid-template-columns:1fr;gap:24px}
   /* 3분할 존을 세로로 푸는 건 여기서부터다. 열 폭이 (736 - 60) / 3 = 225px 로 떨어지면
    * 머리 카드의 3:2 사진이 150px 밖에 안 돼 카드가 우표만 해지고, 19px 제목도 여섯 자에서 꺾인다.
    * 열이 세로로 쌓이면 공유 행은 의미가 없다 — 열 상자를 되살려야 [헤더][카드][리스트]가 부서별로
