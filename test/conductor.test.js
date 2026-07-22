@@ -194,3 +194,49 @@ test("reviewSynthesis: pass=false 인데 issues 비면 통과 처리(공허한 �
   const r = await reviewSynthesis("목표", "결과", { deps: { runJson } });
   assert.equal(r.pass, true);
 });
+
+// ── verify→fix 루프 N회 + 교차검증 병합 ──────────────────────────
+
+test("runConductor: CONDUCTOR_REVIEW_ROUNDS=2 면 불합격 지속 시 검수-재합성 2회 반복", async () => {
+  const prev = process.env.CONDUCTOR_REVIEW_ROUNDS;
+  process.env.CONDUCTOR_REVIEW_ROUNDS = "2";
+  const synthPrompts = [];
+  const runText = async (prompt) => {
+    if (/합성해라/.test(prompt)) { synthPrompts.push(prompt); return { ok: true, out: `합성v${synthPrompts.length}` }; }
+    return { ok: true, out: "작업결과" };
+  };
+  const r = await runConductor("정리해줘", {
+    deps: { runJson: fakeJsonWith({ pass: false, issues: ["출처 누락"] }), runText },
+  });
+  if (prev === undefined) delete process.env.CONDUCTOR_REVIEW_ROUNDS;
+  else process.env.CONDUCTOR_REVIEW_ROUNDS = prev;
+  assert.equal(synthPrompts.length, 3); // 초기합성 + 2회 재합성
+  assert.equal(r.synthesis, "합성v3");
+  assert.equal(r.review.revised, true);
+});
+
+test("runConductor: 교차검증(crossCheck) 지적이 검수에 합쳐져 재합성된다", async () => {
+  const synthPrompts = [];
+  const runText = async (prompt) => {
+    if (/합성해라/.test(prompt)) { synthPrompts.push(prompt); return { ok: true, out: `합성v${synthPrompts.length}` }; }
+    return { ok: true, out: "작업결과" };
+  };
+  // claude 검수는 합격인데 독립 교차검증이 허점을 잡는 경우 → 재합성돼야 함.
+  const crossCheck = async () => ({ pass: false, issues: ["수치 근거 없음"] });
+  const r = await runConductor("정리해줘", {
+    deps: { runJson: fakeJsonWith({ pass: true, issues: [] }), runText, crossCheck },
+  });
+  assert.equal(r.synthesis, "합성v2");
+  assert.match(synthPrompts[1], /교차검증/);      // [교차검증] 접두로 주입
+  assert.match(synthPrompts[1], /수치 근거 없음/);
+});
+
+test("runConductor: 교차검증 실패(throw)는 검수를 막지 않는다", async () => {
+  const runText = async () => ({ ok: true, out: "합성본" });
+  const crossCheck = async () => { throw new Error("한도초과"); };
+  const r = await runConductor("정리해줘", {
+    deps: { runJson: fakeJsonWith({ pass: true, issues: [] }), runText, crossCheck },
+  });
+  assert.ok(r.ok);
+  assert.equal(r.synthesis, "합성본"); // 교차검증 죽어도 정상 통과
+});

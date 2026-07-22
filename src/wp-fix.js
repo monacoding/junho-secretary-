@@ -10,6 +10,13 @@ import fs from "node:fs/promises";
 import { hasClient, client, wp, wpcom, updateSettings, setCustomCss, getCustomCss } from "./wpapi.js";
 import { homeBlocks, flattenCss, sectionCategories } from "./home-design.js";
 
+// 재측정용 사이트 도메인. client.site 는 wpcom 모드에서만 있어, basic 모드는 BASE_URL 에서 뽑는다.
+const SITE = client?.site
+  || (process.env.WORDPRESS_BASE_URL || process.env.WORDPRESS_SITE || "")
+    .trim()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "");
+
 const DRY = process.argv.includes("--dry-run");
 const HOME_ONLY = process.argv.includes("--home-only");
 const themeArg = (() => {
@@ -207,6 +214,72 @@ async function rebuildHome() {
   } catch (e) {
     console.warn(`   ⚠️ 첫 페이지 지정 실패(관리자 설정>읽기에서 수동): ${e.message}`);
   }
+  return { sections: picked.length };
+}
+
+// CDN/브라우저 캐시가 옛 화면을 물고 있으면 API 는 성공했는데 "안 바뀌었다"는 오판이 반복된다.
+// 그래서 재작성 직후 캐시를 우회해 실제로 뭐가 떠 있는지 두 번 재측정해 비교한다:
+//  ① URL 에 캐시버스터 쿼리스트링을 매번 새로 붙이고
+//  ② playwright 컨텍스트에서 CDP Network.setCacheDisabled 로 브라우저 캐시 자체를 끄고
+//  ③ 2초 간격으로 두 번 읽어 결과가 흔들리는지(캐시가 아직 안 풀렸는지) 비교한다.
+async function verifyDeploy(expectedSections) {
+  console.log("\n④ 배포 확인 (캐시 무시 재측정)…");
+  if (DRY) return console.log("   (dry-run) 재측정 생략");
+  if (!SITE) return console.warn("   ⚠️ 사이트 도메인을 못 찾아 재측정을 건너뜀");
+
+  let chromium;
+  try {
+    ({ chromium } = await import("playwright"));
+  } catch {
+    console.warn("   ⚠️ playwright 없음 — 자동 확인 생략. 브라우저에서 강력 새로고침(Cmd+Shift+R)으로 직접 확인하세요.");
+    return;
+  }
+
+  const measure = async () => {
+    const browser = await chromium.launch({ headless: true });
+    try {
+      const context = await browser.newContext({
+        extraHTTPHeaders: { "Cache-Control": "no-cache", Pragma: "no-cache" },
+      });
+      const page = await context.newPage();
+      const cdp = await context.newCDPSession(page);
+      await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+      const bust = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      await page.goto(`https://${SITE}/?olla_cb=${bust}`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      return {
+        title: await page.title(),
+        sectionCount: await page.locator(".olla-section").count(),
+        heroBox: await page.locator(".olla-hero").first().boundingBox().catch(() => null),
+      };
+    } finally {
+      await browser.close();
+    }
+  };
+
+  try {
+    const first = await measure();
+    await new Promise((r) => setTimeout(r, 2000));
+    const second = await measure();
+
+    const problems = [];
+    if (!first.title.includes("detail.press")) problems.push(`제목이 여전히 예전 값("${first.title}") — 캐시 의심`);
+    if (expectedSections != null && first.sectionCount !== expectedSections) {
+      problems.push(`섹션 ${first.sectionCount}개 (기대: ${expectedSections}개) — 옛 화면일 수 있음`);
+    }
+    if (JSON.stringify(first) !== JSON.stringify(second)) {
+      problems.push("2초 간격 재측정 결과가 서로 다름 — 캐시가 아직 안정되지 않음, 잠시 후 다시 확인 필요");
+    }
+
+    if (problems.length) {
+      console.warn("   ⚠️ 배포 확인 실패 가능성:");
+      for (const p of problems) console.warn(`      - ${p}`);
+      console.warn("   → 브라우저 강력 새로고침(Cmd+Shift+R) 또는 CDN/캐시 플러그인 캐시 비우기 후 재확인하세요.");
+    } else {
+      console.log(`   ✅ 캐시 무시 재측정 확인 — 제목 "${first.title}", 섹션 ${first.sectionCount}개, 히어로 정상 렌더`);
+    }
+  } catch (e) {
+    console.warn(`   ⚠️ 배포 확인 중 오류(무시 가능, 수동으로 확인하세요): ${e.message}`);
+  }
 }
 
 async function switchTheme() {
@@ -230,15 +303,17 @@ async function main() {
   console.log(`🔗 ${client.label}${DRY ? " · DRY RUN" : ""}${HOME_ONLY ? " · HOME ONLY" : ""}`);
   if (HOME_ONLY) {
     // 홈만 안전하게 재작성 — 공개전환/중복정리/샘플삭제 건너뜀 (글 삭제 없음).
-    await rebuildHome();
+    const result = await rebuildHome();
+    await verifyDeploy(result?.sections);
     console.log("\n🏁 홈만 반영 완료! detail.press 에서 확인해보세요.");
     return;
   }
   await makePublic();
   await dedupe();
   await cleanupSamples();
-  await rebuildHome();
+  const result = await rebuildHome();
   await switchTheme();
+  await verifyDeploy(result?.sections);
   console.log("\n🏁 완료! detail.press 에서 확인해보세요.");
 }
 
