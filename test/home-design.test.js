@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { homeBlocks, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, trioDesks, trioListCount, previewHtml, OLLAMA_CSS } from "../src/home-design.js";
+import { homeBlocks, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, tailFeed, trioDesks, trioListCount, previewHtml, OLLAMA_CSS } from "../src/home-design.js";
 
 // wp:query 블록 속성을 통째로 뽑는다 — 열 수(className)와 건수(perPage)를 같이 봐야
 // "4열 격자인데 카드가 3장" 같은 어긋남이 잡힌다.
@@ -407,6 +407,54 @@ test("최신 기사는 카드가 아니라 썸네일 리스트로 나간다", ()
     latest.includes('"className":"olla-cols-1 olla-list"'),
     "최신 기사 리스트는 1열이어야 한다",
   );
+});
+
+// ── 하단 「최신 기사」 목록의 재고 (지면 재탕 방지) ─────────────────────────
+// 뉴스는 열 편뿐이고 그중 아홉 편을 히어로와 3분할 존이 써 버린다 — 하단 목록까지 뉴스에서 뽑으니
+// 여섯 줄이 전부 위에 있던 기사였다. 재고가 남은 카테고리에서 쓴 만큼 건너뛰고 이어 싣는다.
+test("하단 최신 기사는 위 블록이 안 쓴 재고에서 뽑는다", () => {
+  const tail = tailFeed(CATS);
+  assert.ok(tail, "58편짜리 쇼핑이 있는 지면에서 재고가 없다고 나오면 계산이 틀린 것이다");
+  assert.equal(tail.id, 1508, "남은 게 가장 많은 카테고리가 하단 목록을 맡는다");
+  // 2:1 존이 중형 헤드라인 1 + 리스트 4 를 이미 썼다 → 여섯 번째 글부터 잇는다.
+  assert.equal(tail.offset, 5);
+
+  const html = homeBlocks(CATS);
+  const latest = queries(html).find((q) => q.className.includes("olla-list") && q.query.offset === 5);
+  assert.ok(latest, "최신 기사 목록 쿼리가 있어야 한다");
+  assert.deepEqual(latest.query.taxQuery, { category: [1508] }, "뉴스 부서로 묶어 두면 재탕이 된다");
+  assert.equal(latest.query.perPage, 6);
+});
+
+// 같은 카테고리를 두 번 이상 긁는 블록끼리 구간이 겹치면 같은 기사가 지면에 두 번 실린다.
+// (여러 부서를 한꺼번에 묶는 쿼리는 뺀다 — 랭킹은 원본에서도 지면 다른 곳의 기사를 다시 싣는 블록이다.)
+test("한 카테고리를 긁는 블록들의 구간이 겹치지 않는다", () => {
+  const single = queries(homeBlocks(CATS))
+    .map((q) => ({ ids: q.query.taxQuery?.category || [], from: q.query.offset || 0, n: q.query.perPage }))
+    .filter((q) => q.ids.length === 1);
+  const byCat = new Map();
+  for (const q of single) byCat.set(q.ids[0], [...(byCat.get(q.ids[0]) || []), q]);
+  for (const [id, list] of byCat) {
+    const sorted = [...list].sort((a, b) => a.from - b.from);
+    sorted.forEach((q, i) => {
+      const prev = sorted[i - 1];
+      if (prev) {
+        assert.ok(
+          q.from >= prev.from + prev.n,
+          `카테고리 ${id}: [${prev.from},${prev.from + prev.n}) 와 [${q.from},${q.from + q.n}) 가 겹친다`,
+        );
+      }
+    });
+  }
+});
+
+test("재고가 여섯 줄에 못 미치면 예전대로 뉴스 부서에서 뽑는다", () => {
+  const thin = CATS.map((c) => (c.id === 1508 ? { ...c, count: 5 } : c));
+  assert.equal(tailFeed(thin), null, "쇼핑을 다 쓰면 남는 재고가 없다");
+  const latest = queries(homeBlocks(thin)).find(
+    (q) => q.className.includes("olla-list") && q.query.offset === 5,
+  );
+  assert.deepEqual(latest.query.taxQuery, { category: headlineCategoryIds(thin) });
 });
 
 // ── 본문 + 랭킹 2단 (더구루 .column.m15.comlay, design/theguru-spec.md 1-3 #7) ──

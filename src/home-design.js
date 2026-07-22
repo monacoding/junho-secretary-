@@ -1101,6 +1101,37 @@ export function sectionCategories(cats = []) {
     .slice(0, MAX_SECTIONS);
 }
 
+// 지면 맨 아래 「최신 기사」 목록이 뽑아 쓸 재고를 고른다.
+// 여기까지 이 목록은 뉴스 부서에서 offset 5 로 뽑았다. 그런데 뉴스는 열 편뿐이고 그중 아홉 편을
+// 히어로와 3분할 존이 이미 써 버려서, 하단 여섯 줄이 전부 위에 있던 기사였다(실측: 라이브 홈의
+// 최신 기사 여섯 줄이 모두 3분할 존과 중복, 게다가 남은 뉴스는 대표이미지가 없어 사진 칸도 비었다).
+// 재고가 남은 곳은 따로 있다 — 쇼핑이 64편 중 다섯 편만 지면에 나온다.
+// 그래서 카테고리마다 "위 블록이 몇 편을 썼는지"를 세어, 남은 게 가장 많은 곳에서 그 개수만큼
+// 건너뛰고 이어 싣는다. offset 은 카테고리별이라 글이 새로 올라와도 어긋나지 않는다.
+// 제목을 「최신 기사」 그대로 두는 건 거짓말이 아니다 — 이 사이트에서 가장 최근에 올라오는 글이
+// 실제로 쇼핑이고(실측: 전체 최신 22편이 전부 쇼핑), 이 목록은 그중 위에 안 실린 것부터 잇는다.
+const TAIL_POSTS = 6;
+export function tailFeed(cats = []) {
+  const desks = trioDesks(cats);
+  const listCount = trioListCount(desks);
+  const used = new Map();
+  const add = (id, n) => used.set(id, (used.get(id) || 0) + n);
+  // 3분할 존 — 열마다 머리 카드 1 + 리스트 N, 첫 열은 히어로가 톱기사를 먼저 가져간다.
+  if (listCount) desks.forEach((c, i) => add(c.id, (i === 0 ? 1 : 0) + 1 + listCount));
+  const deskIds = new Set(listCount ? desks.map((c) => c.id) : []);
+  // 남은 섹션 — 2:1 존은 중형 헤드라인 1 + 리스트 4, 카드 행은 4장.
+  sectionCategories(cats)
+    .filter((c) => !deskIds.has(c.id))
+    .forEach((c) => add(c.id, c.count >= DUO_MIN_POSTS ? DUO_MIN_POSTS : 4));
+  return (
+    liveCategories(cats)
+      .map((c) => ({ ...c, offset: used.get(c.id) || 0 }))
+      // 여섯 줄을 못 채우면 열이 짧게 끝난다 — 그럴 바엔 예전 폴백(뉴스 전체)이 낫다.
+      .filter((c) => (Number(c.count) || 0) - c.offset >= TAIL_POSTS)
+      .sort((a, b) => b.count - b.offset - (a.count - a.offset) || a.id - b.id)[0] || null
+  );
+}
+
 // 상단 내비바 — 브랜드 + 카테고리 링크. (뉴스 포털의 첫 줄)
 function heroIntro(cats = []) {
   const live = liveCategories(cats).slice(0, MAX_PILLS);
@@ -1154,6 +1185,7 @@ export function homeBlocks(cats = []) {
   const newsIds = headlineCategoryIds(cats);
   const desks = trioDesks(cats);
   const trioList = trioListCount(desks);
+  const tail = tailFeed(cats);
   body.push(heroIntro(cats));
   // 톱기사는 편집 1순위 부서(DESK_ORDER 첫 부서)의 최신 글이다. 예전엔 "뉴스 부서 전체의 최신 1건"
   // 이었는데, 그러면 그 글이 어느 부서 것인지 빌드 시점에 알 수 없어 3분할 존 첫 열이 같은 글을
@@ -1212,7 +1244,12 @@ export function homeBlocks(cats = []) {
       // 여기까지 카드로 채우면 지면이 평평해진다. 더구루도 카드 행 사이에 리스트를 끼워 리듬을 준다.
       // 열은 하나다. 더구루의 썸네일 리스트(hdl_003_01·arl_069_02)는 예외 없이 1열이고,
       // 2열로 두면 같은 기사 수가 절반 높이에서 끝나 오른쪽 랭킹 열보다 한참 짧게 잘린다.
-      grid({ perPage: 6, columns: 1, offset: 5, categoryIds: newsIds, className: "olla-list" }),
+      // 어디서 뽑을지는 tailFeed() 가 정한다 — 위 블록이 안 쓴 재고가 남은 카테고리에서 그만큼
+      // 건너뛰고 잇는다. 재고가 여섯 줄에 못 미치면 예전대로 뉴스 부서에서 뽑는다.
+      grid({
+        perPage: TAIL_POSTS, columns: 1, className: "olla-list",
+        ...(tail ? { categoryId: tail.id, offset: tail.offset } : { categoryIds: newsIds, offset: 5 }),
+      }),
       "</div>",
       "<!-- /wp:group -->",
       '<!-- wp:group {"className":"olla-side"} -->',
@@ -1296,7 +1333,6 @@ function wpGrid(items, { columns = 3, big = false, ulClass = "", wrapClass = "" 
 }
 
 export function previewHtml({ posts = [], cats = [] } = {}) {
-  const latest = posts.slice(5, 11);
   const live = liveCategories(cats).slice(0, MAX_PILLS);
   const pills = live.map((c) => `<a class="olla-pill" href="#">${esc(c.name)}</a>`).join("");
   const sec = (title, inner, more = true, tone = "") =>
@@ -1312,6 +1348,11 @@ export function previewHtml({ posts = [], cats = [] } = {}) {
   // 히어로도 homeBlocks() 와 같은 규칙으로 뽑는다 — 편집 1순위 부서의 톱기사, 없으면 전체 최신.
   const lead = trioList ? desks[0] : null;
   const hero = (lead ? byCat(lead.name)[0] : null) || posts[0];
+  // 하단 목록도 homeBlocks() 와 같은 규칙으로 뽑는다 — 재고가 남은 카테고리를 그만큼 건너뛰고 잇는다.
+  const tail = tailFeed(cats);
+  const latest = tail
+    ? byCat(tail.name).slice(tail.offset, tail.offset + TAIL_POSTS)
+    : posts.slice(5, 5 + TAIL_POSTS);
   const trio = trioList
     ? `<div class="olla-trio">${desks
         .map((c, i) => {
