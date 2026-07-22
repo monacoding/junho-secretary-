@@ -182,6 +182,27 @@ test("텍스트 박스는 padding 17px, 제목 19px bold 2줄, 발췌 12px #8080
   assert.ok(ex[0].includes("line-height:19px") && ex[0].includes("height:38px"), "발췌문 2줄(19px×2)");
 });
 
+// 원본 카드에 얹히는 건 사진·제목·발췌 세 층뿐이다 — 카테고리 뱃지는 마크업 자체가 없고(스펙 3-3),
+// 날짜·기자명도 독립 필드가 아니라 발췌문 첫머리에 텍스트로 섞여 있을 뿐이다(스펙 2-3).
+// 우리 카드는 라벨 36px + 날짜 44px 이 더 붙어 378px 였다 — 원본(325px)보다 카드 하나가 53px 높았다.
+test("카드는 사진·제목·발췌 세 층뿐이다 (카테고리 라벨·날짜 없음)", () => {
+  const html = homeBlocks(CATS);
+  assert.ok(!html.includes("wp:post-terms"), "카테고리 라벨은 원본에 없는 층이다");
+  assert.ok(html.includes("wp:post-date"), "날짜는 좁은 화면 목록 행이 기자명 자리로 쓰므로 마크업엔 남긴다");
+  const css = flattenCss();
+  assert.ok(!css.includes("wp-block-post-terms"), "라벨을 안 넣으면 라벨을 감추는 규칙도 필요 없다");
+  assert.ok(css.includes(".olla-home .olla-cards .wp-block-post-date{display:none}"), "데스크톱 카드에선 날짜를 감춘다");
+  // 텍스트 박스 = 17(제목 위) + 54 + 5 + 38 + 17(발췌 아래) = 131px ≒ 원본 98 + padding 34 = 132px.
+  // 위아래 17px 은 padding 이면 안 된다 — 테마의 전역 box-sizing:border-box 가 그걸 height 안으로
+  // 먹어 제목 2줄이 1.3줄로 잘린다(실측). margin 은 height 계산 밖이라 안전하다.
+  const title = css.match(/\.olla-home \.wp-block-post-title,\.olla-card h3\{[^}]*\}/);
+  assert.ok(title[0].includes("margin-top:17px"), "텍스트 박스 윗변은 제목이 맡는다");
+  assert.ok(!title[0].includes("padding-top"), "padding 으로 주면 border-box 가 height:54px 를 갉아먹는다");
+  const ex = css.match(/\.olla-home \.wp-block-post-excerpt,\.olla-card \.excerpt\{[^}]*\}/);
+  assert.ok(ex[0].includes("margin:5px 0 17px"), "아랫변은 발췌가 맡는다");
+  assert.ok(!ex[0].includes("padding-bottom"), "발췌도 같은 이유로 margin 이어야 한다");
+});
+
 // SafeCSS(csstidy)는 -webkit-line-clamp 와 -webkit-box-orient 를 통째로 지운다.
 // 실측: 배포된 CSS(csrev=23)에 0건 — 미리보기에서만 먹혀 "미리보기≠실제"를 만들던 함정이었다.
 // @import 와 같은 부류라 같은 방식으로 못 박아 둔다.
@@ -363,11 +384,9 @@ test("리스트 제목은 17px bold 2줄, 발췌는 12px 2줄이고 합이 썸�
   assert.ok(ex[0].includes("min-height:0"), "텍스트 카드용 min-height:76px 를 물려받으면 줄이 늘어난다");
 });
 
-test("리스트에는 카테고리·날짜가 없다 (원본 데스크톱 메인엔 그 필드가 없다)", () => {
+test("리스트에는 날짜가 없다 (원본 데스크톱 메인엔 그 필드가 없다)", () => {
   const css = flattenCss();
-  assert.ok(
-    css.includes(".olla-home .olla-list .wp-block-post-terms,\n.olla-home .olla-list .wp-block-post-date{display:none}"),
-  );
+  assert.ok(css.includes(".olla-home .olla-list .wp-block-post-date{display:none}"));
 });
 
 // ── 모바일 지면 (더구루 6장, design/theguru-spec.md 6-5·6-6) ────────────────
@@ -412,9 +431,9 @@ test("모바일 목록 행에는 제목 16px 2줄과 날짜만 남는다", () =>
   }
   const d = css.match(/\.olla-home \.olla-cards \.wp-block-post-date,\n[^{]*\{[^}]*\}/);
   assert.ok(d && d[0].includes("font-size:13px") && d[0].includes("#999999"), "원본 기자명 자리(13px #999)에 날짜를 넣는다");
-  // 카테고리·발췌·리스트 컬러 바는 좁은 화면에서 줄 높이만 잡아먹는다.
-  const hidden = css.match(/\.olla-home \.olla-cards \.wp-block-post-terms,[^{]*\{display:none\}/);
-  assert.ok(hidden, "카테고리·발췌를 접는 규칙이 있어야 한다");
+  // 발췌·리스트 컬러 바는 좁은 화면에서 줄 높이만 잡아먹는다.
+  const hidden = css.match(/\.olla-home \.olla-cards \.wp-block-post-excerpt,[^{]*\{display:none\}/);
+  assert.ok(hidden, "발췌를 접는 규칙이 있어야 한다");
   for (const sel of [".wp-block-post-excerpt", ".olla-list .wp-block-post::after"]) {
     assert.ok(hidden[0].includes(sel), `${sel} 도 함께 접혀야 한다`);
   }

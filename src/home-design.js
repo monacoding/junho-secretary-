@@ -194,9 +194,12 @@ body.home header.wp-block-template-part{display:none}
  * 라운드도 그림자도 없다. 썸네일은 테두리 바로 안쪽에 여백 0 으로 붙고(3:2 고정, module_cache.css:12~17
  * 의 .bf32 = padding-top 66.7%), 이미지↔텍스트 간격도 0 이다. 대신 텍스트 박스에만 padding 17px.
  * hover 는 opacity .75 하나뿐 — transform·shadow 없음.
- * 워드프레스는 텍스트를 감싸는 div 를 만들어 주지 않는다(figure/terms/title/excerpt/date 가 형제).
- * 그래서 "텍스트 박스 padding 17px" 을 자식마다 나눠 준다 — 좌우는 전 자식, 위는 첫 텍스트(terms),
- * 아래는 마지막(date). 원본의 height:98px 고정은 옮기지 않는다(스펙 8-3) — 폰트가 달라 넘친다. */
+ * 카드에 얹히는 건 사진·제목·발췌 세 층뿐이다. 카테고리 라벨도 날짜도 없다 — 원본 데스크톱 메인엔
+ * 뱃지 마크업 자체가 없고(스펙 3-3), 날짜·기자명도 독립 필드가 아니라 발췌문 첫머리 텍스트다(스펙 2-3).
+ * 워드프레스는 텍스트를 감싸는 div 를 만들어 주지 않는다(figure/title/excerpt 가 형제).
+ * 그래서 "텍스트 박스 padding 17px" 을 자식마다 나눠 준다 — 좌우는 전 자식, 위는 제목, 아래는 발췌.
+ * 원본의 height:98px 고정은 옮기지 않는다(스펙 8-3) — 폰트가 달라 넘친다. 대신 세 층의 합이
+ * 17+54+5+38+17 = 131px 로 원본 텍스트 박스(98 + padding 34 = 132px)와 저절로 맞는다. */
 /* gap 이 아니라 각 요소의 margin 으로 띄운다 — flex gap 은 사진↔텍스트 사이에도 똑같이 끼어들어
  * "이미지↔텍스트 간격 0" 이 안 된다(실측: 6px 이 떠서 텍스트 박스 윗여백이 17 대신 23px 이 됐다). */
 .olla-home .wp-block-post,.olla-card{
@@ -210,31 +213,36 @@ body.home header.wp-block-template-part{display:none}
 .olla-home .wp-block-post-featured-image{margin:0;line-height:0}
 .olla-home .wp-block-post > :not(.wp-block-post-featured-image),
 .olla-card > :not(.thumb){padding-left:17px;padding-right:17px}
-.olla-home .wp-block-post-terms,.olla-card .terms{
-  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.02em;padding-top:17px;
-}
 /* 줄 수 제한은 -webkit-line-clamp 이 아니라 "줄높이 px × 줄 수" 로 자른다.
  * SafeCSS(csstidy)가 -webkit-line-clamp 와 -webkit-box-orient 를 통째로 지우기 때문이다
  * (실측: 배포된 CSS 에 0건 — 미리보기에서만 먹혀 "미리보기≠실제"를 만들던 함정이었다).
  * 원본도 실은 같은 방식이다(.clamp.c2{height:39px}, reset_cache.css:126~131).
  * line-height 를 em 이 아니라 px 로 박아야 2줄이 딱 떨어진다 — 19×1.4=26.6 이면 3번째 줄이
  * 0.8px 삐져나온다. 27px×2=54px 로 고정하면 제목이 한 줄인 카드도 높이가 같아진다. */
+/* 텍스트 박스의 윗변은 제목이 맡는다 — 카테고리 라벨을 걷어낸 뒤로 사진 바로 다음이 제목이다.
+ * 이 17px 은 padding 이 아니라 margin 이어야 한다. 테마가 전역 box-sizing:border-box 를 걸어 두기
+ * 때문에 padding 을 주면 위에서 정한 height:54px 안으로 먹혀 들어가 2줄이 1.3줄로 잘린다
+ * (실측: 라이브 제목 박스가 71 이 아니라 54 로 나오고 두 번째 줄이 반쯤 깎였다).
+ * margin 은 height 계산 밖이라 box-sizing 과 무관하게 항상 같은 자리를 만든다. */
 .olla-home .wp-block-post-title,.olla-card h3{
   font-size:19px;font-weight:700;line-height:27px;color:var(--charcoal);height:54px;overflow:hidden;
-  margin-top:6px;
+  margin-top:17px;
 }
 .olla-home .wp-block-post-title a,.olla-card h3 a{color:var(--charcoal)}
 .olla-home .wp-block-post-title a:hover,.olla-card h3 a:hover{opacity:.75}
 /* 발췌문만 자간이 헐겁다(-0.03em, reset_cache.css:114) — 작은 회색 글씨는 빽빽하면 안 읽힌다. */
-/* 원본도 제목 아래 발췌문에 margin-top:5px 하나만 준다(index-cnts.css:241). */
+/* 원본도 제목 아래 발췌문에 margin-top:5px 하나만 준다(index-cnts.css:241).
+ * 텍스트 박스의 아랫변은 발췌문이 맡는다 — 날짜를 걷어낸 뒤로 발췌가 마지막 층이다.
+ * 아래 17px 도 제목과 같은 이유로 padding 이 아니라 margin 이다(border-box 가 height 를 먹는다). */
 .olla-home .wp-block-post-excerpt,.olla-card .excerpt{
-  font-size:12px;color:var(--body);line-height:19px;margin:5px 0 0;letter-spacing:-.03em;
+  font-size:12px;color:var(--body);line-height:19px;margin:5px 0 17px;letter-spacing:-.03em;
   height:38px;overflow:hidden;
 }
 .olla-home .wp-block-post-excerpt__more-text{display:none}
 .olla-home .wp-block-post-date,.olla-card .date{font-size:12px;color:var(--mute)}
-/* 날짜를 카드 바닥에 고정 → 같은 행에서 높이가 달라도 하단이 정렬돼 보인다. */
-.olla-home .wp-block-post .wp-block-post-date,.olla-card .date{margin-top:auto;padding-top:8px;padding-bottom:17px}
+/* 날짜는 마크업에 남겨 두되 데스크톱 카드에선 감춘다 — 좁은 화면 목록 행에서 원본이 기자명을 놓는
+ * 자리(m_arl_010, 13px #666)를 이 날짜가 대신 채우기 때문이다(아래 모바일 블록에서 다시 켠다). */
+.olla-home .olla-cards .wp-block-post-date{display:none}
 .olla-home .wp-block-post:hover .wp-block-post-featured-image img{opacity:.75}
 
 /* ── 이미지 있는 카드 / 없는 카드 ────────────────────────────────────────
@@ -307,8 +315,6 @@ body.home{overflow-x:hidden}
   content:"";position:absolute;left:0;right:0;bottom:0;height:115px;z-index:1;pointer-events:none;
   background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,0));
 }
-/* 원본 히어로엔 카테고리 라벨이 없다 — 제목(+부제) 한 덩어리뿐이다. */
-.olla-home .olla-hero-post .wp-block-post-terms,.olla-herocard .terms{display:none}
 /* 제목 40px, 폭 450px 로 묶어 왼쪽에서 아래로 자란다. 원본 letter-spacing -0.02em·그림자 그대로.
  * bottom 216px = 날짜 자리(180) + 날짜 줄높이(21) + 원본 margin-bottom(15). */
 .olla-home .olla-hero-post .wp-block-post-title,.olla-herocard h3{
@@ -397,9 +403,8 @@ body.home{overflow-x:hidden}
 /* 1~3위만 숫자가 검고 제목이 굵다 — 더구루 랭킹의 시그니처(.rank1~3). */
 .olla-home .olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:var(--ink)}
 .olla-home .olla-side ul.wp-block-post-template > li:nth-child(-n+3) .wp-block-post-title{font-weight:700}
-/* 랭킹 줄은 [숫자][사진][제목] 세 칸뿐이다 — 카테고리·발췌·날짜는 자리를 뺏을 뿐이다. */
+/* 랭킹 줄은 [숫자][사진][제목] 세 칸뿐이다 — 발췌·날짜는 자리를 뺏을 뿐이다. */
 .olla-home .olla-side .wp-block-post-excerpt,
-.olla-home .olla-side .wp-block-post-terms,
 .olla-home .olla-side .wp-block-post-date{display:none}
 .olla-home .olla-side .wp-block-post:not(.has-post-thumbnail),
 .olla-home .olla-side .wp-block-post:not(.has-post-thumbnail):hover,
@@ -449,9 +454,8 @@ body.home{overflow-x:hidden}
   grid-column:2;grid-row:2;margin:10px 0 0;flex:none;min-height:0;
   font-size:12px;line-height:19px;height:38px;overflow:hidden;color:var(--body);letter-spacing:-.03em;
 }
-/* 원본 리스트에는 카테고리·날짜 요소가 없다 — 더구루 데스크톱 메인엔 날짜/기자명 필드 자체가
+/* 원본 리스트에는 날짜 요소가 없다 — 더구루 데스크톱 메인엔 날짜/기자명 필드 자체가
  * 없고 발췌문 첫머리에 텍스트로 섞여 들어갈 뿐이다(스펙 2-3 실측). 자리만 뺏는다. */
-.olla-home .olla-list .wp-block-post-terms,
 .olla-home .olla-list .wp-block-post-date{display:none}
 .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail),
 .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail):hover{background:none;border-left:0}
@@ -569,11 +573,9 @@ body.home{overflow-x:hidden}
   .olla-home .olla-list .wp-block-post-date{
     display:block;grid-column:1;grid-row:2;margin:6px 0 0;font-size:13px;color:var(--mute);
   }
-  /* 한 줄에 남는 건 제목과 날짜뿐이다 — 카테고리·발췌·리스트의 컬러 바와 자리표시자는 접는다. */
-  .olla-home .olla-cards .wp-block-post-terms,
+  /* 한 줄에 남는 건 제목과 날짜뿐이다 — 발췌와 리스트의 컬러 바·자리표시자는 접는다. */
   .olla-home .olla-cards .wp-block-post-excerpt,
   .olla-home .olla-cards .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,
-  .olla-home .olla-list .wp-block-post-terms,
   .olla-home .olla-list .wp-block-post-excerpt,
   .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,
   .olla-home .olla-list .wp-block-post::before,
@@ -693,7 +695,8 @@ function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null,
     // (더구루 메인 썸네일은 .bf32 = 66.7% 하나뿐, 16:9 헬퍼는 정의만 있고 0회 사용).
     // 히어로만 5:3 — 원본이 히어로에만 1000x600 을 따로 서빙한다(스펙 4-1).
     `<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"${big ? "5/3" : "3/2"}"} /-->`,
-    '<!-- wp:post-terms {"term":"category"} /-->',
+    // 카테고리 라벨은 넣지 않는다 — 더구루 데스크톱 메인엔 뱃지 마크업 자체가 없고(스펙 3-3),
+    // 우리 지면에선 바로 위 섹션 헤더가 이미 같은 이름을 말하고 있다.
     `<!-- wp:post-title {"isLink":true,"level":${big ? 2 : 3}} /-->`,
     // 발췌문은 모든 카드에 넉넉히 넣는다. 사진 카드는 CSS 가 2줄에서 자르므로 길어도 손해가 없고,
     // 사진 없는 카드는 이 글이 사진 자리를 대신 채워야 해서 짧으면 아래가 빈 판으로 남는다
@@ -895,6 +898,10 @@ export function homeBlocks(cats = []) {
 
 // 코어가 실제로 내보내는 규칙 중 우리와 충돌하는 것만 발췌(라이브 사이트에서 그대로 가져옴).
 const CORE_CSS_SIM = `
+/* 테마가 거는 전역 border-box. 미리보기에만 없으면 "높이 + padding" 계산이 라이브와 달라진다 —
+ * 실측: padding 으로 준 카드 여백이 라이브에선 height 안으로 먹혀 제목 2줄이 잘렸는데
+ * 미리보기는 content-box 라 멀쩡해 보였다. 그 함정을 다시 못 만들도록 여기 깔아 둔다. */
+*{box-sizing:border-box}
 .wp-block-post-template{box-sizing:border-box;list-style:none;margin-bottom:0;margin-top:0;max-width:100%;padding:0}
 .wp-block-post-template.is-flex-container{display:flex;flex-direction:row;flex-wrap:wrap;gap:1.25em}
 .wp-block-post-template.is-flex-container>li{margin:0;width:100%}
@@ -905,7 +912,7 @@ const CORE_CSS_SIM = `
 `.trim();
 
 // WP 의 post-template 마크업을 그대로 흉내낸다. thumb 없으면 featured-image 를 아예 안 그린다(코어와 동일).
-function wpCard({ title, category, date, excerpt = "", image = "" }, { big = false } = {}) {
+function wpCard({ title, date, excerpt = "", image = "" }, { big = false } = {}) {
   const li = ["wp-block-post", "post", "type-post", "status-publish", image ? "has-post-thumbnail" : ""]
     .filter(Boolean)
     .join(" ");
@@ -915,7 +922,6 @@ function wpCard({ title, category, date, excerpt = "", image = "" }, { big = fal
     image
       ? `<figure class="wp-block-post-featured-image"><a href="#"><img src="${esc(image)}" alt=""></a></figure>`
       : "",
-    `<div class="taxonomy-category wp-block-post-terms"><a href="#" rel="tag">${esc(category || "")}</a></div>`,
     `<${h} class="wp-block-post-title"><a href="#">${esc(title)}</a></${h}>`,
     excerpt
       ? `<div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">${esc(excerpt)}</p></div>`
