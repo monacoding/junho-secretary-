@@ -293,20 +293,28 @@ body.home{overflow-x:hidden}
 /* 히어로는 제목·날짜를 사진 위에 절대배치한다 — 일반 카드의 텍스트 박스 padding(17px)이 남아 있으면
  * left:30px 에 17px 이 더 얹혀 좌측 정렬선이 어긋난다. (0,4,0) 으로 눌러 0 으로 되돌린다. */
 .olla-home .olla-hero-post .wp-block-post > *{padding:0}
-/* 사진은 오른쪽 끝에 붙고 최대 1000px — 원본 text-align:right + img max-width:1000px 과 같다. */
+/* 사진은 오른쪽 끝에 붙고 지면 폭의 80.65% — 원본 text-align:right + img max-width:1000px 과 같다
+ * (1000 ÷ 1240 = 80.65%). px 가 아니라 비율인 게 중요하다. 1240 정렬선이 온전한 넓은 화면에서는
+ * 80.65% 가 정확히 1000px 이라 원본 좌표 그대로지만, 화면이 1272px 아래로 내려가면 지면 폭이
+ * (화면폭 - 32) 로 줄어드는데 사진만 1000px 로 버텨 왼쪽 검정 여백을 통째로 잡아먹었다.
+ * 실측(1152px): 사진이 x136 에서 시작해 왼쪽 여백이 136px 뿐인데 제목은 x46~496 까지 뻗어,
+ * 40px 흰 제목의 둘째 줄이 마스크(354px 까지) 밖 밝은 주황 하늘 위에 그대로 얹혔다.
+ * 비율로 두면 사진·마스크·제목이 같은 배율로 줄어 어느 폭에서도 원본 비례가 유지된다. */
 .olla-home .olla-hero-post .wp-block-post-featured-image,.olla-herocard .thumb-wrap{
-  position:relative;display:block;max-width:1000px;margin:0 0 0 auto;line-height:0;
+  position:relative;display:block;max-width:80.65%;margin:0 0 0 auto;line-height:0;
 }
 .olla-home .olla-hero-post .wp-block-post-featured-image img,.olla-herocard .thumb{
   width:100%;aspect-ratio:5/3;object-fit:cover;border:0;border-radius:0;opacity:.9;
 }
-/* 사진 좌우 가장자리를 검정에 녹이는 218px 마스크. 왼쪽 마스크가 제목과 사진이 겹치는 구간을
- * 덮어 준다(1240 정렬선에서 사진 왼쪽 여백 240px, 제목 폭 450px → 겹침 210px 로 마스크 218px 안).
+/* 사진 좌우 가장자리를 검정에 녹이는 마스크. 왼쪽 마스크가 제목과 사진이 겹치는 구간을
+ * 덮어 준다(1240 정렬선에서 사진 왼쪽 여백 240px, 제목 폭 450px → 겹침 240px 로 마스크 218px 언저리).
+ * 폭은 사진 기준 21.8% 다 — 원본 218px 을 사진 폭 1000px 으로 나눈 값이라 넓은 화면에선 218px 그대로이고,
+ * 사진이 줄면 마스크도 같은 배율로 줄어 겹침 구간과의 관계가 안 깨진다.
  * 주의: 주석에 부등호(작은쪽 기호)를 쓰면 안 된다. WordPress.com 이 그걸 HTML 태그 시작으로 보고
  * 다음 닫는 부등호까지 통째로 지운다 — 실제로 이 줄에 하나 썼다가 아래 규칙 60줄이 배포본에서 사라졌다. */
 .olla-home .olla-hero-post .wp-block-post-featured-image::before,
 .olla-home .olla-hero-post .wp-block-post-featured-image::after{
-  content:"";position:absolute;top:0;height:100%;width:218px;z-index:2;pointer-events:none;
+  content:"";position:absolute;top:0;height:100%;width:21.8%;z-index:2;pointer-events:none;
 }
 .olla-home .olla-hero-post .wp-block-post-featured-image::before{
   left:-1px;background:linear-gradient(to right,#000000,rgba(0,0,0,0));
@@ -320,11 +328,17 @@ body.home{overflow-x:hidden}
   background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,0));
 }
 /* 제목 40px, 폭 450px 로 묶어 왼쪽에서 아래로 자란다. 원본 letter-spacing -0.02em·그림자 그대로.
- * bottom 216px = 날짜 자리(180) + 날짜 줄높이(21) + 원본 margin-bottom(15). */
+ * bottom 216px = 날짜 자리(180) + 날짜 줄높이(21) + 원본 margin-bottom(15).
+ * 좌표와 폭은 사진·마스크와 같은 이유로 비율이다 — 30 ÷ 1240 = 2.42%, 450 ÷ 1240 = 36.29%.
+ * 글자 크기도 같이 줄어야 한 줄에 들어가는 글자 수가 안 변한다. font-size 는 % 가 없으니
+ * 지면 폭을 vw 로 되짚어 쓴다 — 지면 폭이 min(1240, 화면폭 - 32) 이므로
+ * 40 x 지면폭/1240 = 3.226vw - 1px 이고, 넓은 화면에선 min() 이 40px 에서 잘라 준다.
+ * 실측 대조: 화면 1272px 이상이면 40px(원본 그대로), 1025px 이면 32px 로 앉는다.
+ * 줄 수 제한도 px 가 아니라 em 이어야 배율을 따라간다 — 1.3 x 3줄 = 3.9em(40px 에서 156px 그대로). */
 .olla-home .olla-hero-post .wp-block-post-title,.olla-herocard h3{
-  position:absolute;left:30px;bottom:216px;z-index:3;width:100%;max-width:450px;
-  font-size:40px;line-height:52px;font-weight:700;color:#fff;letter-spacing:-.02em;
-  height:auto;max-height:156px;overflow:hidden;word-break:keep-all;
+  position:absolute;left:2.42%;bottom:216px;z-index:3;width:100%;max-width:36.29%;
+  font-size:min(40px,calc(3.226vw - 1px));line-height:1.3;font-weight:700;color:#fff;letter-spacing:-.02em;
+  height:auto;max-height:3.9em;overflow:hidden;word-break:keep-all;
   text-shadow:0 0 10px rgba(0,0,0,.9);
 }
 .olla-home .olla-hero-post .wp-block-post-title a,.olla-herocard h3 a{color:#fff}
@@ -332,7 +346,7 @@ body.home{overflow-x:hidden}
 .olla-home .olla-hero-post .wp-block-post-excerpt,.olla-herocard .excerpt{display:none}
 /* 원본은 제목 아래 14px #ddd 부제를 두는 자리다(현재 원본에선 주석 처리돼 미노출). 우린 날짜를 넣는다. */
 .olla-home .olla-hero-post .wp-block-post-date,.olla-herocard .date{
-  position:absolute;left:30px;bottom:180px;z-index:3;margin:0;
+  position:absolute;left:2.42%;bottom:180px;z-index:3;margin:0;
   font-size:14px;line-height:21px;color:#dddddd;text-shadow:0 0 8px rgba(0,0,0,.9);
 }
 /* 사진 없는 글이 헤드라인에 걸리면 figure 자체가 없어 높이가 0 이 된다 — 검정 판을 직접 세운다. */
@@ -746,10 +760,12 @@ body.home{overflow-x:hidden}
   .olla-home .olla-hero-post .wp-block-post::after{
     height:65%;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.5) 45%,rgba(0,0,0,0));
   }
+  /* 좌표를 다시 px 로 못 박는다 — 사진이 지면을 다 먹는 모드라 위쪽 비율 좌표(2.42%)를 그대로 두면
+   * 왼쪽 여백만 화면 폭에 따라 24px 언저리로 줄어 오른쪽 30px 과 어긋난다. */
   .olla-home .olla-hero-post .wp-block-post-title{
-    right:30px;width:auto;max-width:none;bottom:88px;font-size:30px;line-height:40px;max-height:120px;
+    left:30px;right:30px;width:auto;max-width:none;bottom:88px;font-size:30px;line-height:40px;max-height:120px;
   }
-  .olla-home .olla-hero-post .wp-block-post-date{bottom:52px}
+  .olla-home .olla-hero-post .wp-block-post-date{left:30px;bottom:52px}
 }
 /* ── 769~1024px 의 2:1 존 오른쪽 리스트 — 더구루 .m_arl_010 실측(mobile_main-cnts.css:143~175) ──
  * 3분할 존 제목 리스트에 이미 쓴 수법을 그대로 옮긴다. 열이 313px 로 좁아지면 [좌 155px 썸네일 +

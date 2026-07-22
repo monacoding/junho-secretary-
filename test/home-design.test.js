@@ -299,29 +299,40 @@ test("히어로는 검정 풀블리드로 빠지고 안쪽에서 1240 정렬선�
   assert.ok(post && !post[0].includes("margin:0 auto"), "정렬을 li 의 auto 마진에 맡기면 폭이 무너진다");
 });
 
-test("히어로 사진은 오른쪽 끝 max 1000px 5:3, 좌우엔 218px 그라디언트 마스크", () => {
+// 좌표는 px 가 아니라 지면 폭에 대한 비율로 적는다. 1240 정렬선이 온전한 넓은 화면에서는
+// 비율이 곧 원본 px(1000 / 218 / 450 / 30)이고, 화면이 1272px 아래로 내려가 지면이 줄면
+// 사진·마스크·제목이 같은 배율로 함께 줄어 겹침 관계가 안 깨진다.
+// px 로 박아 두면 사진만 1000px 로 버텨 왼쪽 검정 여백을 잡아먹고, 40px 흰 제목이
+// 마스크 밖 밝은 사진 위에 그대로 얹혔다(실측 1152px: 사진 x136, 제목 x46~496, 마스크는 354 까지).
+test("히어로 사진은 오른쪽 끝 지면의 80.65% 5:3, 좌우엔 21.8% 그라디언트 마스크", () => {
   const css = flattenCss();
   const fig = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image,[^{]*\{[^}]*\}/);
   assert.ok(fig, "히어로 사진 규칙이 있어야 한다");
-  assert.ok(fig[0].includes("max-width:1000px") && fig[0].includes("margin:0 0 0 auto"), "사진은 우측 정렬 최대 1000px");
+  // 1000 ÷ 1240 = 80.65% — 1240 지면에서 정확히 원본 1000px 이다.
+  assert.ok(fig[0].includes("max-width:80.65%") && fig[0].includes("margin:0 0 0 auto"), "사진은 우측 정렬 지면의 80.65%");
   const img = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image img,[^{]*\{[^}]*\}/);
   assert.ok(img && img[0].includes("aspect-ratio:5/3"), "원본은 히어로에만 1000x600 을 서빙한다");
-  // sl.png/sr.png(218px) 대체 — 스펙 8-2 권고.
+  // sl.png/sr.png(218px) 대체 — 스펙 8-2 권고. 218 ÷ 1000 = 21.8% 라 사진과 함께 줄어든다.
   const mask = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image::before,\n[^{]*\{[^}]*\}/);
-  assert.ok(mask && mask[0].includes("width:218px"), "마스크 폭은 원본 그대로 218px");
+  assert.ok(mask && mask[0].includes("width:21.8%"), "마스크 폭은 사진 기준 21.8%(1240 지면에서 218px)");
   const left = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image::before\{[^}]*\}/);
   assert.ok(left && left[0].includes("linear-gradient(to right,#000000"), "왼쪽 마스크가 제목과 겹치는 구간을 검정에 녹인다");
 });
 
-test("히어로 제목은 40px 흰 글씨 + 폭 450px, 카드 제목 높이를 물려받지 않는다", () => {
+test("히어로 제목은 지면 폭에 비례하는 흰 글씨(1240 에서 40px·450px)다", () => {
   const css = flattenCss();
   const t = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-title,\.olla-herocard h3\{[^}]*\}/);
   assert.ok(t, "히어로 제목 규칙이 있어야 한다");
-  for (const v of ["font-size:40px", "line-height:52px", "color:#fff", "max-width:450px", "letter-spacing:-.02em"]) {
+  // 30 ÷ 1240 = 2.42%, 450 ÷ 1240 = 36.29%.
+  for (const v of ["left:2.42%", "max-width:36.29%", "color:#fff", "letter-spacing:-.02em"]) {
     assert.ok(t[0].includes(v), `히어로 제목에 ${v} 가 빠졌다`);
   }
+  // font-size 는 % 가 없어 지면 폭을 vw 로 되짚는다 — 지면이 min(1240, 화면폭 - 32) 이므로
+  // 40 x 지면폭/1240 = 3.226vw - 1px 이고, 넓은 화면은 min() 이 40px 에서 자른다.
+  assert.ok(t[0].includes("font-size:min(40px,calc(3.226vw - 1px))"), "글자도 같은 배율로 줄어야 한 줄 글자 수가 안 변한다");
   // 카드 제목의 height:54px 를 그대로 물려받으면 40px 제목이 한 줄도 못 담는다.
-  assert.ok(t[0].includes("height:auto") && t[0].includes("max-height:156px"), "3줄(52px×3)까지만 허용한다");
+  // 줄 수 제한도 px 면 배율을 못 따라간다 — 1.3 x 3줄 = 3.9em(40px 에서 156px 그대로).
+  assert.ok(t[0].includes("line-height:1.3") && t[0].includes("max-height:3.9em"), "3줄까지만 허용한다");
   assert.ok(t[0].includes("text-shadow"), "밝은 사진 위에서도 읽히려면 그림자가 있어야 한다");
 });
 
