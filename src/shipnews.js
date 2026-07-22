@@ -107,6 +107,89 @@ export function similarity(a, b) {
   return inter / (a.length + b.length - inter);
 }
 
+// 제목 지문만으로는 못 잡는 중복이 있다 — 같은 수주를 영문 매체와 국내 매체가 각각 쓰면
+// 겹치는 단어가 아예 없어 유사도가 0 이다(실측: 양밍해운 6척 수주 기사가 두 번 나갔다).
+// 그래서 사건의 뼈대를 뽑아 비교한다 — 누가 지었나 · 몇 척인가 · 무슨 배인가 · 누가 발주했나.
+// 이름은 한글·영문을 같은 열쇠로 모은다.
+const BUILDERS = [
+  ["hanwha-ocean", /한화오션|hanwha ocean/i],
+  ["hd-hyundai", /hd\s?현대|현대중공업|현대미포|현대삼호|한국조선해양|hd\s?hyundai|hyundai heavy|hyundai mipo|hyundai samho|korea shipbuilding/i],
+  ["samsung-heavy", /삼성중공업|samsung heavy/i],
+  ["hj", /hj중공업|한진중공업|hj shipbuilding/i],
+  ["k-shipbuilding", /케이조선|k[\s-]?shipbuilding/i],
+  ["daesun", /대선조선|daesun/i],
+  ["fincantieri", /핀칸티에리|fincantieri/i],
+  ["meyer", /마이어\s?베르프트|meyer werft/i],
+  ["hudong", /후둥중화|hudong/i],
+  ["jiangnan", /장난조선|jiangnan/i],
+  ["yangzijiang", /양쯔장|yangzijiang/i],
+  ["cssc", /중국선박공업|cssc/i],
+  ["imabari", /이마바리|imabari/i],
+  ["hanhwa-philly", /필리조선소|philly shipyard/i],
+];
+// 발주처 — 같은 조선소가 같은 척수를 다른 선주에게 받는 일도 있어서, 이게 갈리면 다른 사건으로 본다.
+const CLIENTS = [
+  ["yangming", /양밍|yang ming/i],
+  ["qatarenergy", /카타르에너지|qatarenergy|qatar energy/i],
+  ["maersk", /머스크|maersk/i],
+  ["msc", /\bmsc\b/i],
+  ["cmacgm", /cma\s?cgm/i],
+  ["evergreen", /에버그린|evergreen/i],
+  ["hmm", /\bhmm\b/i],
+  ["one", /오션네트워크익스프레스|ocean network express/i],
+  ["cosco", /코스코|cosco/i],
+  ["zim", /\bzim\b/i],
+  ["shell", /쉘|\bshell\b/i],
+  ["totalenergies", /토탈에너지스|totalenergies/i],
+  ["adnoc", /아부다비국영석유|adnoc/i],
+  ["mol", /상선미쓰이|\bmol\b|mitsui o\.?s\.?k/i],
+  ["nyk", /\bnyk\b|니혼유센/i],
+  ["knutsen", /크누첸|knutsen/i],
+  ["capital", /캐피탈가스|capital gas/i],
+];
+const SHIP_TYPES = [
+  ["container", /컨테이너선|박스선|containership|container ship|boxship|feeder ship/i],
+  ["lng", /lng\s?(운반선|선|carrier|vessel)|lng carrier|lngc\b/i],
+  ["lpg", /lpg\s?(운반선|선|carrier)|vlgc\b/i],
+  ["ammonia", /암모니아\s?운반선|ammonia carrier|vlac\b/i],
+  ["tanker", /유조선|원유운반선|탱커|tanker|vlcc\b|suezmax|aframax|셔틀탱커|shuttle tanker/i],
+  ["bulker", /벌크선|벌커|bulk carrier|bulker|capesize|newcastlemax/i],
+  ["pctc", /자동차운반선|pctc\b|car carrier|pcc\b/i],
+  ["offshore", /fpso|fsru|flng|시추선|drillship|해상풍력\s?설치선|wtiv\b/i],
+  ["naval", /잠수함|구축함|호위함|군함|submarine|destroyer|frigate|corvette/i],
+  ["cruise", /크루즈선|cruise ship/i],
+  ["ferry", /여객선|페리|ferry|ro-?pax/i],
+];
+
+const matchAll = (table, text) => new Set(table.filter(([, re]) => re.test(text)).map(([id]) => id));
+
+export function newsFacts(title) {
+  const t = String(title || "");
+  // 숫자 표기만 본다 — 영문 숫자단어(six)까지 가면 오탐이 는다.
+  // 영문은 숫자와 선종 사이에 수식어가 낀다("6 LNG dual-fuel containerships") — 세 단어까지 건너뛴다.
+  const m =
+    t.match(/(\d+)\s*척/) ||
+    t.match(/\b(\d+)\s+(?:[a-z][a-z-]*\s+){0,3}(?:vessels?|ships?|containerships?|boxships?|carriers?|tankers?|bulkers?|newbuilds?|units?|newbuildings?)\b/i);
+  return {
+    builders: matchAll(BUILDERS, t),
+    clients: matchAll(CLIENTS, t),
+    types: matchAll(SHIP_TYPES, t),
+    count: m ? Number(m[1]) : null,
+  };
+}
+
+const overlaps = (a, b) => [...a].some((x) => b.has(x));
+
+// 같은 사건인가 — 조선소가 겹치고, 척수가 같고, 선종이 겹치면 같은 소식으로 본다.
+// 발주처가 둘 다 잡혔는데 서로 다르면 다른 사건이다(같은 조선소·같은 척수인 다른 계약).
+export function sameEvent(a, b) {
+  if (a.count === null || b.count === null || a.count !== b.count) return false;
+  if (!overlaps(a.builders, b.builders)) return false;
+  if (!overlaps(a.types, b.types)) return false;
+  if (a.clients.size && b.clients.size && !overlaps(a.clients, b.clients)) return false;
+  return true;
+}
+
 // 대표 이미지 — OPENAI_API_KEY 가 없어 이미지 생성 에이전트는 못 쓴다(실측: 첫 발행 글이 사진 없이 나갔다).
 // 대신 Pexels 무료 스톡에서 주제에 맞는 조선/해운 사진을 가져온다. 키워드는 원문 제목(영어)에서 뽑는다.
 const PEXELS_KEY = process.env.PEXELS_API_KEY || "";
@@ -166,7 +249,14 @@ function saveSeen(seen) {
 
 export function isDuplicate(item, seen) {
   const fp = fingerprint(item.title);
-  return seen.items.some((s) => s.url === item.link || similarity(fp, s.fp || []) >= 0.5);
+  const facts = newsFacts(item.title);
+  return seen.items.some((s) => {
+    if (s.url === item.link) return true;
+    if (similarity(fp, s.fp || []) >= 0.5) return true;
+    // 옛 기록엔 facts 가 없다 — 제목이 남아 있으니 그때그때 다시 뽑는다.
+    const past = s.facts ? { ...s.facts, builders: new Set(s.facts.builders), clients: new Set(s.facts.clients), types: new Set(s.facts.types) } : newsFacts(s.title);
+    return sameEvent(facts, past);
+  });
 }
 
 async function fetchFeed(feed, { fetchImpl = fetch } = {}) {
@@ -353,10 +443,13 @@ export async function publishItem(pick) {
   if (!r.ok) return { ok: false, error: r.error, pick };
 
   const seen = loadSeen();
+  const facts = newsFacts(pick.title);
   seen.items.push({
     url: pick.link,
     title: pick.title,
     fp: fingerprint(pick.title),
+    // Set 은 JSON 으로 안 나가니 배열로 남긴다(읽을 때 다시 Set 으로 만든다).
+    facts: { builders: [...facts.builders], clients: [...facts.clients], types: [...facts.types], count: facts.count },
     source: pick.source,
     postedAt: new Date().toISOString(),
     link: r.link,

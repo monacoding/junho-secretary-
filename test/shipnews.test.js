@@ -1,7 +1,7 @@
 // 신문 작법 하드 게이트(checkNewsGates) 단위 테스트 — 위반 케이스와 통과 케이스를 검증한다.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkNewsGates } from "../src/shipnews.js";
+import { checkNewsGates, isDuplicate, newsFacts, sameEvent, fingerprint } from "../src/shipnews.js";
 
 test("checkNewsGates: 정형을 지킨 원고는 위반 없이 통과한다", () => {
   const good = [
@@ -134,4 +134,68 @@ test("checkNewsGates: '~에 따르면' 이 2회를 넘으면 잡는다", () => {
   ].join("\n");
   const problems = checkNewsGates(body);
   assert.ok(problems.some((p) => p.includes("'~에 따르면' 표현이 3회")), problems.join(" / "));
+});
+
+// ── 중복 판정 — 같은 사건을 매체·언어만 바꿔 다시 싣는 걸 막는다 ──────────────
+// 실제 사고: 양밍해운 6척 수주가 국내 매체와 영문 매체로 두 번 발행됐다.
+// 제목 단어가 하나도 안 겹쳐 지문 유사도가 0 이었고, URL 도 달라 그냥 통과했다.
+
+test("isDuplicate: 같은 수주를 국내·영문 매체가 따로 써도 중복으로 잡는다", () => {
+  const seen = {
+    items: [
+      {
+        url: "https://theguru.co.kr/news/article.html?no=104654",
+        title: "캐나다 실패 딛고 한화오션, '1조8000억 규모' 대만발 대형 컨테이너선 6척 수주",
+        fp: fingerprint("캐나다 실패 딛고 한화오션, '1조8000억 규모' 대만발 대형 컨테이너선 6척 수주"),
+      },
+    ],
+  };
+  const item = {
+    link: "https://splash247.com/hanwha-ocean-wins-yang-ming-boxship-order/",
+    title: "Hanwha Ocean secures 6 LNG dual-fuel containerships from Yang Ming",
+  };
+  assert.equal(isDuplicate(item, seen), true);
+});
+
+test("isDuplicate: 같은 조선소라도 척수가 다르면 다른 사건이다", () => {
+  const seen = {
+    items: [{ url: "https://a.example/1", title: "한화오션, 양밍해운 컨테이너선 6척 수주", fp: [] }],
+  };
+  const item = { link: "https://b.example/2", title: "한화오션, 컨테이너선 12척 추가 수주" };
+  assert.equal(isDuplicate(item, seen), false);
+});
+
+test("isDuplicate: 조선소·척수·선종이 같아도 발주처가 다르면 다른 사건이다", () => {
+  const seen = {
+    items: [{ url: "https://a.example/1", title: "한화오션, 양밍해운 LNG운반선 4척 수주", fp: [] }],
+  };
+  const item = { link: "https://b.example/2", title: "한화오션, 카타르에너지 LNG운반선 4척 수주" };
+  assert.equal(isDuplicate(item, seen), false);
+});
+
+test("isDuplicate: 다른 조선소의 같은 규모 계약은 중복이 아니다", () => {
+  const seen = {
+    items: [{ url: "https://a.example/1", title: "한화오션, 컨테이너선 6척 수주", fp: [] }],
+  };
+  const item = { link: "https://b.example/2", title: "삼성중공업, 컨테이너선 6척 수주" };
+  assert.equal(isDuplicate(item, seen), false);
+});
+
+test("newsFacts: 한글·영문 제목에서 같은 뼈대를 뽑는다", () => {
+  const ko = newsFacts("한화오션, 대만 양밍해운 LNG 이중연료 컨테이너선 6척 수주");
+  const en = newsFacts("Hanwha Ocean books six... 6 vessels for Yang Ming");
+  assert.deepEqual([...ko.builders], ["hanwha-ocean"]);
+  assert.deepEqual([...ko.clients], ["yangming"]);
+  // 'LNG 이중연료 컨테이너선' 은 컨테이너선이다 — LNG운반선으로 분류하면 안 된다.
+  assert.deepEqual([...ko.types], ["container"]);
+  assert.equal(ko.count, 6);
+  assert.equal(en.count, 6);
+  assert.deepEqual([...en.builders], ["hanwha-ocean"]);
+});
+
+test("newsFacts: 척수를 못 읽으면 사건 비교를 하지 않는다(과잉 차단 방지)", () => {
+  const a = newsFacts("한화오션, 컨테이너선 수주 소식");
+  const b = newsFacts("한화오션, 컨테이너선 신규 계약");
+  assert.equal(a.count, null);
+  assert.equal(sameEvent(a, b), false);
 });
