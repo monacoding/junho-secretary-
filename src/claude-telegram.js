@@ -177,7 +177,9 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
     }
     if (isAuthError(r)) reply = `${USER_CALL}, 나 잠깐 클로드 로그인이 풀렸어(토큰 만료). 맥 터미널에서 \`claude\` 실행 후 \`/login\` 한 번만 해주면 바로 정상 돌아와 🙏 (이 안내는 예전처럼 'Not logged in' 원문 그대로 안 보내려고 내가 바꾼 거야)`;
     else if (isApiTransient(r)) reply = `${USER_CALL}, 지금 클로드 서버가 잠깐 몰려서(과부하) 답이 막혔어 😥 1~2분만 있다 다시 말 걸어줘!`;
-    else if (r && !r.ok && /시간 초과/.test(r.error || "")) reply = `${USER_CALL}, 이거 이미지·영상 만드는 무거운 작업이라 제한 시간 안에 못 끝냈어 ⏳ 작게 쪼개서(예: '씬3 라벨만 다시') 시켜주거나, 오래 걸리는 건 백그라운드로 돌리자.`;
+    // 시간 초과 = 답을 못 만든 것뿐이고, 백그라운드로 돌려둔 작업은 그대로 돌아간다.
+    // 예전엔 "이미지·영상 작업이라"고 단정해서, 전혀 다른 작업을 시켰을 때 형이 오해했다.
+    else if (r && !r.ok && /시간 초과/.test(r.error || "")) reply = `${USER_CALL}, 이번 답은 제한 시간 안에 못 만들었어 ⏳ 백그라운드로 돌려둔 작업이 있으면 그건 계속 돌아가니까 걱정 안 해도 돼. 작게 쪼개서 다시 물어보거나, 오래 걸리는 건 백그라운드로 돌리자.`;
     else reply = r && r.ok && r.out ? r.out : `${USER_CALL}, 미안 지금 답을 못 만들었어. 다시 한 번 말해줄래?`;
   } catch (e) { reply = `${USER_CALL}, 처리 중 막혔어: ${e.message}`; }
   await sendChunked(send, chatId, reply);
