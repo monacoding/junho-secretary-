@@ -11,6 +11,12 @@
 // 클래스 접두사 olla- 는 초기 디자인(Ollama 풍 단칸 레이아웃)에서 온 이름이다. 지금 구성과는
 // 무관하지만, 전역 CSS 덮어쓰기 가드(wp-fix.js)와 코어 방어막 선택자가 이 이름에 걸려 있어 유지한다.
 
+// 사이트 한 줄 소개 — 여기 한 곳만 진실원본이다.
+// 푸터·사이트 설명·링크 미리보기(og:description)가 각자 문구를 들고 있어서, 쇼핑 사이트 시절
+// 문구("꼭 필요한 제품만, 솔직하게" / "사기 전에 한 번 더 들여다보는 곳")가 지면 곳곳에 남아 있었다.
+// 뉴스로 방향을 튼 뒤에도 한 군데만 고쳐선 나머지가 그대로였다.
+export const TAGLINE = "모든 정보의 디테일을 한 눈에";
+
 // ── 디자인 토큰 + 컴포넌트 CSS ─────────────────────────────────────────────
 // WP 다른 페이지에 영향 없도록 전부 `.olla-home` 아래로 스코프.
 // WordPress 블록 클래스(.wp-block-post*)와 미리보기 시맨틱 클래스를 함께 타겟 → 한 벌로 양쪽 커버.
@@ -18,14 +24,22 @@
 // (실측: 저장된 추가 CSS 에 0건) 웹폰트는 한 번도 로드된 적이 없었다.
 // 미리보기에서만 폰트가 보여 "미리보기≠실제"를 만드는 함정이라 걷어냈다.
 export const OLLAMA_CSS = `
-.olla-home{
+/* 토큰은 :root 에 둔다. 예전엔 .olla-home 에만 있었는데, 그러면 홈 본문 밖(마스트헤드·푸터·
+ * 카테고리 목록·기사 페이지)에서 var(--navy) 같은 값이 통째로 비어 색이 안 먹는다. */
+:root{
   --ink:#222222;--ink-deep:#000000;--charcoal:#363636;--body:#808080;--mute:#999999;
   --canvas:#ffffff;--soft:#f6f7f9;--dark:#333740;--navy:#333740;--accent:#2abfe5;
   --c-red:#a6170c;--c-sub:#bd7acc;--c-green:#03968b;
   --hairline:#dedede;--hairline-strong:#848484;--line-list:#e0e0e0;--line-thin:#dddddd;
-  font-family:-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif;
+  --sans:-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif;
+}
+/* 서체는 사이트 전체가 한 벌이어야 한다. 여기까지는 홈만 산세리프였고 카테고리 목록·기사 페이지는
+ * 테마 기본 세리프(Cardo)라, 같은 사이트의 두 페이지가 다른 매체처럼 보였다.
+ * 테마 h1~h6 규칙이 (0,0,1) 이라 body 를 앞에 붙여 (0,0,2) 로 이긴다. */
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body h1,body h2,body h3,body h4,body h5,body h6{font-family:var(--sans);letter-spacing:-.02em}
+.olla-home{
   font-size:13px;color:var(--charcoal);background:var(--canvas);
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
 /* 전역 자간 -0.06em — 더구루의 "빽빽함"의 정체다(reset_cache.css:39~47 이 모든 요소에 건다).
  * 자간만 옮겨도 같은 글자 크기에서 한 줄에 들어가는 글자 수가 달라져 인상이 확 바뀐다.
@@ -45,7 +59,6 @@ export const OLLAMA_CSS = `
 /* 기사 페이지 — 테마 기본값은 제목이 세리프(Cardo) 40px 라 블로그처럼 보인다.
  * 뉴스 기사는 제목·본문이 같은 산세리프 계열이어야 신문처럼 읽힌다. 폭도 620 → 700 으로 살짝 넓혔다. */
 body.single .wp-block-post-title{
-  font-family:-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif;
   font-size:34px;line-height:1.35;letter-spacing:-.02em;font-weight:800;color:#0f1b2d;
 }
 body.single .wp-block-post-content{font-size:17.5px;line-height:1.85;color:#1f2937}
@@ -58,25 +71,22 @@ body.single .wp-block-post-content h3{font-size:19px;font-weight:700;color:#0f1b
 /* 폭은 테마가 정한 620px 를 그대로 쓴다. max-width 만 덮어쓰면 테마가 :where() 로 함께 걸어둔
  * margin-inline:auto 가 딸려오지 않아 가운데 정렬이 풀린다 — 실측: 본문만 left 0 / 905px 로 튀어
  * 제목·사진(left 330)과 어긋났다. 넓히려면 margin:0 auto 를 같이 줘야 한다. */
-/* 홈에서만 테마 기본 헤더(사이트 제목 + 소개/블로그/연락 메뉴)를 숨긴다.
- * 홈 본문 첫 줄이 이미 우리 내비바(.olla-hero)라, 둘이 겹쳐 상단 바가 이중으로 보였다.
- * 글 페이지에는 우리 내비바가 없으니 테마 헤더를 그대로 둔다 — body.home 으로만 한정. */
-body.home header.wp-block-template-part{display:none}
-/* 같은 이유로 홈에서만 테마 기본 푸터도 숨긴다. 홈 본문 마지막 줄이 이미 우리 푸터(.olla-foot)라
- * 네이비 판이 지면을 닫은 뒤에 테마의 #080b16 저작권 띠가 한 겹 더 붙어 있었다
- * (실측 1440px: 우리 푸터가 y3408~3656, 그 아래 흰 틈 19px, 테마 푸터 y3675~3786 111px).
- * 더구루 원본 푸터는 화면을 덮는 판 하나뿐이고 저작권도 그 안의 p 다(index_cache.css:113~127).
- * 테마 푸터가 들고 있던 저작권 문구는 footer() 가 우리 판 안으로 옮겨 받는다 —
- * 글 페이지에는 우리 푸터가 없으니 테마 푸터를 그대로 둔다. */
-body.home footer.wp-block-template-part{display:none}
-/* padding-top 50px 은 상단 고정 내비바가 문서 흐름에서 빠진 만큼을 대신 비우는 자리다
- * (원본도 같은 값을 .main_top 에 준다 — index_cache.css:141).
- * padding-bottom 은 0 이다. 푸터가 화면 전체를 네이비로 덮으므로 그 아래 흰 띠가 남으면 안 된다. */
+/* 마스트헤드·푸터는 홈 본문이 아니라 테마의 header/footer 템플릿 파트에 산다(siteHeaderPart 참고).
+ * 예전엔 홈 본문 첫 줄·마지막 줄로 넣고 홈에서만 테마 헤더·푸터를 숨겼는데, 그러면 카테고리
+ * 목록과 기사 페이지에는 우리 내비바가 아예 없고 테마 기본 헤더(사이트 제목 + 소개/블로그/연락)가
+ * 남아, 같은 사이트의 세 페이지가 서로 다른 매체처럼 보였다.
+ * 템플릿 파트로 옮기면 한 벌이 모든 페이지에 자동으로 깔린다.
+ * 파트 바깥 껍데기(header/footer 태그)에 테마가 거는 폭·여백은 여기서 지운다 — 우리 판이
+ * 화면 전체를 덮어야 하는데 테마가 620px 안으로 밀어 넣으면 네이비 띠가 가운데만 칠해진다. */
+header.wp-block-template-part,footer.wp-block-template-part{
+  max-width:none;width:auto;margin:0;padding:0;
+}
+/* padding-bottom 은 0 이다. 푸터가 화면 전체를 네이비로 덮으므로 그 아래 흰 띠가 남으면 안 된다. */
 .olla-home.olla-home{
   max-width:none;
   padding-left:max(16px,calc((100vw - 1240px) / 2));
   padding-right:max(16px,calc((100vw - 1240px) / 2));
-  padding-top:50px;padding-bottom:0;
+  padding-top:0;padding-bottom:0;
 }
 /* 바깥 폭만 넓히면 소용없다 — 테마의 constrained 레이아웃 규칙
  * (.is-layout-constrained > :where(...){max-width:content-size}) 가 안쪽 블록을 다시 620px 로 묶는다
@@ -105,43 +115,48 @@ body.home footer.wp-block-template-part{display:none}
  * 왼쪽으로 19도 기운 회색 판 두 장(#b0b0b0 / #909090)에 로고를 얹는다. 라운드는 없다.
  * 지금까지 우리 내비바는 1240 안쪽에 갇힌 라운드 6px 박스였다 — 바로 아래 검정 풀블리드
  * 히어로와 폭이 어긋나 지면 맨 위가 두 겹으로 보였다.
- * fixed 는 문서 흐름에서 빠지므로 .olla-home 의 padding-top 50px 이 그 자리를 대신 비운다.
- * 클래스를 두 번 써 (0,3,0) 으로 올린 건 위 폭 리셋(.olla-home.olla-home 자식 규칙)을 이기기 위해서다. */
-.olla-home .olla-hero.olla-hero{
-  position:fixed;left:0;top:0;z-index:10000;width:100%;height:50px;box-sizing:border-box;
-  background:rgba(51,55,64,.94);border-radius:0;margin:0;overflow:hidden;
+ * 이제 홈 본문이 아니라 header 템플릿 파트에 살아서 모든 페이지 맨 위에 온다.
+ * fixed 가 아니라 sticky 다 — fixed 면 문서 흐름에서 빠져 페이지마다 그 50px 을 따로 비워 줘야 하고,
+ * 그 보정을 홈에만 걸어 뒀던 게 예전 구조였다. sticky 는 제 자리를 차지하면서 스크롤에도 붙어 있다.
+ * 클래스를 두 번 써 (0,2,0) 으로 올린 건 테마의 :where() 폭 규칙(0,1,0)을 이기기 위해서다. */
+.olla-hero.olla-hero{
+  position:sticky;left:0;top:0;z-index:10000;width:100%;height:50px;box-sizing:border-box;
+  background:rgba(51,55,64,.94);border-radius:0;margin:0;overflow:hidden;max-width:none;
   display:flex;align-items:center;gap:0;flex-wrap:nowrap;
   padding:0 max(16px,calc((100vw - 1240px) / 2));
 }
 /* 로고 판은 판째로 19도 기울이고 글자만 다시 되돌린다 — 원본이 h1 b img 로 하는 그대로다.
  * margin-left 음수는 기울어진 판의 왼쪽 아래 모서리를 정렬선에 맞추는 보정이다. */
-.olla-home .olla-hero h1{
-  height:50px;background:#b0b0b0;transform:skewX(-19deg);margin-left:-10px;
+.olla-hero h1{
+  height:50px;background:#b0b0b0;transform:skewX(-19deg);margin:0 0 0 -10px;
   display:flex;align-items:center;padding:0 20px 0 25px;
 }
-.olla-home .olla-hero h1 b{
+.olla-hero h1 a{display:block;text-decoration:none}
+.olla-hero h1 b{
   transform:skewX(19deg);display:block;font-size:22px;font-weight:800;color:var(--navy);letter-spacing:.02em;
 }
-.olla-home .olla-hero .sub{
+.olla-hero .sub{
   height:50px;background:#909090;transform:skewX(-19deg);margin-left:-1px;
   display:flex;align-items:center;padding:0 10px 0 16px;
 }
-.olla-home .olla-hero .sub b{
+.olla-hero .sub b{
   transform:skewX(19deg);display:block;font-size:12px;font-weight:600;color:#23262d;
   letter-spacing:.1em;text-transform:uppercase;
 }
 .olla-pills{display:flex;gap:0;flex-wrap:nowrap;align-items:center;margin-left:15px}
 /* GNB 는 더구루도 자간을 -0.02em 만 준다(index_cache.css:44~45) — 메뉴는 빽빽하면 되레 읽기 나쁘다. */
-.olla-home a.olla-pill{
+.olla-hero a.olla-pill{
   position:relative;color:#fff;font-size:16px;font-weight:500;letter-spacing:-.02em;
-  padding:0 14px;line-height:50px;display:inline-block;white-space:nowrap;
+  padding:0 14px;line-height:50px;display:inline-block;white-space:nowrap;text-decoration:none;
 }
 /* 항목 사이 구분자는 세로줄이 아니라 3px 원형 점이다 — 원본 #gnb li a:after 그대로. */
-.olla-home a.olla-pill + a.olla-pill::before{
+.olla-hero a.olla-pill + a.olla-pill::before{
   content:"";position:absolute;left:-3px;top:50%;margin-top:-2px;
   width:3px;height:3px;border-radius:50%;background:var(--line-thin);
 }
-.olla-home a.olla-pill:hover{color:#aaa;background:none}
+.olla-hero a.olla-pill:hover{color:#aaa;background:none}
+/* 현재 보고 있는 부서에 불을 켜 준다 — 카테고리 목록에서 "내가 어디에 있나"가 보여야 한다. */
+.olla-hero a.olla-pill.is-current{color:var(--accent);font-weight:700}
 
 /* ── 섹션 헤더 ────────────────────────────────────────
  * 더구루 .bs_tit 실측(index_cache.css:155~167) — 26px 컬러 제목 + 1px 컬러 밑줄,
@@ -303,7 +318,9 @@ body.home footer.wp-block-template-part{display:none}
 }
 /* 100vw 는 스크롤바까지 세는 폭이라 풀블리드 블록이 스크롤바 폭만큼 삐져나온다.
  * 홈에만 가로 넘침을 잘라 가짜 가로 스크롤바를 막는다(세로 스크롤·sticky 는 쓰는 데가 없다). */
-body.home{overflow-x:hidden}
+/* hidden 이 아니라 clip 이다 — overflow:hidden 은 body 를 스크롤 컨테이너로 만들어
+ * 그 안의 position:sticky(마스트헤드)를 죽인다. clip 은 자르기만 하고 스크롤 컨테이너가 안 된다. */
+body.home{overflow-x:clip}
 /* 정렬선은 위 래퍼의 좌우 padding 이 이미 잡아 놨다 — 여기서 max-width + margin:0 auto 로 다시 잡으면
  * 안 된다. li 는 그리드 아이템이라 auto 마진이 stretch 를 꺼 버리고, 그러면 폭이 사진의 고유 폭으로
  * 쪼그라든다(실측: 1240 이어야 할 li 가 940 이 되어 카드 그리드보다 150px 안쪽으로 밀려 들어왔다). */
@@ -703,28 +720,69 @@ body.home{overflow-x:hidden}
  * 원본 푸터는 화면 전체를 #333740 로 덮고 안쪽을 전부 가운데 정렬한다. 흰 바탕에 얇은 선
  * 하나로 끝내는 블로그 푸터와 인상이 다르다 — 지면의 아래쪽 무게를 헤더와 같은 색으로 받는다.
  * 좌표는 로고 위 40px·아래 20px, 메뉴 아래 20px, 바닥 50px.
- * 풀블리드는 히어로와 같은 수법이다 — 홈 좌우 padding 을 음수 마진으로 상쇄하고 padding 으로 되찾는다. */
-.olla-home .olla-foot.olla-foot{
-  margin:64px calc((100% - 100vw) / 2) 0;
-  padding:40px calc((100vw - 100%) / 2) 50px;
+ * 마스트헤드와 같이 footer 템플릿 파트에 살아서 모든 페이지 맨 아래에 온다 — 그래서 홈 좌우
+ * padding 을 음수 마진으로 상쇄하던 예전 수법이 필요 없다. 제 폭이 이미 화면 전체다. */
+.olla-foot.olla-foot{
+  margin:64px 0 0;max-width:none;box-sizing:border-box;
+  padding:40px max(16px,calc((100vw - 1240px) / 2)) 50px;
   background:var(--navy);text-align:center;display:block;
 }
-.olla-home .olla-foot .brand{
+.olla-foot .brand{
   font-size:22px;font-weight:800;color:#fff;letter-spacing:.02em;padding-bottom:20px;
 }
+.olla-foot .brand a{color:#fff;text-decoration:none}
 /* 메뉴는 14px #ede6e0, 밑줄은 hover 에서만 나타난다(원본 transition border-color). */
-.olla-home .olla-foot .foot-nav{margin-bottom:20px;font-size:0}
-.olla-home .olla-foot .foot-nav a{
+.olla-foot .foot-nav{margin-bottom:20px;font-size:0}
+.olla-foot .foot-nav a{
   position:relative;display:inline-block;font-size:14px;color:#ede6e0;margin:0 12px;
-  letter-spacing:-.02em;border-bottom:1px solid transparent;
+  letter-spacing:-.02em;border-bottom:1px solid transparent;text-decoration:none;
 }
-.olla-home .olla-foot .foot-nav a:hover{border-bottom-color:#fff}
+.olla-foot .foot-nav a:hover{border-bottom-color:#fff}
 /* 항목 사이 1px 흰 세로줄 — 첫 항목 앞에는 없다(원본 :first-child:after{display:none}). */
-.olla-home .olla-foot .foot-nav a + a::before{
+.olla-foot .foot-nav a + a::before{
   content:"";position:absolute;left:-12px;top:4px;width:1px;height:13px;background:#fff;
 }
 /* 푸터 본문만 자간이 0 이다(원본 #footer p{letter-spacing:0}) — 작은 회색 글씨는 빽빽하면 안 읽힌다. */
-.olla-home .olla-foot p{font-size:12px;color:#888888;line-height:1.7;letter-spacing:0}
+.olla-foot p{font-size:12px;color:#888888;line-height:1.7;letter-spacing:0;margin:0}
+
+/* ── 카테고리 목록 (아카이브) ──────────────────────────────────────────────
+ * 여기까지 이 지면은 테마 기본값이었다 — 세리프 40px 제목에 영문 접두사("Category: 조선·해양"),
+ * 3:4 세로 사진에 24px 라운드. 홈이 3:2 각진 카드에 산세리프인데 한 클릭 건너에서 판이 바뀌니
+ * 다른 사이트로 넘어온 것처럼 보였다. 홈 카드 CSS 를 그대로 물려받도록 래퍼에 .olla-home 을
+ * 붙이고(archiveTemplate 참고), 여기서는 그 지면에만 필요한 것 — 제목줄과 페이지 넘김 — 만 더한다. */
+.olla-archive{padding-top:36px}
+/* 제목줄은 홈 섹션 헤더(.olla-secthead)와 같은 형태다 — 26px 컬러 제목 + 1px 컬러 밑줄. */
+.olla-archive .wp-block-query-title{
+  font-size:26px;font-weight:700;color:var(--accent);letter-spacing:-.02em;line-height:1.2;
+  border-bottom:1px solid var(--accent);padding:0 0 11px;margin:0 0 20px;
+}
+/* 아카이브 카드는 홈 4열 카드 행과 같은 격자를 쓴다 — 지면 전체가 한 격자여야 포털로 읽힌다. */
+.olla-archive .olla-cards ul.wp-block-post-template{gap:28px 24px}
+.olla-archive .wp-block-query-pagination{
+  display:flex;justify-content:center;gap:8px;margin:44px 0 0;flex-wrap:wrap;
+}
+.olla-archive .wp-block-query-pagination a,
+.olla-archive .wp-block-query-pagination .page-numbers{
+  display:inline-block;min-width:34px;padding:7px 10px;text-align:center;
+  border:1px solid var(--hairline);font-size:13px;color:var(--charcoal);text-decoration:none;
+}
+.olla-archive .wp-block-query-pagination .current{
+  background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700;
+}
+.olla-archive .wp-block-query-pagination a:hover{border-color:var(--hairline-strong)}
+
+/* ── 기사 페이지 ──────────────────────────────────────────────────────────
+ * 바이라인은 테마 기본이 "Jul 23, 2026 — by 김태형 in 쇼핑" 이라 한국어 지면에 영문 날짜가 박힌다.
+ * 형식 자체는 post-meta 템플릿 파트에서 Y-m-d 로 바꾸고(postMetaPart 참고), 여기서는 크기·색만 잡는다. */
+body.single .wp-block-post-date,
+body.single .wp-block-post-author-name,
+body.single .wp-block-post-terms{font-size:13px;color:var(--body)}
+body.single .wp-block-post-date a,
+body.single .wp-block-post-author-name a{color:var(--body);text-decoration:none}
+body.single .wp-block-post-terms a{color:var(--accent);text-decoration:none}
+/* 대표 사진도 홈 카드와 같이 각지게 — 테마 전역 스타일이 24px 라운드를 건다. */
+body.single .wp-block-post-featured-image img,
+body.archive .wp-block-post-featured-image img{border-radius:0}
 
 /* ── 반응형 ────────────────────────────────────────── */
 /* .olla-cols-N 규칙이 (0,3,2) 라, 여기서도 같은 무게로 맞춰야 이긴다.
@@ -1024,18 +1082,18 @@ body.home{overflow-x:hidden}
    * width:auto 가 핵심이다. 데스크톱에서 준 width:100% 를 그대로 두면 100% 가 홈의 콘텐츠 폭
    * (화면폭 빼기 좌우 padding)으로 굳어, 음수 마진으로 왼쪽만 밀려나고 오른쪽은 32px 모자란다
    * (실측 390px: 폭이 390 이 아니라 358 이었다). */
-  .olla-home .olla-hero.olla-hero{
+  /* 마스트헤드는 이제 홈 본문 밖(header 템플릿 파트)이라 폭이 이미 화면 전체다 —
+   * 홈 좌우 padding 을 상쇄하던 음수 마진 수법이 필요 없다. */
+  .olla-hero.olla-hero{
     position:static;height:auto;width:auto;flex-wrap:wrap;overflow:visible;
-    margin:0 calc((100% - 100vw) / 2);
-    padding:0 calc((100vw - 100%) / 2) 10px;
+    margin:0;padding:0 16px 10px;
   }
-  .olla-home.olla-home{padding-top:0}
   /* 데스크톱의 -10px 보정은 좌우 여백이 넉넉할 때 이야기다 — 390px 에선 판이 화면 밖으로 나간다. */
-  .olla-home .olla-hero h1{margin-left:0}
-  .olla-home .olla-pills{margin-left:0;flex-wrap:wrap;width:100%}
-  .olla-home a.olla-pill{line-height:2.2;padding:0 10px 0 0;font-size:14px}
+  .olla-hero h1{margin-left:0}
+  .olla-pills{margin-left:0;flex-wrap:wrap;width:100%}
+  .olla-hero a.olla-pill{line-height:2.2;padding:0 10px 0 0;font-size:14px}
   /* 항목이 줄바꿈되면 줄 첫머리에 점만 덩그러니 남는다 — 좁은 화면에선 구분자를 접는다. */
-  .olla-home a.olla-pill + a.olla-pill::before{display:none}
+  .olla-hero a.olla-pill + a.olla-pill::before{display:none}
   /* ── 모바일 대형 헤드라인 — 더구루 .m_hdl_003 실측(mobile_main-cnts.css:118~137) ────
    * 원본 모바일은 히어로를 두 층으로 나눈다 — 위는 #0e1720 판에 얹힌 2.15:1 사진(padding-top 46.471%),
    * 아래는 흰 바탕에 제목 20px 3줄 + 부제 15px #999 3줄 + 날짜 13px. 글자가 사진 위에 얹히지 않는다.
@@ -1166,6 +1224,8 @@ const TOKENS = {
   "--hairline": "#dedede", "--hairline-strong": "#848484", "--line-list": "#e0e0e0",
   // 모바일 목록 구분선(스펙 3-2 line-thin) — 카드 테두리(#dedede)보다 한 톤 진하다.
   "--line-thin": "#dddddd",
+  // 서체 스택도 토큰이다 — 마스트헤드·본문·카드가 한 벌을 써야 페이지마다 인상이 안 갈린다.
+  "--sans": '-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif',
 };
 
 // OLLAMA_CSS 에서 var() 참조를 실제 값으로 치환하고 변수 정의 라인을 제거한다.
@@ -1178,21 +1238,27 @@ export function flattenCss(css = OLLAMA_CSS) {
   }
   // 남은 변수 정의 라인(--x: ...;) 제거 — 어차피 SafeCSS 가 지우므로 미리 깔끔히.
   out = out.replace(/\s*--[\w-]+\s*:\s*[^;}]+;?/g, "");
+  // 토큰만 들어 있던 :root 는 위에서 알맹이가 빠져 빈 규칙으로 남는다 — 같이 지운다.
+  out = out.replace(/:root\{\s*\}\n?/g, "");
   return out.trim();
 }
 
 // ── WordPress 블록 빌더 ───────────────────────────────────────────────────
 
 // 글 카드 그리드(Query Loop). big=true → 대형 헤드라인(사진 위 제목), mid=true → 2:1 존의 중형 헤드라인.
-function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null, offset = 0, big = false, mid = false, excerptWords = 0, className = "" } = {}) {
+function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null, offset = 0, big = false, mid = false, excerptWords = 0, className = "", inherit = false, withPagination = false } = {}) {
   // 카테고리는 하나(categoryId) 또는 여럿(categoryIds) 으로 건다.
   // 여럿을 거는 이유: 헤드라인에 제휴 글이 못 올라오게 뉴스 부서만 묶어야 한다.
+  // inherit:true 는 아카이브 전용이다 — 어느 카테고리를 볼지는 주소가 이미 정했으니
+  // 여기서 다시 묶으면 안 되고, 페이지 넘김도 그 질의를 그대로 물려받아야 동작한다.
   const ids = categoryIds?.length ? categoryIds : categoryId ? [categoryId] : null;
-  const query = {
-    perPage, pages: 0, offset, postType: "post",
-    order: "desc", orderBy: "date", inherit: false,
-    ...(ids ? { taxQuery: { category: ids } } : {}),
-  };
+  const query = inherit
+    ? { perPage, pages: 0, offset: 0, postType: "post", order: "desc", orderBy: "date", inherit: true }
+    : {
+        perPage, pages: 0, offset, postType: "post",
+        order: "desc", orderBy: "date", inherit: false,
+        ...(ids ? { taxQuery: { category: ids } } : {}),
+      };
   // displayLayout 을 넘기지 않는다. 코어는 displayLayout.type==="flex" 일 때만 <ul> 에
   // `is-flex-container columns-N` 을 붙이는데, 거기 딸린 코어 규칙
   // `…columns-3>li{width:calc(33.33333% - .83333em)}` 가 우리 그리드 셀 안에서 카드를
@@ -1230,6 +1296,16 @@ function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null,
     "<!-- wp:post-template -->",
     ...inner,
     "<!-- /wp:post-template -->",
+    // 페이지 넘김은 아카이브에만 붙인다 — 홈의 블록들은 정해진 건수만 보여주고 끝나는 자리다.
+    ...(withPagination
+      ? [
+          '<!-- wp:query-pagination {"paginationArrow":"none"} -->',
+          "<!-- wp:query-pagination-previous /-->",
+          "<!-- wp:query-pagination-numbers /-->",
+          "<!-- wp:query-pagination-next /-->",
+          "<!-- /wp:query-pagination -->",
+        ]
+      : []),
     "</div>",
     "<!-- /wp:query -->",
   ].join("\n");
@@ -1408,8 +1484,9 @@ export function tailFeed(cats = []) {
   );
 }
 
-// 상단 내비바 — 브랜드 + 카테고리 링크. (뉴스 포털의 첫 줄)
-function heroIntro(cats = []) {
+// 상단 마스트헤드 — 브랜드 + 카테고리 링크. 모든 페이지의 첫 줄이다.
+// 홈 본문이 아니라 header 템플릿 파트로 나가므로(wp-fix.js), 카테고리 목록·기사 페이지도 같은 걸 쓴다.
+export function siteHeaderPart(cats = []) {
   const live = liveCategories(cats).slice(0, MAX_PILLS);
   // 전부 실제 텀이라 링크 없는 죽은 <span> 알약이 나올 수 없다.
   const pills = live.map((c) => `<a class="olla-pill" href="${esc(c.link)}">${esc(c.name)}</a>`).join("");
@@ -1417,10 +1494,11 @@ function heroIntro(cats = []) {
   // 안쪽에 요소가 하나 더 있어야 한다(원본 #header h1 b img 와 같은 구조).
   // 래퍼는 반드시 div 다. WordPress.com 은 wp:html 안의 nav 태그를 지우고 자식만 남긴다
   // (실측: 배포된 홈에 nav 0건, a 만 남아 .olla-pills 규칙이 통째로 죽어 있었다).
+  // 로고는 홈으로 가는 길이다 — 마스트헤드가 모든 페이지에 서니 여기가 유일한 귀가 동선이다.
   return [
     "<!-- wp:html -->",
     '<div class="olla-hero">',
-    "<h1><b>DETAIL</b></h1>",
+    '<h1><a href="/"><b>DETAIL</b></a></h1>',
     '<span class="sub"><b>Daily Pick</b></span>',
     pills ? `<div class="olla-pills">${pills}</div>` : "",
     "</div>",
@@ -1433,20 +1511,18 @@ function heroIntro(cats = []) {
 // 푸터 — 발행 주체와 제휴 고지. 쿠팡 파트너스 글이 다수라 사이트 차원의 고지를 남긴다.
 // 더구루 푸터는 [로고][메뉴][본문] 을 가운데로 쌓는다(index_cache.css:113~127) — 좌우 분할이 아니다.
 // 메뉴는 상단 내비바와 같은 카테고리를 쓴다. 페이지 맨 아래에서 다시 부서로 들어갈 길을 준다.
-function footer(cats = []) {
+export function siteFooterPart(cats = [], { year = new Date().getFullYear() } = {}) {
   const live = liveCategories(cats).slice(0, MAX_PILLS);
   const nav = live.map((c) => `<a href="${esc(c.link)}">${esc(c.name)}</a>`).join("");
   return [
     "<!-- wp:html -->",
     '<div class="olla-foot">',
-    '<div class="brand">DETAIL</div>',
+    '<div class="brand"><a href="/">DETAIL</a></div>',
     // 내비바와 같은 이유로 nav 가 아니라 div 다 — WordPress.com 이 nav 를 지운다.
     nav ? `<div class="foot-nav">${nav}</div>` : "",
-    "<p>detail.press — 사기 전에 한 번 더 들여다보는 곳</p>",
+    `<p>detail.press — ${TAGLINE}</p>`,
     "<p>이 사이트의 일부 글은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>",
-    // 저작권은 테마 푸터가 들고 있던 문구다. 홈에서 그 푸터를 숨겼으니(위 CSS) 여기로 옮겨 받는다 —
-    // 안 옮기면 지면에서 저작권 표시가 통째로 사라진다. 연도는 발행 시점으로 매긴다.
-    `<p>© ${new Date().getFullYear()} detail.press · 작은 디테일에서 발견하는 이야기들</p>`,
+    `<p>© ${year} detail.press</p>`,
     "</div>",
     "<!-- /wp:html -->",
   ]
@@ -1454,7 +1530,45 @@ function footer(cats = []) {
     .join("\n");
 }
 
-// 뉴스룸 홈: 내비바 → 대형 헤드라인 → 카테고리 섹션 → 최신/사이드바 2단 → 푸터.
+// 카테고리 목록(아카이브) 템플릿 — 제목줄 + 홈과 같은 4열 카드 격자 + 페이지 넘김.
+// 래퍼에 .olla-home 을 그대로 붙이는 게 핵심이다. 카드·격자·타이포 규칙이 전부 그 클래스에
+// 걸려 있어서, 클래스 하나로 홈에서 다듬은 지면이 통째로 따라온다.
+export function archiveTemplate(cats = []) {
+  return [
+    '<!-- wp:template-part {"slug":"header","area":"header","tagName":"header"} /-->',
+    '<!-- wp:group {"tagName":"main","className":"olla-home olla-archive","align":"full"} -->',
+    '<main class="wp-block-group alignfull olla-home olla-archive">',
+    // showPrefix:false — 기본값이면 한국어 지면에 "Category: 조선·해양" 으로 영문 접두사가 박힌다.
+    '<!-- wp:query-title {"type":"archive","showPrefix":false} /-->',
+    grid({ perPage: 12, columns: 4, className: "olla-cards", inherit: true, withPagination: true }),
+    "</main>",
+    "<!-- /wp:group -->",
+    '<!-- wp:template-part {"slug":"footer","area":"footer","tagName":"footer"} /-->',
+  ].join("\n");
+}
+
+// 기사 바이라인 — 날짜 형식만 우리 것으로 못 박는다.
+// 테마 기본은 "M j, Y"(Jul 23, 2026)라 한국어 기사 밑에 영문 날짜가 그대로 박힌다.
+// 홈 카드는 이미 Y-m-d 로 통일해 뒀는데 기사 본문만 어긋나 있었다.
+export function postMetaPart() {
+  return [
+    '<!-- wp:group {"layout":{"type":"constrained"}} -->',
+    '<div class="wp-block-group">',
+    '<!-- wp:group {"style":{"spacing":{"blockGap":"0.5em"}},"layout":{"type":"flex","justifyContent":"left"}} -->',
+    '<div class="wp-block-group">',
+    '<!-- wp:post-date {"format":"Y-m-d"} /-->',
+    '<!-- wp:post-author-name /-->',
+    '<!-- wp:post-terms {"term":"category"} /-->',
+    "</div>",
+    "<!-- /wp:group -->",
+    "</div>",
+    "<!-- /wp:group -->",
+  ].join("\n");
+}
+
+// 뉴스룸 홈: 대형 헤드라인 → 카테고리 섹션 → 최신/사이드바 2단.
+// 마스트헤드와 푸터는 여기 없다 — 모든 페이지가 공유해야 해서 템플릿 파트로 나갔다
+// (siteHeaderPart/siteFooterPart). 홈 본문은 홈만의 지면에 집중한다.
 // 전체를 .olla-home 그룹으로 감싸 CSS 스코프 적용.
 // 주의: OLLAMA_CSS 는 본문 <style> 로 넣으면 WordPress.com 이 sanitize 로 태그를
 // 제거해 CSS 가 날것 텍스트로 노출된다. 따라서 스타일은 본문이 아니라 사이트 전역
@@ -1465,7 +1579,6 @@ export function homeBlocks(cats = []) {
   const desks = trioDesks(cats);
   const trioList = trioListCount(desks);
   const tail = tailFeed(cats);
-  body.push(heroIntro(cats));
   // 톱기사는 편집 1순위 부서(DESK_ORDER 첫 부서)의 최신 글이다. 예전엔 "뉴스 부서 전체의 최신 1건"
   // 이었는데, 그러면 그 글이 어느 부서 것인지 빌드 시점에 알 수 없어 3분할 존 첫 열이 같은 글을
   // 머리 카드로 또 실었다(실측: 라이브 홈에서 히어로와 조선·해양 열 머리 카드가 같은 기사).
@@ -1541,7 +1654,6 @@ export function homeBlocks(cats = []) {
       "<!-- /wp:group -->",
     ].join("\n"),
   );
-  body.push(footer(cats));
   return [
     // align:full — 테마가 본문 폭(620px)으로 묶지 않고 화면 전체를 내주게 하는 코어 정식 경로.
     // 실제 폭 제한(1240)과 가운데 정렬은 CSS 가 맡는다.
@@ -1689,12 +1801,16 @@ ${flattenCss()}
 body{margin:0;background:#fff}
 </style></head>
 <body>
-<div class="wp-block-group olla-home">
+<!-- 마스트헤드·푸터는 .olla-home 바깥이다 — 라이브에서도 header/footer 템플릿 파트라
+     홈 본문의 형제다. 안에 넣어 두면 미리보기에서만 스코프가 달라져 "미리보기≠실제"가 된다. -->
+<header class="wp-block-template-part">
   <div class="olla-hero">
-    <h1><b>DETAIL</b></h1>
+    <h1><a href="/"><b>DETAIL</b></a></h1>
     <span class="sub"><b>Daily Pick</b></span>
     ${pills ? `<div class="olla-pills">${pills}</div>` : ""}
   </div>
+</header>
+<div class="wp-block-group olla-home">
   ${hero ? `<div class="olla-hero-post">${wpGrid([hero], { columns: 1, big: true })}</div>` : ""}
   ${trio ? sec("뉴스", trio, false) : ""}
   ${catSections}
@@ -1709,13 +1825,15 @@ body{margin:0;background:#fff}
     </div>
   </div>
   ${guard}
-  <div class="olla-foot">
-    <div class="brand">DETAIL</div>
-    ${live.length ? `<div class="foot-nav">${live.map((c) => `<a href="#">${esc(c.name)}</a>`).join("")}</div>` : ""}
-    <p>detail.press — 사기 전에 한 번 더 들여다보는 곳</p>
-    <p>이 사이트의 일부 글은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>
-    <p>© ${new Date().getFullYear()} detail.press · 작은 디테일에서 발견하는 이야기들</p>
-  </div>
 </div>
+<footer class="wp-block-template-part">
+  <div class="olla-foot">
+    <div class="brand"><a href="/">DETAIL</a></div>
+    ${live.length ? `<div class="foot-nav">${live.map((c) => `<a href="#">${esc(c.name)}</a>`).join("")}</div>` : ""}
+    <p>detail.press — ${TAGLINE}</p>
+    <p>이 사이트의 일부 글은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <p>© ${new Date().getFullYear()} detail.press</p>
+  </div>
+</footer>
 </body></html>`;
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { homeBlocks, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, tailFeed, trioDesks, trioListCount, previewHtml, OLLAMA_CSS } from "../src/home-design.js";
+import { homeBlocks, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, tailFeed, trioDesks, trioListCount, previewHtml, OLLAMA_CSS, siteHeaderPart, siteFooterPart, archiveTemplate, postMetaPart, TAGLINE } from "../src/home-design.js";
 
 // wp:query 블록 속성을 통째로 뽑는다 — 열 수(className)와 건수(perPage)를 같이 봐야
 // "4열 격자인데 카드가 3장" 같은 어긋남이 잡힌다.
@@ -302,7 +302,8 @@ test("카드는 사진·제목·발췌 세 층뿐이다 (카테고리 라벨·�
   assert.ok(!html.includes("wp:post-terms"), "카테고리 라벨은 원본에 없는 층이다");
   assert.ok(html.includes("wp:post-date"), "날짜는 좁은 화면 목록 행이 기자명 자리로 쓰므로 마크업엔 남긴다");
   const css = flattenCss();
-  assert.ok(!css.includes("wp-block-post-terms"), "라벨을 안 넣으면 라벨을 감추는 규칙도 필요 없다");
+  // 기사 페이지 바이라인의 카테고리 링크에는 규칙이 있다 — 여기서 막는 건 "홈 카드의 라벨" 뿐이다.
+  assert.ok(!/olla-[\w-]*\s+\.wp-block-post-terms/.test(css), "라벨을 안 넣으면 라벨을 감추는 규칙도 필요 없다");
   assert.ok(css.includes(".olla-home .olla-cards .wp-block-post-date{display:none}"), "데스크톱 카드에선 날짜를 감춘다");
   // 텍스트 박스 = 17(제목 위) + 54 + 5 + 38 + 17(발췌 아래) = 131px ≒ 원본 98 + padding 34 = 132px.
   // 위아래 17px 은 padding 이면 안 된다 — 테마의 전역 box-sizing:border-box 가 그걸 height 안으로
@@ -366,7 +367,8 @@ test("히어로는 검정 풀블리드로 빠지고 안쪽에서 1240 정렬선�
   assert.ok(wrap[0].includes("calc((100% - 100vw) / 2)"), "홈 좌우 padding 을 음수 마진으로 상쇄해 풀블리드가 된다");
   assert.ok(wrap[0].includes("background:#000000"), "히어로 판은 검정이다");
   assert.ok(wrap[0].includes("padding:0 calc((100vw - 100%) / 2)"), "정렬선(1240)은 래퍼 padding 이 되찾는다");
-  assert.ok(css.includes("body.home{overflow-x:hidden}"), "100vw 는 스크롤바를 세므로 가로 넘침을 잘라야 한다");
+  // clip 이어야 한다 — hidden 은 body 를 스크롤 컨테이너로 만들어 sticky 마스트헤드를 죽인다.
+  assert.ok(css.includes("body.home{overflow-x:clip}"), "100vw 는 스크롤바를 세므로 가로 넘침을 잘라야 한다");
   // li 는 그리드 아이템이라 auto 마진이 stretch 를 꺼 버린다 → 폭이 사진 고유 폭(940)으로 쪼그라든다.
   const post = css.match(/\.olla-home \.olla-hero-post \.wp-block-post,\.olla-herocard\{[^}]*\}/);
   assert.ok(post && !post[0].includes("margin:0 auto"), "정렬을 li 의 auto 마진에 맡기면 폭이 무너진다");
@@ -1118,112 +1120,117 @@ test("모바일 랭킹 제목은 16px 한 줄 말줄임이고 1~3위 굵기도 �
 // ── 헤더·푸터 (더구루 #header/#footer, design/theguru-spec.md 3-2·8-1) ───────
 // 원본은 화면 전체를 덮는 50px 반투명 네이비 바를 상단에 고정하고, 푸터도 같은 색으로 화면을 덮는다.
 // 1240 안쪽에 갇힌 라운드 박스 내비바 + 흰 푸터는 바로 아래 검정 히어로와 폭이 어긋난다.
-test("상단 내비바는 화면 전체를 덮는 50px 고정 네이비 바다", () => {
+test("상단 내비바는 화면 전체를 덮는 50px 네이비 바다", () => {
   const css = flattenCss();
-  const bar = css.match(/\.olla-home \.olla-hero\.olla-hero\{[^}]*\}/);
+  const bar = css.match(/(?<![-\w.])\.olla-hero\.olla-hero\{[^}]*\}/);
   assert.ok(bar, "내비바 규칙이 있어야 한다");
-  for (const v of ["position:fixed", "width:100%", "height:50px", "background:rgba(51,55,64,.94)"]) {
+  // fixed 가 아니라 sticky 다 — 흐름에서 빠지면 페이지마다 그 50px 을 따로 비워 줘야 한다.
+  for (const v of ["position:sticky", "width:100%", "height:50px", "background:rgba(51,55,64,.94)"]) {
     assert.ok(bar[0].includes(v), `내비바에 ${v} 가 빠졌다`);
   }
   assert.ok(bar[0].includes("border-radius:0"), "더구루 헤더에 라운드는 없다");
-  // 고정이라 흐름에서 빠진다 — 홈이 그만큼을 대신 비워야 히어로가 바 밑으로 들어가지 않는다.
+  // 스코프가 .olla-home 이면 홈 밖(카테고리 목록·기사)에서 내비바가 민짜가 된다.
+  assert.ok(!css.includes(".olla-home .olla-hero.olla-hero"), "마스트헤드는 홈 전용이 아니다");
   const home = css.match(/\.olla-home\.olla-home\s*\{[^}]*\}/);
-  assert.ok(home[0].includes("padding-top:50px"), "고정 바 높이만큼 자리를 비운다");
+  assert.ok(home[0].includes("padding-top:0"), "흐름에 있는 바라 자리를 따로 비울 필요가 없다");
   assert.ok(home[0].includes("padding-bottom:0"), "푸터가 화면을 덮으므로 아래 흰 띠가 남으면 안 된다");
 });
 
 test("로고는 19도 기운 회색 판이고 글자만 되돌린다", () => {
   const css = flattenCss();
-  const plate = css.match(/\.olla-home \.olla-hero h1\{[^}]*\}/);
+  const plate = css.match(/(?<![-\w.])\.olla-hero h1\{[^}]*\}/);
   assert.ok(plate, "로고 판 규칙이 있어야 한다");
   assert.ok(plate[0].includes("background:#b0b0b0") && plate[0].includes("transform:skewX(-19deg)"));
-  const label = css.match(/\.olla-home \.olla-hero h1 b\{[^}]*\}/);
+  const label = css.match(/(?<![-\w.])\.olla-hero h1 b\{[^}]*\}/);
   assert.ok(label && label[0].includes("transform:skewX(19deg)"), "판만 기울고 글자는 똑바로 서야 읽힌다");
   // 판을 기울이려면 안쪽에 요소가 하나 더 있어야 한다 — 마크업에도 b 가 나가야 한다.
-  const html = homeBlocks(CATS);
-  assert.ok(html.includes("<h1><b>DETAIL</b></h1>"), "b 가 없으면 글자까지 같이 기운다");
-  assert.ok(html.includes('<span class="sub"><b>Daily Pick</b></span>'));
-  const sub = css.match(/\.olla-home \.olla-hero \.sub\{[^}]*\}/);
+  const part = siteHeaderPart(CATS);
+  assert.ok(part.includes("<b>DETAIL</b>"), "b 가 없으면 글자까지 같이 기운다");
+  assert.ok(part.includes('<span class="sub"><b>Daily Pick</b></span>'));
+  // 마스트헤드가 모든 페이지에 서니 로고가 유일한 귀가 동선이다.
+  assert.ok(part.includes('<h1><a href="/">'), "로고를 누르면 홈으로 가야 한다");
+  const sub = css.match(/(?<![-\w.])\.olla-hero \.sub\{[^}]*\}/);
   assert.ok(sub && sub[0].includes("background:#909090"), "보조 판은 한 톤 어둡다(원본 h2)");
 });
 
 test("GNB 는 16px 500 흰 글씨, 항목 사이는 3px 원형 점이다", () => {
   const css = flattenCss();
-  const gnb = css.match(/\.olla-home a\.olla-pill\{[^}]*\}/);
+  const gnb = css.match(/\.olla-hero a\.olla-pill\{[^}]*\}/);
   assert.ok(gnb, "GNB 규칙이 있어야 한다");
   for (const v of ["font-size:16px", "font-weight:500", "color:#fff", "line-height:50px", "letter-spacing:-.02em"]) {
     assert.ok(gnb[0].includes(v), `GNB 에 ${v} 가 빠졌다`);
   }
-  const dot = css.match(/\.olla-home a\.olla-pill \+ a\.olla-pill::before\{[^}]*\}/);
+  const dot = css.match(/\.olla-hero a\.olla-pill \+ a\.olla-pill::before\{[^}]*\}/);
   assert.ok(dot, "구분자 규칙이 있어야 한다");
   assert.ok(dot[0].includes("width:3px") && dot[0].includes("border-radius:50%"), "세로줄이 아니라 원형 점");
 });
 
 test("푸터는 화면 전체를 네이비로 덮고 안쪽을 가운데 정렬한다", () => {
   const css = flattenCss();
-  const foot = css.match(/\.olla-home \.olla-foot\.olla-foot\{[^}]*\}/);
+  const foot = css.match(/(?<![-\w.])\.olla-foot\.olla-foot\{[^}]*\}/);
   assert.ok(foot, "푸터 규칙이 있어야 한다");
-  // 히어로와 같은 수법 — 홈 좌우 padding 을 음수 마진으로 상쇄하고 padding 으로 정렬선을 되찾는다.
-  assert.ok(foot[0].includes("calc((100% - 100vw) / 2)") && foot[0].includes("calc((100vw - 100%) / 2)"));
+  // 홈 본문 밖(footer 템플릿 파트)이라 제 폭이 이미 화면 전체다 — 정렬선만 padding 으로 잡는다.
+  assert.ok(foot[0].includes("padding:40px max(16px,calc((100vw - 1240px) / 2)) 50px"));
   assert.ok(foot[0].includes("background:#333740") && foot[0].includes("text-align:center"));
   assert.ok(!foot[0].includes("border-top"), "흰 바탕에 선 하나로 끝내던 블로그 푸터를 걷어냈다");
-  assert.ok(css.includes(".olla-home .olla-foot p{font-size:12px;color:#888888;line-height:1.7;letter-spacing:0}"));
+  assert.ok(!css.includes(".olla-home .olla-foot"), "푸터도 홈 전용이 아니다");
 });
 
-// 홈 지면은 우리 푸터 하나로 닫혀야 한다. 테마 기본 푸터를 그대로 두면 네이비 판이 지면을 닫은 뒤
-// 흰 틈 19px 을 사이에 두고 테마의 #080b16 저작권 띠가 111px 더 붙는다(실측 1440px, y3675~3786).
-// 상단에서 테마 헤더를 숨긴 것과 같은 부류의 겹침이라 같은 방식으로 못 박아 둔다.
-test("홈에서는 테마 기본 헤더·푸터를 숨기고 저작권을 우리 푸터가 받는다", () => {
-  const css = flattenCss();
-  assert.ok(css.includes("body.home header.wp-block-template-part{display:none}"), "테마 헤더는 우리 내비바와 겹친다");
-  assert.ok(css.includes("body.home footer.wp-block-template-part{display:none}"), "테마 푸터는 우리 푸터와 겹친다");
-  // 글 페이지에는 우리 내비바·푸터가 없으므로 테마 것을 지우면 안 된다 — body.home 으로만 한정.
-  assert.ok(!/[^.]\bfooter\.wp-block-template-part/.test(css.replace(/body\.home footer\.wp-block-template-part/g, "")),
-    "홈 밖에서까지 테마 푸터를 지우면 글 페이지가 닫히지 않는다");
-  // 숨기기만 하고 옮겨 받지 않으면 지면에서 저작권 표시가 통째로 사라진다.
-  const year = new Date().getFullYear();
+// 마스트헤드·푸터가 홈 본문에 있으면 카테고리 목록·기사 페이지에는 아예 없다 — 실제로 그 두 지면이
+// 테마 기본 헤더(사이트 제목 + 소개/블로그/연락)를 쓰고 있어 같은 사이트가 세 얼굴이었다.
+// 템플릿 파트로 옮겨 한 벌이 모든 페이지에 깔리게 한다.
+test("마스트헤드·푸터는 홈 본문이 아니라 템플릿 파트로 나간다", () => {
   const html = homeBlocks(CATS);
-  assert.ok(html.includes(`<p>© ${year} detail.press · 작은 디테일에서 발견하는 이야기들</p>`), "저작권은 우리 푸터 안으로");
-  assert.ok(homeBlocks([]).includes(`© ${year} detail.press`), "카테고리 조회가 실패해도 저작권은 남는다");
-  // 미리보기도 같은 DOM 이어야 "미리보기≠실제" 함정이 안 생긴다.
-  assert.ok(previewHtml({ posts: [], cats: CATS }).includes(`© ${year} detail.press`));
+  assert.ok(!html.includes("olla-hero\"") && !html.includes("olla-foot"), "홈 본문에 남아 있으면 다른 페이지엔 안 뜬다");
+  assert.ok(siteHeaderPart(CATS).includes('<div class="olla-hero">'));
+  assert.ok(siteFooterPart(CATS).includes('<div class="olla-foot">'));
+  // 테마 기본 헤더·푸터를 숨기던 규칙은 이제 필요 없다 — 그 자리를 우리 것이 차지했다.
+  const css = flattenCss();
+  assert.ok(!css.includes("header.wp-block-template-part{display:none}"));
+  assert.ok(!css.includes("footer.wp-block-template-part{display:none}"));
+  // 저작권은 푸터가 들고 있어야 한다. 연도는 호출 시점에 넣을 수 있게 열어 둔다.
+  assert.ok(siteFooterPart(CATS, { year: 2030 }).includes("© 2030 detail.press"));
+  assert.ok(siteFooterPart([], { year: 2030 }).includes("© 2030 detail.press"), "카테고리 조회가 실패해도 저작권은 남는다");
+  // 한 줄 소개는 상수 하나에서만 나와야 한다 — 쇼핑 시절 문구가 지면에 남아 있던 게 이 때문이었다.
+  assert.ok(siteFooterPart(CATS).includes(`detail.press — ${TAGLINE}`), "푸터 소개도 같은 출처를 쓴다");
+  assert.ok(!siteFooterPart(CATS).includes("사기 전에"), "쇼핑 사이트 시절 문구가 남으면 안 된다");
+  // 미리보기도 같은 DOM 이어야 "미리보기≠실제" 함정이 안 생긴다 — 둘 다 .olla-home 바깥이다.
+  const prev = previewHtml({ posts: [], cats: CATS });
+  assert.ok(prev.indexOf('<div class="olla-hero">') < prev.indexOf('class="wp-block-group olla-home"'));
+  assert.ok(prev.indexOf('<div class="olla-foot">') > prev.indexOf('class="wp-block-group olla-home"'));
 });
 
 // WordPress.com 은 wp:html 안의 nav 태그를 지우고 자식만 남긴다. 그러면 래퍼 클래스에 걸린
 // 규칙이 통째로 죽는다 — 실측: 배포된 홈(csrev=34)에 nav 0건, a 만 덩그러니 남아 있었다.
-// @import·본문 style 태그와 같은 부류의 함정이라 같은 방식으로 못 박아 둔다.
 test("메뉴 래퍼는 nav 가 아니라 div 다 (WordPress 가 nav 를 지운다)", () => {
-  const html = homeBlocks(CATS);
-  assert.ok(!/<nav[\s>]/.test(html), "nav 를 쓰면 래퍼가 사라져 스타일이 통째로 죽는다");
-  assert.ok(html.includes('<div class="olla-pills">'), "상단 내비바 메뉴");
-  assert.ok(html.includes('<div class="foot-nav">'), "푸터 메뉴");
-  // 미리보기도 같은 DOM 이어야 "미리보기≠실제" 함정이 안 생긴다.
+  const head = siteHeaderPart(CATS);
+  const foot = siteFooterPart(CATS);
+  assert.ok(!/<nav[\s>]/.test(head + foot), "nav 를 쓰면 래퍼가 사라져 스타일이 통째로 죽는다");
+  assert.ok(head.includes('<div class="olla-pills">'), "상단 내비바 메뉴");
+  assert.ok(foot.includes('<div class="foot-nav">'), "푸터 메뉴");
   assert.ok(!/<nav[\s>]/.test(previewHtml({ posts: [], cats: CATS })));
 });
 
 test("푸터 메뉴는 카테고리로 채우고 항목 사이에 1px 흰 세로줄을 둔다", () => {
-  const html = homeBlocks(CATS);
-  const nav = html.match(/<div class="foot-nav">.*?<\/div>/);
+  const nav = siteFooterPart(CATS).match(/<div class="foot-nav">.*?<\/div>/);
   assert.ok(nav, "푸터 메뉴가 있어야 한다");
   assert.ok(nav[0].includes("조선·해양") && nav[0].includes("쇼핑"), "상단 내비바와 같은 카테고리를 쓴다");
   assert.ok(!nav[0].includes("Uncategorized"), "유령 텀은 푸터에도 못 온다");
   // 카테고리 조회가 실패해도 푸터 자체는 남아야 한다.
-  assert.ok(homeBlocks([]).includes("olla-foot") && !homeBlocks([]).includes("foot-nav"));
+  assert.ok(siteFooterPart([]).includes("olla-foot") && !siteFooterPart([]).includes("foot-nav"));
   const css = flattenCss();
-  const bar = css.match(/\.olla-home \.olla-foot \.foot-nav a \+ a::before\{[^}]*\}/);
+  const bar = css.match(/\.olla-foot \.foot-nav a \+ a::before\{[^}]*\}/);
   assert.ok(bar && bar[0].includes("width:1px") && bar[0].includes("height:13px"), "첫 항목 앞에는 줄이 없다");
 });
 
-test("모바일에서는 상단 고정을 풀되 풀블리드는 유지한다", () => {
+test("모바일에서는 상단 고정을 푼다", () => {
   const css = mobileCss();
-  const bar = css.match(/\.olla-home \.olla-hero\.olla-hero\{[^}]*\}/);
+  const bar = css.match(/(?<![-\w.])\.olla-hero\.olla-hero\{[^}]*\}/);
   assert.ok(bar, "모바일 내비바 규칙이 있어야 한다");
-  assert.ok(bar[0].includes("position:static"), "390px 화면에서 고정 바는 첫 화면 기사 한 건을 먹는다");
+  assert.ok(bar[0].includes("position:static"), "390px 화면에서 붙박이 바는 첫 화면 기사 한 건을 먹는다");
   assert.ok(bar[0].includes("flex-wrap:wrap"), "카테고리가 두 줄로 접혀야 한다");
-  assert.ok(bar[0].includes("calc((100% - 100vw) / 2)"), "흐름으로 돌아와도 폭은 화면 전체다");
-  assert.ok(css.includes(".olla-home.olla-home{padding-top:0}"), "고정이 아니면 비워둔 50px 은 빈 띠가 된다");
   // 줄바꿈된 줄 첫머리에 점만 남으면 지저분하다.
-  assert.ok(css.includes(".olla-home a.olla-pill + a.olla-pill::before{display:none}"));
+  assert.ok(css.includes(".olla-hero a.olla-pill + a.olla-pill::before{display:none}"));
 });
 
 // ── 모바일 대형 헤드라인 (더구루 .m_hdl_003, design/theguru-spec.md 6-7) ─────
@@ -1324,4 +1331,26 @@ test("홈 폭 규칙이 살아 있다 (주석에 먹히면 사이트가 화면�
   const rule = css.match(/\.olla-home\.olla-home\s*\{[^}]*\}/);
   assert.ok(rule, ".olla-home.olla-home 폭 규칙이 있어야 한다");
   assert.ok(rule[0].includes("padding-left"), "좌우 padding 으로 1240px 가운데 정렬을 만든다");
+});
+
+// ── 카테고리 목록 (아카이브) ────────────────────────────────────────────────
+// 여기까지 이 지면은 테마 기본값이었다 — 세리프 40px "Category: 조선·해양" + 3:4 라운드 사진.
+// 홈에서 한 클릭 건너온 지면이 다른 매체처럼 보이던 가장 큰 원인이다.
+test("카테고리 목록은 홈과 같은 격자·카드를 쓴다", () => {
+  const tpl = archiveTemplate(CATS);
+  // .olla-home 을 그대로 붙이는 게 핵심 — 카드·격자·타이포 규칙이 전부 그 클래스에 걸려 있다.
+  assert.ok(tpl.includes('"className":"olla-home olla-archive"'), "홈 카드 CSS 를 물려받아야 한다");
+  assert.ok(tpl.includes('"showPrefix":false'), "한국어 지면에 'Category:' 영문 접두사가 박히면 안 된다");
+  // 어느 카테고리를 볼지는 주소가 이미 정했다 — 여기서 다시 묶으면 목록이 엉뚱해지고 페이지 넘김도 깨진다.
+  assert.ok(tpl.includes('"inherit":true') && !tpl.includes("taxQuery"), "질의는 주소에서 물려받는다");
+  assert.ok(tpl.includes("wp:query-pagination-numbers"), "목록엔 페이지 넘김이 있어야 한다");
+  assert.ok(tpl.includes('"aspectRatio":"3/2"'), "사진 비율도 홈 카드와 같다");
+  // 마스트헤드·푸터를 안 부르면 이 지면만 머리와 발이 없다.
+  assert.ok(tpl.includes('"slug":"header"') && tpl.includes('"slug":"footer"'));
+});
+
+test("기사 바이라인 날짜는 Y-m-d 다", () => {
+  // 테마 기본은 "M j, Y" 라 한국어 기사 밑에 "Jul 23, 2026" 이 박힌다. 홈 카드는 이미 Y-m-d 다.
+  assert.ok(postMetaPart().includes('"format":"Y-m-d"'));
+  assert.ok(!postMetaPart().includes("M j, Y"));
 });

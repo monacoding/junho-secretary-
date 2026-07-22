@@ -8,7 +8,10 @@
 import "./config.js";
 import fs from "node:fs/promises";
 import { hasClient, client, wp, wpcom, updateSettings, setCustomCss, getCustomCss, resolveCategoryLinks } from "./wpapi.js";
-import { homeBlocks, flattenCss, sectionCategories, trioDesks, trioListCount } from "./home-design.js";
+import {
+  homeBlocks, flattenCss, sectionCategories, trioDesks, trioListCount,
+  siteHeaderPart, siteFooterPart, postMetaPart, archiveTemplate, TAGLINE,
+} from "./home-design.js";
 
 // 재측정용 사이트 도메인. client.site 는 wpcom 모드에서만 있어, basic 모드는 BASE_URL 에서 뽑는다.
 const SITE = client?.site
@@ -212,6 +215,7 @@ async function rebuildHome() {
   } catch (e) {
     console.warn(`   ⚠️ 홈 재작성 실패: ${e.message}`);
   }
+  await rebuildTemplates(cats);
   try {
     const settings = { show_on_front: "page", page_on_front: home.id };
     if (blog) settings.page_for_posts = blog.id;
@@ -220,7 +224,45 @@ async function rebuildHome() {
   } catch (e) {
     console.warn(`   ⚠️ 첫 페이지 지정 실패(관리자 설정>읽기에서 수동): ${e.message}`);
   }
+  // 링크를 카톡·텔레그램에 붙였을 때 뜨는 한 줄. 비워 두면 젯팩이 홈 본문에서 지어내는데,
+  // 우리 홈은 카드 지면이라 "뉴스 조선·해양더보기 + 산업·글로벌더보기 …" 같은 게 그대로 나갔다.
+  // 사이트 설명(description)과 같은 문구로 못 박아 어디서 읽든 같은 한 줄이 되게 한다.
+  try {
+    await wpcom("POST", "/settings", { description: TAGLINE, advanced_seo_front_page_description: TAGLINE });
+    console.log(`   ✅ 사이트 소개·링크 미리보기 문구 통일 ("${TAGLINE}")`);
+  } catch (e) {
+    console.warn(`   ⚠️ 사이트 소개 갱신 실패: ${e.message}`);
+  }
   return { sections: zones };
+}
+
+// 마스트헤드·푸터·카테고리 목록은 홈 본문이 아니라 테마 템플릿에 산다.
+// 여기를 안 고치면 홈만 우리 디자인이고 나머지 페이지는 테마 기본값이라, 한 클릭 건너에서
+// 다른 사이트가 나온다(실측: 카테고리 목록이 세리프 40px "Category: 조선·해양" + 3:4 라운드 사진).
+// 테마 슬러그는 고정하지 않는다 — 테마를 바꾸면 id 접두사가 달라져 조용히 404 가 난다.
+async function rebuildTemplates(cats) {
+  const [parts, templates] = await Promise.all([
+    wp("GET", "/template-parts").catch(() => []),
+    wp("GET", "/templates").catch(() => []),
+  ]);
+  const findId = (list, slug) => list.find((t) => t.slug === slug)?.id;
+  const jobs = [
+    ["template-parts", findId(parts, "header"), siteHeaderPart(cats), "마스트헤드"],
+    ["template-parts", findId(parts, "footer"), siteFooterPart(cats), "푸터"],
+    ["template-parts", findId(parts, "post-meta"), postMetaPart(), "기사 바이라인"],
+    ["templates", findId(templates, "archive"), archiveTemplate(cats), "카테고리 목록"],
+    // 카테고리 전용 템플릿이 따로 있으면 그쪽이 archive 를 이긴다 — 있으면 같이 맞춰 준다.
+    ["templates", findId(templates, "category"), archiveTemplate(cats), "카테고리 목록(전용)"],
+  ];
+  for (const [type, id, content, label] of jobs) {
+    if (!id) continue;
+    try {
+      await wp("POST", `/${type}/${encodeURIComponent(id)}`, { content });
+      console.log(`   ✅ ${label} 갱신 (${id})`);
+    } catch (e) {
+      console.warn(`   ⚠️ ${label} 갱신 실패: ${e.message}`);
+    }
+  }
 }
 
 // CDN/브라우저 캐시가 옛 화면을 물고 있으면 API 는 성공했는데 "안 바뀌었다"는 오판이 반복된다.
