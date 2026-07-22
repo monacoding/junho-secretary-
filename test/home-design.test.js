@@ -344,6 +344,34 @@ test("랭킹 1~3위만 숫자가 검고 제목이 굵다", () => {
   assert.ok(title[0].includes("line-height:27px") && title[0].includes("max-height:54px"));
 });
 
+// 더구루는 기사마다 사진이 있어 자리표시자가 절대 드러나지 않는다. 우리 지면은 반대라
+// 라이브 랭킹 4~8위가 전부 회색 판이었다 — 원본을 그대로 옮긴 게 지면을 망가뜨린 자리다.
+// 원본도 좁은 화면 랭킹(m_arl_004)에선 썸네일을 버리고 [숫자][제목] 두 열로 간다.
+test("사진 없는 랭킹 줄은 썸네일 칸을 제목에 되돌려준다", () => {
+  const css = flattenCss();
+  assert.ok(
+    css.includes(
+      ".olla-home .olla-side .wp-block-post:not(.has-post-thumbnail){grid-template-columns:40px minmax(0,1fr)}",
+    ),
+    "사진 없는 줄은 [숫자][제목] 두 열이다",
+  );
+  // 숫자 열 40px 은 그대로다 — 줄의 왼쪽 끝이 사진 줄과 어긋나면 랭킹 자체가 흐트러진다.
+  const ph = css.match(
+    /\.olla-home \.olla-side \.wp-block-post:not\(\.has-post-thumbnail\)::before\{[^}]*\}/,
+  );
+  assert.ok(ph, "자리표시자를 접는 규칙이 있어야 한다");
+  assert.ok(ph[0].includes("width:0") && ph[0].includes("background:none"), "회색 판이 아니라 폭 0 투명 막대");
+  // height:62px 은 원래 규칙이 들고 있다 — 여기서 다시 잡으면 줄 높이가 사진 줄과 어긋난다.
+  assert.ok(!ph[0].includes("height"), "줄 높이 62px 을 세우는 게 남겨 두는 이유다");
+  // 같은 선택자가 앞쪽(3열 좌표)에도 한 번 나온다 — 나중에 오는 쪽이 실제로 이기는 규칙이다.
+  const text = [
+    ...css.matchAll(/\.olla-home \.olla-side \.wp-block-post:not\(\.has-post-thumbnail\) \.wp-block-post-title\{[^}]*\}/g),
+  ].at(-1);
+  assert.ok(text, "사진 없는 줄의 제목 규칙이 있어야 한다");
+  assert.ok(text[0].includes("grid-column:2"), "썸네일 칸이 접히면 제목이 둘째 열이다");
+  assert.ok(text[0].includes("padding-left:0"), "썸네일 옆 13px 여백도 같이 걷는다");
+});
+
 // ── 썸네일 리스트 (더구루 .arl_069_02, design/theguru-spec.md 4-6) ───────────
 // 항목 높이 103px(=155x0.667), 텍스트 좌표 175px(썸네일 155 + 여백 20),
 // 제목 17px bold 2줄(52px), 발췌 12px 2줄, 썸네일 왼쪽 5px 컬러 바.
@@ -600,6 +628,30 @@ test("제목만 리스트는 155x103 썸네일 + 17px bold 4줄이고 발췌가 
   assert.ok(bar && bar[0].includes("width:5px") && bar[0].includes("background:#2abfe5"));
 });
 
+// 3분할 존은 열 폭이 393px 뿐이라 155px 자리표시자가 열의 40%를 회색으로 덮는다.
+// 최신 기사 리스트에서 쓴 원리를 그대로 옮기되, 여기선 ::before 가 줄 높이(103px)를 세우고
+// 있어서 통째로 지울 수 없다 — 폭만 0 으로 접어 투명 막대로 남긴다.
+test("사진 없는 제목만 리스트 줄도 썸네일 칸을 제목에 되돌려준다", () => {
+  // 모바일 블록에도 같은 선택자가 있다(들여쓰기 되돌리기) — 데스크톱 구간만 본다.
+  const css = flattenCss().split("@media")[0];
+  assert.ok(
+    css.includes(".olla-home .olla-hlist .wp-block-post:not(.has-post-thumbnail){grid-template-columns:minmax(0,1fr)}"),
+    "사진 없는 줄은 한 열이다",
+  );
+  const ph = css.match(/\.olla-home \.olla-hlist \.wp-block-post:not\(\.has-post-thumbnail\)::before\{[^}]*\}/);
+  assert.ok(ph, "자리표시자를 접는 규칙이 있어야 한다");
+  assert.ok(ph[0].includes("width:0") && ph[0].includes("background:none"), "회색 판이 아니라 폭 0 투명 막대");
+  assert.ok(!ph[0].includes("height"), "줄 높이 103px 을 세우는 게 남겨 두는 이유다");
+  // 같은 선택자가 앞쪽(2열 좌표)에도 한 번 나온다 — 나중에 오는 쪽이 실제로 이기는 규칙이다.
+  const text = [
+    ...css.matchAll(/\.olla-home \.olla-hlist \.wp-block-post:not\(\.has-post-thumbnail\) \.wp-block-post-title\{[^}]*\}/g),
+  ].at(-1);
+  assert.ok(text, "사진 없는 줄의 제목 규칙이 있어야 한다");
+  assert.ok(text[0].includes("grid-column:1"), "썸네일 칸이 접히면 제목이 첫 열이다");
+  // 5px 컬러 바는 남는다 — 사진 유무와 무관하게 줄 왼쪽 끝을 잡는 게 그 역할이다.
+  assert.ok(text[0].includes("padding-left:25px"), "텍스트는 바(5px)를 피해 25px 에서 시작한다");
+});
+
 // ── 모바일 지면 (더구루 6장, design/theguru-spec.md 6-5·6-6) ────────────────
 // 모바일은 텍스트 좌 / 썸네일 우(32.17%) 한 줄, 섹션 헤더는 18px 검정 bold + 글자 폭 2px 밑줄.
 // 좁은 화면에서만 걸려야 하므로 규칙이 @media(max-width:768px) 안에 있는지도 함께 본다.
@@ -635,6 +687,12 @@ test("모바일에서 카드·리스트는 [텍스트][썸네일 32.17%] 한 줄
   const solo = css.match(/\.olla-home \.olla-cards \.wp-block-post:not\(\.has-post-thumbnail\),\n[^{]*\{[^}]*\}/);
   assert.ok(solo && solo[0].includes("grid-template-columns:1fr"));
   assert.ok(solo[0].includes(".olla-list .wp-block-post:not(.has-post-thumbnail)"), "리스트도 같이 줄 전체를 쓴다");
+  // 데스크톱에서 컬러 바를 피해 25px 들여쓴 텍스트는, 바를 접는 좁은 화면에선 되돌려야
+  // 사진 있는 줄과 왼쪽 끝이 맞는다. 리스트와 제목만 리스트가 함께 걸려야 한다.
+  const indent = css.match(
+    /\.olla-home \.olla-list \.wp-block-post:not\(\.has-post-thumbnail\) \.wp-block-post-title,\n[^{]*\{padding-left:0\}/,
+  );
+  assert.ok(indent && indent[0].includes(".olla-hlist"), "제목만 리스트도 들여쓰기를 되돌려야 한다");
 });
 
 test("모바일 목록 행에는 제목 16px 2줄과 날짜만 남는다", () => {
