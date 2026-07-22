@@ -15,6 +15,9 @@
   <dict>
     <key>PATH</key>
     <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <!-- 유튜브 올스탑(2026-07-22) — 글만 발행하고 쇼츠 대기열에는 넣지 않는다. -->
+    <key>COUPANG_SHORTS</key>
+    <string>0</string>
   </dict>
   <!-- 상주 루프 — 한 편(트렌드 조사 → 상품 선정 → detail.press 발행 → 쇼츠 대기열 투입)을
        끝내면 쿨다운만 쉬고 바로 다음 편으로 이어간다. 하루 편수 상한 없음.
