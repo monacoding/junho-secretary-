@@ -62,6 +62,13 @@ body.single .wp-block-post-content h3{font-size:19px;font-weight:700;color:#0f1b
  * 홈 본문 첫 줄이 이미 우리 내비바(.olla-hero)라, 둘이 겹쳐 상단 바가 이중으로 보였다.
  * 글 페이지에는 우리 내비바가 없으니 테마 헤더를 그대로 둔다 — body.home 으로만 한정. */
 body.home header.wp-block-template-part{display:none}
+/* 같은 이유로 홈에서만 테마 기본 푸터도 숨긴다. 홈 본문 마지막 줄이 이미 우리 푸터(.olla-foot)라
+ * 네이비 판이 지면을 닫은 뒤에 테마의 #080b16 저작권 띠가 한 겹 더 붙어 있었다
+ * (실측 1440px: 우리 푸터가 y3408~3656, 그 아래 흰 틈 19px, 테마 푸터 y3675~3786 111px).
+ * 더구루 원본 푸터는 화면을 덮는 판 하나뿐이고 저작권도 그 안의 p 다(index_cache.css:113~127).
+ * 테마 푸터가 들고 있던 저작권 문구는 footer() 가 우리 판 안으로 옮겨 받는다 —
+ * 글 페이지에는 우리 푸터가 없으니 테마 푸터를 그대로 둔다. */
+body.home footer.wp-block-template-part{display:none}
 /* padding-top 50px 은 상단 고정 내비바가 문서 흐름에서 빠진 만큼을 대신 비우는 자리다
  * (원본도 같은 값을 .main_top 에 준다 — index_cache.css:141).
  * padding-bottom 은 0 이다. 푸터가 화면 전체를 네이비로 덮으므로 그 아래 흰 띠가 남으면 안 된다. */
@@ -1331,6 +1338,9 @@ function footer(cats = []) {
     nav ? `<div class="foot-nav">${nav}</div>` : "",
     "<p>detail.press — 사기 전에 한 번 더 들여다보는 곳</p>",
     "<p>이 사이트의 일부 글은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>",
+    // 저작권은 테마 푸터가 들고 있던 문구다. 홈에서 그 푸터를 숨겼으니(위 CSS) 여기로 옮겨 받는다 —
+    // 안 옮기면 지면에서 저작권 표시가 통째로 사라진다. 연도는 발행 시점으로 매긴다.
+    `<p>© ${new Date().getFullYear()} detail.press · 작은 디테일에서 발견하는 이야기들</p>`,
     "</div>",
     "<!-- /wp:html -->",
   ]
@@ -1598,6 +1608,7 @@ body{margin:0;background:#fff}
     ${live.length ? `<div class="foot-nav">${live.map((c) => `<a href="#">${esc(c.name)}</a>`).join("")}</div>` : ""}
     <p>detail.press — 사기 전에 한 번 더 들여다보는 곳</p>
     <p>이 사이트의 일부 글은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <p>© ${new Date().getFullYear()} detail.press · 작은 디테일에서 발견하는 이야기들</p>
   </div>
 </div>
 </body></html>`;

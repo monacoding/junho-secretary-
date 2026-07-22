@@ -1055,6 +1055,25 @@ test("푸터는 화면 전체를 네이비로 덮고 안쪽을 가운데 정렬�
   assert.ok(css.includes(".olla-home .olla-foot p{font-size:12px;color:#888888;line-height:1.7;letter-spacing:0}"));
 });
 
+// 홈 지면은 우리 푸터 하나로 닫혀야 한다. 테마 기본 푸터를 그대로 두면 네이비 판이 지면을 닫은 뒤
+// 흰 틈 19px 을 사이에 두고 테마의 #080b16 저작권 띠가 111px 더 붙는다(실측 1440px, y3675~3786).
+// 상단에서 테마 헤더를 숨긴 것과 같은 부류의 겹침이라 같은 방식으로 못 박아 둔다.
+test("홈에서는 테마 기본 헤더·푸터를 숨기고 저작권을 우리 푸터가 받는다", () => {
+  const css = flattenCss();
+  assert.ok(css.includes("body.home header.wp-block-template-part{display:none}"), "테마 헤더는 우리 내비바와 겹친다");
+  assert.ok(css.includes("body.home footer.wp-block-template-part{display:none}"), "테마 푸터는 우리 푸터와 겹친다");
+  // 글 페이지에는 우리 내비바·푸터가 없으므로 테마 것을 지우면 안 된다 — body.home 으로만 한정.
+  assert.ok(!/[^.]\bfooter\.wp-block-template-part/.test(css.replace(/body\.home footer\.wp-block-template-part/g, "")),
+    "홈 밖에서까지 테마 푸터를 지우면 글 페이지가 닫히지 않는다");
+  // 숨기기만 하고 옮겨 받지 않으면 지면에서 저작권 표시가 통째로 사라진다.
+  const year = new Date().getFullYear();
+  const html = homeBlocks(CATS);
+  assert.ok(html.includes(`<p>© ${year} detail.press · 작은 디테일에서 발견하는 이야기들</p>`), "저작권은 우리 푸터 안으로");
+  assert.ok(homeBlocks([]).includes(`© ${year} detail.press`), "카테고리 조회가 실패해도 저작권은 남는다");
+  // 미리보기도 같은 DOM 이어야 "미리보기≠실제" 함정이 안 생긴다.
+  assert.ok(previewHtml({ posts: [], cats: CATS }).includes(`© ${year} detail.press`));
+});
+
 // WordPress.com 은 wp:html 안의 nav 태그를 지우고 자식만 남긴다. 그러면 래퍼 클래스에 걸린
 // 규칙이 통째로 죽는다 — 실측: 배포된 홈(csrev=34)에 nav 0건, a 만 덩그러니 남아 있었다.
 // @import·본문 style 태그와 같은 부류의 함정이라 같은 방식으로 못 박아 둔다.
