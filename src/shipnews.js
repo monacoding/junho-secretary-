@@ -8,12 +8,14 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
-import { parseRssItems } from "./web-reach.js";
+import { parseRssItems, fetchWebPage } from "./web-reach.js";
 import { hasClient } from "./wpapi.js";
 import { writeArticle } from "./reporter-post.js";
 
 const ONCE = process.argv.includes("--once");
 const DRY = process.argv.includes("--dry-run");
+// 링크 지정 발행 — RSS 를 거치지 않고 이 기사로 쓴다.
+const URL_ARG = process.argv.slice(2).find((a) => /^https?:\/\//i.test(a)) || null;
 const INTERVAL_MS = Number(process.env.SHIPNEWS_INTERVAL_MS || 6 * 60 * 60 * 1000);
 const MAX_AGE_DAYS = Number(process.env.SHIPNEWS_MAX_AGE_DAYS || 5);
 const WP_CATEGORY = process.env.SHIPNEWS_WP_CATEGORY || "뉴스";
@@ -174,6 +176,54 @@ export async function collect({ now = new Date(), fetchImpl = fetch, feeds = FEE
   return [...byUrl.values()].filter((it) => it.score >= 6).sort((a, b) => b.score - a.score || b.at - a.at);
 }
 
+// 기사 작성 지침 — RSS 자동 선정과 URL 지정 발행이 같은 양식을 쓰도록 한 곳에 둔다.
+export function articleBrief(item) {
+  return [
+    `${item.title}`,
+    "",
+    "이 소식을 한국 조선업 종사자 관점에서 해설하는 기사를 써.",
+    "- 사실(무슨 일이 있었나)을 먼저 정리하고, 그다음 '국내 야드에 무슨 뜻인지' 한 문단을 덧붙여.",
+    "- 선종·사양·건조사·선급·연료 같은 기술 디테일은 빼지 말고 살려.",
+    "- 추측은 추측이라고 명시하고, 원문에 없는 수치는 지어내지 마.",
+    `- 출처(${item.source})를 본문에 자연스럽게 밝혀.`,
+  ].join("\n");
+}
+
+// 고른 기사 하나를 써서 발행하고 중복 기록에 남긴다.
+export async function publishItem(pick) {
+  const image = await coverImage(pick);
+  const r = await writeArticle({
+    topic: articleBrief(pick),
+    category: WP_CATEGORY,
+    urls: [pick.link],
+    image,
+    stream: true,
+  });
+  if (!r.ok) return { ok: false, error: r.error, pick };
+
+  const seen = loadSeen();
+  seen.items.push({
+    url: pick.link,
+    title: pick.title,
+    fp: fingerprint(pick.title),
+    source: pick.source,
+    postedAt: new Date().toISOString(),
+    link: r.link,
+  });
+  saveSeen(seen);
+  return { ok: true, pick, link: r.link, title: r.title };
+}
+
+// 링크 하나를 직접 지정해 발행 (형이 기사 URL 을 던져줄 때). 제목은 페이지에서 가져온다.
+export async function runUrl(url) {
+  const page = await fetchWebPage(url).catch(() => null);
+  const title = page?.title || url;
+  const source = new URL(url).hostname.replace(/^www\./, "");
+  console.log(`🎯 지정 [${source}] ${title}`);
+  if (DRY) return { ok: true, dry: true, pick: { title, link: url, source } };
+  return publishItem({ title, link: url, source });
+}
+
 // 기사 하나를 골라 쓰고 발행한다.
 export async function runOnce({ now = new Date() } = {}) {
   console.log("📡 해사 매체 수집 중…");
@@ -188,38 +238,19 @@ export async function runOnce({ now = new Date() } = {}) {
   console.log(`🎯 선정 [${pick.score}점 · ${pick.source}] ${pick.title}`);
   console.log(`   ${pick.link}`);
   if (DRY) return { ok: true, dry: true, pick };
-
-  // 원문 URL 을 넘겨 reporter 가 직접 열어 읽게 한다(요약 재작성 금지, 사실 확인 후 우리 말로).
-  const topic = [
-    `${pick.title}`,
-    "",
-    "이 소식을 한국 조선업 종사자 관점에서 해설하는 기사를 써.",
-    "- 사실(무슨 일이 있었나)을 먼저 정리하고, 그다음 '국내 야드에 무슨 뜻인지' 한 문단을 덧붙여.",
-    "- 선종·사양·건조사·선급·연료 같은 기술 디테일은 빼지 말고 살려.",
-    "- 추측은 추측이라고 명시하고, 원문에 없는 수치는 지어내지 마.",
-    `- 출처(${pick.source})를 본문에 자연스럽게 밝혀.`,
-  ].join("\n");
-
-  const image = await coverImage(pick);
-  const r = await writeArticle({ topic, category: WP_CATEGORY, urls: [pick.link], image, stream: true });
-  if (!r.ok) return { ok: false, error: r.error, pick };
-
-  seen.items.push({
-    url: pick.link,
-    title: pick.title,
-    fp: fingerprint(pick.title),
-    source: pick.source,
-    postedAt: new Date().toISOString(),
-    link: r.link,
-  });
-  saveSeen(seen);
-  return { ok: true, pick, link: r.link, title: r.title };
+  return publishItem(pick);
 }
 
 async function main() {
   if (!DRY && !hasClient()) {
     console.error("❌ WordPress 자격증명 없음 (.env 의 WPCOM_TOKEN + WORDPRESS_SITE).");
     process.exitCode = 1;
+    return;
+  }
+  if (URL_ARG) {
+    const r = await runUrl(URL_ARG);
+    if (r.ok && !r.dry) console.log(`✅ 발행: ${r.title}\n   ${r.link}`);
+    else if (!r.ok) console.warn(`⚠️ ${r.error}`);
     return;
   }
   for (;;) {
