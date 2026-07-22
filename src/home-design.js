@@ -4,8 +4,8 @@
 //   · previewHtml(...) : 동일 CSS 로 렌더링한 정적 미리보기 (자격증명 없이 결과 확인용)
 //
 // 구성(레퍼런스: theguru.co.kr 같은 국내 뉴스 포털):
-//   상단 네이비 내비바(브랜드 + 카테고리) → 대형 헤드라인(사진 위 제목) → 4칸 헤드라인 스트립
-//   → 섹션 블록(제목 + 하단 실선 + 더보기 + 3칸 카드) 반복 → 본문/사이드바 2단 → 푸터.
+//   상단 네이비 내비바(브랜드 + 카테고리) → 대형 헤드라인(사진 위 제목)
+//   → 섹션 블록(제목 + 하단 실선 + 더보기 + 카드/존) 반복 → 본문/사이드바 2단 → 푸터.
 //   폭은 1240px. 테마(twentytwentyfour)의 좁은 본문 폭을 벗어나야 해서 뷰포트 기준으로 브레이크아웃한다.
 //
 // 클래스 접두사 olla- 는 초기 디자인(Ollama 풍 단칸 레이아웃)에서 온 이름이다. 지금 구성과는
@@ -341,10 +341,10 @@ body.home{overflow-x:hidden}
 }
 .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{display:none}
 
-/* ── 헤드라인 아래 4칸 스트립 ────────────────────────────
- * 더구루의 4열 카드 행이 바로 이 자리다. 예전엔 여기만 16:9 썸네일에 15px 제목, 갭 18px 로 줄여
- * 놨는데 그러면 아래 섹션 카드들과 크기가 어긋난다. 일반 카드 규칙(3:2·19px·갭 24px)을 그대로 쓴다. */
-.olla-home .olla-strip{margin-top:14px}
+/* 히어로 바로 아래 첫 블록은 40px 을 띄운다 — 원본이 헤드라인 슬라이더 다음 wrapper 에 .mt40 을
+ * 거는 값 그대로다(reset_cache.css:247, 스펙 1-4). 예전엔 이 자리에 4칸 스트립이 14px 로 붙어
+ * 있었는데, 그 스트립이 바로 아래 3분할 존과 같은 기사를 두 번 싣고 있어 걷어냈다(homeBlocks 참고). */
+.olla-home .olla-hero-post + .olla-section{margin-top:40px}
 
 /* ── 본문 + 랭킹 2단 — 더구루 2:1 존 실측(reset_cache.css:75~79, 스펙 1-3 #7) ───
  * 더구루 메인에는 "본문 + 사이드바" 2단이 아예 없다. 랭킹(arl_076)은 사이드바가 아니라
@@ -981,20 +981,23 @@ function duoZone(categoryId, tone = "") {
 // 3분할 존 — 더구루 .column.m15.col03 (스펙 1-3 #5).
 // 열 하나 = [부서 위젯 헤더][카드 1건][제목만 리스트 N건]. 원본 ②③열의 hdl_002_01 + hdl_003_01 조합이다.
 // 부서 이름과 더보기 링크를 열 헤더가 그대로 들고 있으므로, 카드 행 세 줄을 접어도 길이 사라지지 않는다.
+// 첫 열만 한 칸씩 밀어 싣는다 — 히어로가 그 부서의 톱기사를 먼저 가져가기 때문이다(homeBlocks 참고).
+// 밀지 않으면 화면 맨 위 40px 헤드라인과 그 바로 아래 첫 열 머리 카드가 같은 기사가 된다.
 function trioZone(desks, listCount) {
-  const cols = desks.map((c) =>
-    [
+  const cols = desks.map((c, i) => {
+    const skip = i === 0 ? 1 : 0; // 히어로가 이미 쓴 톱기사
+    return [
       '<!-- wp:group {"className":"olla-tcol"} -->',
       '<div class="wp-block-group olla-tcol">',
       "<!-- wp:html -->",
       `<div class="olla-secthead"><h2>${esc(c.name)}</h2><a href="${esc(c.link)}">더보기 +</a></div>`,
       "<!-- /wp:html -->",
-      grid({ perPage: 1, columns: 1, categoryId: c.id, className: "olla-cards", excerptWords: TRIO_LEAD_WORDS }),
-      grid({ perPage: listCount, columns: 1, offset: 1, categoryId: c.id, className: "olla-hlist" }),
+      grid({ perPage: 1, columns: 1, offset: skip, categoryId: c.id, className: "olla-cards", excerptWords: TRIO_LEAD_WORDS }),
+      grid({ perPage: listCount, columns: 1, offset: skip + 1, categoryId: c.id, className: "olla-hlist" }),
       "</div>",
       "<!-- /wp:group -->",
-    ].join("\n"),
-  );
+    ].join("\n");
+  });
   return [
     '<!-- wp:group {"className":"olla-trio"} -->',
     '<div class="wp-block-group olla-trio">',
@@ -1082,12 +1085,14 @@ export function trioDesks(cats = []) {
   return sectionCategories(cats).filter((c) => HEADLINE_DESKS.includes(c.name) && c.count >= 2);
 }
 
-// 열마다 글 수가 다르면 열 밑단이 들쭉날쭉해진다 — 가장 적은 부서에 맞춰 리스트 건수를 통일한다.
+// 열마다 글 수가 다르면 열 밑단이 들쭉날쭉해진다 — 가장 여유 없는 부서에 맞춰 리스트 건수를 통일한다.
+// 여유 = 그 부서 글 수 - 머리 카드 1건. 첫 부서만 히어로가 톱기사를 먼저 가져가므로 하나를 더 뺀다 —
+// 이걸 안 빼면 첫 열 리스트가 마지막 한 줄을 못 채워 그 열만 짧게 끝난다.
 // 0 이면 3분할 존을 쓰지 않고 예전처럼 부서마다 4열 카드 행으로 돌아간다.
 export function trioListCount(desks = []) {
   if (desks.length < TRIO_MIN_DESKS) return 0;
-  const fewest = Math.min(...desks.map((c) => Number(c.count) || 0));
-  return Math.max(0, Math.min(TRIO_LIST_POSTS, fewest - 1));
+  const room = desks.map((c, i) => (Number(c.count) || 0) - (i === 0 ? 2 : 1));
+  return Math.max(0, Math.min(TRIO_LIST_POSTS, ...room));
 }
 
 export function sectionCategories(cats = []) {
@@ -1139,7 +1144,7 @@ function footer(cats = []) {
     .join("\n");
 }
 
-// 뉴스룸 홈: 내비바 → 대형 헤드라인 → 4칸 스트립 → 카테고리 섹션 → 최신/사이드바 2단 → 푸터.
+// 뉴스룸 홈: 내비바 → 대형 헤드라인 → 카테고리 섹션 → 최신/사이드바 2단 → 푸터.
 // 전체를 .olla-home 그룹으로 감싸 CSS 스코프 적용.
 // 주의: OLLAMA_CSS 는 본문 <style> 로 넣으면 WordPress.com 이 sanitize 로 태그를
 // 제거해 CSS 가 날것 텍스트로 노출된다. 따라서 스타일은 본문이 아니라 사이트 전역
@@ -1147,24 +1152,34 @@ function footer(cats = []) {
 export function homeBlocks(cats = []) {
   const body = [];
   const newsIds = headlineCategoryIds(cats);
+  const desks = trioDesks(cats);
+  const trioList = trioListCount(desks);
   body.push(heroIntro(cats));
-  // 헤드라인과 상단 스트립은 뉴스 부서로 한정한다 — 제휴 글이 하루 3편씩 올라와서
-  // 최신순으로 두면 사이트 첫 화면이 늘 상품 리뷰가 된다.
-  body.push(grid({ perPage: 1, columns: 1, big: true, categoryIds: newsIds, className: "olla-hero-post" }));
-  // olla-cards — 좁은 화면에서 더구루 모바일 목록 행(m_arl_010)으로 접히는 카드 그리드 표식.
-  body.push(grid({ perPage: 4, columns: 4, offset: 1, categoryIds: newsIds, className: "olla-strip olla-cards" }));
+  // 톱기사는 편집 1순위 부서(DESK_ORDER 첫 부서)의 최신 글이다. 예전엔 "뉴스 부서 전체의 최신 1건"
+  // 이었는데, 그러면 그 글이 어느 부서 것인지 빌드 시점에 알 수 없어 3분할 존 첫 열이 같은 글을
+  // 머리 카드로 또 실었다(실측: 라이브 홈에서 히어로와 조선·해양 열 머리 카드가 같은 기사).
+  // 부서를 못 박으면 그 열만 한 칸 밀면 되고, 히어로 + 3분할 존이 뉴스를 겹침 없이 나눠 갖는다.
+  // 3분할 존이 안 서는 지면(부서가 하나뿐)에서는 예전대로 뉴스 부서 전체에서 뽑는다.
+  const lead = trioList ? desks[0] : null;
+  body.push(
+    grid({
+      perPage: 1, columns: 1, big: true, className: "olla-hero-post",
+      ...(lead ? { categoryId: lead.id } : { categoryIds: newsIds }),
+    }),
+  );
+  // 히어로 아래 4칸 스트립은 걷어냈다. 원본 메인의 DOM 순서는 [풀블리드 히어로][섹션 타이틀][3분할 존]
+  // 이라 그 자리에 카드 행이 없고(스펙 1-3 #3~#5), 우리 지면에서는 그 스트립이 뉴스 2~5번째 글을
+  // 실어 바로 아래 3분할 존과 100% 겹쳤다 — 같은 헤드라인 네 개가 한 화면에 두 번 나왔다(실측).
   // 글이 실제로 있는 카테고리만, 많은 순으로. 유령 텀·미분류는 sectionCategories() 가 이미 걸렀다.
   // cats 가 비어도(API 실패) 헤드라인·최신 글은 그대로 렌더된다.
   // 섹션 카드는 4열이다 — 더구루 메인의 카드 행은 예외 없이 .column.col04 하나뿐이고
   // (스펙 1-3 #6·#8·#12), 실폭 1240÷4 = 310, 카드 286px, 갭 24px 이다(스펙 1-2).
-  // 지금까지 섹션만 3열이라 카드가 397px 로 부풀어, 바로 위 4칸 스트립과 열 폭이 어긋났다.
+  // 지금까지 섹션만 3열이라 카드가 397px 로 부풀어, 다른 카드 행과 열 폭이 어긋났다.
   // 지면 전체가 같은 격자를 쓰는 게 포털처럼 보이는 이유다 — 행마다 폭이 달라지면 잡지가 된다.
   // 글이 5편 이상인 섹션은 카드 행 대신 2:1 존(중형 헤드라인 + 리스트)으로 나간다 —
   // 카드 행만 다섯 줄 반복하면 지면이 평평해진다(더구루도 카드 행 사이에 이 존을 끼운다, 스펙 1-3).
   // 뉴스 부서 셋은 카드 행 세 줄이 아니라 3분할 존 한 덩어리로 묶는다 — 부서마다 글이 서너 편뿐이라
   // 4열 격자에 빈 칸이 남았고, 같은 크기 카드 행이 네 줄 이어져 지면이 평평했다(스펙 1-3 #5).
-  const desks = trioDesks(cats);
-  const trioList = trioListCount(desks);
   const deskIds = new Set(trioList ? desks.map((c) => c.id) : []);
   const rest = sectionCategories(cats).filter((c) => !deskIds.has(c.id));
   // 섹션 강조색은 지면에 나오는 순서대로 돌린다 — 3분할 존도 한 섹션으로 세어야 로테이션이 안 어긋난다.
@@ -1281,8 +1296,6 @@ function wpGrid(items, { columns = 3, big = false, ulClass = "", wrapClass = "" 
 }
 
 export function previewHtml({ posts = [], cats = [] } = {}) {
-  const hero = posts[0];
-  const strip = posts.slice(1, 5);
   const latest = posts.slice(5, 11);
   const live = liveCategories(cats).slice(0, MAX_PILLS);
   const pills = live.map((c) => `<a class="olla-pill" href="#">${esc(c.name)}</a>`).join("");
@@ -1296,15 +1309,19 @@ export function previewHtml({ posts = [], cats = [] } = {}) {
   // 2:1 존·3분할 존 분기도 homeBlocks() 와 같은 기준으로 갈라야 미리보기가 라이브를 대변한다.
   const desks = trioDesks(cats);
   const trioList = trioListCount(desks);
+  // 히어로도 homeBlocks() 와 같은 규칙으로 뽑는다 — 편집 1순위 부서의 톱기사, 없으면 전체 최신.
+  const lead = trioList ? desks[0] : null;
+  const hero = (lead ? byCat(lead.name)[0] : null) || posts[0];
   const trio = trioList
     ? `<div class="olla-trio">${desks
-        .map((c) => {
+        .map((c, i) => {
           const mine = byCat(c.name);
+          const skip = i === 0 ? 1 : 0; // 히어로가 이미 쓴 톱기사
           return [
             '<div class="olla-tcol">',
             `<div class="olla-secthead"><h2>${esc(c.name)}</h2><a href="#">더보기 +</a></div>`,
-            wpGrid(mine.slice(0, 1), { columns: 1, wrapClass: "olla-cards" }),
-            wpGrid(mine.slice(1, 1 + trioList), { columns: 1, wrapClass: "olla-hlist" }),
+            wpGrid(mine.slice(skip, skip + 1), { columns: 1, wrapClass: "olla-cards" }),
+            wpGrid(mine.slice(skip + 1, skip + 1 + trioList), { columns: 1, wrapClass: "olla-hlist" }),
             "</div>",
           ].join("");
         })
@@ -1356,7 +1373,6 @@ body{margin:0;background:#fff}
     ${pills ? `<div class="olla-pills">${pills}</div>` : ""}
   </div>
   ${hero ? `<div class="olla-hero-post">${wpGrid([hero], { columns: 1, big: true })}</div>` : ""}
-  ${strip.length ? wpGrid(strip, { columns: 4, wrapClass: "olla-strip olla-cards" }) : ""}
   ${trio ? sec("뉴스", trio, false) : ""}
   ${catSections}
   <div class="olla-split">

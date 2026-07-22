@@ -39,13 +39,13 @@ test("열 수는 olla-cols-N 클래스로 전달된다", () => {
 });
 
 // 더구루 메인의 카드 행은 예외 없이 4열이다(.column.col04, 스펙 1-3 #6·#8·#12).
-// 섹션만 3열로 두면 바로 위 4칸 스트립과 카드 폭이 어긋나 지면 격자가 두 벌이 된다.
-test("카드 행은 스트립·섹션 모두 4열이고 카드도 4장씩이다", () => {
+// 섹션만 3열로 두면 다른 카드 행과 폭이 어긋나 지면 격자가 두 벌이 된다.
+test("카드 행 섹션은 4열이고 카드도 4장씩이다", () => {
   const html = homeBlocks(CATS);
   const rows = queries(html).filter((q) => q.className.includes("olla-cols-4"));
-  // 상단 4칸 스트립 + 카드 행으로 남은 섹션. 뉴스 부서는 3분할 존으로, 5편 이상은 2:1 존으로 빠진다.
+  // 카드 행으로 남은 섹션만 4열이다. 뉴스 부서는 3분할 존으로, 5편 이상은 2:1 존으로 빠진다.
   const cardSections = restSections(CATS).filter((c) => c.count < 5).length;
-  assert.equal(rows.length, 1 + cardSections, "상단 스트립 + 카드 행 섹션 수");
+  assert.equal(rows.length, cardSections, "카드 행 섹션 수");
   assert.ok(rows.every((q) => q.className.includes("olla-cards")), "4열 격자를 쓰는 건 카드 행뿐이다");
   // 열이 4칸이면 카드도 4장이어야 행이 찬다.
   assert.ok(rows.every((q) => q.query.perPage === 4), "4열에 4장이 아니면 격자에 빈 칸이 생긴다");
@@ -559,14 +559,37 @@ test("뉴스 부서 셋은 카드 행 세 줄이 아니라 3분할 존 한 덩�
   assert.equal((html.match(/class="wp-block-group olla-trio"/g) || []).length, 1, "3분할 존은 한 덩어리다");
   assert.equal((html.match(/class="wp-block-group olla-tcol"/g) || []).length, desks.length, "부서 하나가 열 하나");
   // 부서가 3분할 존으로 갔으면 같은 부서의 4열 카드 행 섹션이 또 나오면 안 된다 — 지면이 두 번 반복된다.
-  // (상단 스트립은 뉴스 부서를 통째로 묶어 뽑는 자리라 여기서 뺀다.)
-  const fourCol = queries(html).filter((q) => q.className.includes("olla-cols-4") && !q.className.includes("olla-strip"));
+  const fourCol = queries(html).filter((q) => q.className.includes("olla-cols-4"));
   for (const d of desks) {
     assert.ok(
       !fourCol.some((q) => (q.query.taxQuery?.category || []).includes(d.id)),
       `${d.name} 이 3분할 존과 카드 행에 겹쳐 나온다`,
     );
   }
+});
+
+// ── 같은 기사 재탕 ────────────────────────────────────────────────────────
+// 실측(라이브 홈): 뉴스 10편이 저마다 두세 번씩 나왔다. 히어로 아래 4칸 스트립이 뉴스 2~5번째를
+// 싣고, 바로 아래 3분할 존이 부서별로 같은 글을 또 실어 같은 헤드라인 넷이 한 화면에 두 번 보였다.
+// 원본 메인은 히어로 다음이 곧장 섹션 타이틀 + 3분할 존이라 그 자리에 카드 행이 없다(스펙 1-3 #3~#5).
+test("히어로와 3분할 존이 뉴스를 겹침 없이 나눠 갖는다", () => {
+  const html = homeBlocks(CATS);
+  assert.ok(!html.includes("olla-strip"), "히어로 아래 4칸 스트립은 스펙 DOM 순서에 없다");
+  const hero = queries(html).find((q) => q.className.includes("olla-hero-post"));
+  const leadId = trioDesks(CATS)[0].id;
+  assert.deepEqual(hero.query.taxQuery.category, [leadId], "톱기사는 편집 1순위 부서에서 뽑는다");
+  // 부서마다 [히어로 + 3분할 존]이 집어가는 글 번호가 겹치면 같은 기사가 두 번 실린다.
+  const trio = html.slice(html.indexOf("olla-trio"), html.indexOf("olla-tone-red"));
+  const used = {};
+  for (const q of [hero, ...queries(trio)]) {
+    const id = q.query.taxQuery.category[0];
+    used[id] = (used[id] || []).concat(Array.from({ length: q.query.perPage }, (_, i) => q.query.offset + i));
+  }
+  for (const [id, idx] of Object.entries(used)) {
+    assert.equal(new Set(idx).size, idx.length, `카테고리 ${id} 의 같은 글이 지면에 두 번 실린다`);
+  }
+  // 첫 부서 4편은 히어로 1 + 머리 카드 1 + 리스트 2 로 남김없이 쓰인다.
+  assert.deepEqual(used[leadId], [0, 1, 2, 3]);
 });
 
 test("3분할 존 열은 [부서 위젯 헤더][카드 1건][제목만 리스트]다", () => {
@@ -578,14 +601,13 @@ test("3분할 존 열은 [부서 위젯 헤더][카드 1건][제목만 리스트
   const trio = html.slice(html.indexOf("olla-trio"), html.indexOf("olla-tone-red"));
   const cols = queries(trio);
   assert.equal(cols.length, 2 * trioDesks(CATS).length, "열마다 카드 그리드 + 리스트 그리드");
-  for (const q of cols.filter((x) => x.className.includes("olla-cards"))) {
-    assert.equal(q.query.perPage, 1, "열 머리는 카드 한 장(hdl_002_01)");
-    assert.equal(q.query.offset, 0);
-  }
-  for (const q of cols.filter((x) => x.className.includes("olla-hlist"))) {
-    assert.equal(q.query.perPage, listCount, "그 아래가 제목만 리스트(hdl_003_01)");
-    assert.equal(q.query.offset, 1, "머리 카드와 겹치면 같은 글이 열에 두 번 나온다");
-  }
+  // 첫 열만 한 칸씩 밀린다 — 히어로가 그 부서의 톱기사를 먼저 가져갔다.
+  const cards = cols.filter((x) => x.className.includes("olla-cards"));
+  const lists = cols.filter((x) => x.className.includes("olla-hlist"));
+  assert.deepEqual(cards.map((q) => q.query.offset), [1, 0, 0], "첫 열 머리 카드는 히어로 다음 글");
+  assert.deepEqual(lists.map((q) => q.query.offset), [2, 1, 1], "리스트는 그 열 머리 카드 다음 글부터");
+  assert.ok(cards.every((q) => q.query.perPage === 1), "열 머리는 카드 한 장(hdl_002_01)");
+  assert.ok(lists.every((q) => q.query.perPage === listCount), "그 아래가 제목만 리스트(hdl_003_01)");
 });
 
 test("열 밑단이 들쭉날쭉하지 않게 리스트 건수를 가장 적은 부서에 맞춘다", () => {
@@ -593,6 +615,8 @@ test("열 밑단이 들쭉날쭉하지 않게 리스트 건수를 가장 적은 
   assert.equal(trioListCount(trioDesks(CATS)), 2);
   // 원본도 열당 리스트 3건이 상한이다.
   assert.equal(trioListCount([{ count: 20 }, { count: 20 }, { count: 20 }]), 3);
+  // 첫 열은 히어로 몫까지 감당한다 — 3편이면 [히어로][머리 카드][리스트 1건].
+  assert.equal(trioListCount([{ count: 3 }, { count: 9 }]), 1);
   // 열이 하나뿐이거나 리스트가 0건이면 3분할 존이 아니다 — 예전처럼 카드 행으로 돌아간다.
   assert.equal(trioListCount([{ count: 20 }]), 0);
   assert.equal(trioListCount([{ count: 1 }, { count: 9 }]), 0);
@@ -718,11 +742,10 @@ const mobileCss = () => {
 
 test("카드 그리드에는 모바일 목록 표식(olla-cards)이 붙는다", () => {
   const html = homeBlocks(CATS);
-  assert.ok(html.includes("olla-strip olla-cards"), "헤드라인 아래 4칸 스트립");
-  // 스트립 1개 + 3분할 존의 열별 카드 + 카드 행으로 남은 섹션(2:1 존이 된 섹션은 빠진다),
+  // 3분할 존의 열별 카드 + 카드 행으로 남은 섹션(2:1 존이 된 섹션은 빠진다),
   // 각각 query 속성과 div 클래스에 한 번씩.
   const cardSections = restSections(CATS).filter((c) => c.count < 5).length;
-  assert.equal((html.match(/olla-cards/g) || []).length, 2 * (1 + trioDesks(CATS).length + cardSections));
+  assert.equal((html.match(/olla-cards/g) || []).length, 2 * (trioDesks(CATS).length + cardSections));
   assert.ok(!html.includes("olla-hero-post olla-cards"), "히어로는 목록으로 접히면 안 된다");
 });
 
