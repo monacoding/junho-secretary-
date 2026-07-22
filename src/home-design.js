@@ -226,45 +226,84 @@ body.home header.wp-block-template-part{display:none}
 }
 .olla-home .wp-block-post:not(.has-post-thumbnail):hover,.olla-card.is-text:hover{background:#eef1f5}
 
-/* ── 대형 헤드라인(최신 1건, 사진 위에 제목) ───────────── */
-.olla-home .olla-hero-post{margin-top:20px}
+/* ── 대형 헤드라인 — 더구루 .hdl_018_01 실측(index-cnts.css:4~30) ─────────────
+ * 원본 구조는 "화면 전체를 검정으로 깔고, 1240px 정렬선 오른쪽 끝에 5:3 사진(max 1000px)을 붙이고,
+ * 제목은 사진 위가 아니라 왼쪽 여백에서 시작해 겹치는 만큼만 그라디언트로 녹인다" 다.
+ * 사진을 화면 폭에 꽉 채우고 제목을 그 위에 얹는 흔한 히어로와 인상이 완전히 다르다 —
+ * 검정 여백이 지면의 위쪽 무게를 잡아 준다.
+ * 좌우 218px 마스크(sl.png/sr.png)는 스펙 8-2 권고대로 linear-gradient 로 대체했다.
+ *
+ * 풀블리드는 .olla-home 의 좌우 padding 을 음수 마진으로 정확히 상쇄해 얻는다.
+ * (100% - 100vw)/2 는 padding 이 (100vw-1240)/2 든 16px 이든 항상 그 값의 음수와 같다 —
+ * 100% 가 곧 .olla-home 의 콘텐츠 폭이라 두 경우가 자동으로 맞아떨어진다.
+ * 클래스를 두 번 써 (0,3,0) 으로 올린 건 위 폭 리셋(.olla-home .wp-block-query{margin-left:0})을 이기기 위해서다. */
+.olla-home .olla-hero-post.olla-hero-post{
+  margin:20px calc((100% - 100vw) / 2) 0;
+  padding:0 calc((100vw - 100%) / 2);
+  background:var(--ink-deep);
+}
+/* 100vw 는 스크롤바까지 세는 폭이라 풀블리드 블록이 스크롤바 폭만큼 삐져나온다.
+ * 홈에만 가로 넘침을 잘라 가짜 가로 스크롤바를 막는다(세로 스크롤·sticky 는 쓰는 데가 없다). */
+body.home{overflow-x:hidden}
+/* 정렬선은 위 래퍼의 좌우 padding 이 이미 잡아 놨다 — 여기서 max-width + margin:0 auto 로 다시 잡으면
+ * 안 된다. li 는 그리드 아이템이라 auto 마진이 stretch 를 꺼 버리고, 그러면 폭이 사진의 고유 폭으로
+ * 쪼그라든다(실측: 1240 이어야 할 li 가 940 이 되어 카드 그리드보다 150px 안쪽으로 밀려 들어왔다). */
 .olla-home .olla-hero-post .wp-block-post,.olla-herocard{
-  position:relative;background:var(--dark);border:0;padding:0;gap:0;overflow:hidden;border-radius:4px;min-height:360px;
+  position:relative;display:block;background:none;border:0;padding:0;gap:0;border-radius:0;margin:0;
 }
 /* 히어로는 제목·날짜를 사진 위에 절대배치한다 — 일반 카드의 텍스트 박스 padding(17px)이 남아 있으면
- * left:40px 에 17px 이 더 얹혀 좌측 정렬선이 어긋난다. (0,4,0) 으로 눌러 0 으로 되돌린다. */
+ * left:30px 에 17px 이 더 얹혀 좌측 정렬선이 어긋난다. (0,4,0) 으로 눌러 0 으로 되돌린다. */
 .olla-home .olla-hero-post .wp-block-post > *{padding:0}
+/* 사진은 오른쪽 끝에 붙고 최대 1000px — 원본 text-align:right + img max-width:1000px 과 같다. */
+.olla-home .olla-hero-post .wp-block-post-featured-image,.olla-herocard .thumb-wrap{
+  position:relative;display:block;max-width:1000px;margin:0 0 0 auto;line-height:0;
+}
 .olla-home .olla-hero-post .wp-block-post-featured-image img,.olla-herocard .thumb{
-  aspect-ratio:21/9;border:0;border-radius:0;
+  width:100%;aspect-ratio:5/3;object-fit:cover;border:0;border-radius:0;opacity:.9;
 }
-/* 사진 아래쪽을 어둡게 깔아야 흰 제목이 읽힌다. */
+/* 사진 좌우 가장자리를 검정에 녹이는 218px 마스크. 왼쪽 마스크가 제목과 사진이 겹치는 구간을
+ * 덮어 준다(1240 정렬선에서 사진 왼쪽 여백 240px, 제목 폭 450px → 겹침 210px 로 마스크 218px 안).
+ * 주의: 주석에 부등호(작은쪽 기호)를 쓰면 안 된다. WordPress.com 이 그걸 HTML 태그 시작으로 보고
+ * 다음 닫는 부등호까지 통째로 지운다 — 실제로 이 줄에 하나 썼다가 아래 규칙 60줄이 배포본에서 사라졌다. */
+.olla-home .olla-hero-post .wp-block-post-featured-image::before,
+.olla-home .olla-hero-post .wp-block-post-featured-image::after{
+  content:"";position:absolute;top:0;height:100%;width:218px;z-index:2;pointer-events:none;
+}
+.olla-home .olla-hero-post .wp-block-post-featured-image::before{
+  left:-1px;background:linear-gradient(to right,#000000,rgba(0,0,0,0));
+}
+.olla-home .olla-hero-post .wp-block-post-featured-image::after{
+  right:-1px;background:linear-gradient(to left,#000000,rgba(0,0,0,0));
+}
+/* 사진 아랫단 115px 그림자(원본 bg_shadow.png) — 밝은 사진에서도 아래 텍스트가 뜨지 않게. */
 .olla-home .olla-hero-post .wp-block-post::after,.olla-herocard::after{
-  content:"";position:absolute;left:0;right:0;bottom:0;height:72%;pointer-events:none;
-  background:linear-gradient(to top,rgba(6,12,22,.92),rgba(6,12,22,.55) 45%,rgba(6,12,22,0));
+  content:"";position:absolute;left:0;right:0;bottom:0;height:115px;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,0));
 }
-.olla-home .olla-hero-post .wp-block-post-terms,.olla-herocard .terms{
-  position:absolute;left:40px;bottom:calc(100% - 1px);z-index:2;
-}
-/* 히어로 제목은 사진 위에 얹혀 아래에서 위로 자란다 → 카드처럼 높이를 고정하면 안 되고
- * 3줄까지만 허용하는 max-height 여야 한다(48px×3). height:54px 상속은 여기서 푼다. */
+/* 원본 히어로엔 카테고리 라벨이 없다 — 제목(+부제) 한 덩어리뿐이다. */
+.olla-home .olla-hero-post .wp-block-post-terms,.olla-herocard .terms{display:none}
+/* 제목 40px, 폭 450px 로 묶어 왼쪽에서 아래로 자란다. 원본 letter-spacing -0.02em·그림자 그대로.
+ * bottom 216px = 날짜 자리(180) + 날짜 줄높이(21) + 원본 margin-bottom(15). */
 .olla-home .olla-hero-post .wp-block-post-title,.olla-herocard h3{
-  position:absolute;left:40px;right:40px;bottom:40px;z-index:2;
-  font-size:38px;line-height:48px;font-weight:800;color:#fff;
-  height:auto;max-height:144px;overflow:hidden;
+  position:absolute;left:30px;bottom:216px;z-index:3;width:100%;max-width:450px;
+  font-size:40px;line-height:52px;font-weight:700;color:#fff;letter-spacing:-.02em;
+  height:auto;max-height:156px;overflow:hidden;word-break:keep-all;
+  text-shadow:0 0 10px rgba(0,0,0,.9);
 }
 .olla-home .olla-hero-post .wp-block-post-title a,.olla-herocard h3 a{color:#fff}
 .olla-home .olla-hero-post .wp-block-post-title a:hover,.olla-herocard h3 a:hover{color:#fff;text-decoration:underline}
 .olla-home .olla-hero-post .wp-block-post-excerpt,.olla-herocard .excerpt{display:none}
+/* 원본은 제목 아래 14px #ddd 부제를 두는 자리다(현재 원본에선 주석 처리돼 미노출). 우린 날짜를 넣는다. */
 .olla-home .olla-hero-post .wp-block-post-date,.olla-herocard .date{
-  position:absolute;left:40px;bottom:18px;z-index:2;color:rgba(255,255,255,.72);margin:0;
+  position:absolute;left:30px;bottom:180px;z-index:3;margin:0;
+  font-size:14px;line-height:21px;color:#dddddd;text-shadow:0 0 8px rgba(0,0,0,.9);
 }
-/* 사진 없는 글이 헤드라인에 걸려도 네이비 판 위에 제목이 남는다. */
+/* 사진 없는 글이 헤드라인에 걸리면 figure 자체가 없어 높이가 0 이 된다 — 검정 판을 직접 세운다. */
 .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail),.olla-herocard.is-text{
-  background:var(--dark);padding:0;border-left:0;
+  background:none;border-left:0;min-height:420px;
 }
-.olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{font-size:38px}
 .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{display:none}
-.olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail):hover{background:var(--dark)}
+.olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail):hover{background:none}
 
 /* ── 헤드라인 아래 4칸 스트립 ────────────────────────────
  * 더구루의 4열 카드 행이 바로 이 자리다. 예전엔 여기만 16:9 썸네일에 15px 제목, 갭 18px 로 줄여
@@ -282,7 +321,7 @@ body.home header.wp-block-template-part{display:none}
 .olla-home .olla-side .olla-secthead h2{font-size:17px;color:var(--charcoal);letter-spacing:-.06em}
 /* 사이드바 랭킹 목록 — 더구루 .arl_076 실측(index-cnts.css:140~179).
  * 한 줄 62px, 좌측부터 [순위 30px][여백 10px][썸네일 90x60][여백 13px][제목 17px 2줄].
- * 워드프레스는 순위 <i> 도 썸네일 자리표시자도 만들어 주지 않으니 li 를 3열 그리드로 잡고
+ * 워드프레스는 순위 i 태그도 썸네일 자리표시자도 만들어 주지 않으니 li 를 3열 그리드로 잡고
  * 두 의사요소를 grid-column 으로 못 박는다 — DOM 순서(figure→terms→title)와 상관없이 칸이 고정된다.
  * ::before 를 자리표시자, ::after 를 순위 숫자로 쓴 건 칠해지는 순서 때문이다.
  * ::after 는 형제들보다 위에 그려져서, 자리표시자로 쓰면 회색 판이 사진을 덮는다. */
@@ -353,6 +392,18 @@ body.home header.wp-block-template-part{display:none}
 @media(max-width:1024px){
   .olla-home .olla-cols-4 ul.wp-block-post-template,.olla-home .olla-cols-4 .olla-grid{grid-template-columns:repeat(2,1fr)}
   .olla-home .olla-split{grid-template-columns:1fr;gap:32px}
+  /* 사진이 정렬선을 다 먹으면 왼쪽 검정 여백이 사라져 제목이 갈 곳이 없다 → 사진 위에 얹는 모드로 바꾼다.
+   * 좌우 218px 마스크는 이때 사진 한가운데까지 먹어 들어가므로 접는다. */
+  .olla-home .olla-hero-post .wp-block-post-featured-image{max-width:none}
+  .olla-home .olla-hero-post .wp-block-post-featured-image::before,
+  .olla-home .olla-hero-post .wp-block-post-featured-image::after{display:none}
+  .olla-home .olla-hero-post .wp-block-post::after{
+    height:65%;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.5) 45%,rgba(0,0,0,0));
+  }
+  .olla-home .olla-hero-post .wp-block-post-title{
+    right:30px;width:auto;max-width:none;bottom:88px;font-size:30px;line-height:40px;max-height:120px;
+  }
+  .olla-home .olla-hero-post .wp-block-post-date{bottom:52px}
 }
 @media(max-width:768px){
   .olla-home .olla-cols-1 ul.wp-block-post-template,
@@ -363,17 +414,17 @@ body.home header.wp-block-template-part{display:none}
   .olla-hero{padding:12px 16px;min-height:0}
   .olla-home .olla-hero h1{line-height:1.4;border-right:0;padding-right:0}
   .olla-home a.olla-pill{line-height:2.2;padding:0 10px 0 0;font-size:14px}
-  /* 좁은 화면에선 21:9 사진이 너무 납작해 아래가 빈 남색 판으로 남는다. 4:3 으로 세워
-   * 제목이 사진 위에 얹히게 하고, 데스크톱용 최소 높이(360px)는 푼다. */
-  .olla-home .olla-hero-post .wp-block-post{min-height:0}
-  .olla-home .olla-hero-post .wp-block-post-featured-image img{aspect-ratio:4/3}
-  /* 4:3 세로 크롭 + 3줄 제목이면 첫 줄이 그라디언트 상단(72% 지점) 위로 넘어가 사진 배경에 흰 글자가
+  /* 여기서 사진 비율을 4:3 으로 세우려던 규칙이 오래 있었는데, 코어가 aspectRatio 를 img 인라인
+   * style 로 박아서 CSS 로는 못 이긴다 — 실측(390px)에서 비율이 계속 5:3(1.667)이었다. 죽은 규칙이라 걷어냈다.
+   * 대신 5:3 그대로 두고 그라디언트를 사진 전체에 깔아 제목이 어디 얹혀도 읽히게 한다. */
+  .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail){min-height:280px}
+  /* 납작한 사진 위 3줄 제목이면 첫 줄이 그라디언트 상단(65% 지점) 위로 넘어가 사진 배경에 흰 글자가
    * 묻힌다(실측: 밝은 제품사진 위 첫 줄 거의 안 보임). 커버리지를 전체 높이로 늘리고 바닥을 깔아 둔다. */
   .olla-home .olla-hero-post .wp-block-post::after,.olla-herocard::after{
-    height:100%;background:linear-gradient(to top,rgba(6,12,22,.92),rgba(6,12,22,.6) 45%,rgba(6,12,22,.32));
+    height:100%;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.6) 45%,rgba(0,0,0,.32));
   }
-  .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;line-height:32px;max-height:96px;left:20px;right:20px;bottom:34px}
-  .olla-home .olla-hero-post .wp-block-post-date{left:20px}
+  .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;line-height:32px;max-height:96px;left:20px;right:20px;bottom:52px}
+  .olla-home .olla-hero-post .wp-block-post-date{left:20px;bottom:24px}
   .olla-section{margin-top:40px}
 }
 `.trim();
@@ -426,7 +477,8 @@ function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null,
     // 썸네일이 없으면 코어가 빈 문자열을 반환한다(빈 박스가 아님) → 마크업 분기가 필요 없다.
     // 코어는 aspectRatio 를 img 에 인라인 style 로 박는다 → CSS 로는 못 이긴다. 여기서 3:2 로 맞춘다
     // (더구루 메인 썸네일은 .bf32 = 66.7% 하나뿐, 16:9 헬퍼는 정의만 있고 0회 사용).
-    `<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"${big ? "21/9" : "3/2"}"} /-->`,
+    // 히어로만 5:3 — 원본이 히어로에만 1000x600 을 따로 서빙한다(스펙 4-1).
+    `<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"${big ? "5/3" : "3/2"}"} /-->`,
     '<!-- wp:post-terms {"term":"category"} /-->',
     `<!-- wp:post-title {"isLink":true,"level":${big ? 2 : 3}} /-->`,
     // 발췌문은 모든 카드에 넉넉히 넣는다. 사진 카드는 CSS 가 2줄에서 자르므로 길어도 손해가 없고,

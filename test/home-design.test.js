@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { homeBlocks, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, previewHtml } from "../src/home-design.js";
+import { homeBlocks, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, previewHtml, OLLAMA_CSS } from "../src/home-design.js";
 
 // 실제 사이트 분포 그대로 — 프로덕션 데이터가 곧 테스트 케이스다(편집국 4부서 재편 후, 2026-07-22).
 // 쇼핑이 58편으로 압도적이라는 게 핵심 — 글 수로 줄을 세우면 홈이 전부 제휴 글이 된다.
@@ -147,7 +147,8 @@ test("썸네일은 전부 3:2 다 (CSS 와 블록 속성 양쪽)", () => {
   const html = homeBlocks(CATS);
   assert.ok(html.includes('"aspectRatio":"3/2"'), "블록 속성이 16/10 이면 인라인 style 이 CSS 를 이긴다");
   assert.ok(!html.includes('"aspectRatio":"16/10"'));
-  assert.ok(html.includes('"aspectRatio":"21/9"'), "히어로만 예외로 21:9 를 유지한다");
+  assert.ok(html.includes('"aspectRatio":"5/3"'), "히어로만 예외로 5:3 (원본이 히어로에만 1000x600 을 서빙한다)");
+  assert.ok(!html.includes('"aspectRatio":"21/9"'), "21:9 는 더구루에 없는 비율이다");
 });
 
 test("텍스트 박스는 padding 17px, 제목 19px bold 2줄, 발췌 12px #808080 2줄", () => {
@@ -191,6 +192,49 @@ test("히어로·사이드 목록은 카드 테두리·17px 패딩을 물려받�
   assert.ok(css.includes(".olla-home .olla-side .wp-block-post > *{padding:0}"), "사이드 목록은 순번 숫자와 제목 시작선이 맞아야 한다");
   const side = css.match(/\.olla-home \.olla-side \.wp-block-post,\.olla-home \.olla-side \.olla-card\{[^}]*\}/);
   assert.ok(side && side[0].includes("border:0;border-top:1px solid #e0e0e0"), "목록 항목은 위 실선만 남는다");
+});
+
+// ── 대형 헤드라인 (더구루 .hdl_018_01, design/theguru-spec.md 4-4) ──────────
+// 원본은 "검정 풀블리드 + 1240 정렬선 오른쪽 끝 5:3 사진(max 1000px) + 왼쪽 검정 여백 위 40px 제목" 이다.
+// 사진을 화면에 꽉 채우고 제목을 그 위에 얹는 흔한 히어로와 인상이 전혀 다르다.
+test("히어로는 검정 풀블리드로 빠지고 안쪽에서 1240 정렬선을 되찾는다", () => {
+  const css = flattenCss();
+  const wrap = css.match(/\.olla-home \.olla-hero-post\.olla-hero-post\{[^}]*\}/);
+  assert.ok(wrap, "히어로 래퍼 규칙이 있어야 한다");
+  // (100% - 100vw)/2 는 .olla-home 의 좌우 padding 이 얼마든 항상 그 음수와 같다.
+  assert.ok(wrap[0].includes("calc((100% - 100vw) / 2)"), "홈 좌우 padding 을 음수 마진으로 상쇄해 풀블리드가 된다");
+  assert.ok(wrap[0].includes("background:#000000"), "히어로 판은 검정이다");
+  assert.ok(wrap[0].includes("padding:0 calc((100vw - 100%) / 2)"), "정렬선(1240)은 래퍼 padding 이 되찾는다");
+  assert.ok(css.includes("body.home{overflow-x:hidden}"), "100vw 는 스크롤바를 세므로 가로 넘침을 잘라야 한다");
+  // li 는 그리드 아이템이라 auto 마진이 stretch 를 꺼 버린다 → 폭이 사진 고유 폭(940)으로 쪼그라든다.
+  const post = css.match(/\.olla-home \.olla-hero-post \.wp-block-post,\.olla-herocard\{[^}]*\}/);
+  assert.ok(post && !post[0].includes("margin:0 auto"), "정렬을 li 의 auto 마진에 맡기면 폭이 무너진다");
+});
+
+test("히어로 사진은 오른쪽 끝 max 1000px 5:3, 좌우엔 218px 그라디언트 마스크", () => {
+  const css = flattenCss();
+  const fig = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image,[^{]*\{[^}]*\}/);
+  assert.ok(fig, "히어로 사진 규칙이 있어야 한다");
+  assert.ok(fig[0].includes("max-width:1000px") && fig[0].includes("margin:0 0 0 auto"), "사진은 우측 정렬 최대 1000px");
+  const img = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image img,[^{]*\{[^}]*\}/);
+  assert.ok(img && img[0].includes("aspect-ratio:5/3"), "원본은 히어로에만 1000x600 을 서빙한다");
+  // sl.png/sr.png(218px) 대체 — 스펙 8-2 권고.
+  const mask = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image::before,\n[^{]*\{[^}]*\}/);
+  assert.ok(mask && mask[0].includes("width:218px"), "마스크 폭은 원본 그대로 218px");
+  const left = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image::before\{[^}]*\}/);
+  assert.ok(left && left[0].includes("linear-gradient(to right,#000000"), "왼쪽 마스크가 제목과 겹치는 구간을 검정에 녹인다");
+});
+
+test("히어로 제목은 40px 흰 글씨 + 폭 450px, 카드 제목 높이를 물려받지 않는다", () => {
+  const css = flattenCss();
+  const t = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-title,\.olla-herocard h3\{[^}]*\}/);
+  assert.ok(t, "히어로 제목 규칙이 있어야 한다");
+  for (const v of ["font-size:40px", "line-height:52px", "color:#fff", "max-width:450px", "letter-spacing:-.02em"]) {
+    assert.ok(t[0].includes(v), `히어로 제목에 ${v} 가 빠졌다`);
+  }
+  // 카드 제목의 height:54px 를 그대로 물려받으면 40px 제목이 한 줄도 못 담는다.
+  assert.ok(t[0].includes("height:auto") && t[0].includes("max-height:156px"), "3줄(52px×3)까지만 허용한다");
+  assert.ok(t[0].includes("text-shadow"), "밝은 사진 위에서도 읽히려면 그림자가 있어야 한다");
 });
 
 // ── 랭킹 블록 (더구루 .arl_076) ─────────────────────────────────────────────
@@ -284,6 +328,19 @@ test("CSS 주석이 중간에 닫혀 규칙을 죽이지 않는다", () => {
   const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const orphan = stripped.split("\n").find((l) => /^\s*\*/.test(l));
   assert.equal(orphan, undefined, `주석 잔해가 셀렉터 앞에 붙었다: ${orphan}`);
+});
+
+// ── 주석 속 부등호 함정 ────────────────────────────────────────────────────
+// WordPress.com 은 추가 CSS 를 저장할 때 HTML 태그를 훑어 지운다. 주석에 여는 부등호가 하나라도
+// 있으면 그걸 태그 시작으로 보고 다음 닫는 부등호(대개 자식 결합자 `>` 다)까지 통째로 지운다.
+// 실측: 주석에 "210px (부등호) 218px" 을 쓴 것 하나 때문에 히어로 마스크·제목·날짜 규칙 60줄이
+// 배포본(csrev=28)에서 사라졌다. 로컬 CSS 는 멀쩡해서 curl 로 배포본을 까 보기 전엔 안 보인다.
+test("CSS 주석에 여는 부등호가 없다 (WordPress 가 태그로 보고 뒤를 통째로 지운다)", () => {
+  const bad = [];
+  OLLAMA_CSS.split("\n").forEach((line, i) => {
+    if (/^\s*(\/\*|\*)/.test(line) && line.includes("<")) bad.push(`${i + 1}행: ${line.trim()}`);
+  });
+  assert.deepEqual(bad, [], `주석 속 여는 부등호는 뒤따르는 규칙을 삼킨다:\n${bad.join("\n")}`);
 });
 
 test("홈 폭 규칙이 살아 있다 (주석에 먹히면 사이트가 화면에 안 맞는다)", () => {
