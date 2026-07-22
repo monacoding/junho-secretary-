@@ -133,3 +133,36 @@ test("prepareDraft 는 부서 방에 스레드를 열고 draft 에 채널·threa
   assert.ok(p.ok);
   assert.equal(p.draft.channel, "조선해양");
 });
+
+// ── 기자 혼잣말이 제목으로 새는 사고 방지 (2026-07-23 실제 사고) ──────────────
+import { cleanDraftBody } from "../src/newsroom.js";
+
+const LEAKED = `GTT 로열티 구조 취재 마쳤습니다. 국정감사 자료, 공정위 제재 이력까지 확인해서 기사 씁니다.
+
+---
+
+**GTT, HD현대삼호 LNG선 2척 화물탱크 설계 수주…척당 로열티 '100억대'는 여전**
+
+프랑스 LNG 화물창 기술업체 GTT가 앙골라 국영 에너지기업 소난골이 발주한 2척의 설계를 수주했다.`;
+
+test("cleanDraftBody: 앞머리 취재 멘트 + 구분선을 걷어내고 볼드 제목을 진짜 제목으로 올린다", () => {
+  const cleaned = cleanDraftBody(LEAKED);
+  const { headline, lead } = parseDraftBody(cleaned);
+  assert.ok(!/취재 마쳤습니다|기사 씁니다/.test(headline), `혼잣말이 제목에 남았다: ${headline}`);
+  assert.match(headline, /GTT, HD현대삼호 LNG선 2척/);
+  assert.match(lead, /프랑스 LNG 화물창/);
+});
+
+test("cleanDraftBody: 이미 '# 제목'으로 시작하는 정상 원고는 안 건드린다", () => {
+  const clean = `# 정상 제목\n\n본문 첫 문단.`;
+  assert.equal(cleanDraftBody(clean), clean);
+});
+
+test("publishDraft: 제목이 취재 멘트면 발행을 막는다", async () => {
+  const { publishDraft, saveDraft } = await import("../src/newsroom.js");
+  // '#' 제목 없이 혼잣말만 있는 초고 — cleanDraftBody 로도 제목이 못 살아나는 최악의 경우.
+  saveDraft({ id: "META-1", desk: "조선·해양", body: "리서치 자료 확인했습니다. 곧 기사 작성하겠습니다." });
+  const r = await publishDraft("META-1", { deps: { createPostImpl: async () => ({ id: 1, link: "x" }) } });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /취재 멘트|멈췄/);
+});

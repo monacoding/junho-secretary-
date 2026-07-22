@@ -54,6 +54,35 @@ export function listDrafts() {
     .filter(Boolean);
 }
 
+// 기자가 기사 앞에 붙이는 혼잣말·취재 경과("취재 마쳤습니다… 기사 씁니다")를 걷어낸다.
+// 실제 사고(2026-07-23): 이 멘트가 제목으로 올라갔다. 기자가 '#' 제목 없이 **볼드**로 제목을 쓰고
+// 그 앞에 메타 문단 + '---' 를 붙이는 바람에, 첫 줄(혼잣말)이 제목으로 뽑혔다.
+const META_LINE = /(취재|리서치|자료|사실관계|팩트체크|확인).*(마쳤|했|끝냈|씁니다|쓰겠|작성|정리)|기사(를| ).*(씁니다|쓰겠|작성)|아래(는| )?.*(기사|초고|원고)/;
+export function cleanDraftBody(md) {
+  let lines = String(md ?? "").split("\n");
+  // 1) 맨 앞의 '---' 로 프리앰블을 잘라 놓은 경우 — 첫 구분선 앞이 짧은 메타면 통째로 버린다.
+  const hr = lines.findIndex((l) => /^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l));
+  if (hr !== -1 && hr <= 6) {
+    const head = lines.slice(0, hr).join(" ");
+    if (head.length < 200 && META_LINE.test(head)) lines = lines.slice(hr + 1);
+  }
+  // 2) 남은 앞머리에서 제목·본문이 아닌 메타 문단 줄을 걷어낸다(제목 '#'·볼드 만나면 멈춤).
+  while (lines.length) {
+    const l = lines[0].trim();
+    if (!l) { lines.shift(); continue; }
+    if (l.startsWith("#") || l.startsWith("![") || /^\*\*.+\*\*$/.test(l)) break;
+    if (META_LINE.test(l)) { lines.shift(); continue; }
+    break;
+  }
+  // 3) '#' 제목이 하나도 없고 첫 줄이 **볼드 제목**이면 진짜 제목으로 승격한다.
+  let out = lines.join("\n").trim();
+  if (!/^#\s+\S/m.test(out)) {
+    const m = out.match(/^\*\*(.+?)\*\*\s*$/m);
+    if (m) out = `# ${m[1].trim()}\n\n` + out.replace(m[0], "").trim();
+  }
+  return out;
+}
+
 // 마크다운 초고에서 제목·리드를 뽑는다. 리드는 첫 번째 실문단(제목·이미지·빈 줄 제외).
 export function parseDraftBody(md) {
   const { title, body } = splitTitle(md);
@@ -91,12 +120,15 @@ export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } 
   const thread = await say(channel, `📋 [${desk}] 취재 착수 — ${topic}`, { deps });
   const ts = thread?.ts || null;
 
+  // 기자에게 출력 형식을 못박는다 — 인사말·취재경과 없이 '# 제목' 한 줄로 시작하는 기사 본문만.
+  const brief = `${topic}\n\n[출력 형식] 반드시 마크다운 '# 제목' 한 줄로 시작하고, 그 아래 기사 본문만 써라.`
+    + ` "취재 마쳤습니다", "기사 씁니다", "아래는 기사" 같은 인사말·취재 경과·메타 멘트는 절대 넣지 마라.`;
   const r = deps.prepareDraftImpl
     ? await deps.prepareDraftImpl({ slug, desk, topic })
-    : await runReporter(slug, topic, { deps, now });
+    : await runReporter(slug, brief, { deps, now });
   if (!r.ok) { await say(channel, `❌ 취재 실패: ${r.error}`, { thread_ts: ts, deps }); return r; }
 
-  const md = r.output;
+  const md = cleanDraftBody(r.output);
   const { headline, lead } = parseDraftBody(md);
   const draft = {
     id: nowId(now), desk, slug, reporter: r.reporter, channel, threadTs: ts,
@@ -157,7 +189,11 @@ export async function publishDraft(id, { deps = {}, actor = "형" } = {}) {
   if (draft.status === "published") return { ok: false, error: "이미 발행된 초고" };
   if (!hasClient()) return { ok: false, error: "WordPress 자격증명 없음(.env)" };
 
-  const { title, body } = splitTitle(draft.body);
+  const { title, body } = splitTitle(cleanDraftBody(draft.body));
+  // 마지막 방어: 제목이 혼잣말이거나 비었거나(전부 메타라 청소 후 남은 게 없음) 발행을 막는다(사고 재발 방지).
+  if (!title.trim() || title.trim().length < 4 || META_LINE.test(title) || !body.trim()) {
+    return { ok: false, error: `제목·본문이 기사 꼴이 아니라 발행을 멈췄어("${title.slice(0, 40)}") — 초고를 다시 뽑아줘.` };
+  }
   let categories = [];
   try { categories = [await ensureCategory(draft.desk)]; } catch { /* 카테고리 실패해도 발행 */ }
   const res = await (deps.createPostImpl || createPost)({ title, content: mdToHtml(body), status: STATUS, categories });
