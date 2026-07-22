@@ -420,6 +420,55 @@ test("모바일 섹션 헤더는 18px 검정 bold + 글자 폭만큼의 2px 검�
   assert.ok(more && more[0].includes("position:absolute") && more[0].includes("right:0"));
 });
 
+// ── 모바일 사이드 랭킹 (더구루 .m_arl_004, design/theguru-spec.md 5-3) ───────
+// 좁은 화면에서 원본은 썸네일을 버리고 [숫자 20px][제목 16px 한 줄]만 남긴다.
+test("모바일 랭킹은 썸네일을 버리고 [숫자 44px][제목] 두 열로 접힌다", () => {
+  const css = mobileCss();
+  const row = css.match(/\.olla-home \.olla-side\.olla-side \.wp-block-post\{[^}]*\}/);
+  assert.ok(row, "모바일 랭킹 행 규칙이 있어야 한다");
+  assert.ok(row[0].includes("grid-template-columns:44px minmax(0,1fr)"), "원본 padding-left:44px 가 곧 숫자 열이다");
+  assert.ok(row[0].includes("border-top:1px solid #dddddd"), "줄 사이는 1px #ddd");
+  // 90px 썸네일이 390px 화면의 4분의 1을 먹는다 — 사진 칸도 자리표시자도 통째로 접는다.
+  const hidden = css.match(
+    /\.olla-home \.olla-side\.olla-side \.wp-block-post-featured-image,\n[^{]*\{display:none\}/,
+  );
+  assert.ok(hidden && hidden[0].includes(".wp-block-post::before"), "썸네일과 자리표시자를 함께 접어야 한다");
+});
+
+test("모바일 랭킹 숫자는 20px 가는 회색, 1~3위만 라일락이다", () => {
+  const css = mobileCss();
+  const rank = css.match(/\.olla-home \.olla-side\.olla-side \.wp-block-post::after\{[^}]*\}/);
+  assert.ok(rank, "모바일 순위 숫자 규칙이 있어야 한다");
+  // 원본은 Rubik 300 20px 이고 italic 이 아니다 — 데스크톱의 italic 800 29px 를 되돌린다.
+  for (const v of ["font-size:20px", "font-weight:300", "font-style:normal", "color:#bdbdbd"]) {
+    assert.ok(rank[0].includes(v), `모바일 순위 숫자에 ${v} 가 빠졌다`);
+  }
+  assert.ok(
+    css.includes(
+      ".olla-home .olla-side.olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:#bd7acc}",
+    ),
+    "모바일 1~3위는 검정이 아니라 라일락",
+  );
+});
+
+test("모바일 랭킹 제목은 16px 한 줄 말줄임이고 1~3위 굵기도 눌린다", () => {
+  const css = mobileCss();
+  const t = css.match(
+    /\.olla-home \.olla-side\.olla-side ul\.wp-block-post-template > li \.wp-block-post-title\{[^}]*\}/,
+  );
+  assert.ok(t, "모바일 랭킹 제목 규칙이 있어야 한다");
+  // 열이 둘뿐인데 데스크톱의 grid-column:3 을 그대로 두면 암시적 세 번째 칸이 생겨 줄이 어긋난다.
+  assert.ok(t[0].includes("grid-column:2"), "제목은 두 번째 열");
+  for (const v of ["font-size:16px", "font-weight:400", "white-space:nowrap", "text-overflow:ellipsis"]) {
+    assert.ok(t[0].includes(v), `모바일 랭킹 제목에 ${v} 가 빠졌다`);
+  }
+  // 데스크톱 1~3위 bold 규칙(0,4,1)보다 무거워야 굵기가 실제로 눌린다.
+  assert.ok(
+    css.indexOf(".olla-home .olla-side.olla-side ul.wp-block-post-template > li .wp-block-post-title") >
+      css.indexOf(".olla-home .olla-side.olla-side .wp-block-post::after"),
+  );
+});
+
 // ── SafeCSS 제약: WordPress.com 이 지우는 것을 애초에 만들지 않는다 ──────────
 test("flatten 된 CSS 에 var()·변수정의·@import 가 남지 않는다", () => {
   const css = flattenCss();

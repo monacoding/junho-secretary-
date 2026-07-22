@@ -546,6 +546,36 @@ body.home{overflow-x:hidden}
   }
   .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;line-height:32px;max-height:96px;left:20px;right:20px;bottom:52px}
   .olla-home .olla-hero-post .wp-block-post-date{left:20px;bottom:24px}
+  /* ── 모바일 사이드 랭킹 — 더구루 .m_arl_004 실측(mobile_main-cnts.css:239~250) ────
+   * 데스크톱 랭킹(.arl_076)은 [29px 숫자][90x60 썸네일][17px 2줄 제목]으로 한 줄 62px 인데,
+   * 좁은 화면에서 원본은 아예 다른 블록을 쓴다 — 썸네일을 버리고 텍스트 한 줄만 남긴다.
+   * 90px 썸네일이 390px 화면의 4분의 1을 먹고, 제목까지 2줄이면 열 건이 화면 다섯 장이 된다.
+   * 숫자는 20px 가는 회색(#bdbdbd), 1~3위만 라일락(#bd7acc)이고 제목은 16px normal 한 줄 말줄임이다.
+   * 데스크톱은 1~3위 제목까지 굵히지만 모바일 원본은 숫자 색 대비 하나로 끝낸다 — 그 굵기도 눌러 없앤다.
+   * 좌표는 숫자 열 44px 하나뿐이고, 줄 사이와 블록 아래에 1px #ddd 를 둔다.
+   * 선택자에 .olla-side 를 두 번 써 데스크톱 규칙(최대 (0,4,1))보다 무겁게 만든다. */
+  .olla-home .olla-side.olla-side ul.wp-block-post-template{border-bottom:1px solid var(--line-thin)}
+  .olla-home .olla-side.olla-side .wp-block-post{
+    grid-template-columns:44px minmax(0,1fr);
+    padding:15px 0 13px;border-top:1px solid var(--line-thin);
+  }
+  /* 첫 줄만 위 실선이 없다. 데스크톱은 padding-top 도 0 으로 붙였는데, 모바일 원본은 선만 지우고
+   * 여백(15px)은 그대로 둔다 — 위젯 헤더 밑줄과 첫 제목이 붙으면 답답하다. */
+  .olla-home .olla-side.olla-side ul.wp-block-post-template > li:first-child{border-top:0;padding-top:15px}
+  /* 썸네일과 그 자리표시자를 통째로 접는다 — 원본 모바일 랭킹에는 사진 칸 자체가 없다. */
+  .olla-home .olla-side.olla-side .wp-block-post-featured-image,
+  .olla-home .olla-side.olla-side .wp-block-post::before{display:none}
+  /* 숫자는 원본이 Rubik 300 20px 이고 italic 이 아니다 — 데스크톱에서 준 italic 800 을 되돌린다. */
+  .olla-home .olla-side.olla-side .wp-block-post::after{
+    font-size:20px;font-weight:300;font-style:normal;color:#bdbdbd;padding-right:0;
+  }
+  .olla-home .olla-side.olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:var(--c-sub)}
+  /* 제목은 3열에서 2열로 옮긴다(열이 둘뿐인데 3열을 그대로 두면 암시적 세 번째 칸이 생겨 줄이 어긋난다).
+   * 16px normal 한 줄, 넘치면 말줄임 — 두 줄로 흐르면 원본의 촘촘한 열 건 리듬이 깨진다. */
+  .olla-home .olla-side.olla-side ul.wp-block-post-template > li .wp-block-post-title{
+    grid-column:2;padding-left:0;font-size:16px;font-weight:400;line-height:1.2;
+    height:auto;max-height:none;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+  }
   .olla-section{margin-top:40px}
 }
 `.trim();
