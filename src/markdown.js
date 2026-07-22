@@ -24,7 +24,8 @@ export function mdToHtml(md) {
 
   const flushPara = () => {
     if (para.length) {
-      out.push(`<p>${inline(para.join(" ").trim())}</p>`);
+      // 문단 안의 줄바꿈은 <br> 로 살린다. 공백으로 합치면 기사 부제 두 줄이 한 줄로 붙어버린다.
+      out.push(`<p>${para.map((l) => inline(l.trim())).join("<br>")}</p>`);
       para = [];
     }
   };

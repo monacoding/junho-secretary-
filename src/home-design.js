@@ -50,7 +50,9 @@ body.single .wp-block-post-content h2{
   padding-bottom:8px;border-bottom:1px solid #e5e7eb;
 }
 body.single .wp-block-post-content h3{font-size:19px;font-weight:700;color:#0f1b2d;margin:32px 0 10px}
-body.single :where(.wp-block-post-title,.wp-block-post-content,.wp-block-post-date,.wp-block-post-terms){max-width:700px}
+/* 폭은 테마가 정한 620px 를 그대로 쓴다. max-width 만 덮어쓰면 테마가 :where() 로 함께 걸어둔
+ * margin-inline:auto 가 딸려오지 않아 가운데 정렬이 풀린다 — 실측: 본문만 left 0 / 905px 로 튀어
+ * 제목·사진(left 330)과 어긋났다. 넓히려면 margin:0 auto 를 같이 줘야 한다. */
 /* 홈에서만 테마 기본 헤더(사이트 제목 + 소개/블로그/연락 메뉴)를 숨긴다.
  * 홈 본문 첫 줄이 이미 우리 내비바(.olla-hero)라, 둘이 겹쳐 상단 바가 이중으로 보였다.
  * 글 페이지에는 우리 내비바가 없으니 테마 헤더를 그대로 둔다 — body.home 으로만 한정. */

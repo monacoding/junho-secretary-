@@ -176,16 +176,27 @@ export async function collect({ now = new Date(), fetchImpl = fetch, feeds = FEE
   return [...byUrl.values()].filter((it) => it.score >= 6).sort((a, b) => b.score - a.score || b.at - a.at);
 }
 
+// 기사 작법 규칙 — secretary/skills/news-writing/SKILL.md 를 통째로 프롬프트에 싣는다.
+// 한국 신문·산업지의 실제 관행에서 뽑은 검증 가능한 규칙(하드 게이트 10개 + 수주 기사 템플릿)이라,
+// 요약해서 넣으면 지켜지는 항목이 줄어든다. 규칙을 고치면 그 파일만 고치면 된다.
+const RULES_FILE = join(ROOT, "secretary", "skills", "news-writing", "SKILL.md");
+export function newsRules() {
+  try {
+    return readFileSync(RULES_FILE, "utf8");
+  } catch {
+    return "";
+  }
+}
+
 // 기사 작성 지침 — RSS 자동 선정과 URL 지정 발행이 같은 양식을 쓰도록 한 곳에 둔다.
 export function articleBrief(item) {
   return [
     `${item.title}`,
     "",
-    "이 소식을 한국 조선업 종사자 관점에서 해설하는 기사를 써.",
-    "- 사실(무슨 일이 있었나)을 먼저 정리하고, 그다음 '국내 야드에 무슨 뜻인지' 한 문단을 덧붙여.",
-    "- 선종·사양·건조사·선급·연료 같은 기술 디테일은 빼지 말고 살려.",
-    "- 추측은 추측이라고 명시하고, 원문에 없는 수치는 지어내지 마.",
-    `- 출처(${item.source})를 본문에 자연스럽게 밝혀.`,
+    "이 소식을 한국 조선·해운 산업지의 신문 기사로 써. 블로그 글이 아니다.",
+    `원문 매체는 ${item.source} 다. 규칙대로 본문에서 딱 한 번만, 성격을 붙여 한글로 표기한다.`,
+    "선종·사양·건조 야드·선급·연료 같은 기술 사실은 확인된 것만 쓰고, 원문에 없는 수치는 만들지 않는다.",
+    "확인 안 된 항목은 억지로 채우지 말고 그 문단을 비운다.",
   ].join("\n");
 }
 
@@ -198,6 +209,7 @@ export async function publishItem(pick) {
     urls: [pick.link],
     image,
     inlineImage: false,
+    styleGuide: newsRules(),
     stream: true,
   });
   if (!r.ok) return { ok: false, error: r.error, pick };
