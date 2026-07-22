@@ -1130,12 +1130,26 @@ body.home{overflow-x:hidden}
  * 사이드 랭킹(.olla-side)은 두 열로 가르지 않는다 — 순위는 세로로 이어져야 읽히고,
  * 원본 모바일 랭킹(m_arl_004)도 열 건을 한 열로 쌓는다(스펙 5-3).
  * 부서 머리 기사(.olla-tcol .olla-cards)도 제외한다 — 글이 한 건뿐이라 두 열로 두면
- * 2.15:1 머리 사진이 왼쪽 절반에만 앉고 오른쪽이 통째로 빈다. (0,4,1) 로 되돌린다. */
+ * 2.15:1 머리 사진이 왼쪽 절반에만 앉고 오른쪽이 통째로 빈다. (0,4,1) 로 되돌린다.
+ *
+ * 그 대신 부서 열은 목록 줄이 아니라 부서 자체를 두 열로 가른다 — [머리 기사 | 제목 리스트].
+ * 목록만 갈라 놓으면 머리 기사가 여전히 줄 폭을 통째로 쓰는 탓에 2.15:1 사진이 736x342 전면
+ * 판으로 남아(실측 768px), 첫 부서 열 하나가 618px 을 먹고 3분할 존이 1214px 이 된다 —
+ * 열이 세 줄로 서는 820px(존 525px·문서 3121px)보다 좁은 화면이 오히려 1000px 더 길다.
+ * 원본 모바일이 이 폭에서 지면을 con_primary / con_secondary 두 열로 가르는 게(스펙 6-2)
+ * 바로 이 상황을 막는 장치다. 우리 지면에서 가를 수 있는 가장 큰 덩어리가 부서 열이라
+ * 같은 수법을 거기에 옮긴다 — 머리 사진이 356px 로 떨어지고 리스트가 그 옆에 서면서
+ * 첫 부서 열이 618 → 350px 대로 앉는다.
+ * 부서 이름 헤더는 두 열 위를 가로지른다(원본도 섹션 헤더는 열 위에 한 줄로 얹힌다).
+ * 리스트는 오른쪽 절반 안에서 다시 한 열로 되돌린다 — 절반 폭이 356px 이라 위 두 열 규칙이
+ * 만들던 줄 폭과 같다. 카드와 리스트 사이 5px 은 위아래로 쌓일 때 값이라 옆으로 서면 0 이다. */
 @media(min-width:641px) and (max-width:768px){
   .olla-home .olla-cards ul.wp-block-post-template,
-  .olla-home .olla-list ul.wp-block-post-template,
-  .olla-home .olla-hlist ul.wp-block-post-template{grid-template-columns:repeat(2,1fr);gap:0 24px}
+  .olla-home .olla-list ul.wp-block-post-template{grid-template-columns:repeat(2,1fr);gap:0 24px}
   .olla-home .olla-tcol .olla-cards ul.wp-block-post-template{grid-template-columns:1fr}
+  .olla-home .olla-tcol{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px;align-items:start}
+  .olla-home .olla-tcol .olla-secthead{grid-column:1 / -1}
+  .olla-home .olla-tcol .olla-hlist{margin-top:0}
 }
 `.trim();
 

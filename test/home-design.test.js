@@ -79,7 +79,7 @@ test("목록은 641~768px 에서 두 열로 서고 랭킹·부서 머리 기사�
   const css = flattenCss();
   const band = css.slice(css.indexOf("@media(min-width:641px) and (max-width:768px)"));
   assert.ok(band.length, "641~768 구간 블록이 있어야 한다");
-  for (const family of [".olla-cards", ".olla-list", ".olla-hlist"]) {
+  for (const family of [".olla-cards", ".olla-list"]) {
     assert.ok(band.includes(`.olla-home ${family} ul.wp-block-post-template`), `${family} 가 두 열로 서야 한다`);
   }
   assert.ok(band.includes("grid-template-columns:repeat(2,1fr);gap:0 24px"), "열 사이는 카드 그리드와 같은 24px");
@@ -95,6 +95,24 @@ test("목록은 641~768px 에서 두 열로 서고 랭킹·부서 머리 기사�
     css.indexOf("@media(min-width:641px) and (max-width:768px)") > css.indexOf("@media(max-width:768px)"),
     "768px 블록 뒤에 와야 한 열 규칙을 덮는다",
   );
+});
+
+// 목록만 두 열로 갈라 놓으면 부서 머리 기사가 줄 폭을 통째로 써 2.15:1 사진이 736x342 전면 판으로
+// 남는다(실측 768px). 그래서 이 구간에선 부서 열 자체를 [머리 기사 | 제목 리스트] 두 열로 가른다 —
+// 원본 모바일이 641~960px 에서 지면을 con_primary/con_secondary 로 가르는 것과 같은 수법이다(스펙 6-2).
+test("부서 열은 641~768px 에서 머리 기사와 리스트를 옆으로 세운다", () => {
+  const css = flattenCss();
+  const band = css.slice(css.indexOf("@media(min-width:641px) and (max-width:768px)"));
+  assert.ok(
+    band.includes(".olla-home .olla-tcol{display:grid;grid-template-columns:repeat(2,1fr);gap:0 24px;align-items:start}"),
+    "부서 열이 두 열로 갈라져야 한다",
+  );
+  // 부서 이름 헤더는 두 열 위를 가로지른다.
+  assert.ok(band.includes(".olla-home .olla-tcol .olla-secthead{grid-column:1 / -1}"), "헤더는 두 열을 가로지른다");
+  // 리스트는 오른쪽 절반 안에서 한 열이다 — 절반 폭(356px)이 두 열 규칙의 줄 폭과 같다.
+  assert.ok(!band.includes(".olla-hlist ul.wp-block-post-template"), "리스트 줄을 다시 두 열로 가르지 않는다");
+  // 카드와 리스트 사이 5px 은 위아래로 쌓일 때 값이다 — 옆으로 서면 두 열 밑단이 5px 어긋난다.
+  assert.ok(band.includes(".olla-home .olla-tcol .olla-hlist{margin-top:0}"), "옆으로 서면 위 여백은 0");
 });
 
 test("CSS 에 코어 li width 를 되돌리는 방어막이 있다", () => {
