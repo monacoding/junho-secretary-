@@ -19,13 +19,18 @@
 // 미리보기에서만 폰트가 보여 "미리보기≠실제"를 만드는 함정이라 걷어냈다.
 export const OLLAMA_CSS = `
 .olla-home{
-  --ink:#111827;--ink-deep:#000000;--charcoal:#374151;--body:#6b7280;--mute:#9ca3af;
-  --canvas:#ffffff;--soft:#f6f7f9;--dark:#0f1b2d;--navy:#12243d;--accent:#1a6fd4;
-  --hairline:#e5e7eb;--hairline-strong:#d1d5db;
+  --ink:#222222;--ink-deep:#000000;--charcoal:#363636;--body:#808080;--mute:#999999;
+  --canvas:#ffffff;--soft:#f6f7f9;--dark:#333740;--navy:#333740;--accent:#2abfe5;
+  --c-red:#a6170c;--c-sub:#bd7acc;--c-green:#03968b;
+  --hairline:#dedede;--hairline-strong:#848484;--line-list:#e0e0e0;
   font-family:-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif;
-  color:var(--body);background:var(--canvas);
+  font-size:13px;color:var(--charcoal);background:var(--canvas);
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
+/* 전역 자간 -0.06em — 더구루의 "빽빽함"의 정체다(reset_cache.css:39~47 이 모든 요소에 건다).
+ * 자간만 옮겨도 같은 글자 크기에서 한 줄에 들어가는 글자 수가 달라져 인상이 확 바뀐다.
+ * 예외는 세 곳뿐 — 섹션 제목(0), 발췌문(-0.03em), 내비(-0.02em). 각 규칙에서 다시 지정한다. */
+.olla-home,.olla-home *{letter-spacing:-.06em}
 /* 폭은 테마와 싸우지 않고 워드프레스 정식 경로로 얻는다 — homeBlocks() 가 바깥 그룹에 align:full 을
  * 주면 테마가 알아서 화면 전체 폭을 내주고, 여기서 max-width 로 1240 까지만 쓰고 가운데 정렬한다.
  * 예전엔 left:50% + translateX(-50%) 로 억지 브레이크아웃을 했는데, 테마가 거는 margin-inline:auto
@@ -76,7 +81,8 @@ body.home header.wp-block-template-part{display:none}
 .olla-home .wp-block-group,.olla-home .wp-block-query,.olla-home .wp-block-post-template{
   max-width:none;width:auto;margin-left:0;margin-right:0;
 }
-.olla-home :where(h1,h2,h3,h4){color:var(--ink);letter-spacing:-.01em;margin:0;font-weight:700}
+/* 자간은 위 전역 규칙(-0.06em)에 맡긴다 — 여기서 다시 지정하면 특이도가 같아 제목만 헐거워진다. */
+.olla-home :where(h1,h2,h3,h4){color:var(--ink);margin:0;font-weight:700}
 .olla-home a{color:var(--ink);text-decoration:none}
 .olla-home p{margin:0}
 
@@ -92,21 +98,33 @@ body.home header.wp-block-template-part{display:none}
 }
 .olla-home .olla-hero .sub{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.14em;text-transform:uppercase}
 .olla-pills{display:flex;gap:0;flex-wrap:wrap;align-items:center}
+/* GNB 는 더구루도 자간을 -0.02em 만 준다(index_cache.css:44~45) — 메뉴는 빽빽하면 되레 읽기 나쁘다. */
 .olla-home a.olla-pill{
-  color:rgba(255,255,255,.88);font-size:15px;font-weight:600;
+  color:rgba(255,255,255,.88);font-size:16px;font-weight:600;letter-spacing:-.02em;
   padding:0 14px;line-height:60px;display:inline-block;
 }
 .olla-home a.olla-pill:hover{color:#fff;background:rgba(255,255,255,.08)}
 
-/* ── 섹션 헤더 ──────────────────────────────────────── */
+/* ── 섹션 헤더 ────────────────────────────────────────
+ * 더구루 .bs_tit 실측(index_cache.css:155~167) — 26px 컬러 제목 + 1px 컬러 밑줄,
+ * 더보기는 우측 하단에 같은 색. 밑줄이 2px 네이비에서 1px 컬러로 바뀌는 게 인상 차이의 핵심이다.
+ * 원본은 BinggraeMelona 라 weight 가 normal 인데, 웹폰트를 못 쓰니(SafeCSS) 스펙 8-2 권고대로
+ * weight 700 + 자간 -0.02em 으로 무게감을 대신한다. */
 .olla-section{margin-top:56px}
 .olla-secthead{
   display:flex;justify-content:space-between;align-items:baseline;
-  border-bottom:2px solid var(--navy);padding-bottom:10px;margin-bottom:22px;
+  border-bottom:1px solid var(--accent);padding-bottom:11px;margin-bottom:20px;
 }
-.olla-secthead h2{font-size:24px;font-weight:800;color:var(--navy)}
-.olla-secthead a{font-size:13px;color:var(--body)}
-.olla-secthead a:hover{color:var(--accent)}
+.olla-secthead h2{font-size:26px;font-weight:700;color:var(--accent);letter-spacing:-.02em}
+.olla-secthead a{font-size:13px;color:var(--accent);letter-spacing:0}
+.olla-secthead a:hover{opacity:.75}
+/* 섹션마다 강조색을 돌린다(시안→레드→라일락→틸). 더구루가 지면에 리듬을 주는 방식이다. */
+.olla-secthead.olla-tone-red{border-bottom-color:var(--c-red)}
+.olla-secthead.olla-tone-red h2,.olla-secthead.olla-tone-red a{color:var(--c-red)}
+.olla-secthead.olla-tone-sub{border-bottom-color:var(--c-sub)}
+.olla-secthead.olla-tone-sub h2,.olla-secthead.olla-tone-sub a{color:var(--c-sub)}
+.olla-secthead.olla-tone-green{border-bottom-color:var(--c-green)}
+.olla-secthead.olla-tone-green h2,.olla-secthead.olla-tone-green a{color:var(--c-green)}
 
 /* ── 글 그리드 (WP query + 미리보기 공용) ─────────────────────────────────
  * 코어와 정면으로 부딪히는 구간이라 특이도(specificity)를 명시해 둔다.
@@ -154,8 +172,9 @@ body.home header.wp-block-template-part{display:none}
 .olla-home .wp-block-post-title,.olla-card h3{font-size:17px;font-weight:700;line-height:1.45}
 .olla-home .wp-block-post-title a,.olla-card h3 a{color:var(--ink)}
 .olla-home .wp-block-post-title a:hover,.olla-card h3 a:hover{color:var(--accent)}
+/* 발췌문만 자간이 헐겁다(-0.03em, reset_cache.css:114) — 작은 회색 글씨는 빽빽하면 안 읽힌다. */
 .olla-home .wp-block-post-excerpt,.olla-card .excerpt{
-  font-size:13px;color:var(--body);line-height:1.6;margin:0;
+  font-size:13px;color:var(--body);line-height:1.6;margin:0;letter-spacing:-.03em;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .olla-home .wp-block-post-excerpt__more-text{display:none}
@@ -227,13 +246,18 @@ body.home header.wp-block-template-part{display:none}
 
 /* ── 본문 + 사이드바 2단 ───────────────────────────────── */
 .olla-home .olla-split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;margin-top:56px}
-.olla-home .olla-side .olla-secthead{border-bottom-color:var(--hairline-strong)}
-.olla-home .olla-side .olla-secthead h2{font-size:18px}
+/* 사이드바는 섹션이 아니라 위젯이라 헤더 형태가 다르다 — 더구루 .tit_set.ts01 실측(theme_title:41~46).
+ * 위 굵은 선(#848484) + 아래 얇은 선(#dedede) 사이에 17px 무채색 제목. 컬러 로테이션을 타지 않는다. */
+.olla-home .olla-side .olla-secthead{
+  border-top:1px solid var(--hairline-strong);border-bottom:1px solid var(--hairline);
+  padding:11px 0 14px;margin-bottom:11px;
+}
+.olla-home .olla-side .olla-secthead h2{font-size:17px;color:var(--charcoal);letter-spacing:-.06em}
 /* 사이드바는 번호가 붙은 목록 — 사진 없이 제목만. */
 .olla-home .olla-side ul.wp-block-post-template{grid-template-columns:1fr;gap:0;counter-reset:rank}
 .olla-home .olla-side .wp-block-post,.olla-home .olla-side .olla-card{
   counter-increment:rank;position:relative;
-  padding:13px 0 13px 34px;border-bottom:1px solid var(--hairline);border-left:0;background:none;gap:4px;
+  padding:13px 0 13px 34px;border-bottom:1px solid var(--line-list);border-left:0;background:none;gap:4px;
 }
 .olla-home .olla-side .wp-block-post::before,.olla-home .olla-side .olla-card::before{
   content:counter(rank);position:absolute;left:0;top:12px;
@@ -295,11 +319,13 @@ body.home header.wp-block-template-part{display:none}
 // WordPress.com 의 추가 CSS 처리기(SafeCSS)는 CSS 커스텀 변수 *정의*(`--ink:#111827`)를
 // 제거하면서 `var(--ink)` *참조*는 남겨, 색이 전부 깨진다. 그래서 전역 CSS 로 넣기 전
 // flattenCss() 로 변수를 실제 값으로 풀어 넣는다.
+// 값은 더구루 실측 팔레트(design/theguru-spec.md 3-2)를 그대로 옮긴 것이다.
 const TOKENS = {
-  "--ink": "#111827", "--ink-deep": "#000000", "--charcoal": "#374151",
-  "--body": "#6b7280", "--mute": "#9ca3af", "--canvas": "#ffffff",
-  "--soft": "#f6f7f9", "--dark": "#0f1b2d", "--navy": "#12243d", "--accent": "#1a6fd4",
-  "--hairline": "#e5e7eb", "--hairline-strong": "#d1d5db",
+  "--ink": "#222222", "--ink-deep": "#000000", "--charcoal": "#363636",
+  "--body": "#808080", "--mute": "#999999", "--canvas": "#ffffff",
+  "--soft": "#f6f7f9", "--dark": "#333740", "--navy": "#333740", "--accent": "#2abfe5",
+  "--c-red": "#a6170c", "--c-sub": "#bd7acc", "--c-green": "#03968b",
+  "--hairline": "#dedede", "--hairline-strong": "#848484", "--line-list": "#e0e0e0",
 };
 
 // OLLAMA_CSS 에서 var() 참조를 실제 값으로 치환하고 변수 정의 라인을 제거한다.
@@ -354,11 +380,16 @@ function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null,
   ].join("\n");
 }
 
+// 섹션 강조색 로테이션 — 더구루는 섹션마다 밑줄·제목 색을 바꿔 지면에 리듬을 준다.
+// 첫 섹션은 기본색(시안)이라 클래스가 없다.
+const SECTION_TONES = ["", "olla-tone-red", "olla-tone-sub", "olla-tone-green"];
+
 // 섹션: 제목(+더보기) 헤더 + 그리드.
-function section(headingText, gridHtml, moreLink) {
+function section(headingText, gridHtml, moreLink, tone = "") {
+  const cls = ["olla-secthead", tone].filter(Boolean).join(" ");
   const head = [
     '<!-- wp:html -->',
-    `<div class="olla-secthead"><h2>${headingText}</h2>${moreLink ? `<a href="${moreLink}">더보기 +</a>` : ""}</div>`,
+    `<div class="${cls}"><h2>${headingText}</h2>${moreLink ? `<a href="${moreLink}">더보기 +</a>` : ""}</div>`,
     '<!-- /wp:html -->',
   ].join("\n");
   return [
@@ -462,9 +493,10 @@ export function homeBlocks(cats = []) {
   body.push(grid({ perPage: 4, columns: 4, offset: 1, categoryIds: newsIds, className: "olla-strip" }));
   // 글이 실제로 있는 카테고리만, 많은 순으로. 유령 텀·미분류는 sectionCategories() 가 이미 걸렀다.
   // cats 가 비어도(API 실패) 헤드라인·최신 글은 그대로 렌더된다.
-  for (const c of sectionCategories(cats)) {
-    body.push(section(esc(c.name), grid({ perPage: 3, columns: 3, categoryId: c.id }), esc(c.link)));
-  }
+  sectionCategories(cats).forEach((c, i) => {
+    const tone = SECTION_TONES[i % SECTION_TONES.length];
+    body.push(section(esc(c.name), grid({ perPage: 3, columns: 3, categoryId: c.id }), esc(c.link), tone));
+  });
   // 본문(최신 글 2열) + 사이드바(새로 올라온 글 목록) 2단.
   // 사이드바를 "많이 본 글"로 하고 싶어도 조회수 API 가 없어(WordPress.com 통계는 별도 권한)
   // 최신순 목록으로 둔다 — 없는 데이터를 랭킹인 척 보여주지 않는다.
@@ -561,14 +593,19 @@ export function previewHtml({ posts = [], cats = [] } = {}) {
   const latest = posts.slice(5, 11);
   const live = liveCategories(cats).slice(0, MAX_PILLS);
   const pills = live.map((c) => `<a class="olla-pill" href="#">${esc(c.name)}</a>`).join("");
-  const sec = (title, inner, more = true) =>
-    `<div class="olla-section"><div class="olla-secthead"><h2>${esc(title)}</h2>${
+  const sec = (title, inner, more = true, tone = "") =>
+    `<div class="olla-section"><div class="${["olla-secthead", tone].filter(Boolean).join(" ")}"><h2>${esc(title)}</h2>${
       more ? '<a href="#">더보기 +</a>' : ""
     }</div>${inner}</div>`;
   const byCat = (name) => posts.filter((p) => p.category === name).slice(0, 3);
 
+  // 색 로테이션도 미리보기에서 그대로 보여야 한다 — homeBlocks() 와 같은 순서로 매긴다.
   const catSections = sectionCategories(cats)
-    .map((c) => (byCat(c.name).length ? sec(c.name, wpGrid(byCat(c.name), { columns: 3 })) : ""))
+    .map((c, i) =>
+      byCat(c.name).length
+        ? sec(c.name, wpGrid(byCat(c.name), { columns: 3 }), true, SECTION_TONES[i % SECTION_TONES.length])
+        : "",
+    )
     .filter(Boolean)
     .join("\n");
 

@@ -84,6 +84,45 @@ test("모든 카드에 발췌문이 들어가고, 텍스트 카드용 CSS 가 �
   assert.ok(css.includes(".has-post-thumbnail .wp-block-post-excerpt{display:none}"), "이미지 카드는 발췌문 숨김");
 });
 
+// ── 더구루 이식 1단계: 색 + 자간 + 섹션 헤더 (design/theguru-spec.md 8-4) ────
+test("팔레트는 더구루 실측값이다", () => {
+  const css = flattenCss();
+  for (const hex of ["#2abfe5", "#a6170c", "#bd7acc", "#03968b", "#333740", "#363636", "#808080", "#dedede"]) {
+    assert.ok(css.includes(hex), `실측 팔레트 ${hex} 가 빠졌다`);
+  }
+  assert.ok(!css.includes("#1a6fd4"), "예전 파랑 액센트가 남아 있으면 색이 섞인다");
+  assert.ok(!css.includes("#12243d") && !css.includes("#0f1b2d,"), "예전 네이비는 헤더/푸터에서 빠져야 한다");
+});
+
+test("전역 자간 -0.06em 이 걸린다 (더구루 특유의 빽빽함)", () => {
+  const css = flattenCss();
+  assert.ok(css.includes(".olla-home,.olla-home *{letter-spacing:-.06em}"), "모든 요소에 자간이 걸려야 한다");
+  assert.ok(!/\.olla-home :where\(h1,h2,h3,h4\)\{[^}]*letter-spacing/.test(css), "제목이 전역 자간을 되돌리면 안 된다");
+});
+
+test("섹션 헤더는 26px 컬러 제목 + 1px 컬러 밑줄이다", () => {
+  const css = flattenCss();
+  const head = css.match(/\.olla-secthead\s*\{[^}]*\}/);
+  assert.ok(head, ".olla-secthead 규칙이 있어야 한다");
+  assert.ok(head[0].includes("border-bottom:1px solid #2abfe5"), "2px 네이비가 아니라 1px 브랜드색 밑줄");
+  assert.ok(css.includes(".olla-secthead h2{font-size:26px"), "섹션 제목 26px");
+});
+
+test("섹션마다 강조색이 로테이션한다 (시안→레드→라일락→틸)", () => {
+  const html = homeBlocks(CATS);
+  // 첫 섹션(조선·해양)은 기본색이라 클래스가 없고, 2~4번째가 색을 갈아탄다.
+  assert.ok(html.includes('<div class="olla-secthead"><h2>조선·해양</h2>'), "첫 섹션은 기본 시안");
+  assert.ok(html.includes('<div class="olla-secthead olla-tone-red"><h2>산업·글로벌</h2>'));
+  assert.ok(html.includes('<div class="olla-secthead olla-tone-sub"><h2>테크·AI</h2>'));
+  assert.ok(html.includes('<div class="olla-secthead olla-tone-green"><h2>인사이트</h2>'));
+  // 5번째(쇼핑)는 한 바퀴 돌아 다시 기본색.
+  assert.ok(html.includes('<div class="olla-secthead"><h2>쇼핑</h2>'));
+
+  const css = flattenCss();
+  assert.ok(css.includes(".olla-secthead.olla-tone-red{border-bottom-color:#a6170c}"));
+  assert.ok(css.includes(".olla-secthead.olla-tone-green h2,.olla-secthead.olla-tone-green a{color:#03968b}"));
+});
+
 // ── SafeCSS 제약: WordPress.com 이 지우는 것을 애초에 만들지 않는다 ──────────
 test("flatten 된 CSS 에 var()·변수정의·@import 가 남지 않는다", () => {
   const css = flattenCss();
