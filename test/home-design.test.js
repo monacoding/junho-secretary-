@@ -81,7 +81,14 @@ test("모든 카드에 발췌문이 들어가고, 텍스트 카드용 CSS 가 �
   assert.ok(homeBlocks(CATS).includes("wp:post-excerpt"), "발췌문이 있어야 텍스트 카드가 안 앙상하다");
   const css = flattenCss();
   assert.ok(css.includes(":not(.has-post-thumbnail)"), "이미지 없는 카드 분기");
-  assert.ok(css.includes(".has-post-thumbnail .wp-block-post-excerpt{display:none}"), "이미지 카드는 발췌문 숨김");
+  assert.ok(
+    css.includes(".olla-home .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,.olla-card.is-text .excerpt{\n  height:auto;min-height:76px;flex:1 1 auto;\n}"),
+    "텍스트 카드는 발췌문이 최소 4줄(19px×4)이고 남는 높이를 마저 채운다",
+  );
+  // 발췌문이 짧으면 사진 없는 카드 아래가 빈 판으로 남는다 — 자르는 건 CSS 높이가 맡는다.
+  assert.ok(homeBlocks(CATS).includes('"excerptLength":55'), "카드 발췌문은 넉넉히 뽑는다");
+  // 더구루 카드는 사진·제목·발췌 세 층이 다 있어야 비례가 나온다 — 사진형에서 발췌를 감추면 안 된다.
+  assert.ok(!/has-post-thumbnail .wp-block-post-excerpt\{display:none\}/.test(css), "사진 카드도 발췌문을 보여준다");
 });
 
 // ── 더구루 이식 1단계: 색 + 자간 + 섹션 헤더 (design/theguru-spec.md 8-4) ────
@@ -121,6 +128,69 @@ test("섹션마다 강조색이 로테이션한다 (시안→레드→라일락�
   const css = flattenCss();
   assert.ok(css.includes(".olla-secthead.olla-tone-red{border-bottom-color:#a6170c}"));
   assert.ok(css.includes(".olla-secthead.olla-tone-green h2,.olla-secthead.olla-tone-green a{color:#03968b}"));
+});
+
+// ── 더구루 이식 2단계: 4열 카드 (design/theguru-spec.md 4-3, 8-4) ────────────
+test("카드는 1px #dedede 테두리로 통째로 둘러싸인다 (라운드·그림자 없음)", () => {
+  const css = flattenCss();
+  const card = css.match(/\.olla-home \.wp-block-post,\.olla-card\{[^}]*\}/);
+  assert.ok(card, "카드 기본 규칙이 있어야 한다");
+  assert.ok(card[0].includes("border:1px solid #dedede"), "테두리는 이미지가 아니라 카드 전체에 걸린다");
+  assert.ok(!card[0].includes("border-radius") && !card[0].includes("box-shadow"), "더구루 카드는 라운드도 그림자도 없다");
+});
+
+test("썸네일은 전부 3:2 다 (CSS 와 블록 속성 양쪽)", () => {
+  const css = flattenCss();
+  assert.ok(css.includes("aspect-ratio:3/2"), "카드 썸네일 CSS 는 3:2");
+  assert.ok(!css.includes("aspect-ratio:16/10") && !css.includes("aspect-ratio:16/9"), "16:9·16:10 잔재가 남으면 안 된다");
+  // 코어가 aspectRatio 를 img 인라인 style 로 박기 때문에 마크업에서도 3/2 여야 CSS 가 진다.
+  const html = homeBlocks(CATS);
+  assert.ok(html.includes('"aspectRatio":"3/2"'), "블록 속성이 16/10 이면 인라인 style 이 CSS 를 이긴다");
+  assert.ok(!html.includes('"aspectRatio":"16/10"'));
+  assert.ok(html.includes('"aspectRatio":"21/9"'), "히어로만 예외로 21:9 를 유지한다");
+});
+
+test("텍스트 박스는 padding 17px, 제목 19px bold 2줄, 발췌 12px #808080 2줄", () => {
+  const css = flattenCss();
+  assert.ok(
+    css.includes('.olla-home .wp-block-post > :not(.wp-block-post-featured-image),\n.olla-card > :not(.thumb){padding-left:17px;padding-right:17px}'),
+    "워드프레스엔 텍스트 래퍼가 없어 자식마다 17px 을 나눠 준다",
+  );
+  const title = css.match(/\.olla-home \.wp-block-post-title,\.olla-card h3\{[^}]*\}/);
+  assert.ok(title, "카드 제목 규칙이 있어야 한다");
+  // 2줄 = line-height 27px × 2. em 이 아니라 px 여야 3번째 줄이 안 삐져나온다.
+  for (const v of ["font-size:19px", "font-weight:700", "line-height:27px", "height:54px", "overflow:hidden"]) {
+    assert.ok(title[0].includes(v), `카드 제목에 ${v} 가 빠졌다`);
+  }
+  const ex = css.match(/\.olla-home \.wp-block-post-excerpt,\.olla-card \.excerpt\{[^}]*\}/);
+  assert.ok(ex, "발췌문 규칙이 있어야 한다");
+  assert.ok(ex[0].includes("font-size:12px") && ex[0].includes("color:#808080"), "발췌문은 12px 회색");
+  assert.ok(ex[0].includes("line-height:19px") && ex[0].includes("height:38px"), "발췌문 2줄(19px×2)");
+});
+
+// SafeCSS(csstidy)는 -webkit-line-clamp 와 -webkit-box-orient 를 통째로 지운다.
+// 실측: 배포된 CSS(csrev=23)에 0건 — 미리보기에서만 먹혀 "미리보기≠실제"를 만들던 함정이었다.
+// @import 와 같은 부류라 같은 방식으로 못 박아 둔다.
+test("줄 수 제한을 -webkit-line-clamp 에 기대지 않는다 (SafeCSS 가 지운다)", () => {
+  // 주석에서는 이 함정을 설명해야 하므로, 실제 선언부만 남기고 검사한다.
+  const css = flattenCss().replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.ok(!css.includes("-webkit-line-clamp"), "SafeCSS 가 지우므로 배포본엔 절대 안 남는다");
+  assert.ok(!css.includes("-webkit-box-orient"), "짝인 box-orient 도 함께 지워진다");
+  assert.ok(!css.includes("display:-webkit-box"), "둘 없이 -webkit-box 만 남으면 레이아웃만 흔든다");
+});
+
+test("카드 hover 는 opacity .75 뿐이다", () => {
+  const css = flattenCss();
+  assert.ok(css.includes(".olla-home .wp-block-post-title a:hover,.olla-card h3 a:hover{opacity:.75}"));
+  assert.ok(css.includes(".olla-home .wp-block-post:hover .wp-block-post-featured-image img{opacity:.75}"));
+});
+
+test("히어로·사이드 목록은 카드 테두리·17px 패딩을 물려받지 않는다", () => {
+  const css = flattenCss();
+  assert.ok(css.includes(".olla-home .olla-hero-post .wp-block-post > *{padding:0}"), "히어로 제목은 절대배치라 패딩이 좌표를 흔든다");
+  assert.ok(css.includes(".olla-home .olla-side .wp-block-post > *{padding:0}"), "사이드 목록은 순번 숫자와 제목 시작선이 맞아야 한다");
+  const side = css.match(/\.olla-home \.olla-side \.wp-block-post,\.olla-home \.olla-side \.olla-card\{[^}]*\}/);
+  assert.ok(side && side[0].includes("border:0;border-bottom:1px solid #e0e0e0"), "목록 항목은 아래 실선만 남는다");
 });
 
 // ── SafeCSS 제약: WordPress.com 이 지우는 것을 애초에 만들지 않는다 ──────────

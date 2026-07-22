@@ -81,8 +81,12 @@ body.home header.wp-block-template-part{display:none}
 .olla-home .wp-block-group,.olla-home .wp-block-query,.olla-home .wp-block-post-template{
   max-width:none;width:auto;margin-left:0;margin-right:0;
 }
-/* 자간은 위 전역 규칙(-0.06em)에 맡긴다 — 여기서 다시 지정하면 특이도가 같아 제목만 헐거워진다. */
-.olla-home :where(h1,h2,h3,h4){color:var(--ink);margin:0;font-weight:700}
+/* 자간은 위 전역 규칙(-0.06em)에 맡긴다 — 여기서 다시 지정하면 특이도가 같아 제목만 헐거워진다.
+ * font-family:inherit 이 핵심이다. 테마가 h1~h6 에 font-family 로 세리프(Cardo)를
+ * 걸어 두는데(특이도 (0,0,1)), 우리 규칙이 font-family 를 아예 안 잡고 있어서 홈의 모든 제목 —
+ * 브랜드·섹션 헤더·카드 제목 — 이 세리프로 나왔다(실측: computed fontFamily 가 'Cardo').
+ * 뉴스 카드 제목이 세리프면 더구루가 아니라 문예지가 된다. .olla-home 의 산세리프 스택을 물려받게 한다. */
+.olla-home :where(h1,h2,h3,h4){color:var(--ink);margin:0;font-weight:700;font-family:inherit}
 .olla-home a{color:var(--ink);text-decoration:none}
 .olla-home p{margin:0}
 
@@ -140,11 +144,12 @@ body.home header.wp-block-template-part{display:none}
  * 이 li 리셋이 없으면: 그리드가 셀을 224px 주는데 코어가 그 안에서 카드를 다시 33%(≈60px)로
  * 눌러 한글 제목이 한 글자씩 세로로 쪼개진다. 마크업에서 displayLayout 을 뺐지만(grid() 참고),
  * 에디터나 코어가 그 클래스를 되살려도 안 깨지도록 방어막을 함께 둔다. */
-/* align-items:start — 예전엔 stretch 라 같은 행의 카드 높이가 제일 긴 카드에 맞춰졌고,
- * 짧은 텍스트 카드는 아래가 통째로 빈 회색 판으로 남았다(실측: 스트립·최신 기사 전 구간). */
+/* align-items:stretch — 카드에 테두리가 생긴 뒤로는 행마다 높이가 다르면 상자 밑단이 들쭉날쭉해
+ * 미완성으로 보인다(실측: 사진 카드 385px vs 텍스트 카드 223px). 예전에 stretch 를 걷어냈던 이유였던
+ * "짧은 텍스트 카드 아래의 빈 회색 판"은, 텍스트 카드 발췌문을 남는 높이만큼 늘려서 없앤다(아래 참고). */
 .olla-home ul.wp-block-post-template,.olla-home .olla-grid{
   display:grid;grid-template-columns:repeat(3,1fr);gap:28px 24px;
-  list-style:none;margin:0;padding:0;align-items:start;
+  list-style:none;margin:0;padding:0;align-items:stretch;
 }
 .olla-home .olla-cols-1 ul.wp-block-post-template,.olla-home .olla-cols-1 .olla-grid{grid-template-columns:1fr}
 .olla-home .olla-cols-2 ul.wp-block-post-template,.olla-home .olla-cols-2 .olla-grid{grid-template-columns:repeat(2,1fr)}
@@ -157,46 +162,67 @@ body.home header.wp-block-template-part{display:none}
   width:auto;max-width:none;flex:initial;margin:0;
 }
 
-/* ── 기사 카드 ──────────────────────────────────────── */
+/* ── 기사 카드 ────────────────────────────────────────
+ * 더구루 .arl_021_01 실측(index-cnts.css:232~243) — 카드 전체를 1px #dedede 로 두른다.
+ * 라운드도 그림자도 없다. 썸네일은 테두리 바로 안쪽에 여백 0 으로 붙고(3:2 고정, module_cache.css:12~17
+ * 의 .bf32 = padding-top 66.7%), 이미지↔텍스트 간격도 0 이다. 대신 텍스트 박스에만 padding 17px.
+ * hover 는 opacity .75 하나뿐 — transform·shadow 없음.
+ * 워드프레스는 텍스트를 감싸는 div 를 만들어 주지 않는다(figure/terms/title/excerpt/date 가 형제).
+ * 그래서 "텍스트 박스 padding 17px" 을 자식마다 나눠 준다 — 좌우는 전 자식, 위는 첫 텍스트(terms),
+ * 아래는 마지막(date). 원본의 height:98px 고정은 옮기지 않는다(스펙 8-3) — 폰트가 달라 넘친다. */
+/* gap 이 아니라 각 요소의 margin 으로 띄운다 — flex gap 은 사진↔텍스트 사이에도 똑같이 끼어들어
+ * "이미지↔텍스트 간격 0" 이 안 된다(실측: 6px 이 떠서 텍스트 박스 윗여백이 17 대신 23px 이 됐다). */
 .olla-home .wp-block-post,.olla-card{
-  display:flex;flex-direction:column;gap:9px;margin:0;padding:0;background:none;border:0;
-}
-.olla-home .wp-block-post-featured-image img,.olla-card .thumb{
-  width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--soft);
+  display:flex;flex-direction:column;gap:0;margin:0;padding:0;background:none;
   border:1px solid var(--hairline);
 }
-.olla-home .wp-block-post-featured-image{margin:0}
-.olla-home .wp-block-post-terms,.olla-card .terms{
-  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.02em;
+.olla-home .wp-block-post-featured-image img,.olla-card .thumb{
+  width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--soft);border:0;
 }
-.olla-home .wp-block-post-title,.olla-card h3{font-size:17px;font-weight:700;line-height:1.45}
-.olla-home .wp-block-post-title a,.olla-card h3 a{color:var(--ink)}
-.olla-home .wp-block-post-title a:hover,.olla-card h3 a:hover{color:var(--accent)}
+/* line-height:0 이 없으면 인라인 img 아래 글꼴 베이스라인 여백이 남아 테두리와 사진 사이가 뜬다. */
+.olla-home .wp-block-post-featured-image{margin:0;line-height:0}
+.olla-home .wp-block-post > :not(.wp-block-post-featured-image),
+.olla-card > :not(.thumb){padding-left:17px;padding-right:17px}
+.olla-home .wp-block-post-terms,.olla-card .terms{
+  font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.02em;padding-top:17px;
+}
+/* 줄 수 제한은 -webkit-line-clamp 이 아니라 "줄높이 px × 줄 수" 로 자른다.
+ * SafeCSS(csstidy)가 -webkit-line-clamp 와 -webkit-box-orient 를 통째로 지우기 때문이다
+ * (실측: 배포된 CSS 에 0건 — 미리보기에서만 먹혀 "미리보기≠실제"를 만들던 함정이었다).
+ * 원본도 실은 같은 방식이다(.clamp.c2{height:39px}, reset_cache.css:126~131).
+ * line-height 를 em 이 아니라 px 로 박아야 2줄이 딱 떨어진다 — 19×1.4=26.6 이면 3번째 줄이
+ * 0.8px 삐져나온다. 27px×2=54px 로 고정하면 제목이 한 줄인 카드도 높이가 같아진다. */
+.olla-home .wp-block-post-title,.olla-card h3{
+  font-size:19px;font-weight:700;line-height:27px;color:var(--charcoal);height:54px;overflow:hidden;
+  margin-top:6px;
+}
+.olla-home .wp-block-post-title a,.olla-card h3 a{color:var(--charcoal)}
+.olla-home .wp-block-post-title a:hover,.olla-card h3 a:hover{opacity:.75}
 /* 발췌문만 자간이 헐겁다(-0.03em, reset_cache.css:114) — 작은 회색 글씨는 빽빽하면 안 읽힌다. */
+/* 원본도 제목 아래 발췌문에 margin-top:5px 하나만 준다(index-cnts.css:241). */
 .olla-home .wp-block-post-excerpt,.olla-card .excerpt{
-  font-size:13px;color:var(--body);line-height:1.6;margin:0;letter-spacing:-.03em;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12px;color:var(--body);line-height:19px;margin:5px 0 0;letter-spacing:-.03em;
+  height:38px;overflow:hidden;
 }
 .olla-home .wp-block-post-excerpt__more-text{display:none}
 .olla-home .wp-block-post-date,.olla-card .date{font-size:12px;color:var(--mute)}
 /* 날짜를 카드 바닥에 고정 → 같은 행에서 높이가 달라도 하단이 정렬돼 보인다. */
-.olla-home .wp-block-post .wp-block-post-date,.olla-card .date{margin-top:auto;padding-top:2px}
+.olla-home .wp-block-post .wp-block-post-date,.olla-card .date{margin-top:auto;padding-top:8px;padding-bottom:17px}
+.olla-home .wp-block-post:hover .wp-block-post-featured-image img{opacity:.75}
 
 /* ── 이미지 있는 카드 / 없는 카드 ────────────────────────────────────────
  * 홈에 뜨는 글의 상당수는 대표이미지가 없다. 이미지가 "빠진" 카드로 보이지 않게
  * 처음부터 두 종류의 카드가 있는 것처럼 설계한다.
- *  · 사진형: 사진이 무게를 지므로 발췌문은 감춘다.
- *  · 텍스트형: 왼쪽에 굵은 세로 괘선을 두고 발췌문을 4줄까지 보여 부피를 채운다.
- * 발췌문은 마크업엔 항상 넣고 노출만 CSS 로 가른다(grid() 참고). */
-.olla-home .wp-block-post.has-post-thumbnail .wp-block-post-excerpt{display:none}
+ *  · 사진형: 3:2 사진 + 제목 2줄 + 발췌 2줄 (더구루 .arl_021_01 원형 그대로).
+ *  · 텍스트형: 사진 자리에 연회색 판을 깔고 왼쪽에 굵은 세로 괘선, 발췌를 4줄까지 보여 부피를 채운다.
+ * 예전엔 사진형에서 발췌문을 감췄는데, 더구루 카드는 사진·제목·발췌 세 층이 다 있어야 그 비례가 나온다. */
 .olla-home .wp-block-post:not(.has-post-thumbnail),.olla-card.is-text{
-  background:var(--soft);padding:18px 18px 18px 20px;border-left:3px solid var(--navy);
+  background:var(--soft);border-left:3px solid var(--navy);
 }
-.olla-home .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,.olla-card.is-text h3{
-  font-size:19px;line-height:1.4;
-}
+/* 사진이 없는 만큼 발췌문이 그 자리를 대신 채운다 — 최소 4줄(19×4)이고, 같은 행의 사진 카드가 더
+ * 크면 flex 로 남는 높이를 마저 먹는다. 그래서 stretch 를 걸어도 아래가 빈 판으로 남지 않는다. */
 .olla-home .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,.olla-card.is-text .excerpt{
-  -webkit-line-clamp:4;font-size:13px;color:var(--body);line-height:1.65;
+  height:auto;min-height:76px;flex:1 1 auto;
 }
 .olla-home .wp-block-post:not(.has-post-thumbnail):hover,.olla-card.is-text:hover{background:#eef1f5}
 
@@ -205,6 +231,9 @@ body.home header.wp-block-template-part{display:none}
 .olla-home .olla-hero-post .wp-block-post,.olla-herocard{
   position:relative;background:var(--dark);border:0;padding:0;gap:0;overflow:hidden;border-radius:4px;min-height:360px;
 }
+/* 히어로는 제목·날짜를 사진 위에 절대배치한다 — 일반 카드의 텍스트 박스 padding(17px)이 남아 있으면
+ * left:40px 에 17px 이 더 얹혀 좌측 정렬선이 어긋난다. (0,4,0) 으로 눌러 0 으로 되돌린다. */
+.olla-home .olla-hero-post .wp-block-post > *{padding:0}
 .olla-home .olla-hero-post .wp-block-post-featured-image img,.olla-herocard .thumb{
   aspect-ratio:21/9;border:0;border-radius:0;
 }
@@ -216,10 +245,12 @@ body.home header.wp-block-template-part{display:none}
 .olla-home .olla-hero-post .wp-block-post-terms,.olla-herocard .terms{
   position:absolute;left:40px;bottom:calc(100% - 1px);z-index:2;
 }
+/* 히어로 제목은 사진 위에 얹혀 아래에서 위로 자란다 → 카드처럼 높이를 고정하면 안 되고
+ * 3줄까지만 허용하는 max-height 여야 한다(48px×3). height:54px 상속은 여기서 푼다. */
 .olla-home .olla-hero-post .wp-block-post-title,.olla-herocard h3{
   position:absolute;left:40px;right:40px;bottom:40px;z-index:2;
-  font-size:38px;line-height:1.28;font-weight:800;color:#fff;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:38px;line-height:48px;font-weight:800;color:#fff;
+  height:auto;max-height:144px;overflow:hidden;
 }
 .olla-home .olla-hero-post .wp-block-post-title a,.olla-herocard h3 a{color:#fff}
 .olla-home .olla-hero-post .wp-block-post-title a:hover,.olla-herocard h3 a:hover{color:#fff;text-decoration:underline}
@@ -235,14 +266,10 @@ body.home header.wp-block-template-part{display:none}
 .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{display:none}
 .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail):hover{background:var(--dark)}
 
-/* ── 헤드라인 아래 4칸 스트립 ──────────────────────────── */
+/* ── 헤드라인 아래 4칸 스트립 ────────────────────────────
+ * 더구루의 4열 카드 행이 바로 이 자리다. 예전엔 여기만 16:9 썸네일에 15px 제목, 갭 18px 로 줄여
+ * 놨는데 그러면 아래 섹션 카드들과 크기가 어긋난다. 일반 카드 규칙(3:2·19px·갭 24px)을 그대로 쓴다. */
 .olla-home .olla-strip{margin-top:14px}
-.olla-home .olla-strip ul.wp-block-post-template{gap:18px}
-.olla-home .olla-strip .wp-block-post-title{font-size:15px;line-height:1.45}
-.olla-home .olla-strip .wp-block-post-featured-image img{aspect-ratio:16/9}
-.olla-home .olla-strip .wp-block-post-excerpt,.olla-home .olla-strip .wp-block-post-date{display:none}
-.olla-home .olla-strip .wp-block-post:not(.has-post-thumbnail){padding:14px}
-.olla-home .olla-strip .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{font-size:15px}
 
 /* ── 본문 + 사이드바 2단 ───────────────────────────────── */
 .olla-home .olla-split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;margin-top:56px}
@@ -257,8 +284,11 @@ body.home header.wp-block-template-part{display:none}
 .olla-home .olla-side ul.wp-block-post-template{grid-template-columns:1fr;gap:0;counter-reset:rank}
 .olla-home .olla-side .wp-block-post,.olla-home .olla-side .olla-card{
   counter-increment:rank;position:relative;
-  padding:13px 0 13px 34px;border-bottom:1px solid var(--line-list);border-left:0;background:none;gap:4px;
+  padding:13px 0 13px 34px;border:0;border-bottom:1px solid var(--line-list);background:none;gap:4px;
 }
+/* 목록 항목은 카드가 아니다 — 카드의 텍스트 박스 padding(좌우 17px·위아래 17px)을 전부 지워야
+ * 순번 숫자(left:0)와 제목 시작선이 맞는다. (0,4,0) 으로 카드 규칙들을 누른다. */
+.olla-home .olla-side .wp-block-post > *{padding:0}
 .olla-home .olla-side .wp-block-post::before,.olla-home .olla-side .olla-card::before{
   content:counter(rank);position:absolute;left:0;top:12px;
   font-size:15px;font-weight:800;color:var(--accent);width:24px;
@@ -267,7 +297,7 @@ body.home header.wp-block-template-part{display:none}
  * .olla-side 를 끼워 (0,5,0) 으로 올린다. 안 그러면 목록 글씨가 들쭉날쭉해진다. */
 .olla-home .olla-side .wp-block-post-title,
 .olla-home .olla-side .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{
-  font-size:14px;line-height:1.5;font-weight:600;
+  font-size:14px;line-height:21px;font-weight:600;height:auto;max-height:42px;overflow:hidden;
 }
 .olla-home .olla-side .wp-block-post-featured-image,
 .olla-home .olla-side .wp-block-post-excerpt,
@@ -309,7 +339,7 @@ body.home header.wp-block-template-part{display:none}
   .olla-home .olla-hero-post .wp-block-post::after,.olla-herocard::after{
     height:100%;background:linear-gradient(to top,rgba(6,12,22,.92),rgba(6,12,22,.6) 45%,rgba(6,12,22,.32));
   }
-  .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;left:20px;right:20px;bottom:34px}
+  .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;line-height:32px;max-height:96px;left:20px;right:20px;bottom:34px}
   .olla-home .olla-hero-post .wp-block-post-date{left:20px}
   .olla-section{margin-top:40px}
 }
@@ -361,12 +391,15 @@ function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null,
   const attrs = { query, className: classes };
   const inner = [
     // 썸네일이 없으면 코어가 빈 문자열을 반환한다(빈 박스가 아님) → 마크업 분기가 필요 없다.
-    `<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"${big ? "21/9" : "16/10"}"} /-->`,
+    // 코어는 aspectRatio 를 img 에 인라인 style 로 박는다 → CSS 로는 못 이긴다. 여기서 3:2 로 맞춘다
+    // (더구루 메인 썸네일은 .bf32 = 66.7% 하나뿐, 16:9 헬퍼는 정의만 있고 0회 사용).
+    `<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"${big ? "21/9" : "3/2"}"} /-->`,
     '<!-- wp:post-terms {"term":"category"} /-->',
     `<!-- wp:post-title {"isLink":true,"level":${big ? 2 : 3}} /-->`,
-    // 발췌문은 모든 카드에 넣고, 사진이 있는 카드에서만 CSS 로 감춘다.
-    // 사진 없는 카드가 앙상해 보이지 않게 하는 핵심.
-    `<!-- wp:post-excerpt {"excerptLength":${big ? 40 : 20}} /-->`,
+    // 발췌문은 모든 카드에 넉넉히 넣는다. 사진 카드는 CSS 가 2줄에서 자르므로 길어도 손해가 없고,
+    // 사진 없는 카드는 이 글이 사진 자리를 대신 채워야 해서 짧으면 아래가 빈 판으로 남는다
+    // (20단어면 3줄도 못 채웠다). 자르는 건 전적으로 CSS 높이가 맡는다.
+    `<!-- wp:post-excerpt {"excerptLength":${big ? 40 : 55}} /-->`,
     "<!-- wp:post-date /-->",
   ];
   return [
