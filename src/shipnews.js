@@ -11,6 +11,7 @@ import { ROOT } from "./config.js";
 import { parseRssItems, fetchWebPage } from "./web-reach.js";
 import { hasClient } from "./wpapi.js";
 import { writeArticle } from "./reporter-post.js";
+import { splitTitle } from "./markdown.js";
 
 const ONCE = process.argv.includes("--once");
 const DRY = process.argv.includes("--dry-run");
@@ -31,6 +32,15 @@ export const FEEDS = [
   { name: "Offshore Energy (조선)", url: "https://www.offshore-energy.biz/tag/shipbuilding/feed/" },
   { name: "Seatrade Maritime", url: "https://www.seatrade-maritime.com/rss.xml" },
   { name: "Hellenic Shipping News", url: "https://www.hellenicshippingnews.com/feed/" },
+  { name: "Maritime Executive", url: "https://maritime-executive.com/articles.rss" },
+  { name: "LNG Prime", url: "https://lngprime.com/feed/" },
+  { name: "Ship Technology", url: "https://www.ship-technology.com/feed/" },
+  { name: "Baird Maritime", url: "https://www.bairdmaritime.com/feed/" },
+  { name: "Naval News", url: "https://www.navalnews.com/feed/" },
+  { name: "Container News", url: "https://container-news.com/feed/" },
+  { name: "DNV", url: "https://www.dnv.com/news/rss/" },
+  { name: "쉬핑뉴스넷", url: "https://www.shippingnewsnet.com/rss/allArticle.xml" },
+  { name: "해양한국", url: "https://www.monthlymaritimekorea.com/rss/allArticle.xml" },
 ];
 
 // 관련도 점수 — 조선(야드에서 배를 짓는 이야기)에 가까울수록 높다.
@@ -46,11 +56,24 @@ const SCORE = [
   [3, /\b(LNG carrier|LPG carrier|ammonia carrier|VLCC|VLAC|car carrier|PCTC|boxship|containership)\b/i],
   [2, /\b(orderbook|delivery|delivered|handover|retrofit|conversion|scrubber)\b/i],
   [2, /\b(propulsion|engine|MAN Energy|WinGD|Wärtsilä|cargo handling|containment system|membrane|GTT)\b/i],
+  // 국내 매체용 — 한글 기사는 위 영어 규칙에 하나도 안 걸려 점수가 0 이 된다.
+  [6, /(조선소|조선업|조선사|신조|건조|도크|기공식|명명식|진수)/],
+  [5, /(HD현대|한화오션|삼성중공업|현대미포|현대삼호|케이조선|대선조선|HJ중공업)/],
+  [4, /(수주|발주|계약).{0,20}(선박|호선|척|LNG|컨테이너선|탱커|운반선)/],
+  [4, /(암모니아|메탄올|수소|이중연료|탄소포집|원자력).{0,15}(추진|선박|엔진|운반선)/],
+  [3, /(선급|IMO|국제해사기구|IACS|DNV|로이드|한국선급)/],
+  [3, /(FLNG|FPSO|FSRU|시추선|해상풍력 설치선)/],
+  [3, /(LNG운반선|LNG선|LPG선|암모니아 운반선|자동차운반선|컨테이너선|유조선)/],
+  [2, /(수주잔고|인도|명명|개조|레트로핏|기자재)/],
 ];
 // 조선과 무관한 주제는 감점 — 같은 매체가 해적·보험·유가 기사도 함께 뱉는다.
 const PENALTY = [
   [-5, /\b(piracy|pirate|hijack|sanction\w*|war risk|insurance premium|crude price|freight rate index|cruise passenger)\b/i],
   [-4, /\b(port congestion|terminal operator|customs|tariff|seafarer wage|strike)\b/i],
+  [-5, /(해적|나포|제재|보험료|유가|운임지수|크루즈 관광)/],
+  // 운임·용선 시황은 해운 기사다 — 배를 짓는 이야기가 아니라 배를 굴리는 이야기.
+  [-6, /(운임|용선료|용선 계약|스팟 시장|벌크선 시황)/],
+  [-4, /(항만공사|터미널 운영|통관|관세|선원 임금|파업|채용|공모전|봉사활동|세미나 개최|포럼 개최)/],
 ];
 
 export function scoreItem(item) {
@@ -200,6 +223,120 @@ export function articleBrief(item) {
   ].join("\n");
 }
 
+// 신문 작법 하드 게이트 10개 — secretary/skills/news-writing/SKILL.md §0 을 코드로 검사한다.
+// 위반 문자열은 실제로 걸린 줄/문단을 그대로 담아, 사람이 로그만 보고 바로 어디를 고칠지 알 수 있게 한다.
+const MEDIA_NAMES = [
+  "더구루", "트레이드윈즈", "스플래시247", "클락슨리서치", "로이즈리스트", "로이터", "블룸버그",
+  "비즈니스포스트", "헤럴드경제", "글로벌이코노믹", "오션프레스", "서울경제", "한국경제", "매일경제",
+  "조선비즈", "연합뉴스", "가스캡틴", "지캡틴", "씨트레이드", "오프쇼어에너지", "헬레닉쉬핑뉴스",
+];
+
+// 소수점(74.2%)을 문장 종결로 오인하지 않도록 자릿수 사이 점을 보호한 뒤 문장 단위로 센다.
+function countSentences(text) {
+  const guarded = String(text || "").replace(/(\d)\.(\d)/g, "$1<DOT>$2");
+  return (guarded.match(/[^.!?]+[.!?]+/g) || []).filter((s) => s.trim()).length;
+}
+
+const NUM_UNIT_RE = /\d[\d,.]*\s*(?:억|조|만|달러|원|척|%|TEU|DWT|㎥|cbm)/g;
+function extractNumberTokens(text) {
+  return [...new Set((String(text || "").match(NUM_UNIT_RE) || []).map((s) => s.replace(/\s+/g, "")))];
+}
+
+const BACKGROUND_OPENERS = [
+  /^(최근|요즘)\s*(들어)?/,
+  /수요가\s*(늘면서|증가하면서|늘어나면서|커지면서)/,
+  /업계에서는/,
+  /시장(이|에서는)/,
+  /(전세계|글로벌)\s*(조선|해운)/,
+  /친환경[^.]{0,20}(늘면서|증가하면서|확대되면서)/,
+];
+
+export function checkNewsGates(rawBody) {
+  const { body: article } = splitTitle(rawBody);
+  const lines = article.split("\n").filter((l) => l.trim());
+  const paragraphs = article
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const problems = [];
+
+  // 1. 불릿/번호 목록 줄 금지
+  for (const line of lines) {
+    const t = line.trim();
+    if (/^[-*•]\s/.test(t) || /^\d+\.\s/.test(t)) {
+      problems.push(`불릿/번호 목록 줄 금지 — "${t.slice(0, 60)}" 를 평문 문장으로 풀어써라(열거는 △로).`);
+    }
+  }
+
+  // 2. 마크다운 기호(##, **, __) 금지
+  for (const line of lines) {
+    const t = line.trim();
+    if (/^#{2,}\s/.test(t)) problems.push(`마크다운 소제목(##) 금지 — "${t.slice(0, 60)}" 를 소제목 없이 평문으로 이어써라.`);
+    if (t.includes("**")) problems.push(`마크다운 굵게(**) 금지 — "${t.slice(0, 60)}" 강조는 작은따옴표로 대체.`);
+    if (t.includes("__")) problems.push(`마크다운 강조(__) 금지 — "${t.slice(0, 60)}"`);
+  }
+
+  // 3. '~에 따르면' 2회 초과 금지
+  const ttMatches = article.match(/에\s*따르면/g) || [];
+  if (ttMatches.length > 2) {
+    problems.push(`'~에 따르면' 표현이 ${ttMatches.length}회 등장(허용 2회) — 두 번째부터는 간접서술로 바꿔라.`);
+  }
+
+  // 4. 같은 매체명 2회 이상 금지
+  for (const name of MEDIA_NAMES) {
+    const count = article.split(name).length - 1;
+    if (count >= 2) {
+      problems.push(`매체명 '${name}' 이(가) 본문에 ${count}회 등장(허용 1회) — 두 번째부터는 매체명 없이 사건 주체로 서술하라.`);
+    }
+  }
+
+  // 5. 물음표로 끝나는 소제목/문장 금지
+  for (const line of lines) {
+    const t = line.trim();
+    if (t && /[?？]\s*$/.test(t)) {
+      problems.push(`물음표로 끝나는 문장/소제목 금지 — "${t.slice(0, 60)}" 를 평서형 사실 문장으로 바꿔라.`);
+    }
+  }
+
+  const lead = paragraphs[0] || "";
+
+  // 6. 리드 3문장 초과 금지
+  const leadSentences = countSentences(lead);
+  if (lead && leadSentences > 3) {
+    problems.push(`리드 문단이 ${leadSentences}문장이다(한도 3문장) — "${lead.slice(0, 80)}"`);
+  }
+
+  // 7. 리드 숫자가 본문에서 반복되면 금지
+  if (paragraphs.length > 1 && lead) {
+    const rest = paragraphs.slice(1).join("\n");
+    for (const tok of extractNumberTokens(lead)) {
+      if (rest.includes(tok)) {
+        problems.push(`리드의 숫자 '${tok}' 가 본문에서 같은 값으로 반복된다 — 본문에서는 새 정보를 추가하거나 다른 표현으로 바꿔라.`);
+      }
+    }
+  }
+
+  // 8. 리드가 배경·시황·업계 동향으로 시작하면 금지
+  if (lead && BACKGROUND_OPENERS.some((re) => re.test(lead))) {
+    problems.push(`리드가 배경 설명/시장 동향으로 시작한다(사건이 먼저 와야 함) — "${lead.slice(0, 60)}"`);
+  }
+
+  // 9. 금지어 — 결론적으로/정리하면/요약하자면
+  for (const w of ["결론적으로", "정리하면", "요약하자면"]) {
+    if (article.includes(w)) {
+      problems.push(`금지어 '${w}' 사용 — 마지막 문단은 요약이 아니라 새 사실이어야 한다.`);
+    }
+  }
+
+  // 10. 문단 4문장 초과 금지
+  paragraphs.forEach((p, i) => {
+    const n = countSentences(p);
+    if (n > 4) problems.push(`${i + 1}번째 문단이 ${n}문장이다(한도 4문장) — "${p.slice(0, 80)}"`);
+  });
+
+  return problems;
+}
+
 // 고른 기사 하나를 써서 발행하고 중복 기록에 남긴다.
 export async function publishItem(pick) {
   const image = await coverImage(pick);
@@ -210,6 +347,7 @@ export async function publishItem(pick) {
     image,
     inlineImage: false,
     styleGuide: newsRules(),
+    gate: checkNewsGates,
     stream: true,
   });
   if (!r.ok) return { ok: false, error: r.error, pick };
