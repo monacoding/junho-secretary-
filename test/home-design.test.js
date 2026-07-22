@@ -458,14 +458,29 @@ test("리스트 썸네일은 155x103, 왼쪽에 5px 컬러 바가 붙는다", ()
   const bar = css.match(/\.olla-home \.olla-list \.wp-block-post::after\{[^}]*\}/);
   assert.ok(bar, "컬러 바 규칙이 있어야 한다");
   assert.ok(bar[0].includes("width:5px") && bar[0].includes("background:#2abfe5"), "원본 시그니처는 5px 컬러 바");
-  // 사진이 없어도 줄 좌표가 흔들리면 안 된다 — 자리표시자가 칸을 먼저 깐다.
-  const ph = css.match(/\.olla-home \.olla-list \.wp-block-post::before\{[^}]*\}/);
-  assert.ok(ph && ph[0].includes("height:103px") && ph[0].includes("grid-row:1 / span 2"));
-  // 컬러 바가 ::before 였다면 형제(figure)보다 먼저 그려져 사진에 가린다.
+  assert.ok(bar[0].includes("height:103px"), "바 높이가 곧 줄 높이다");
+});
+
+// 원본 더구루엔 대표이미지 없는 기사가 없지만 우리 지면엔 흔하다. 예전엔 그 칸에 연회색
+// 자리표시자를 깔았는데, 사진 없는 글만 걸리는 자리(최신 기사 열)에서는 빈 회색 판이
+// 세로로 여섯 개 늘어서 "사진이 깨진 목록"으로 읽혔다. 칸을 텍스트에 되돌려준다.
+test("사진 없는 줄은 썸네일 칸을 텍스트에 되돌려준다", () => {
+  const css = flattenCss();
   assert.ok(
-    css.indexOf(".olla-home .olla-list .wp-block-post::before") <
-      css.indexOf(".olla-home .olla-list .wp-block-post::after"),
+    css.includes(".olla-home .olla-list .wp-block-post:not(.has-post-thumbnail){grid-template-columns:minmax(0,1fr)}"),
+    "사진 없는 줄은 한 열이다",
   );
+  // 회색 자리표시자는 없어야 한다 — 사진 있는 줄은 figure 가 덮고, 없는 줄은 칸 자체가 사라진다.
+  assert.ok(!/\.olla-home \.olla-list \.wp-block-post::before\{/.test(css), "자리표시자를 다시 깔면 원점이다");
+  const text = css.match(
+    /\.olla-home \.olla-list \.wp-block-post:not\(\.has-post-thumbnail\) \.wp-block-post-title,\n[^{]*\{[^}]*\}/,
+  );
+  assert.ok(text, "사진 없는 줄의 텍스트 규칙이 있어야 한다");
+  assert.ok(text[0].includes("grid-column:1"), "썸네일 칸이 없으면 텍스트가 첫 열이다");
+  // 5px 컬러 바는 남는다 — 사진 유무와 무관하게 줄 왼쪽 끝을 잡는 게 그 역할이다.
+  assert.ok(text[0].includes("padding-left:25px"), "텍스트는 바(5px)를 피해 25px 에서 시작한다");
+  // 줄 높이는 사진 줄과 같아야 리듬이 안 흔들린다 — 3 + 52 + 10 + 38 = 103px 은 건드리지 않는다.
+  assert.ok(!text[0].includes("height"), "높이를 다시 잡으면 사진 줄과 밑단이 어긋난다");
 });
 
 test("리스트 제목은 17px bold 2줄, 발췌는 12px 2줄이고 합이 썸네일 높이와 같다", () => {

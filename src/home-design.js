@@ -430,9 +430,7 @@ body.home{overflow-x:hidden}
  * 실측 좌표는 이렇다 — 항목 높이 103px(=155x0.667, 3:2), 텍스트는 padding-left 175px
  * (썸네일 155 + 여백 20), 제목 17px bold 줄높이 1.5 두 줄(max-h 52px), 발췌 12px 두 줄(max-h 39px).
  * 썸네일 왼쪽에 붙는 5px 컬러 바가 섹션 색을 다시 찍는 시그니처 디테일이다.
- * 워드프레스 DOM 에는 사진 없는 글에 figure 자체가 없다 — 사이드 랭킹과 같은 수법으로
- * ::before 를 썸네일 자리표시자, ::after 를 컬러 바로 쓴다. ::after 가 형제보다 나중에 그려져
- * 사진 위에 얹히므로 바가 사진에 가리지 않는다(자리표시자를 ::after 로 쓰면 반대로 사진이 덮인다). */
+ * 바는 ::after 다 — 형제(figure)보다 나중에 그려져야 사진 위에 얹힌다. */
 .olla-home .olla-list ul.wp-block-post-template{gap:19px 24px}
 .olla-home .olla-list .wp-block-post{
   position:relative;
@@ -441,9 +439,6 @@ body.home{overflow-x:hidden}
 }
 /* 카드의 좌우 17px 패딩을 지우고, 대신 텍스트 열에만 20px 을 준다 = 원본 padding-left 175px. */
 .olla-home .olla-list .wp-block-post > :not(.wp-block-post-featured-image){padding:0 0 0 20px}
-.olla-home .olla-list .wp-block-post::before{
-  content:"";grid-column:1;grid-row:1 / span 2;height:103px;background:var(--soft);
-}
 .olla-home .olla-list .wp-block-post::after{
   content:"";position:absolute;left:0;top:0;width:5px;height:103px;z-index:1;background:var(--accent);
 }
@@ -473,6 +468,19 @@ body.home{overflow-x:hidden}
 .olla-home .olla-list .wp-block-post-date{display:none}
 .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail),
 .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail):hover{background:none;border-left:0}
+/* 사진 없는 줄은 155px 썸네일 칸을 텍스트에 되돌려준다.
+ * 원본 더구루에는 대표이미지 없는 기사가 없지만 우리 지면엔 흔하다. 예전엔 그 칸에 연회색
+ * 자리표시자를 깔아 좌표를 지켰는데, 사진 없는 글만 걸리는 자리에서는 빈 회색 판이 세로로
+ * 여섯 개 늘어서 "사진이 깨진 목록"으로 읽혔다(실측: 라이브 최신 기사 6줄 전부 자리표시자).
+ * 카드에서 이미 쓴 원리를 그대로 옮긴다 — 사진이 없으면 없는 대로 다른 종류의 줄로 만든다.
+ * 줄 높이는 그대로 103px 이다(제목 3+52 + 발췌 10+38) — 텍스트 폭만 175px 넓어져 리듬이 안 흔들린다.
+ * 좌측 5px 컬러 바는 남긴다. 사진 유무와 무관하게 줄의 왼쪽 끝을 잡아 주는 게 그 바의 역할이라,
+ * 사진 줄과 섞여도 목록 전체의 좌측 정렬선은 그대로다. 텍스트는 바를 피해 25px 에서 시작한다. */
+.olla-home .olla-list .wp-block-post:not(.has-post-thumbnail){grid-template-columns:minmax(0,1fr)}
+.olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,
+.olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{
+  grid-column:1;padding-left:25px;
+}
 
 /* ── 3분할 존 — 더구루 .column.m15.col03 실측(스펙 1-3 #5) ─────────────────────
  * 원본 메인은 풀블리드 히어로 바로 아래를 세 열로 쪼갠다. 열마다 [카드 1건 + 제목만 리스트 3건]
@@ -725,10 +733,12 @@ body.home{overflow-x:hidden}
   .olla-home .olla-cards .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,
   .olla-home .olla-list .wp-block-post-excerpt,
   .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,
-  .olla-home .olla-list .wp-block-post::before,
   .olla-home .olla-list .wp-block-post::after,
   .olla-home .olla-hlist .wp-block-post::before,
   .olla-home .olla-hlist .wp-block-post::after{display:none}
+  /* 데스크톱에서 사진 없는 줄의 텍스트를 25px 들여쓴 건 컬러 바를 피하려는 것이다 —
+   * 바를 접는 좁은 화면에선 되돌려야 사진 있는 줄과 왼쪽 끝이 맞는다. */
+  .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{padding-left:0}
   /* 좁은 화면에선 상단 고정을 푼다 — 카테고리가 두 줄로 접히면 50px 바에 안 들어가고,
    * 390px 화면에서 고정 바가 50px 을 상시 먹으면 첫 화면 기사 수가 한 건 줄어든다.
    * 흐름으로 되돌리는 대신 풀블리드는 유지한다(히어로와 같은 음수 마진 수법).
