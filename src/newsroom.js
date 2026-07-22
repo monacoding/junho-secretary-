@@ -18,7 +18,7 @@ import { splitTitle, mdToHtml } from "./markdown.js";
 import { createPost, ensureCategory, hasClient } from "./wpapi.js";
 import { epochToKst } from "./secretary-store.js";
 import {
-  hasSlack, postMessage, draftCardBlocks, renderCardText, SLACK_CHANNELS,
+  hasSlack, postMessage, draftCardBlocks, renderCardText, deskChannel, PUBLISHED_FEED,
 } from "./slack.js";
 
 // 큐는 press/ 아래 둔다(편집 데이터). 테스트·격리를 위해 PRESS_DIR 로 갈아끼울 수 있어
@@ -82,27 +82,29 @@ async function say(channel, text, { thread_ts = null, blocks = null, deps = {} }
 }
 
 // ① 초고 준비 — 기자 취재 → 감수. 발행하지 않고 draft 객체를 돌려준다.
+// 부서 방 하나에 한 스레드로 흐른다: 착수 → 초고 → 감수(→ 나중에 출고 카드까지 같은 스레드).
 export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } = {}) {
   const slug = DESKS[desk];
   if (!slug) return { ok: false, error: `모르는 부서: ${desk} (가능: ${Object.keys(DESKS).join(", ")})` };
 
-  const thread = await say(SLACK_CHANNELS.데스크, `📋 [${desk}] 취재 착수 — ${topic}`, { deps });
+  const channel = deskChannel(desk);
+  const thread = await say(channel, `📋 [${desk}] 취재 착수 — ${topic}`, { deps });
   const ts = thread?.ts || null;
 
   const r = deps.prepareDraftImpl
     ? await deps.prepareDraftImpl({ slug, desk, topic })
     : await runReporter(slug, topic, { deps, now });
-  if (!r.ok) { await say(SLACK_CHANNELS.데스크, `❌ 취재 실패: ${r.error}`, { thread_ts: ts, deps }); return r; }
+  if (!r.ok) { await say(channel, `❌ 취재 실패: ${r.error}`, { thread_ts: ts, deps }); return r; }
 
   const md = r.output;
   const { headline, lead } = parseDraftBody(md);
   const draft = {
-    id: nowId(now), desk, slug, reporter: r.reporter,
+    id: nowId(now), desk, slug, reporter: r.reporter, channel, threadTs: ts,
     headline, lead, body: md, sources: extractSources(md),
     factcheck: null, status: "prepared", createdAt: epochToKst(now.getTime()),
   };
 
-  await say(SLACK_CHANNELS.데스크, `✍️ ${r.reporter} 초고 완료 — “${headline}”`, { thread_ts: ts, deps });
+  await say(channel, `✍️ ${r.reporter} 초고 완료 — “${headline}”`, { thread_ts: ts, deps });
 
   // ② 감수 — 부서에 감수자가 있으면 팩트체크를 받아 카드에 싣는다.
   const supSlug = SUPERVISORS[desk];
@@ -115,20 +117,26 @@ export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } 
     if (fc.ok) {
       draft.factcheck = String(fc.output).trim().slice(0, 600);
       draft.supervisor = fc.agent || supSlug;
-      await say(SLACK_CHANNELS.데스크, `🔎 감수(${draft.supervisor}) — ${draft.factcheck}`, { thread_ts: ts, deps });
+      await say(channel, `🔎 감수(${draft.supervisor}) — ${draft.factcheck}`, { thread_ts: ts, deps });
     }
   }
   return { ok: true, draft };
 }
 
 // ③ 출고대기 상신 — 카드 게시 + 큐 저장. 승인 대기 상태로 둔다.
+// 카드는 그 부서 방의 취재 스레드에 이어 붙인다 — 착수·초고·감수·카드가 한 줄기로 읽힌다.
 export async function submitForApproval(draft, { deps = {} } = {}) {
   draft.status = "awaiting";
   saveDraft(draft);
   if (hasSlack()) {
     try {
       const posted = await postMessage(
-        { channel: SLACK_CHANNELS.출고, text: `출고대기: ${draft.headline}`, blocks: draftCardBlocks(draft) },
+        {
+          channel: draft.channel || deskChannel(draft.desk),
+          text: `출고대기: ${draft.headline}`,
+          blocks: draftCardBlocks(draft),
+          thread_ts: draft.threadTs || null,
+        },
         { deps },
       );
       draft.slackTs = posted.ts; draft.slackChannel = posted.channel;
@@ -157,7 +165,12 @@ export async function publishDraft(id, { deps = {}, actor = "형" } = {}) {
 
   draft.status = "published"; draft.link = link; draft.publishedBy = actor;
   saveDraft(draft);
-  await say(SLACK_CHANNELS.발행, `✅ 발행 — ${title}\n${link}`, { deps });
+  // 부서 방의 그 스레드에 결과를 잇고, 발행 피드에도 한 줄 남긴다(공용 피드가 부서 방과 같으면 한 번만).
+  await say(draft.channel || deskChannel(draft.desk), `✅ 발행 — ${title}\n${link}`, { thread_ts: draft.threadTs || null, deps });
+  const feed = PUBLISHED_FEED;
+  if (feed && feed !== (draft.channel || deskChannel(draft.desk))) {
+    await say(feed, `📰 [${draft.desk}] ${title}\n${link}`, { deps });
+  }
   return { ok: true, title, link, draft };
 }
 
@@ -166,7 +179,7 @@ export async function rejectDraft(id, { reason = "", actor = "형", deps = {} } 
   if (!draft) return { ok: false, error: `초고 없음: ${id}` };
   draft.status = "rejected"; draft.rejectReason = reason; draft.rejectedBy = actor;
   saveDraft(draft);
-  await say(SLACK_CHANNELS.데스크, `⛔ 반려 — “${draft.headline}”${reason ? `\n사유: ${reason}` : ""}`, { deps });
+  await say(draft.channel || deskChannel(draft.desk), `⛔ 반려 — “${draft.headline}”${reason ? `\n사유: ${reason}` : ""}`, { thread_ts: draft.threadTs || null, deps });
   return { ok: true, draft };
 }
 
@@ -179,7 +192,8 @@ export async function handleAction(payload, { deps = {} } = {}) {
   if (action.action_id === "publish") return publishDraft(id, { actor, deps });
   if (action.action_id === "reject") return rejectDraft(id, { actor, deps });
   if (action.action_id === "revise") {
-    await say(SLACK_CHANNELS.데스크, `📝 수정지시 요청 — 초고 ${id}. 스레드에 지시를 남겨줘.`, { deps });
+    const d = loadDraft(id);
+    await say(d?.channel || deskChannel(d?.desk), `📝 수정지시 요청 — 초고 ${id}. 스레드에 지시를 남겨줘.`, { thread_ts: d?.threadTs || null, deps });
     return { ok: true, revise: id };
   }
   return { ok: false, error: `모르는 액션: ${action.action_id}` };

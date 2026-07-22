@@ -104,3 +104,32 @@ test("SUPERVISORS: 조선은 정만호, 산업은 이하늘이 감수한다", ()
   assert.equal(SUPERVISORS["조선·해양"], "jung-man-ho");
   assert.equal(SUPERVISORS["산업·글로벌"], "lee-haneul");
 });
+
+// ── 부서별 채널 라우팅 ──────────────────────────────────────────────────────
+// 형이 "카테고리별로 방을 나눠 정리" 를 원해서, 한 부서의 흐름은 제 방 한 스레드에 모인다.
+import { deskChannel, DESK_CHANNELS } from "../src/slack.js";
+
+test("deskChannel: 부서마다 제 방으로, 모르는 부서는 공용 피드로", () => {
+  assert.equal(deskChannel("조선·해양"), "조선해양");
+  assert.equal(deskChannel("테크·AI"), "테크ai");
+  assert.equal(deskChannel("쇼핑"), "쇼핑");
+  // 채널명에 가운뎃점·공백·대문자가 있으면 Slack 이 거부한다.
+  for (const ch of Object.values(DESK_CHANNELS)) {
+    assert.ok(!/[·\s.]/.test(ch) && ch === ch.toLowerCase(), `채널명 규칙 위반: ${ch}`);
+  }
+  // 등록 안 된 부서는 공용 피드로 떨어져야(방 안 만든 초기) 메시지가 유실되지 않는다.
+  assert.ok(deskChannel("없는부서"));
+});
+
+test("prepareDraft 는 부서 방에 스레드를 열고 draft 에 채널·threadTs 를 싣는다", async () => {
+  const { prepareDraft } = await import("../src/newsroom.js");
+  const posted = [];
+  const deps = {
+    prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: SAMPLE }),
+    factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
+  };
+  // 슬랙 없이도 흐름이 도므로(콘솔 폴백), 여기선 draft 에 채널이 박혔는지만 본다.
+  const p = await prepareDraft("조선·해양", "양밍 6척", { deps });
+  assert.ok(p.ok);
+  assert.equal(p.draft.channel, "조선해양");
+});

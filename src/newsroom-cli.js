@@ -11,7 +11,7 @@ import {
   runDesk, publishDraft, rejectDraft, listDrafts, submitForApproval, handleAction,
 } from "./newsroom.js";
 import {
-  hasSlack, hasSocketMode, runSocketMode, renderCardText, SLACK_CHANNELS,
+  hasSlack, hasSocketMode, runSocketMode, renderCardText, deskChannel, ensureDeskChannels,
 } from "./slack.js";
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -25,7 +25,16 @@ async function main() {
       const r = await runDesk(desk, topic, { deps: { timeoutMs: 15 * 60 * 1000 } });
       if (!r.ok) return fail(r.error);
       console.log(`\n🗞️  출고대기 상신 완료 — ${r.draft.headline} (id ${r.draft.id})`);
-      console.log(hasSlack() ? `   #${SLACK_CHANNELS.출고} 에서 승인 눌러줘.` : "   (슬랙 미연동 — 위 카드가 실제로 올라갈 모습이야)");
+      console.log(hasSlack() ? `   #${deskChannel(desk)} 에서 승인 눌러줘.` : "   (슬랙 미연동 — 위 카드가 실제로 올라갈 모습이야)");
+      break;
+    }
+    case "setup-channels": {
+      if (!hasSlack()) return fail("SLACK_BOT_TOKEN 이 없어.");
+      const r = await ensureDeskChannels();
+      for (const c of r) {
+        if (c.error) console.log(`  ⚠️ #${c.name} — ${c.error}`);
+        else console.log(`  ${c.created ? "🆕 만듦" : "✅ 있음"}  #${c.name}  (${c.desk})`);
+      }
       break;
     }
     case "list": {

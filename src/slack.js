@@ -13,13 +13,45 @@ import { sleep } from "./util.js";
 
 const env = process.env;
 
-export const SLACK_CHANNELS = {
-  회의: env.SLACK_CH_MEETING || "편집회의",
-  출고: env.SLACK_CH_QUEUE || "출고대기",
-  발행: env.SLACK_CH_PUBLISHED || "발행완료",
-  제보: env.SLACK_CH_TIPS || "제보",
-  데스크: env.SLACK_CH_DESK || "데스크",
+// 부서별 채널 — 한 부서(카테고리)의 취재·감수·출고카드·발행이 제 방 안에서 한 스레드로 흐른다.
+// 형이 "카테고리별로 방을 나눠 정리" 를 원해서, 기능별(편집회의/출고대기…)이 아니라 부서별로 나눈다.
+// Slack 채널명은 소문자·공백/마침표 불가라 가운뎃점을 뺀 이름을 쓴다(한글은 허용).
+export const DESK_CHANNELS = {
+  "조선·해양": env.SLACK_CH_SHIP || "조선해양",
+  "산업·글로벌": env.SLACK_CH_INDUSTRY || "산업글로벌",
+  "테크·AI": env.SLACK_CH_TECH || "테크ai",
+  "쇼핑": env.SLACK_CH_SHOP || "쇼핑",
 };
+// 발행된 글이 부서 상관없이 한눈에 모이는 공용 피드. 부서 방을 안 만든 초기엔 여기(#디테일프레스)로 폴백.
+export const PUBLISHED_FEED = env.SLACK_CH_PUBLISHED || "디테일프레스";
+
+// 부서 → 채널. 모르는 부서거나 방을 아직 안 만들었으면 공용 피드로 떨어진다.
+export function deskChannel(desk) {
+  return DESK_CHANNELS[desk] || PUBLISHED_FEED;
+}
+
+// 부서 방을 만든다(이미 있으면 재사용). 봇이 conversations.create 로 만들면 자동으로 그 방 멤버가 되므로
+// 초대 절차가 필요 없다. channels:manage 스코프가 있어야 한다 — 없으면 그 사실을 담아 돌려준다.
+export async function ensureDeskChannels({ deps = {} } = {}) {
+  const results = [];
+  for (const [desk, name] of Object.entries(DESK_CHANNELS)) {
+    try {
+      const r = await slackApi("conversations.create", { name }, deps);
+      _channelCache.set(name, r.channel.id);
+      results.push({ desk, name, id: r.channel.id, created: true });
+    } catch (e) {
+      // 이미 있으면 목록에서 id 를 찾아 봇을 초대(멤버가 아닐 수 있다).
+      if (/name_taken/.test(e.message)) {
+        const id = await resolveChannel(name, { deps });
+        try { await slackApi("conversations.join", { channel: id }, deps); } catch { /* 이미 멤버거나 join 불가 */ }
+        results.push({ desk, name, id, created: false });
+      } else {
+        results.push({ desk, name, error: e.message });
+      }
+    }
+  }
+  return results;
+}
 
 export function hasSlack() {
   return Boolean(env.SLACK_BOT_TOKEN);
