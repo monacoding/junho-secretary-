@@ -206,8 +206,21 @@ body.home header.wp-block-template-part{display:none}
   display:flex;flex-direction:column;gap:0;margin:0;padding:0;background:none;
   border:1px solid var(--hairline);
 }
+/* border-radius:0 이 핵심이다. 테마 전역 스타일이 모든 대표이미지에 24px 라운드를 건다
+ * (global-styles-inline-css 의 :root :where(.wp-block-post-featured-image img,…) 규칙, 실측 24px).
+ * 여긴 CSS 가 아니라 자바스크립트 템플릿 리터럴 안이라 주석에도 역따옴표를 쓰면 문자열이 거기서
+ * 끊긴다 — 한 번 그렇게 깨뜨렸다. 카드 상자는 우리가 각지게 잡아 놨는데 그 안의 사진만 모서리가 둥그니 1px 테두리와
+ * 사진 사이에 네 귀퉁이마다 흰 초승달이 남는다 — 더구루의 딱 떨어지는 상자와 정반대 인상이다.
+ * 스펙 4-3 은 "그림자·라운드 없음"이고, 팔레트에도 라운드 토큰이 없다.
+ * 새는 자리가 카드만이 아니었다 — 실측 라이브 홈의 대표이미지 21장 중 19장(4열 카드·최신 기사
+ * 155x103·3분할 존 제목 리스트·사이드 랭킹 90x60)이 전부 24px 이었다. 90x60 짜리 랭킹 썸네일에
+ * 24px 이면 반지름이 사진 높이의 40%라 사진이 아니라 알약으로 보인다.
+ * 이 한 줄로 다 잡히는 건 아래 블록별 규칙들이 폭·높이만 덮어쓰고 라운드는 안 건드리기 때문이다 —
+ * 여기 (0,2,0) 이 테마의 :root :where(…) (0,1,0) 을 이겨서 스무 장 전부에 그대로 내려간다.
+ * 히어로·중형 헤드라인은 각자 규칙에서 이미 0 으로 눌러 두고 있어 그대로다. */
 .olla-home .wp-block-post-featured-image img,.olla-card .thumb{
-  width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--soft);border:0;
+  width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--soft);
+  border:0;border-radius:0;
 }
 /* line-height:0 이 없으면 인라인 img 아래 글꼴 베이스라인 여백이 남아 테두리와 사진 사이가 뜬다. */
 .olla-home .wp-block-post-featured-image{margin:0;line-height:0}
@@ -1431,6 +1444,9 @@ const CORE_CSS_SIM = `
  * 실측: padding 으로 준 카드 여백이 라이브에선 height 안으로 먹혀 제목 2줄이 잘렸는데
  * 미리보기는 content-box 라 멀쩡해 보였다. 그 함정을 다시 못 만들도록 여기 깔아 둔다. */
 *{box-sizing:border-box}
+/* 테마 전역 스타일이 모든 대표이미지에 거는 24px 라운드(global-styles-inline-css).
+ * 미리보기에 없으면 사진이 저절로 각져 보여서, 그걸 되돌리는 우리 규칙이 사라져도 못 잡는다. */
+:root :where(.wp-block-post-featured-image img){border-radius:24px}
 .wp-block-post-template{box-sizing:border-box;list-style:none;margin-bottom:0;margin-top:0;max-width:100%;padding:0}
 .wp-block-post-template.is-flex-container{display:flex;flex-direction:row;flex-wrap:wrap;gap:1.25em}
 .wp-block-post-template.is-flex-container>li{margin:0;width:100%}

@@ -199,6 +199,20 @@ test("카드는 1px #dedede 테두리로 통째로 둘러싸인다 (라운드·�
   assert.ok(!card[0].includes("border-radius") && !card[0].includes("box-shadow"), "더구루 카드는 라운드도 그림자도 없다");
 });
 
+// 카드 상자만 각져서는 소용없다 — 테마 전역 스타일이 그 안의 사진에 24px 라운드를 걸고 있었다
+// (실측: 라이브 홈 대표이미지 19장 전부). 카드·리스트·랭킹이 공유하는 img 규칙에서 되돌린다.
+test("대표이미지는 전부 각진 모서리다 (테마의 24px 라운드를 되돌린다)", () => {
+  const css = flattenCss();
+  const img = css.match(/\.olla-home \.wp-block-post-featured-image img,\.olla-card \.thumb\{[^}]*\}/);
+  assert.ok(img, "카드 썸네일 규칙이 있어야 한다");
+  assert.ok(img[0].includes("border-radius:0"), "테마가 거는 24px 라운드를 되돌려야 한다");
+  // 블록별 규칙(리스트 155x103·랭킹 90x60 등)이 라운드를 다시 켜면 이 한 줄이 무의미해진다.
+  const round = [...css.matchAll(/([^{}]*)\{[^}]*border-radius:(?!0)([^;}]+)/g)]
+    .map((m) => m[1].trim())
+    .filter((sel) => /featured-image img|\.thumb\b/.test(sel));
+  assert.deepEqual(round, [], `썸네일에 라운드를 다시 켠 규칙이 있다: ${round.join(" | ")}`);
+});
+
 test("썸네일은 전부 3:2 다 (CSS 와 블록 속성 양쪽)", () => {
   const css = flattenCss();
   assert.ok(css.includes("aspect-ratio:3/2"), "카드 썸네일 CSS 는 3:2");
