@@ -8,7 +8,7 @@
 import "./config.js";
 import fs from "node:fs/promises";
 import { hasClient, client, wp, wpcom, updateSettings, setCustomCss, getCustomCss } from "./wpapi.js";
-import { homeBlocks, flattenCss, sectionCategories } from "./home-design.js";
+import { homeBlocks, flattenCss, sectionCategories, trioDesks, trioListCount } from "./home-design.js";
 
 // 재측정용 사이트 도메인. client.site 는 wpcom 모드에서만 있어, basic 모드는 BASE_URL 에서 뽑는다.
 const SITE = client?.site
@@ -160,7 +160,12 @@ async function rebuildHome() {
   // (예전엔 dry-run 이 cats 를 가져오기도 전에 return 해서 확인 게이트가 무의미했다).
   const cats = await wp("GET", "/categories?per_page=100").catch(() => []);
   const picked = sectionCategories(cats);
+  // 지면에 실제로 서는 섹션 수는 카테고리 수와 다르다 — 뉴스 부서 셋은 3분할 존 한 섹션으로 묶인다.
+  const desks = trioDesks(cats);
+  const deskIds = new Set(trioListCount(desks) ? desks.map((c) => c.id) : []);
+  const zones = (deskIds.size ? 1 : 0) + picked.filter((c) => !deskIds.has(c.id)).length;
   console.log(`   · 카테고리 ${cats.length}개 → 홈 섹션: ${picked.map((c) => `${c.name}(${c.count})`).join(", ") || "없음"}`);
+  if (deskIds.size) console.log(`   · 뉴스 부서 ${deskIds.size}개는 3분할 존 한 덩어리로 묶임 → 섹션 ${zones}개`);
 
   if (DRY) {
     return console.log(
@@ -214,7 +219,7 @@ async function rebuildHome() {
   } catch (e) {
     console.warn(`   ⚠️ 첫 페이지 지정 실패(관리자 설정>읽기에서 수동): ${e.message}`);
   }
-  return { sections: picked.length };
+  return { sections: zones };
 }
 
 // CDN/브라우저 캐시가 옛 화면을 물고 있으면 API 는 성공했는데 "안 바뀌었다"는 오판이 반복된다.

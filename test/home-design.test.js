@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { homeBlocks, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, previewHtml, OLLAMA_CSS } from "../src/home-design.js";
+import { homeBlocks, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, trioDesks, trioListCount, previewHtml, OLLAMA_CSS } from "../src/home-design.js";
+
+// wp:query 블록 속성을 통째로 뽑는다 — 열 수(className)와 건수(perPage)를 같이 봐야
+// "4열 격자인데 카드가 3장" 같은 어긋남이 잡힌다.
+const queries = (html) => [...html.matchAll(/<!-- wp:query (\{[\s\S]*?\}) -->/g)].map((m) => JSON.parse(m[1]));
+
+// 3분할 존이 데려간 뉴스 부서를 뺀, 카드 행/2:1 존으로 남는 섹션들.
+const restSections = (cats) => {
+  const ids = new Set(trioListCount(trioDesks(cats)) ? trioDesks(cats).map((c) => c.id) : []);
+  return sectionCategories(cats).filter((c) => !ids.has(c.id));
+};
 
 // 실제 사이트 분포 그대로 — 프로덕션 데이터가 곧 테스트 케이스다(편집국 4부서 재편 후, 2026-07-22).
 // 쇼핑이 58편으로 압도적이라는 게 핵심 — 글 수로 줄을 세우면 홈이 전부 제휴 글이 된다.
@@ -32,15 +42,13 @@ test("열 수는 olla-cols-N 클래스로 전달된다", () => {
 // 섹션만 3열로 두면 바로 위 4칸 스트립과 카드 폭이 어긋나 지면 격자가 두 벌이 된다.
 test("카드 행은 스트립·섹션 모두 4열이고 카드도 4장씩이다", () => {
   const html = homeBlocks(CATS);
-  // 카드 그리드(.olla-cards)에 붙은 열 클래스가 전부 4열인지 본다.
-  // 열 클래스는 블록 속성 JSON 과 div class 양쪽에 나오므로 div 쪽만 센다.
-  const cardGrids = [...html.matchAll(/class="wp-block-query olla-cols-(\d)[^"]*olla-cards"/g)].map((m) => m[1]);
-  // 글이 5편 이상인 섹션은 카드 행이 아니라 2:1 존으로 나간다 — 그만큼 카드 행이 줄어든다.
-  const duoSections = sectionCategories(CATS).filter((c) => c.count >= 5).length;
-  assert.equal(cardGrids.length, 1 + sectionCategories(CATS).length - duoSections, "상단 스트립 + 카드 행 섹션 수");
-  assert.ok(cardGrids.every((n) => n === "4"), `카드 행이 4열이 아니다: ${cardGrids.join(",")}`);
+  const rows = queries(html).filter((q) => q.className.includes("olla-cols-4"));
+  // 상단 4칸 스트립 + 카드 행으로 남은 섹션. 뉴스 부서는 3분할 존으로, 5편 이상은 2:1 존으로 빠진다.
+  const cardSections = restSections(CATS).filter((c) => c.count < 5).length;
+  assert.equal(rows.length, 1 + cardSections, "상단 스트립 + 카드 행 섹션 수");
+  assert.ok(rows.every((q) => q.className.includes("olla-cards")), "4열 격자를 쓰는 건 카드 행뿐이다");
   // 열이 4칸이면 카드도 4장이어야 행이 찬다.
-  assert.ok(!/"perPage":3\b/.test(html), "3장짜리 카드 행이 남아 있으면 4열에 빈 칸이 생긴다");
+  assert.ok(rows.every((q) => q.query.perPage === 4), "4열에 4장이 아니면 격자에 빈 칸이 생긴다");
 });
 
 test("CSS 에 코어 li width 를 되돌리는 방어막이 있다", () => {
@@ -132,13 +140,11 @@ test("섹션 헤더는 26px 컬러 제목 + 1px 컬러 밑줄이다", () => {
 
 test("섹션마다 강조색이 로테이션한다 (시안→레드→라일락→틸)", () => {
   const html = homeBlocks(CATS);
-  // 첫 섹션(조선·해양)은 기본색이라 클래스가 없고, 2~4번째가 색을 갈아탄다.
-  assert.ok(html.includes('<div class="olla-secthead"><h2>조선·해양</h2>'), "첫 섹션은 기본 시안");
-  assert.ok(html.includes('<div class="olla-secthead olla-tone-red"><h2>산업·글로벌</h2>'));
-  assert.ok(html.includes('<div class="olla-secthead olla-tone-sub"><h2>테크·AI</h2>'));
-  assert.ok(html.includes('<div class="olla-secthead olla-tone-green"><h2>인사이트</h2>'));
-  // 5번째(쇼핑)는 한 바퀴 돌아 다시 기본색.
-  assert.ok(html.includes('<div class="olla-secthead"><h2>쇼핑</h2>'));
+  // 뉴스 부서 셋이 3분할 존 한 섹션으로 묶이므로 지면에 서는 섹션은 뉴스 → 인사이트 → 쇼핑이다.
+  // 첫 섹션은 기본색이라 클래스가 없고, 그 다음부터 색을 갈아탄다.
+  assert.ok(html.includes('<div class="olla-secthead"><h2>뉴스</h2>'), "첫 섹션은 기본 시안");
+  assert.ok(html.includes('<div class="olla-secthead olla-tone-red"><h2>인사이트</h2>'));
+  assert.ok(html.includes('<div class="olla-secthead olla-tone-sub"><h2>쇼핑</h2>'));
 
   const css = flattenCss();
   assert.ok(css.includes(".olla-secthead.olla-tone-red{border-bottom-color:#a6170c}"));
@@ -481,6 +487,104 @@ test("리스트에는 날짜가 없다 (원본 데스크톱 메인엔 그 필드
   assert.ok(css.includes(".olla-home .olla-list .wp-block-post-date{display:none}"));
 });
 
+// ── 3분할 존 (더구루 .column.m15.col03 + hdl_002_01 + hdl_003_01, 스펙 1-3 #5·4-6) ──
+// 부서마다 글이 서너 편뿐이라 4열 카드 행으로 내면 행마다 네 번째 칸이 비고, 같은 크기 카드 행이
+// 네 줄 이어져 지면이 평평했다. 원본처럼 부서를 열 하나씩 맡겨 세 열로 세운다.
+test("뉴스 부서 셋은 카드 행 세 줄이 아니라 3분할 존 한 덩어리로 나간다", () => {
+  const html = homeBlocks(CATS);
+  const desks = trioDesks(CATS);
+  assert.deepEqual(desks.map((c) => c.name), ["조선·해양", "산업·글로벌", "테크·AI"]);
+  assert.equal((html.match(/class="wp-block-group olla-trio"/g) || []).length, 1, "3분할 존은 한 덩어리다");
+  assert.equal((html.match(/class="wp-block-group olla-tcol"/g) || []).length, desks.length, "부서 하나가 열 하나");
+  // 부서가 3분할 존으로 갔으면 같은 부서의 4열 카드 행 섹션이 또 나오면 안 된다 — 지면이 두 번 반복된다.
+  // (상단 스트립은 뉴스 부서를 통째로 묶어 뽑는 자리라 여기서 뺀다.)
+  const fourCol = queries(html).filter((q) => q.className.includes("olla-cols-4") && !q.className.includes("olla-strip"));
+  for (const d of desks) {
+    assert.ok(
+      !fourCol.some((q) => (q.query.taxQuery?.category || []).includes(d.id)),
+      `${d.name} 이 3분할 존과 카드 행에 겹쳐 나온다`,
+    );
+  }
+});
+
+test("3분할 존 열은 [부서 위젯 헤더][카드 1건][제목만 리스트]다", () => {
+  const html = homeBlocks(CATS);
+  const listCount = trioListCount(trioDesks(CATS));
+  assert.ok(listCount > 0, "테스트 데이터로 3분할 존이 서야 의미가 있다");
+  // 부서 이름과 더보기 링크는 열 헤더가 들고 있다 — 카드 행을 접어도 부서로 들어가는 길이 남아야 한다.
+  assert.ok(html.includes('<div class="olla-secthead"><h2>조선·해양</h2><a href='), "열 헤더에 부서명 + 더보기");
+  const trio = html.slice(html.indexOf("olla-trio"), html.indexOf("olla-tone-red"));
+  const cols = queries(trio);
+  assert.equal(cols.length, 2 * trioDesks(CATS).length, "열마다 카드 그리드 + 리스트 그리드");
+  for (const q of cols.filter((x) => x.className.includes("olla-cards"))) {
+    assert.equal(q.query.perPage, 1, "열 머리는 카드 한 장(hdl_002_01)");
+    assert.equal(q.query.offset, 0);
+  }
+  for (const q of cols.filter((x) => x.className.includes("olla-hlist"))) {
+    assert.equal(q.query.perPage, listCount, "그 아래가 제목만 리스트(hdl_003_01)");
+    assert.equal(q.query.offset, 1, "머리 카드와 겹치면 같은 글이 열에 두 번 나온다");
+  }
+});
+
+test("열 밑단이 들쭉날쭉하지 않게 리스트 건수를 가장 적은 부서에 맞춘다", () => {
+  // 4·3·3 편이면 (가장 적은 3편 - 머리 카드 1) = 2건씩.
+  assert.equal(trioListCount(trioDesks(CATS)), 2);
+  // 원본도 열당 리스트 3건이 상한이다.
+  assert.equal(trioListCount([{ count: 20 }, { count: 20 }, { count: 20 }]), 3);
+  // 열이 하나뿐이거나 리스트가 0건이면 3분할 존이 아니다 — 예전처럼 카드 행으로 돌아간다.
+  assert.equal(trioListCount([{ count: 20 }]), 0);
+  assert.equal(trioListCount([{ count: 1 }, { count: 9 }]), 0);
+  // 살아 있는 뉴스 부서가 하나로 줄면 3분할 존을 세우지 않고 예전처럼 카드 행으로 돌아간다.
+  const thin = homeBlocks(CATS.map((c) => (["산업·글로벌", "테크·AI"].includes(c.name) ? { ...c, count: 1 } : c)));
+  assert.ok(!thin.includes("olla-trio"), "부서가 하나뿐이면 3분할 존이 아니다");
+  assert.ok(thin.includes('<div class="olla-secthead"><h2>조선·해양</h2>'), "그 부서는 다시 카드 행 섹션으로 선다");
+});
+
+test("3분할 존은 열 사이가 30px 이고 열 수가 부서 수를 따라간다", () => {
+  const css = flattenCss();
+  const zone = css.match(/\.olla-home \.olla-trio\{[^}]*\}/);
+  assert.ok(zone, "3분할 존 규칙이 있어야 한다");
+  // 원본 .column.m15 의 실제 열 간격은 30px 이고, (1240 - 60) / 3 = 393px 로 2:1 존 우측 열과 같다.
+  assert.ok(zone[0].includes("gap:30px"));
+  // 살아 있는 뉴스 부서가 둘뿐이어도 열이 저절로 둘이 된다 — 빈 열을 남기지 않는다.
+  assert.ok(zone[0].includes("grid-auto-flow:column"), "열 수를 못 박으면 부서가 줄었을 때 빈 열이 남는다");
+  assert.ok(zone[0].includes("align-items:start"), "짧은 열이 늘어나면 열 안쪽에 빈 여백이 생긴다");
+  assert.ok(css.includes(".olla-home .olla-trio > *,.olla-home .olla-tcol > *{margin-top:0}"), "코어 흐름 여백 상쇄");
+  assert.ok(css.includes(".olla-home .olla-tcol .olla-hlist{margin-top:30px}"), "카드와 리스트 사이 30px");
+  // 393px 열에서 26px 컬러 제목을 세 번 세우면 제목이 지면을 잡아먹는다 — 위젯 헤더(17px)로 낮춘다.
+  const head = css.match(/\.olla-home \.olla-side \.olla-secthead,\n\.olla-home \.olla-tcol \.olla-secthead\{[^}]*\}/);
+  assert.ok(head && head[0].includes("border-top:1px solid #848484"), "열 헤더는 .tit_set.ts01 형태다");
+  // 좁은 화면에선 세로로 푼다 — 1024px 에서 열 폭이 310px 라 썸네일 155px 을 빼면 글자 자리가 없다.
+  const at = css.indexOf("@media(max-width:1024px)");
+  assert.ok(at > 0 && css.slice(at).includes(".olla-home .olla-trio{grid-auto-flow:row"));
+});
+
+test("제목만 리스트는 155x103 썸네일 + 17px bold 4줄이고 발췌가 없다", () => {
+  const css = flattenCss();
+  const row = css.match(/\.olla-home \.olla-hlist \.wp-block-post\{[^}]*\}/);
+  assert.ok(row, "제목만 리스트 규칙이 있어야 한다");
+  assert.ok(row[0].includes("grid-template-columns:155px minmax(0,1fr)"), "썸네일 열 폭이 곧 원본 좌표다");
+  assert.ok(
+    css.includes(".olla-home .olla-hlist .wp-block-post > :not(.wp-block-post-featured-image){padding:0 0 0 20px}"),
+    "155 + 20 = 원본 padding-left:175px",
+  );
+  const img = css.match(/\.olla-home \.olla-hlist \.wp-block-post-featured-image img\{[^}]*\}/);
+  assert.ok(img && img[0].includes("width:155px") && img[0].includes("height:103px"), "155x103 = 3:2");
+  const t = css.match(/\.olla-home \.olla-hlist \.wp-block-post-title,\n[^{]*\{[^}]*\}/);
+  assert.ok(t, "제목 규칙이 있어야 한다");
+  // 25px x 4 = 100px — 썸네일 높이(103) 안에 네 줄. 2:1 존 리스트(2줄 52px)와 갈리는 지점이다.
+  for (const v of ["font-size:17px", "font-weight:700", "line-height:25px", "height:100px"]) {
+    assert.ok(t[0].includes(v), `제목만 리스트 제목에 ${v} 가 빠졌다`);
+  }
+  // 393px 열에서 발췌까지 넣으면 제목도 발췌도 다 잘려 둘 다 안 읽힌다 — 원본 hdl_003_01 도 h2 하나다.
+  const hidden = css.match(/\.olla-home \.olla-hlist \.wp-block-post-excerpt,[^{]*\{display:none\}/);
+  assert.ok(hidden && hidden[0].includes(".olla-hlist .wp-block-post-date"), "발췌·날짜를 함께 접어야 한다");
+  // 항목 사이 15px, 썸네일 왼쪽 5px 컬러 바는 2:1 존 리스트와 같은 시그니처다.
+  assert.ok(css.includes(".olla-home .olla-hlist ul.wp-block-post-template{gap:15px}"));
+  const bar = css.match(/\.olla-home \.olla-hlist \.wp-block-post::after\{[^}]*\}/);
+  assert.ok(bar && bar[0].includes("width:5px") && bar[0].includes("background:#2abfe5"));
+});
+
 // ── 모바일 지면 (더구루 6장, design/theguru-spec.md 6-5·6-6) ────────────────
 // 모바일은 텍스트 좌 / 썸네일 우(32.17%) 한 줄, 섹션 헤더는 18px 검정 bold + 글자 폭 2px 밑줄.
 // 좁은 화면에서만 걸려야 하므로 규칙이 @media(max-width:768px) 안에 있는지도 함께 본다.
@@ -494,15 +598,16 @@ const mobileCss = () => {
 test("카드 그리드에는 모바일 목록 표식(olla-cards)이 붙는다", () => {
   const html = homeBlocks(CATS);
   assert.ok(html.includes("olla-strip olla-cards"), "헤드라인 아래 4칸 스트립");
-  // 스트립 1개 + 카드 행으로 남은 섹션(2:1 존이 된 섹션은 빠진다), 각각 query 속성과 div 클래스에 한 번씩.
-  const cardSections = sectionCategories(CATS).filter((c) => c.count < 5).length;
-  assert.equal((html.match(/olla-cards/g) || []).length, 2 * (1 + cardSections));
+  // 스트립 1개 + 3분할 존의 열별 카드 + 카드 행으로 남은 섹션(2:1 존이 된 섹션은 빠진다),
+  // 각각 query 속성과 div 클래스에 한 번씩.
+  const cardSections = restSections(CATS).filter((c) => c.count < 5).length;
+  assert.equal((html.match(/olla-cards/g) || []).length, 2 * (1 + trioDesks(CATS).length + cardSections));
   assert.ok(!html.includes("olla-hero-post olla-cards"), "히어로는 목록으로 접히면 안 된다");
 });
 
 test("모바일에서 카드·리스트는 [텍스트][썸네일 32.17%] 한 줄로 접힌다", () => {
   const css = mobileCss();
-  const row = css.match(/\.olla-home \.olla-cards \.wp-block-post,\s*\.olla-home \.olla-list \.wp-block-post\{[^}]*\}/);
+  const row = css.match(/\.olla-home \.olla-cards \.wp-block-post,\n[^{]*\{[^}]*\}/);
   assert.ok(row, "모바일 목록 행 규칙이 있어야 한다");
   assert.ok(row[0].includes("grid-template-columns:minmax(0,1fr) 32.17%"), "원본 lt_mcell 폭이 곧 좌표다");
   assert.ok(row[0].includes("border:0") && row[0].includes("border-bottom:1px solid #dddddd"), "카드 테두리 대신 구분선 하나");
@@ -512,7 +617,9 @@ test("모바일에서 카드·리스트는 [텍스트][썸네일 32.17%] 한 줄
   const txt = css.match(/\.olla-home \.olla-cards \.wp-block-post > :not\(\.wp-block-post-featured-image\),\n[^{]*\{[^}]*\}/);
   assert.ok(txt && txt[0].includes("grid-column:1"), "텍스트는 왼쪽 열");
   // 사진 없는 글이 오른쪽 칸을 빈 채로 남기면 줄마다 제목 폭이 달라진다.
-  assert.ok(css.includes(".olla-home .olla-list .wp-block-post:not(.has-post-thumbnail){grid-template-columns:1fr}"));
+  const solo = css.match(/\.olla-home \.olla-cards \.wp-block-post:not\(\.has-post-thumbnail\),\n[^{]*\{[^}]*\}/);
+  assert.ok(solo && solo[0].includes("grid-template-columns:1fr"));
+  assert.ok(solo[0].includes(".olla-list .wp-block-post:not(.has-post-thumbnail)"), "리스트도 같이 줄 전체를 쓴다");
 });
 
 test("모바일 목록 행에는 제목 16px 2줄과 날짜만 남는다", () => {
