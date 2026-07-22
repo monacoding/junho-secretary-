@@ -674,7 +674,14 @@ body.home{overflow-x:hidden}
 /* .olla-cols-N 규칙이 (0,3,2) 라, 여기서도 같은 무게로 맞춰야 이긴다.
  * (미디어쿼리는 특이도에 기여하지 않는다 — 예전엔 소스 순서로만 겨우 이기고 있었다.) */
 @media(max-width:1024px){
-  .olla-home .olla-cols-4 ul.wp-block-post-template,.olla-home .olla-cols-4 .olla-grid{grid-template-columns:repeat(2,1fr)}
+  /* ── 4열 카드 행도 이 구간에서 열을 지킨다 ──────────────────────────────
+   * 예전엔 여기서 4열을 2열로 접었다. 그러면 카드가 484px 짜리 반쪽 전면 카드가 되어
+   * 3:2 사진 한 장이 482x321 을 먹었고, 카드 네 장이 두 줄로 쌓여 섹션 하나가
+   * 390 → 1000px 이 됐다(1024px 라이브 실측). 화면이 216px 좁아졌는데 사진은 2.5배,
+   * 섹션은 2.6배가 되는 셈이라 3분할 존·2:1 존에서 이미 고친 것과 똑같은 병이다.
+   * 열을 지키면 (992 - 24x3) / 4 = 230px 로 앉고 사진은 153px 이 된다.
+   * 좁아져서 실제로 못 버티는 건 열이 아니라 카드 제목 하나다 — 230px 에서 좌우 여백 34px 을
+   * 빼면 글자 자리가 196px 뿐이라 19px 제목이 열한 자에서 꺾인다. 그 글자만 아래에서 줄인다. */
   .olla-home .olla-split{grid-template-columns:1fr;gap:32px}
   /* 2:1 존은 이 구간에서도 열을 지킨다 — 세로로 푸는 건 768px 아래에서다.
    * 열을 풀면 중형 헤드라인이 992px 전면 판이 되어 16:9 사진 한 장이 558px 을 먹었고,
@@ -768,6 +775,15 @@ body.home{overflow-x:hidden}
   .olla-home .olla-duo .olla-list .wp-block-post-excerpt,
   .olla-home .olla-duo .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,
   .olla-home .olla-duo .olla-list .wp-block-post::after{display:none}
+  /* ── 769~1024px 의 4열 카드 제목 ────────────────────────────────────────
+   * 열은 위에서 지켰으니 여기선 카드 안쪽만 좁은 폭에 맞춘다. 원본 19px 은 286px 카드 기준이고
+   * (스펙 4-3), 이 구간의 카드는 230px(1024) ~ 166px(769) 라 같은 크기를 그대로 두면
+   * 제목이 열한 자에서 꺾인다. 16px 로 낮추면 196px 폭에서 열세 자씩 두 줄이 흐른다.
+   * 줄높이는 22px 로 못 박는다 — em 으로 두면 세 번째 줄이 삐져나온다(카드 규칙과 같은 이유).
+   * 발췌문은 12px 두 줄 그대로다. 원본 카드는 사진·제목·발췌 세 층이 다 있어야 그 비례가 나온다.
+   * 3분할 존 머리 카드(.olla-tcol .olla-cards)는 건드리지 않는다 — 그쪽 열은 이 구간에서도
+   * 311px 이라 19px 제목이 그대로 선다. 그래서 선택자를 .olla-cols-4 로 못 박았다. */
+  .olla-home .olla-cols-4 .wp-block-post-title{font-size:16px;line-height:22px;height:44px}
 }
 @media(max-width:768px){
   /* 2:1 존을 세로로 푸는 건 여기서부터다. 열 폭이 (736 - 30) 에서 497 / 209 로 떨어지면

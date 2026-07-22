@@ -51,6 +51,26 @@ test("카드 행 섹션은 4열이고 카드도 4장씩이다", () => {
   assert.ok(rows.every((q) => q.query.perPage === 4), "4열에 4장이 아니면 격자에 빈 칸이 생긴다");
 });
 
+// 1024px 구간은 열을 지킨다 — 열을 2열로 풀면 카드가 484px 반쪽 전면 카드가 되어
+// 3:2 사진 하나가 482x321 을 먹고, 카드 행 섹션이 390 → 1000px 이 된다(1024px 라이브 실측).
+// 3분할 존·2:1 존에서 이미 고친 것과 똑같은 병이라 같은 원칙으로 푼다.
+test("4열 카드 행은 769~1024px 에서도 4열을 지키고 제목만 접는다", () => {
+  const css = flattenCss();
+  const mid = css.slice(css.indexOf("@media(max-width:1024px)"), css.indexOf("@media(max-width:768px)"));
+  assert.ok(
+    !mid.includes(".olla-home .olla-cols-4 ul.wp-block-post-template,.olla-home .olla-cols-4 .olla-grid{grid-template-columns:repeat(2,1fr)}"),
+    "1024px 에선 4열을 풀지 않는다",
+  );
+  // 대신 230px 열에서 못 버티는 제목만 16px 로 낮춘다. (0,3,0) 이라 데스크톱 카드 규칙(0,2,0)을 이긴다.
+  assert.ok(
+    /@media\(min-width:769px\) and \(max-width:1024px\)\{[\s\S]*?\.olla-home \.olla-cols-4 \.wp-block-post-title\{font-size:16px;line-height:22px;height:44px\}/.test(css),
+    "769~1024 에서 4열 카드 제목을 16px 두 줄로 접는다",
+  );
+  // 세로로 푸는 건 열 폭이 166px 까지 떨어지는 768px 부터다(거기선 모바일 한 줄 규칙이 맡는다).
+  const narrow = css.slice(css.indexOf("@media(max-width:768px)"));
+  assert.ok(narrow.includes(".olla-home .olla-cols-4 ul.wp-block-post-template"));
+});
+
 test("CSS 에 코어 li width 를 되돌리는 방어막이 있다", () => {
   const css = flattenCss();
   assert.ok(css.includes('[class*="columns-"]>li'), "코어가 columns-N 을 되살려도 이겨야 한다");
