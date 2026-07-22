@@ -110,9 +110,9 @@ test("SUPERVISORS: 조선은 정만호, 산업은 이하늘이 감수한다", ()
 import { deskChannel, DESK_CHANNELS } from "../src/slack.js";
 
 test("deskChannel: 부서마다 제 방으로, 모르는 부서는 공용 피드로", () => {
-  assert.equal(deskChannel("조선·해양"), "조선해양");
-  assert.equal(deskChannel("테크·AI"), "테크ai");
-  assert.equal(deskChannel("쇼핑"), "쇼핑");
+  assert.equal(deskChannel("조선·해양"), "조선해양-최도현");
+  assert.equal(deskChannel("테크·AI"), "테크ai-오윤성");
+  assert.equal(deskChannel("쇼핑"), "쇼핑-최수진");
   // 채널명에 가운뎃점·공백·대문자가 있으면 Slack 이 거부한다.
   for (const ch of Object.values(DESK_CHANNELS)) {
     assert.ok(!/[·\s.]/.test(ch) && ch === ch.toLowerCase(), `채널명 규칙 위반: ${ch}`);
@@ -131,7 +131,7 @@ test("prepareDraft 는 부서 방에 스레드를 열고 draft 에 채널·threa
   // 슬랙 없이도 흐름이 도므로(콘솔 폴백), 여기선 draft 에 채널이 박혔는지만 본다.
   const p = await prepareDraft("조선·해양", "양밍 6척", { deps });
   assert.ok(p.ok);
-  assert.equal(p.draft.channel, "조선해양");
+  assert.equal(p.draft.channel, "조선해양-최도현");
 });
 
 // ── 기자 혼잣말이 제목으로 새는 사고 방지 (2026-07-23 실제 사고) ──────────────

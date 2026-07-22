@@ -16,11 +16,13 @@ const env = process.env;
 // 부서별 채널 — 한 부서(카테고리)의 취재·감수·출고카드·발행이 제 방 안에서 한 스레드로 흐른다.
 // 형이 "카테고리별로 방을 나눠 정리" 를 원해서, 기능별(편집회의/출고대기…)이 아니라 부서별로 나눈다.
 // Slack 채널명은 소문자·공백/마침표 불가라 가운뎃점을 뺀 이름을 쓴다(한글은 허용).
+// 이름 뒤에 담당 기자를 붙여 형 슬랙 사이드바에서 "어느 방이 누구 담당"인지 한눈에 보이게 한다
+// (형 요청 2026-07-23). Slack 채널명은 괄호·공백 불가라 하이픈으로 잇는다.
 export const DESK_CHANNELS = {
-  "조선·해양": env.SLACK_CH_SHIP || "조선해양",
-  "산업·글로벌": env.SLACK_CH_INDUSTRY || "산업글로벌",
-  "테크·AI": env.SLACK_CH_TECH || "테크ai",
-  "쇼핑": env.SLACK_CH_SHOP || "쇼핑",
+  "조선·해양": env.SLACK_CH_SHIP || "조선해양-최도현",
+  "산업·글로벌": env.SLACK_CH_INDUSTRY || "산업글로벌-오세진",
+  "테크·AI": env.SLACK_CH_TECH || "테크ai-오윤성",
+  "쇼핑": env.SLACK_CH_SHOP || "쇼핑-최수진",
 };
 // 발행된 글이 부서 상관없이 한눈에 모이는 공용 피드. 부서 방을 안 만든 초기엔 여기(#디테일프레스)로 폴백.
 export const PUBLISHED_FEED = env.SLACK_CH_PUBLISHED || "디테일프레스";
