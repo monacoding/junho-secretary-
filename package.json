@@ -41,7 +41,8 @@
     "audit": "node src/content-audit.js",
     "org": "node src/org-cli.js",
     "webhook": "node src/webhook.js",
-    "shipnews": "node src/shipnews.js"
+    "shipnews": "node src/shipnews.js",
+    "newsroom": "node src/newsroom-cli.js"
   },
   "engines": {
     "node": ">=20"

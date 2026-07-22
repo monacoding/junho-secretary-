@@ -1,0 +1,106 @@
+// 편집국 흐름 단위 테스트 — 초고 파싱·출고 카드·승인 발행·버튼 라우팅을 슬랙/발행 없이 검증한다.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+// 큐를 임시 디렉터리로 격리한다 — 테스트가 저장소 안 press/queue 를 더럽히면 안 된다.
+// newsroom.js 는 PRESS_DIR 을 매 호출 읽으므로, import 전에 세팅하면 큐가 여기로 간다.
+process.env.PRESS_DIR = mkdtempSync(join(tmpdir(), "newsroom-"));
+import { draftCardBlocks, renderCardText } from "../src/slack.js";
+import { parseDraftBody, extractSources, handleAction, SUPERVISORS } from "../src/newsroom.js";
+
+const SAMPLE = `# 한화오션, 양밍해운 컨테이너선 6척 수주…'1조8000억' 규모
+
+한화오션이 대만 양밍해운으로부터 6척을 수주했다. 규모는 약 1조8000억원이다.
+
+계약은 거제조선소에서 건조한다. 출처: https://splash247.com/a 및 https://theguru.co.kr/b`;
+
+test("parseDraftBody: 제목은 첫 h1, 리드는 첫 실문단", () => {
+  const { headline, lead } = parseDraftBody(SAMPLE);
+  assert.match(headline, /한화오션/);
+  assert.ok(!headline.startsWith("#"), "제목에 # 마크가 남으면 안 된다");
+  assert.match(lead, /6척을 수주했다/);
+  assert.ok(!lead.startsWith("#"));
+});
+
+test("extractSources: 본문의 URL 을 중복 없이 걷는다", () => {
+  const src = extractSources(SAMPLE);
+  assert.deepEqual(src, ["https://splash247.com/a", "https://theguru.co.kr/b"]);
+});
+
+test("draftCardBlocks: 헤더·버튼 세 개·draft id 를 담는다", () => {
+  const blocks = draftCardBlocks({ id: "X1", desk: "조선·해양", reporter: "최도현", headline: "제목", lead: "리드", sources: ["https://a/b"] });
+  assert.equal(blocks[0].type, "header");
+  const actions = blocks.find((b) => b.type === "actions");
+  assert.equal(actions.block_id, "draft:X1");
+  const ids = actions.elements.map((e) => e.action_id);
+  assert.deepEqual(ids, ["publish", "reject", "revise"]);
+  // 버튼 value 로 초고 id 를 되찾을 수 있어야 클릭이 어떤 글인지 안다.
+  assert.ok(actions.elements.every((e) => e.value === "X1"));
+});
+
+test("draftCardBlocks: 긴 제목·리드가 슬랙 한도 안으로 잘린다", () => {
+  const long = "가".repeat(5000);
+  const blocks = draftCardBlocks({ id: "X", headline: long, lead: long });
+  assert.ok(blocks[0].text.text.length <= 150, "header plain_text 는 150자 한도");
+  const lead = blocks.find((b) => b.type === "section" && b.text?.text?.startsWith("가"));
+  assert.ok(lead.text.text.length <= 3000, "section text 는 3000자 한도");
+});
+
+test("renderCardText: 제목·기자·감수·출처·버튼 줄을 그린다", () => {
+  const t = renderCardText({ desk: "조선·해양", reporter: "최도현", headline: "제목", lead: "리드", factcheck: "이상 없음", sources: ["https://a/b"] });
+  assert.match(t, /출고대기 · 조선·해양/);
+  assert.match(t, /제목/);
+  assert.match(t, /\[감수\] 이상 없음/);
+  assert.match(t, /\[1\] https:\/\/a\/b/);
+  assert.match(t, /발행.*반려.*수정지시/);
+});
+
+test("handleAction: 발행 버튼은 그 id 로 publishDraft 를 부른다", async () => {
+  const calls = [];
+  // publishDraft 는 loadDraft 로 큐를 읽는데, 여기선 존재하지 않는 id 라 실패가 정상이다.
+  // 라우팅이 올바른 액션·id·actor 로 갈렸는지만 본다.
+  const payload = { user: { name: "형" }, actions: [{ action_id: "publish", value: "NOPE-1" }] };
+  const r = await handleAction(payload);
+  assert.equal(r.ok, false);
+  assert.match(r.error, /초고 없음: NOPE-1/);
+});
+
+test("handleAction: 모르는 액션은 조용히 거른다", async () => {
+  const r = await handleAction({ actions: [{ action_id: "dance", value: "1" }] });
+  assert.equal(r.ok, false);
+  assert.match(r.error, /모르는 액션/);
+});
+
+test("prepareDraft→submit→publish 전 과정을 주입으로 태운다", async () => {
+  // 실제 claude·슬랙·워드프레스를 타지 않고, deps 주입으로 각 경계를 가짜로 막아
+  // 흐름(준비→감수→상신→발행)이 이어지는지만 검증한다.
+  const { prepareDraft, submitForApproval, publishDraft } = await import("../src/newsroom.js");
+  const deps = {
+    prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: SAMPLE }),
+    factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
+    createPostImpl: async ({ title }) => ({ id: 999, link: "https://detail.press/p/999", title }),
+  };
+  const p = await prepareDraft("조선·해양", "양밍 6척", { deps });
+  assert.ok(p.ok);
+  assert.match(p.draft.headline, /한화오션/);
+  assert.equal(p.draft.factcheck, "이상 없음.");
+  assert.equal(p.draft.supervisor, "정만호");
+
+  const s = await submitForApproval(p.draft, { deps });
+  assert.ok(s.ok);
+  assert.equal(s.draft.status, "awaiting");
+
+  const pub = await publishDraft(s.draft.id, { deps, actor: "형" });
+  assert.ok(pub.ok, pub.error);
+  assert.equal(pub.link, "https://detail.press/p/999");
+  // 승인한 초고 = 나가는 글. 저장된 body 의 제목이 그대로 발행돼야 한다.
+  assert.match(pub.title, /한화오션/);
+});
+
+test("SUPERVISORS: 조선은 정만호, 산업은 이하늘이 감수한다", () => {
+  assert.equal(SUPERVISORS["조선·해양"], "jung-man-ho");
+  assert.equal(SUPERVISORS["산업·글로벌"], "lee-haneul");
+});

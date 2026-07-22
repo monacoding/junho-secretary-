@@ -133,10 +133,13 @@ Slack **Socket Mode** 를 쓴다. 공개 URL·터널·방화벽 설정이 필요
 - [ ] Slack 앱 생성 → Socket Mode 켜기 → `SLACK_BOT_TOKEN`(xoxb-)·`SLACK_APP_TOKEN`(xapp-) 발급
 - [ ] 채널 5개 생성 후 앱 초대
 
-### Phase 1 — 슬랙 브리지 (반나절)
-- [ ] `src/slack.js` 송신부 — 텍스트·블록킷·스레드
-- [ ] 기존 `shipnews` 발행 결과를 `#발행완료` 로 흘려보내 연결 검증
-- [ ] Socket Mode 수신부 — 버튼 클릭·멘션 라우팅
+### Phase 1 — 슬랙 브리지 (반나절) ✅ 구축 완료(2026-07-23)
+- [x] `src/slack.js` 송신부 — 텍스트·블록킷·스레드(`postMessage`·`draftCardBlocks`)
+- [x] 출고 카드 + 준비 과정 흐름 — `src/newsroom.js`(준비→감수→상신→승인발행), CLI `npm run newsroom`
+- [x] Socket Mode 수신부 — 버튼 클릭 라우팅(`runSocketMode`·`handleAction`), 상주 `com.junho.newsroom`
+- [x] 슬랙 없이도 흐름을 보는 데모/폴백(`renderCardText`, `npm run newsroom -- demo`)
+- [ ] **형이 할 것**: Slack 앱 생성 → `SLACK_BOT_TOKEN`·`SLACK_APP_TOKEN` 발급 → 채널 5개 만들고 앱 초대 (Phase 0)
+- [ ] 토큰 들어오면 `shipnews` 발행 결과도 `#발행완료` 로 흘려 연결 검증
 
 ### Phase 2 — 기자 에이전트 (하루)
 - [ ] 부서별 `AGENT.md` 4개 작성 (더구루 제목 공식·취재 원칙·[단독] 금지 명시)

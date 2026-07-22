@@ -3,6 +3,7 @@ node_modules/
 .env.forge
 data/*.json
 tmp/
+press/queue/
 secretary/
 secretary-forge/*
 !secretary-forge/PERSONA.md

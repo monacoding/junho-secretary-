@@ -1,0 +1,193 @@
+// detail.press 편집국 운영 — 초고 준비 → 감수 → 슬랙 출고대기 → 승인 발행.
+//
+// 슬랙에 "글 올리기 전 준비 과정"을 그대로 흘려보내는 게 목적이다:
+//   ① 기자(press-agents)가 초고를 쓴다 → #데스크 에 "착수" 스레드
+//   ② 감수자(전문가 에이전트)가 팩트체크한다 → 같은 스레드에 "감수" 답글
+//   ③ 초고를 #출고대기 에 [발행][반려][수정지시] 카드로 올린다
+//   ④ 형이 발행을 누르면 그 초고 그대로 WordPress 에 나가고 #발행완료 에 링크
+//
+// 승인 전까지는 아무것도 공개되지 않는다(조선부 자동 발행은 shipnews 가 따로 담당).
+// 데모/토큰없음/테스트에서도 흐름을 눈으로 보게 renderCardText 로 폴백한다.
+import "./config.js";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT } from "./config.js";
+import { DESKS, runReporter } from "./press-agents.js";
+import { runAgent } from "./agents.js";
+import { splitTitle, mdToHtml } from "./markdown.js";
+import { createPost, ensureCategory, hasClient } from "./wpapi.js";
+import { epochToKst } from "./secretary-store.js";
+import {
+  hasSlack, postMessage, draftCardBlocks, renderCardText, SLACK_CHANNELS,
+} from "./slack.js";
+
+// 큐는 press/ 아래 둔다(편집 데이터). 테스트·격리를 위해 PRESS_DIR 로 갈아끼울 수 있어
+// 함수로 매번 읽는다(모듈 로드 시점에 굳으면 테스트가 env 를 못 바꾼다).
+const queueDir = () => join(process.env.PRESS_DIR || join(ROOT, "press"), "queue");
+const STATUS = process.env.REPORTER_STATUS || process.env.WORDPRESS_STATUS || "publish";
+
+// 부서별 감수자 — 기사를 쓰는 사람과 사실을 아는 사람은 다르다(계획서 §2).
+// 조선은 정만호가 기술을, 산업·경제는 이하늘이 숫자를 본다. 없는 부서는 감수 생략.
+export const SUPERVISORS = {
+  "조선·해양": "jung-man-ho",
+  "산업·글로벌": "lee-haneul",
+};
+
+const nowId = (now = new Date()) =>
+  `${now.toISOString().slice(0, 10).replace(/-/g, "")}-${now.getTime().toString(36).slice(-5)}`;
+
+function queuePath(id) { return join(queueDir(), `${id}.json`); }
+
+export function saveDraft(draft) {
+  mkdirSync(queueDir(), { recursive: true });
+  writeFileSync(queuePath(draft.id), JSON.stringify(draft, null, 2) + "\n");
+  return draft;
+}
+export function loadDraft(id) {
+  try { return JSON.parse(readFileSync(queuePath(id), "utf8")); } catch { return null; }
+}
+export function listDrafts() {
+  if (!existsSync(queueDir())) return [];
+  return readdirSync(queueDir())
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => { try { return JSON.parse(readFileSync(join(queueDir(), f), "utf8")); } catch { return null; } })
+    .filter(Boolean);
+}
+
+// 마크다운 초고에서 제목·리드를 뽑는다. 리드는 첫 번째 실문단(제목·이미지·빈 줄 제외).
+export function parseDraftBody(md) {
+  const { title, body } = splitTitle(md);
+  const lead = body
+    .split("\n")
+    .map((l) => l.trim())
+    .find((l) => l && !l.startsWith("#") && !l.startsWith("![") && !l.startsWith(">")) || "";
+  return { headline: title, lead };
+}
+
+// 본문에서 출처 URL 을 긁는다(마크다운 링크 + 맨몸 URL). 카드 하단 각주로 쓴다.
+export function extractSources(md) {
+  const urls = new Set();
+  for (const m of String(md).matchAll(/https?:\/\/[^\s)\]<>"']+/g)) urls.add(m[0]);
+  return [...urls].slice(0, 6);
+}
+
+// 슬랙이 살아 있으면 게시, 아니면 콘솔에 그려 흐름을 눈으로 보게 한다. thread_ts 를 반환/전달.
+async function say(channel, text, { thread_ts = null, blocks = null, deps = {} } = {}) {
+  if (hasSlack()) {
+    try { return await postMessage({ channel, text, blocks, thread_ts }, { deps }); }
+    catch (e) { console.warn(`⚠️ 슬랙 게시 실패(${channel}): ${e.message}`); }
+  }
+  console.log(`\n[#${channel}]${thread_ts ? " ↳" : ""} ${text}`);
+  return { ok: false, ts: null };
+}
+
+// ① 초고 준비 — 기자 취재 → 감수. 발행하지 않고 draft 객체를 돌려준다.
+export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } = {}) {
+  const slug = DESKS[desk];
+  if (!slug) return { ok: false, error: `모르는 부서: ${desk} (가능: ${Object.keys(DESKS).join(", ")})` };
+
+  const thread = await say(SLACK_CHANNELS.데스크, `📋 [${desk}] 취재 착수 — ${topic}`, { deps });
+  const ts = thread?.ts || null;
+
+  const r = deps.prepareDraftImpl
+    ? await deps.prepareDraftImpl({ slug, desk, topic })
+    : await runReporter(slug, topic, { deps, now });
+  if (!r.ok) { await say(SLACK_CHANNELS.데스크, `❌ 취재 실패: ${r.error}`, { thread_ts: ts, deps }); return r; }
+
+  const md = r.output;
+  const { headline, lead } = parseDraftBody(md);
+  const draft = {
+    id: nowId(now), desk, slug, reporter: r.reporter,
+    headline, lead, body: md, sources: extractSources(md),
+    factcheck: null, status: "prepared", createdAt: epochToKst(now.getTime()),
+  };
+
+  await say(SLACK_CHANNELS.데스크, `✍️ ${r.reporter} 초고 완료 — “${headline}”`, { thread_ts: ts, deps });
+
+  // ② 감수 — 부서에 감수자가 있으면 팩트체크를 받아 카드에 싣는다.
+  const supSlug = SUPERVISORS[desk];
+  if (supSlug) {
+    const task = `아래는 우리 매체 기자의 초고다. 사실관계·수치·용어만 감수해라. 틀린 곳이 있으면 콕 집고,\n`
+      + `없으면 "이상 없음"으로 시작해 한두 줄로 끝내라. 문체는 건드리지 마라.\n\n${md}`;
+    const fc = deps.factcheckImpl
+      ? await deps.factcheckImpl({ supSlug, desk, md })
+      : await runAgent(supSlug, task, { deps, log: false, now, grow: false });
+    if (fc.ok) {
+      draft.factcheck = String(fc.output).trim().slice(0, 600);
+      draft.supervisor = fc.agent || supSlug;
+      await say(SLACK_CHANNELS.데스크, `🔎 감수(${draft.supervisor}) — ${draft.factcheck}`, { thread_ts: ts, deps });
+    }
+  }
+  return { ok: true, draft };
+}
+
+// ③ 출고대기 상신 — 카드 게시 + 큐 저장. 승인 대기 상태로 둔다.
+export async function submitForApproval(draft, { deps = {} } = {}) {
+  draft.status = "awaiting";
+  saveDraft(draft);
+  if (hasSlack()) {
+    try {
+      const posted = await postMessage(
+        { channel: SLACK_CHANNELS.출고, text: `출고대기: ${draft.headline}`, blocks: draftCardBlocks(draft) },
+        { deps },
+      );
+      draft.slackTs = posted.ts; draft.slackChannel = posted.channel;
+      saveDraft(draft);
+      return { ok: true, posted: true, draft };
+    } catch (e) {
+      console.warn(`⚠️ 출고 카드 게시 실패: ${e.message}`);
+    }
+  }
+  console.log("\n" + renderCardText(draft) + "\n");
+  return { ok: true, posted: false, draft };
+}
+
+// ④ 발행 — 저장된 초고 그대로 WordPress 에 낸다(승인한 글 = 나가는 글). 재생성하지 않는다.
+export async function publishDraft(id, { deps = {}, actor = "형" } = {}) {
+  const draft = typeof id === "object" ? id : loadDraft(id);
+  if (!draft) return { ok: false, error: `초고 없음: ${id}` };
+  if (draft.status === "published") return { ok: false, error: "이미 발행된 초고" };
+  if (!hasClient()) return { ok: false, error: "WordPress 자격증명 없음(.env)" };
+
+  const { title, body } = splitTitle(draft.body);
+  let categories = [];
+  try { categories = [await ensureCategory(draft.desk)]; } catch { /* 카테고리 실패해도 발행 */ }
+  const res = await (deps.createPostImpl || createPost)({ title, content: mdToHtml(body), status: STATUS, categories });
+  const link = res.link || `(#${res.id})`;
+
+  draft.status = "published"; draft.link = link; draft.publishedBy = actor;
+  saveDraft(draft);
+  await say(SLACK_CHANNELS.발행, `✅ 발행 — ${title}\n${link}`, { deps });
+  return { ok: true, title, link, draft };
+}
+
+export async function rejectDraft(id, { reason = "", actor = "형", deps = {} } = {}) {
+  const draft = loadDraft(id);
+  if (!draft) return { ok: false, error: `초고 없음: ${id}` };
+  draft.status = "rejected"; draft.rejectReason = reason; draft.rejectedBy = actor;
+  saveDraft(draft);
+  await say(SLACK_CHANNELS.데스크, `⛔ 반려 — “${draft.headline}”${reason ? `\n사유: ${reason}` : ""}`, { deps });
+  return { ok: true, draft };
+}
+
+// 버튼 클릭 라우팅 — Socket Mode 의 interactive payload 를 받아 발행/반려/수정지시로 가른다.
+export async function handleAction(payload, { deps = {} } = {}) {
+  const action = payload?.actions?.[0];
+  if (!action) return { ok: false, error: "액션 없음" };
+  const id = action.value;
+  const actor = payload?.user?.name || payload?.user?.id || "형";
+  if (action.action_id === "publish") return publishDraft(id, { actor, deps });
+  if (action.action_id === "reject") return rejectDraft(id, { actor, deps });
+  if (action.action_id === "revise") {
+    await say(SLACK_CHANNELS.데스크, `📝 수정지시 요청 — 초고 ${id}. 스레드에 지시를 남겨줘.`, { deps });
+    return { ok: true, revise: id };
+  }
+  return { ok: false, error: `모르는 액션: ${action.action_id}` };
+}
+
+// 한 부서에 주제 하나를 통째로 돌린다: 준비 → 상신. CLI/스케줄러가 부르는 진입점.
+export async function runDesk(desk, topic, { deps = {}, now = new Date() } = {}) {
+  const p = await prepareDraft(desk, topic, { deps, now });
+  if (!p.ok) return p;
+  return submitForApproval(p.draft, { deps });
+}

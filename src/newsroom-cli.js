@@ -1,0 +1,86 @@
+// 편집국 CLI — 초고 준비·상신, 발행/반려, 출고대기 조회, 슬랙 상주.
+//   npm run newsroom -- desk "<부서>" "<주제>"   초고 준비 → 출고대기 상신
+//   npm run newsroom -- list                     출고대기 목록
+//   npm run newsroom -- publish <id>             해당 초고 발행(승인)
+//   npm run newsroom -- reject <id> "<사유>"      반려
+//   npm run newsroom -- demo                      샘플 출고 카드 렌더(슬랙/발행 없음)
+//   npm run newsroom -- serve                     Socket Mode 상주(버튼 클릭 수신)
+import "./config.js";
+import { DESKS } from "./press-agents.js";
+import {
+  runDesk, publishDraft, rejectDraft, listDrafts, submitForApproval, handleAction,
+} from "./newsroom.js";
+import {
+  hasSlack, hasSocketMode, runSocketMode, renderCardText, SLACK_CHANNELS,
+} from "./slack.js";
+
+const [cmd, ...rest] = process.argv.slice(2);
+
+async function main() {
+  switch (cmd) {
+    case "desk": {
+      const [desk, ...t] = rest;
+      const topic = t.join(" ").trim();
+      if (!desk || !topic) return fail(`부서와 주제를 적어줘: npm run newsroom -- desk "조선·해양" "<주제>"\n부서: ${Object.keys(DESKS).join(", ")}`);
+      const r = await runDesk(desk, topic, { deps: { timeoutMs: 15 * 60 * 1000 } });
+      if (!r.ok) return fail(r.error);
+      console.log(`\n🗞️  출고대기 상신 완료 — ${r.draft.headline} (id ${r.draft.id})`);
+      console.log(hasSlack() ? `   #${SLACK_CHANNELS.출고} 에서 승인 눌러줘.` : "   (슬랙 미연동 — 위 카드가 실제로 올라갈 모습이야)");
+      break;
+    }
+    case "list": {
+      const drafts = listDrafts().filter((d) => d.status === "awaiting");
+      if (!drafts.length) { console.log("출고대기 없음."); break; }
+      console.log("── 출고대기 ──");
+      for (const d of drafts) console.log(`  ${d.id}  [${d.desk}] ${d.headline}`);
+      break;
+    }
+    case "publish": {
+      const r = await publishDraft(rest[0], { actor: "형(CLI)" });
+      if (!r.ok) return fail(r.error);
+      console.log(`✅ 발행: ${r.title}\n   ${r.link}`);
+      break;
+    }
+    case "reject": {
+      const r = await rejectDraft(rest[0], { reason: rest.slice(1).join(" "), actor: "형(CLI)" });
+      if (!r.ok) return fail(r.error);
+      console.log(`⛔ 반려: ${r.draft.headline}`);
+      break;
+    }
+    case "demo": {
+      // 슬랙·발행 없이 출고 카드가 어떻게 생겼는지만 보여준다.
+      const sample = {
+        id: "DEMO-0001", desk: "조선·해양", reporter: "최도현",
+        headline: "한화오션, 대만 양밍해운 LNG 이중연료 컨테이너선 6척 수주…'1조8000억' 규모",
+        lead: "한화오션이 대만 양밍해운으로부터 1만3000TEU급 LNG 이중연료 컨테이너선 6척을 수주했다. 최대 옵션 포함 계약 규모는 12억4000만 달러(약 1조8000억원)다.",
+        factcheck: "이상 없음. 선가·환율(1350원) 적정. '이중연료 컨테이너선'은 LNG운반선이 아니라 컨테이너선이 맞음 — 카테고리 조선·해양 유지.",
+        sources: ["https://splash247.com/example", "https://theguru.co.kr/example"],
+      };
+      console.log("\n출고대기 채널에 이렇게 올라가:\n");
+      console.log(renderCardText(sample));
+      console.log("\n형이 [발행]을 누르면 → 저장된 이 초고 그대로 detail.press 에 나가고 #발행완료 에 링크가 떠.");
+      break;
+    }
+    case "serve": {
+      if (!hasSocketMode()) return fail("Socket Mode 토큰이 없어. .env 에 SLACK_BOT_TOKEN + SLACK_APP_TOKEN 을 넣어줘.");
+      console.log("🛰️  편집국 슬랙 상주 시작 — 버튼 클릭 대기 중… (Ctrl+C 로 종료)");
+      await runSocketMode({ onAction: (payload) => handleAction(payload) });
+      await new Promise(() => {}); // 소켓 이벤트 대기
+      break;
+    }
+    default:
+      console.log(`편집국 CLI
+  npm run newsroom -- desk "<부서>" "<주제>"   초고 준비 → 출고대기 상신
+  npm run newsroom -- list                     출고대기 목록
+  npm run newsroom -- publish <id>             승인 발행
+  npm run newsroom -- reject <id> "<사유>"      반려
+  npm run newsroom -- demo                      샘플 카드 보기
+  npm run newsroom -- serve                     슬랙 상주(버튼 수신)
+
+슬랙 연동: ${hasSlack() ? "✅ 봇 토큰 있음" : "❌ SLACK_BOT_TOKEN 없음"} · ${hasSocketMode() ? "✅ Socket Mode 가능" : "❌ SLACK_APP_TOKEN 없음"}`);
+  }
+}
+
+function fail(msg) { console.error(`❌ ${msg}`); process.exitCode = 1; }
+
+await main();
