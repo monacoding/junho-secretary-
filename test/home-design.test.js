@@ -469,6 +469,98 @@ test("모바일 랭킹 제목은 16px 한 줄 말줄임이고 1~3위 굵기도 �
   );
 });
 
+// ── 헤더·푸터 (더구루 #header/#footer, design/theguru-spec.md 3-2·8-1) ───────
+// 원본은 화면 전체를 덮는 50px 반투명 네이비 바를 상단에 고정하고, 푸터도 같은 색으로 화면을 덮는다.
+// 1240 안쪽에 갇힌 라운드 박스 내비바 + 흰 푸터는 바로 아래 검정 히어로와 폭이 어긋난다.
+test("상단 내비바는 화면 전체를 덮는 50px 고정 네이비 바다", () => {
+  const css = flattenCss();
+  const bar = css.match(/\.olla-home \.olla-hero\.olla-hero\{[^}]*\}/);
+  assert.ok(bar, "내비바 규칙이 있어야 한다");
+  for (const v of ["position:fixed", "width:100%", "height:50px", "background:rgba(51,55,64,.94)"]) {
+    assert.ok(bar[0].includes(v), `내비바에 ${v} 가 빠졌다`);
+  }
+  assert.ok(bar[0].includes("border-radius:0"), "더구루 헤더에 라운드는 없다");
+  // 고정이라 흐름에서 빠진다 — 홈이 그만큼을 대신 비워야 히어로가 바 밑으로 들어가지 않는다.
+  const home = css.match(/\.olla-home\.olla-home\s*\{[^}]*\}/);
+  assert.ok(home[0].includes("padding-top:50px"), "고정 바 높이만큼 자리를 비운다");
+  assert.ok(home[0].includes("padding-bottom:0"), "푸터가 화면을 덮으므로 아래 흰 띠가 남으면 안 된다");
+});
+
+test("로고는 19도 기운 회색 판이고 글자만 되돌린다", () => {
+  const css = flattenCss();
+  const plate = css.match(/\.olla-home \.olla-hero h1\{[^}]*\}/);
+  assert.ok(plate, "로고 판 규칙이 있어야 한다");
+  assert.ok(plate[0].includes("background:#b0b0b0") && plate[0].includes("transform:skewX(-19deg)"));
+  const label = css.match(/\.olla-home \.olla-hero h1 b\{[^}]*\}/);
+  assert.ok(label && label[0].includes("transform:skewX(19deg)"), "판만 기울고 글자는 똑바로 서야 읽힌다");
+  // 판을 기울이려면 안쪽에 요소가 하나 더 있어야 한다 — 마크업에도 b 가 나가야 한다.
+  const html = homeBlocks(CATS);
+  assert.ok(html.includes("<h1><b>DETAIL</b></h1>"), "b 가 없으면 글자까지 같이 기운다");
+  assert.ok(html.includes('<span class="sub"><b>Daily Pick</b></span>'));
+  const sub = css.match(/\.olla-home \.olla-hero \.sub\{[^}]*\}/);
+  assert.ok(sub && sub[0].includes("background:#909090"), "보조 판은 한 톤 어둡다(원본 h2)");
+});
+
+test("GNB 는 16px 500 흰 글씨, 항목 사이는 3px 원형 점이다", () => {
+  const css = flattenCss();
+  const gnb = css.match(/\.olla-home a\.olla-pill\{[^}]*\}/);
+  assert.ok(gnb, "GNB 규칙이 있어야 한다");
+  for (const v of ["font-size:16px", "font-weight:500", "color:#fff", "line-height:50px", "letter-spacing:-.02em"]) {
+    assert.ok(gnb[0].includes(v), `GNB 에 ${v} 가 빠졌다`);
+  }
+  const dot = css.match(/\.olla-home a\.olla-pill \+ a\.olla-pill::before\{[^}]*\}/);
+  assert.ok(dot, "구분자 규칙이 있어야 한다");
+  assert.ok(dot[0].includes("width:3px") && dot[0].includes("border-radius:50%"), "세로줄이 아니라 원형 점");
+});
+
+test("푸터는 화면 전체를 네이비로 덮고 안쪽을 가운데 정렬한다", () => {
+  const css = flattenCss();
+  const foot = css.match(/\.olla-home \.olla-foot\.olla-foot\{[^}]*\}/);
+  assert.ok(foot, "푸터 규칙이 있어야 한다");
+  // 히어로와 같은 수법 — 홈 좌우 padding 을 음수 마진으로 상쇄하고 padding 으로 정렬선을 되찾는다.
+  assert.ok(foot[0].includes("calc((100% - 100vw) / 2)") && foot[0].includes("calc((100vw - 100%) / 2)"));
+  assert.ok(foot[0].includes("background:#333740") && foot[0].includes("text-align:center"));
+  assert.ok(!foot[0].includes("border-top"), "흰 바탕에 선 하나로 끝내던 블로그 푸터를 걷어냈다");
+  assert.ok(css.includes(".olla-home .olla-foot p{font-size:12px;color:#888888;line-height:1.7;letter-spacing:0}"));
+});
+
+// WordPress.com 은 wp:html 안의 nav 태그를 지우고 자식만 남긴다. 그러면 래퍼 클래스에 걸린
+// 규칙이 통째로 죽는다 — 실측: 배포된 홈(csrev=34)에 nav 0건, a 만 덩그러니 남아 있었다.
+// @import·본문 style 태그와 같은 부류의 함정이라 같은 방식으로 못 박아 둔다.
+test("메뉴 래퍼는 nav 가 아니라 div 다 (WordPress 가 nav 를 지운다)", () => {
+  const html = homeBlocks(CATS);
+  assert.ok(!/<nav[\s>]/.test(html), "nav 를 쓰면 래퍼가 사라져 스타일이 통째로 죽는다");
+  assert.ok(html.includes('<div class="olla-pills">'), "상단 내비바 메뉴");
+  assert.ok(html.includes('<div class="foot-nav">'), "푸터 메뉴");
+  // 미리보기도 같은 DOM 이어야 "미리보기≠실제" 함정이 안 생긴다.
+  assert.ok(!/<nav[\s>]/.test(previewHtml({ posts: [], cats: CATS })));
+});
+
+test("푸터 메뉴는 카테고리로 채우고 항목 사이에 1px 흰 세로줄을 둔다", () => {
+  const html = homeBlocks(CATS);
+  const nav = html.match(/<div class="foot-nav">.*?<\/div>/);
+  assert.ok(nav, "푸터 메뉴가 있어야 한다");
+  assert.ok(nav[0].includes("조선·해양") && nav[0].includes("쇼핑"), "상단 내비바와 같은 카테고리를 쓴다");
+  assert.ok(!nav[0].includes("Uncategorized"), "유령 텀은 푸터에도 못 온다");
+  // 카테고리 조회가 실패해도 푸터 자체는 남아야 한다.
+  assert.ok(homeBlocks([]).includes("olla-foot") && !homeBlocks([]).includes("foot-nav"));
+  const css = flattenCss();
+  const bar = css.match(/\.olla-home \.olla-foot \.foot-nav a \+ a::before\{[^}]*\}/);
+  assert.ok(bar && bar[0].includes("width:1px") && bar[0].includes("height:13px"), "첫 항목 앞에는 줄이 없다");
+});
+
+test("모바일에서는 상단 고정을 풀되 풀블리드는 유지한다", () => {
+  const css = mobileCss();
+  const bar = css.match(/\.olla-home \.olla-hero\.olla-hero\{[^}]*\}/);
+  assert.ok(bar, "모바일 내비바 규칙이 있어야 한다");
+  assert.ok(bar[0].includes("position:static"), "390px 화면에서 고정 바는 첫 화면 기사 한 건을 먹는다");
+  assert.ok(bar[0].includes("flex-wrap:wrap"), "카테고리가 두 줄로 접혀야 한다");
+  assert.ok(bar[0].includes("calc((100% - 100vw) / 2)"), "흐름으로 돌아와도 폭은 화면 전체다");
+  assert.ok(css.includes(".olla-home.olla-home{padding-top:0}"), "고정이 아니면 비워둔 50px 은 빈 띠가 된다");
+  // 줄바꿈된 줄 첫머리에 점만 남으면 지저분하다.
+  assert.ok(css.includes(".olla-home a.olla-pill + a.olla-pill::before{display:none}"));
+});
+
 // ── SafeCSS 제약: WordPress.com 이 지우는 것을 애초에 만들지 않는다 ──────────
 test("flatten 된 CSS 에 var()·변수정의·@import 가 남지 않는다", () => {
   const css = flattenCss();

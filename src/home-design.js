@@ -62,11 +62,14 @@ body.single .wp-block-post-content h3{font-size:19px;font-weight:700;color:#0f1b
  * 홈 본문 첫 줄이 이미 우리 내비바(.olla-hero)라, 둘이 겹쳐 상단 바가 이중으로 보였다.
  * 글 페이지에는 우리 내비바가 없으니 테마 헤더를 그대로 둔다 — body.home 으로만 한정. */
 body.home header.wp-block-template-part{display:none}
+/* padding-top 50px 은 상단 고정 내비바가 문서 흐름에서 빠진 만큼을 대신 비우는 자리다
+ * (원본도 같은 값을 .main_top 에 준다 — index_cache.css:141).
+ * padding-bottom 은 0 이다. 푸터가 화면 전체를 네이비로 덮으므로 그 아래 흰 띠가 남으면 안 된다. */
 .olla-home.olla-home{
   max-width:none;
   padding-left:max(16px,calc((100vw - 1240px) / 2));
   padding-right:max(16px,calc((100vw - 1240px) / 2));
-  padding-bottom:64px;
+  padding-top:50px;padding-bottom:0;
 }
 /* 바깥 폭만 넓히면 소용없다 — 테마의 constrained 레이아웃 규칙
  * (.is-layout-constrained > :where(...){max-width:content-size}) 가 안쪽 블록을 다시 620px 로 묶는다
@@ -90,24 +93,48 @@ body.home header.wp-block-template-part{display:none}
 .olla-home a{color:var(--ink);text-decoration:none}
 .olla-home p{margin:0}
 
-/* ── 상단 내비바 ────────────────────────────────────── */
-.olla-hero{
-  background:var(--dark);border-radius:6px;
-  display:flex;align-items:center;gap:24px;flex-wrap:wrap;
-  padding:0 24px;min-height:60px;margin-top:8px;
+/* ── 상단 내비바 — 더구루 #header 실측(index_cache.css:26~45) ─────────────────
+ * 원본은 화면 전체를 덮는 50px 짜리 반투명 네이비 바를 맨 위에 고정하고, 그 위에
+ * 왼쪽으로 19도 기운 회색 판 두 장(#b0b0b0 / #909090)에 로고를 얹는다. 라운드는 없다.
+ * 지금까지 우리 내비바는 1240 안쪽에 갇힌 라운드 6px 박스였다 — 바로 아래 검정 풀블리드
+ * 히어로와 폭이 어긋나 지면 맨 위가 두 겹으로 보였다.
+ * fixed 는 문서 흐름에서 빠지므로 .olla-home 의 padding-top 50px 이 그 자리를 대신 비운다.
+ * 클래스를 두 번 써 (0,3,0) 으로 올린 건 위 폭 리셋(.olla-home.olla-home 자식 규칙)을 이기기 위해서다. */
+.olla-home .olla-hero.olla-hero{
+  position:fixed;left:0;top:0;z-index:10000;width:100%;height:50px;box-sizing:border-box;
+  background:rgba(51,55,64,.94);border-radius:0;margin:0;overflow:hidden;
+  display:flex;align-items:center;gap:0;flex-wrap:nowrap;
+  padding:0 max(16px,calc((100vw - 1240px) / 2));
 }
+/* 로고 판은 판째로 19도 기울이고 글자만 다시 되돌린다 — 원본이 h1 b img 로 하는 그대로다.
+ * margin-left 음수는 기울어진 판의 왼쪽 아래 모서리를 정렬선에 맞추는 보정이다. */
 .olla-home .olla-hero h1{
-  font-size:22px;font-weight:800;color:#fff;letter-spacing:.02em;
-  padding-right:24px;border-right:1px solid rgba(255,255,255,.18);line-height:60px;
+  height:50px;background:#b0b0b0;transform:skewX(-19deg);margin-left:-10px;
+  display:flex;align-items:center;padding:0 20px 0 25px;
 }
-.olla-home .olla-hero .sub{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.14em;text-transform:uppercase}
-.olla-pills{display:flex;gap:0;flex-wrap:wrap;align-items:center}
+.olla-home .olla-hero h1 b{
+  transform:skewX(19deg);display:block;font-size:22px;font-weight:800;color:var(--navy);letter-spacing:.02em;
+}
+.olla-home .olla-hero .sub{
+  height:50px;background:#909090;transform:skewX(-19deg);margin-left:-1px;
+  display:flex;align-items:center;padding:0 10px 0 16px;
+}
+.olla-home .olla-hero .sub b{
+  transform:skewX(19deg);display:block;font-size:12px;font-weight:600;color:#23262d;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.olla-pills{display:flex;gap:0;flex-wrap:nowrap;align-items:center;margin-left:15px}
 /* GNB 는 더구루도 자간을 -0.02em 만 준다(index_cache.css:44~45) — 메뉴는 빽빽하면 되레 읽기 나쁘다. */
 .olla-home a.olla-pill{
-  color:rgba(255,255,255,.88);font-size:16px;font-weight:600;letter-spacing:-.02em;
-  padding:0 14px;line-height:60px;display:inline-block;
+  position:relative;color:#fff;font-size:16px;font-weight:500;letter-spacing:-.02em;
+  padding:0 14px;line-height:50px;display:inline-block;white-space:nowrap;
 }
-.olla-home a.olla-pill:hover{color:#fff;background:rgba(255,255,255,.08)}
+/* 항목 사이 구분자는 세로줄이 아니라 3px 원형 점이다 — 원본 #gnb li a:after 그대로. */
+.olla-home a.olla-pill + a.olla-pill::before{
+  content:"";position:absolute;left:-3px;top:50%;margin-top:-2px;
+  width:3px;height:3px;border-radius:50%;background:var(--line-thin);
+}
+.olla-home a.olla-pill:hover{color:#aaa;background:none}
 
 /* ── 섹션 헤더 ────────────────────────────────────────
  * 더구루 .bs_tit 실측(index_cache.css:155~167) — 26px 컬러 제목 + 1px 컬러 밑줄,
@@ -429,13 +456,32 @@ body.home{overflow-x:hidden}
 .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail),
 .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail):hover{background:none;border-left:0}
 
-/* ── 푸터 ──────────────────────────────────────────── */
-.olla-foot{
-  margin-top:64px;border-top:3px solid var(--navy);padding:24px 0 0;
-  display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
+/* ── 푸터 — 더구루 #footer 실측(index_cache.css:113~127) ──────────────────────
+ * 원본 푸터는 화면 전체를 #333740 로 덮고 안쪽을 전부 가운데 정렬한다. 흰 바탕에 얇은 선
+ * 하나로 끝내는 블로그 푸터와 인상이 다르다 — 지면의 아래쪽 무게를 헤더와 같은 색으로 받는다.
+ * 좌표는 로고 위 40px·아래 20px, 메뉴 아래 20px, 바닥 50px.
+ * 풀블리드는 히어로와 같은 수법이다 — 홈 좌우 padding 을 음수 마진으로 상쇄하고 padding 으로 되찾는다. */
+.olla-home .olla-foot.olla-foot{
+  margin:64px calc((100% - 100vw) / 2) 0;
+  padding:40px calc((100vw - 100%) / 2) 50px;
+  background:var(--navy);text-align:center;display:block;
 }
-.olla-foot .brand{font-size:18px;font-weight:800;color:var(--navy)}
-.olla-foot p{font-size:12px;color:var(--mute);line-height:1.8}
+.olla-home .olla-foot .brand{
+  font-size:22px;font-weight:800;color:#fff;letter-spacing:.02em;padding-bottom:20px;
+}
+/* 메뉴는 14px #ede6e0, 밑줄은 hover 에서만 나타난다(원본 transition border-color). */
+.olla-home .olla-foot .foot-nav{margin-bottom:20px;font-size:0}
+.olla-home .olla-foot .foot-nav a{
+  position:relative;display:inline-block;font-size:14px;color:#ede6e0;margin:0 12px;
+  letter-spacing:-.02em;border-bottom:1px solid transparent;
+}
+.olla-home .olla-foot .foot-nav a:hover{border-bottom-color:#fff}
+/* 항목 사이 1px 흰 세로줄 — 첫 항목 앞에는 없다(원본 :first-child:after{display:none}). */
+.olla-home .olla-foot .foot-nav a + a::before{
+  content:"";position:absolute;left:-12px;top:4px;width:1px;height:13px;background:#fff;
+}
+/* 푸터 본문만 자간이 0 이다(원본 #footer p{letter-spacing:0}) — 작은 회색 글씨는 빽빽하면 안 읽힌다. */
+.olla-home .olla-foot p{font-size:12px;color:#888888;line-height:1.7;letter-spacing:0}
 
 /* ── 반응형 ────────────────────────────────────────── */
 /* .olla-cols-N 규칙이 (0,3,2) 라, 여기서도 같은 무게로 맞춰야 이긴다.
@@ -532,9 +578,24 @@ body.home{overflow-x:hidden}
   .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,
   .olla-home .olla-list .wp-block-post::before,
   .olla-home .olla-list .wp-block-post::after{display:none}
-  .olla-hero{padding:12px 16px;min-height:0}
-  .olla-home .olla-hero h1{line-height:1.4;border-right:0;padding-right:0}
+  /* 좁은 화면에선 상단 고정을 푼다 — 카테고리가 두 줄로 접히면 50px 바에 안 들어가고,
+   * 390px 화면에서 고정 바가 50px 을 상시 먹으면 첫 화면 기사 수가 한 건 줄어든다.
+   * 흐름으로 되돌리는 대신 풀블리드는 유지한다(히어로와 같은 음수 마진 수법).
+   * width:auto 가 핵심이다. 데스크톱에서 준 width:100% 를 그대로 두면 100% 가 홈의 콘텐츠 폭
+   * (화면폭 빼기 좌우 padding)으로 굳어, 음수 마진으로 왼쪽만 밀려나고 오른쪽은 32px 모자란다
+   * (실측 390px: 폭이 390 이 아니라 358 이었다). */
+  .olla-home .olla-hero.olla-hero{
+    position:static;height:auto;width:auto;flex-wrap:wrap;overflow:visible;
+    margin:0 calc((100% - 100vw) / 2);
+    padding:0 calc((100vw - 100%) / 2) 10px;
+  }
+  .olla-home.olla-home{padding-top:0}
+  /* 데스크톱의 -10px 보정은 좌우 여백이 넉넉할 때 이야기다 — 390px 에선 판이 화면 밖으로 나간다. */
+  .olla-home .olla-hero h1{margin-left:0}
+  .olla-home .olla-pills{margin-left:0;flex-wrap:wrap;width:100%}
   .olla-home a.olla-pill{line-height:2.2;padding:0 10px 0 0;font-size:14px}
+  /* 항목이 줄바꿈되면 줄 첫머리에 점만 덩그러니 남는다 — 좁은 화면에선 구분자를 접는다. */
+  .olla-home a.olla-pill + a.olla-pill::before{display:none}
   /* 여기서 사진 비율을 4:3 으로 세우려던 규칙이 오래 있었는데, 코어가 aspectRatio 를 img 인라인
    * style 로 박아서 CSS 로는 못 이긴다 — 실측(390px)에서 비율이 계속 5:3(1.667)이었다. 죽은 규칙이라 걷어냈다.
    * 대신 5:3 그대로 두고 그라디언트를 사진 전체에 깔아 제목이 어디 얹혀도 읽히게 한다. */
@@ -724,12 +785,16 @@ function heroIntro(cats = []) {
   const live = liveCategories(cats).slice(0, MAX_PILLS);
   // 전부 실제 텀이라 링크 없는 죽은 <span> 알약이 나올 수 없다.
   const pills = live.map((c) => `<a class="olla-pill" href="${esc(c.link)}">${esc(c.name)}</a>`).join("");
+  // 로고·보조 로고를 감싸는 b 는 장식이 아니다 — 판을 19도 기울인 뒤 글자만 되돌리려면
+  // 안쪽에 요소가 하나 더 있어야 한다(원본 #header h1 b img 와 같은 구조).
+  // 래퍼는 반드시 div 다. WordPress.com 은 wp:html 안의 nav 태그를 지우고 자식만 남긴다
+  // (실측: 배포된 홈에 nav 0건, a 만 남아 .olla-pills 규칙이 통째로 죽어 있었다).
   return [
     "<!-- wp:html -->",
     '<div class="olla-hero">',
-    "<h1>DETAIL</h1>",
-    '<span class="sub">Daily Pick</span>',
-    pills ? `<nav class="olla-pills">${pills}</nav>` : "",
+    "<h1><b>DETAIL</b></h1>",
+    '<span class="sub"><b>Daily Pick</b></span>',
+    pills ? `<div class="olla-pills">${pills}</div>` : "",
     "</div>",
     "<!-- /wp:html -->",
   ]
@@ -738,15 +803,24 @@ function heroIntro(cats = []) {
 }
 
 // 푸터 — 발행 주체와 제휴 고지. 쿠팡 파트너스 글이 다수라 사이트 차원의 고지를 남긴다.
-function footer() {
+// 더구루 푸터는 [로고][메뉴][본문] 을 가운데로 쌓는다(index_cache.css:113~127) — 좌우 분할이 아니다.
+// 메뉴는 상단 내비바와 같은 카테고리를 쓴다. 페이지 맨 아래에서 다시 부서로 들어갈 길을 준다.
+function footer(cats = []) {
+  const live = liveCategories(cats).slice(0, MAX_PILLS);
+  const nav = live.map((c) => `<a href="${esc(c.link)}">${esc(c.name)}</a>`).join("");
   return [
     "<!-- wp:html -->",
     '<div class="olla-foot">',
-    '<div><div class="brand">DETAIL</div><p>detail.press — 사기 전에 한 번 더 들여다보는 곳</p></div>',
+    '<div class="brand">DETAIL</div>',
+    // 내비바와 같은 이유로 nav 가 아니라 div 다 — WordPress.com 이 nav 를 지운다.
+    nav ? `<div class="foot-nav">${nav}</div>` : "",
+    "<p>detail.press — 사기 전에 한 번 더 들여다보는 곳</p>",
     "<p>이 사이트의 일부 글은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>",
     "</div>",
     "<!-- /wp:html -->",
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 // 뉴스룸 홈: 내비바 → 대형 헤드라인 → 4칸 스트립 → 카테고리 섹션 → 최신/사이드바 2단 → 푸터.
@@ -796,7 +870,7 @@ export function homeBlocks(cats = []) {
       "<!-- /wp:group -->",
     ].join("\n"),
   );
-  body.push(footer());
+  body.push(footer(cats));
   return [
     // align:full — 테마가 본문 폭(620px)으로 묶지 않고 화면 전체를 내주게 하는 코어 정식 경로.
     // 실제 폭 제한(1240)과 가운데 정렬은 CSS 가 맡는다.
@@ -906,9 +980,9 @@ body{margin:0;background:#fff}
 <body>
 <div class="wp-block-group olla-home">
   <div class="olla-hero">
-    <h1>DETAIL</h1>
-    <span class="sub">Daily Pick</span>
-    ${pills ? `<nav class="olla-pills">${pills}</nav>` : ""}
+    <h1><b>DETAIL</b></h1>
+    <span class="sub"><b>Daily Pick</b></span>
+    ${pills ? `<div class="olla-pills">${pills}</div>` : ""}
   </div>
   ${hero ? `<div class="olla-hero-post">${wpGrid([hero], { columns: 1, big: true })}</div>` : ""}
   ${strip.length ? wpGrid(strip, { columns: 4, wrapClass: "olla-strip olla-cards" }) : ""}
@@ -925,7 +999,9 @@ body{margin:0;background:#fff}
   </div>
   ${guard}
   <div class="olla-foot">
-    <div><div class="brand">DETAIL</div><p>detail.press — 사기 전에 한 번 더 들여다보는 곳</p></div>
+    <div class="brand">DETAIL</div>
+    ${live.length ? `<div class="foot-nav">${live.map((c) => `<a href="#">${esc(c.name)}</a>`).join("")}</div>` : ""}
+    <p>detail.press — 사기 전에 한 번 더 들여다보는 곳</p>
     <p>이 사이트의 일부 글은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>
   </div>
 </div>
