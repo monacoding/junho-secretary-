@@ -280,31 +280,64 @@ body.home header.wp-block-template-part{display:none}
   padding:11px 0 14px;margin-bottom:11px;
 }
 .olla-home .olla-side .olla-secthead h2{font-size:17px;color:var(--charcoal);letter-spacing:-.06em}
-/* 사이드바는 번호가 붙은 목록 — 사진 없이 제목만. */
+/* 사이드바 랭킹 목록 — 더구루 .arl_076 실측(index-cnts.css:140~179).
+ * 한 줄 62px, 좌측부터 [순위 30px][여백 10px][썸네일 90x60][여백 13px][제목 17px 2줄].
+ * 워드프레스는 순위 <i> 도 썸네일 자리표시자도 만들어 주지 않으니 li 를 3열 그리드로 잡고
+ * 두 의사요소를 grid-column 으로 못 박는다 — DOM 순서(figure→terms→title)와 상관없이 칸이 고정된다.
+ * ::before 를 자리표시자, ::after 를 순위 숫자로 쓴 건 칠해지는 순서 때문이다.
+ * ::after 는 형제들보다 위에 그려져서, 자리표시자로 쓰면 회색 판이 사진을 덮는다. */
 .olla-home .olla-side ul.wp-block-post-template{grid-template-columns:1fr;gap:0;counter-reset:rank}
 .olla-home .olla-side .wp-block-post,.olla-home .olla-side .olla-card{
-  counter-increment:rank;position:relative;
-  padding:13px 0 13px 34px;border:0;border-bottom:1px solid var(--line-list);background:none;gap:4px;
+  counter-increment:rank;
+  display:grid;grid-template-columns:40px 92px minmax(0,1fr);align-items:center;gap:0;
+  padding:12px 0;background:none;border:0;border-top:1px solid var(--line-list);
 }
+/* 첫 줄만 위 실선과 여백이 없다(원본 :first-child 규칙). */
+.olla-home .olla-side ul.wp-block-post-template > li:first-child{border-top:0;padding-top:0}
 /* 목록 항목은 카드가 아니다 — 카드의 텍스트 박스 padding(좌우 17px·위아래 17px)을 전부 지워야
- * 순번 숫자(left:0)와 제목 시작선이 맞는다. (0,4,0) 으로 카드 규칙들을 누른다. */
+ * 그리드 열 폭이 그대로 좌표가 된다. (0,4,0) 으로 카드 규칙들을 누른다. */
 .olla-home .olla-side .wp-block-post > *{padding:0}
-.olla-home .olla-side .wp-block-post::before,.olla-home .olla-side .olla-card::before{
-  content:counter(rank);position:absolute;left:0;top:12px;
-  font-size:15px;font-weight:800;color:var(--accent);width:24px;
+/* 순위 숫자 — 원본은 Rubik 700 italic 29px. 웹폰트를 못 쓰니(SafeCSS) 스펙 8-2 권고대로
+ * 시스템 산세리프 italic 800 으로 근사한다. 30px 폭 가운데 정렬 + 오른쪽 10px 여백 = 40px 열. */
+.olla-home .olla-side .wp-block-post::after,.olla-home .olla-side .olla-card::after{
+  content:counter(rank);grid-column:1;grid-row:1;
+  font-size:29px;font-weight:800;font-style:italic;color:var(--mute);
+  line-height:1;text-align:center;padding-right:10px;letter-spacing:-.02em;
 }
-/* 사진 없는 글도 사이드바에선 같은 크기여야 한다 — 텍스트 카드 규칙(0,4,0)을 이기려고
- * .olla-side 를 끼워 (0,5,0) 으로 올린다. 안 그러면 목록 글씨가 들쭉날쭉해진다. */
+/* 썸네일 자리표시자 — 홈에 걸리는 글의 상당수가 대표이미지가 없다. 없다고 칸까지 비면
+ * 제목이 썸네일 자리로 밀려들어 좌측 정렬선이 줄마다 달라진다. 사진 유무와 무관하게 칸을 먼저 깐다. */
+.olla-home .olla-side .wp-block-post::before,.olla-home .olla-side .olla-card::before{
+  content:"";grid-column:2;grid-row:1;
+  height:62px;box-sizing:border-box;background:var(--soft);border:1px solid var(--hairline);
+}
+.olla-home .olla-side .wp-block-post-featured-image{
+  display:block;grid-column:2;grid-row:1;margin:0;line-height:0;
+  box-sizing:border-box;border:1px solid var(--hairline);
+}
+/* 코어가 img 에 aspect-ratio:3/2 를 인라인으로 박아 CSS 로는 못 이긴다. 다행히 90x60 이 정확히
+ * 3:2 라 폭·높이를 둘 다 못박으면(그러면 aspect-ratio 는 무시된다) 그대로 맞아떨어진다. */
+.olla-home .olla-side .wp-block-post-featured-image img{
+  width:100%;height:60px;object-fit:cover;border:0;
+}
+/* 제목 17px normal, 줄높이 1.6(≈27px)에 2줄. 세로 가운데 정렬은 그리드 align-items:center 가 맡는다
+ * (원본은 display:table-cell + vertical-align:middle 로 같은 걸 한다).
+ * 사진 없는 글도 목록에선 같은 크기여야 하므로 텍스트 카드 규칙(0,4,0)을 함께 눌러 둔다. */
 .olla-home .olla-side .wp-block-post-title,
 .olla-home .olla-side .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{
-  font-size:14px;line-height:21px;font-weight:600;height:auto;max-height:42px;overflow:hidden;
+  grid-column:3;grid-row:1;margin:0;padding-left:13px;
+  font-size:17px;font-weight:400;line-height:27px;height:auto;max-height:54px;overflow:hidden;color:var(--ink);
 }
-.olla-home .olla-side .wp-block-post-featured-image,
+.olla-home .olla-side .wp-block-post-title a{color:var(--ink)}
+/* 1~3위만 숫자가 검고 제목이 굵다 — 더구루 랭킹의 시그니처(.rank1~3). */
+.olla-home .olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:var(--ink)}
+.olla-home .olla-side ul.wp-block-post-template > li:nth-child(-n+3) .wp-block-post-title{font-weight:700}
+/* 랭킹 줄은 [숫자][사진][제목] 세 칸뿐이다 — 카테고리·발췌·날짜는 자리를 뺏을 뿐이다. */
 .olla-home .olla-side .wp-block-post-excerpt,
-.olla-home .olla-side .wp-block-post-terms{display:none}
-.olla-home .olla-side .wp-block-post-date{font-size:11px}
+.olla-home .olla-side .wp-block-post-terms,
+.olla-home .olla-side .wp-block-post-date{display:none}
+.olla-home .olla-side .wp-block-post:not(.has-post-thumbnail),
 .olla-home .olla-side .wp-block-post:not(.has-post-thumbnail):hover,
-.olla-home .olla-side .wp-block-post:hover{background:none}
+.olla-home .olla-side .wp-block-post:hover{background:none;border-left:0}
 
 /* ── 푸터 ──────────────────────────────────────────── */
 .olla-foot{

@@ -190,7 +190,65 @@ test("히어로·사이드 목록은 카드 테두리·17px 패딩을 물려받�
   assert.ok(css.includes(".olla-home .olla-hero-post .wp-block-post > *{padding:0}"), "히어로 제목은 절대배치라 패딩이 좌표를 흔든다");
   assert.ok(css.includes(".olla-home .olla-side .wp-block-post > *{padding:0}"), "사이드 목록은 순번 숫자와 제목 시작선이 맞아야 한다");
   const side = css.match(/\.olla-home \.olla-side \.wp-block-post,\.olla-home \.olla-side \.olla-card\{[^}]*\}/);
-  assert.ok(side && side[0].includes("border:0;border-bottom:1px solid #e0e0e0"), "목록 항목은 아래 실선만 남는다");
+  assert.ok(side && side[0].includes("border:0;border-top:1px solid #e0e0e0"), "목록 항목은 위 실선만 남는다");
+});
+
+// ── 랭킹 블록 (더구루 .arl_076) ─────────────────────────────────────────────
+// 한 줄 62px, [순위 30px][여백 10px][썸네일 90x60][여백 13px][제목 17px 2줄].
+// 워드프레스 DOM 에는 순위도 썸네일 자리표시자도 없어서 의사요소 두 개로 만든다.
+test("사이드 랭킹은 [순위][썸네일 90x60][제목] 3열 그리드다", () => {
+  const css = flattenCss();
+  const row = css.match(/\.olla-home \.olla-side \.wp-block-post,\.olla-home \.olla-side \.olla-card\{[^}]*\}/)[0];
+  assert.ok(row.includes("display:grid"), "절대배치 대신 그리드로 세 칸을 잡는다");
+  // 40(30+10) + 92(90+테두리 2) + 나머지 = 원본 padding-left:145px 와 같은 좌표.
+  assert.ok(row.includes("grid-template-columns:40px 92px minmax(0,1fr)"), "열 폭이 곧 원본 좌표다");
+  assert.ok(row.includes("align-items:center"), "제목은 62px 줄 안에서 세로 가운데(원본 table-cell)");
+  assert.ok(row.includes("counter-increment:rank"), "순위는 CSS 카운터로 만든다");
+});
+
+test("순위 숫자는 ::after, 썸네일 자리표시자는 ::before 다", () => {
+  const css = flattenCss();
+  const rank = css.match(/\.olla-home \.olla-side \.wp-block-post::after,[^{]*\{[^}]*\}/);
+  assert.ok(rank, "순위 숫자 규칙이 있어야 한다");
+  assert.ok(rank[0].includes("content:counter(rank)") && rank[0].includes("grid-column:1"));
+  // 원본은 Rubik 700 italic 29px — 웹폰트를 못 쓰니 시스템 산세리프 italic 800 으로 근사한다.
+  for (const v of ["font-size:29px", "font-style:italic", "color:#999999"]) {
+    assert.ok(rank[0].includes(v), `순위 숫자에 ${v} 가 빠졌다`);
+  }
+  const ph = css.match(/\.olla-home \.olla-side \.wp-block-post::before,[^{]*\{[^}]*\}/);
+  assert.ok(ph, "썸네일 자리표시자 규칙이 있어야 한다");
+  assert.ok(ph[0].includes("grid-column:2") && ph[0].includes("height:62px"), "사진이 없어도 칸은 남는다");
+  // 자리표시자가 ::after 였다면 형제(figure)보다 나중에 그려져 사진을 덮는다.
+  assert.ok(css.indexOf(".olla-home .olla-side .wp-block-post::before") > 0);
+});
+
+test("사이드 랭킹 썸네일은 90x60 으로 나온다", () => {
+  const css = flattenCss();
+  const img = css.match(/\.olla-home \.olla-side \.wp-block-post-featured-image img\{[^}]*\}/);
+  assert.ok(img, "사이드 썸네일 규칙이 있어야 한다");
+  // 코어가 img 에 aspect-ratio:3/2 를 인라인으로 박는다 → 폭·높이를 둘 다 못박아 무력화한다.
+  assert.ok(img[0].includes("width:100%") && img[0].includes("height:60px"), "90(열 폭)x60 = 3:2");
+  assert.ok(img[0].includes("object-fit:cover"));
+  assert.ok(!css.includes(".olla-home .olla-side .wp-block-post-featured-image,"), "썸네일을 더는 숨기지 않는다");
+});
+
+test("랭킹 1~3위만 숫자가 검고 제목이 굵다", () => {
+  const css = flattenCss();
+  assert.ok(
+    css.includes(".olla-home .olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:#222222}"),
+    "1~3위 숫자는 #222",
+  );
+  assert.ok(
+    css.includes(
+      ".olla-home .olla-side ul.wp-block-post-template > li:nth-child(-n+3) .wp-block-post-title{font-weight:700}",
+    ),
+    "1~3위 제목은 bold",
+  );
+  const title = css.match(/\.olla-home \.olla-side \.wp-block-post-title,\n[^{]*\{[^}]*\}/);
+  assert.ok(title, "사이드 제목 규칙이 있어야 한다");
+  // 원본 17px normal / line-height 1.6 / 2줄. 4위 이하는 굵지 않아야 대비가 산다.
+  assert.ok(title[0].includes("font-size:17px") && title[0].includes("font-weight:400"));
+  assert.ok(title[0].includes("line-height:27px") && title[0].includes("max-height:54px"));
 });
 
 // ── SafeCSS 제약: WordPress.com 이 지우는 것을 애초에 만들지 않는다 ──────────
