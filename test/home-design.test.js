@@ -271,6 +271,21 @@ test("카드는 사진·제목·발췌 세 층뿐이다 (카테고리 라벨·�
   assert.ok(!ex[0].includes("padding-bottom"), "발췌도 같은 이유로 margin 이어야 한다");
 });
 
+// 날짜 형식을 비워 두면 워드프레스가 사이트 기본 형식(F j, Y)을 쓴다 — 한국어 지면에 "July 22, 2026".
+// 실측: 라이브 홈에 영문 날짜가 33곳이었고, 좁은 화면에선 모든 목록 줄이 그 자리를 쓴다.
+// 원본이 날짜를 노출하는 유일한 자리(모바일 대형 헤드라인)의 형식은 "2026-07-21 11:29" 다(스펙 6-7).
+test("날짜는 숫자 형식으로 못 박는다 (히어로만 시간까지)", () => {
+  const html = homeBlocks(CATS);
+  assert.ok(!/wp:post-date \/-->/.test(html), "형식을 비우면 사이트 기본 영문 형식이 나간다");
+  const dates = html.match(/<!-- wp:post-date \{"format":"[^"]+"\} \/-->/g) || [];
+  assert.ok(dates.length, "날짜 블록이 있어야 한다");
+  const hero = html.slice(0, html.indexOf("olla-trio"));
+  assert.ok(hero.includes('wp:post-date {"format":"Y-m-d H:i"}'), "히어로는 원본 모바일 헤드라인처럼 시간까지");
+  for (const d of dates.filter((d) => !d.includes("H:i"))) {
+    assert.equal(d, '<!-- wp:post-date {"format":"Y-m-d"} /-->', "목록 줄은 날짜까지만");
+  }
+});
+
 // SafeCSS(csstidy)는 -webkit-line-clamp 와 -webkit-box-orient 를 통째로 지운다.
 // 실측: 배포된 CSS(csrev=23)에 0건 — 미리보기에서만 먹혀 "미리보기≠실제"를 만들던 함정이었다.
 // @import 와 같은 부류라 같은 방식으로 못 박아 둔다.
