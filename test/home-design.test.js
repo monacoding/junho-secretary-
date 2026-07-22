@@ -808,6 +808,51 @@ test("모바일에서는 상단 고정을 풀되 풀블리드는 유지한다", 
   assert.ok(css.includes(".olla-home a.olla-pill + a.olla-pill::before{display:none}"));
 });
 
+// ── 모바일 대형 헤드라인 (더구루 .m_hdl_003, design/theguru-spec.md 6-7) ─────
+// 원본 모바일 히어로는 사진과 글자를 두 층으로 나눈다 — 2.15:1 사진 아래에 제목 20px 3줄,
+// 부제 15px #999 3줄, 날짜 13px. 사진 위에 흰 글자를 얹지 않는다.
+test("모바일 히어로는 사진 위 흰 제목이 아니라 사진 아래 검정 제목이다", () => {
+  const css = mobileCss();
+  const t = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-title\{[^}]*\}/);
+  assert.ok(t, "모바일 히어로 제목 규칙이 있어야 한다");
+  assert.ok(t[0].includes("position:static"), "절대배치를 풀어야 사진 아래로 내려온다");
+  for (const v of ["font-size:20px", "line-height:26px", "max-height:78px", "color:#222222"]) {
+    assert.ok(t[0].includes(v), `모바일 히어로 제목에 ${v} 가 빠졌다`);
+  }
+  assert.ok(t[0].includes("text-shadow:none"), "사진 위가 아니면 그림자는 글자만 흐린다");
+  // 글자가 사진 위에 없으니 사진을 덮던 그라디언트도 함께 걷는다.
+  assert.ok(
+    css.includes(".olla-home .olla-hero-post .wp-block-post::after,.olla-herocard::after{display:none}"),
+    "사진 아랫단 그림자는 글자가 사진 위에 있을 때만 필요하다",
+  );
+  // 검정 판 위에 검정 글씨를 얹으면 제목이 통째로 사라진다.
+  const wrap = css.match(/\.olla-home \.olla-hero-post\.olla-hero-post\{[^}]*\}/);
+  assert.ok(wrap && wrap[0].includes("background:none"), "어두운 판은 사진 뒤(figure)에만 남는다");
+});
+
+test("모바일 히어로 사진은 2.15:1 이고 부제·날짜가 그 아래 붙는다", () => {
+  const css = mobileCss();
+  // 코어가 img 에 aspect-ratio:5/3 을 인라인으로 박아 CSS 로는 못 이긴다 —
+  // 부모 a 를 높이가 정해진 블록으로 만들고 img 에 height:100% 를 줘 폭·높이를 둘 다 확정한다.
+  assert.ok(
+    css.includes(".olla-home .olla-hero-post .wp-block-post-featured-image a{display:block;aspect-ratio:2.15/1}"),
+    "원본 padding-top 46.471% = 2.15:1",
+  );
+  const img = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image img\{[^}]*\}/);
+  assert.ok(img && img[0].includes("height:100%"), "높이를 못 박아야 인라인 aspect-ratio 가 무시된다");
+  const fig = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image\{[^}]*\}/);
+  assert.ok(fig && fig[0].includes("background:#0e1720"), "사진 판은 원본 그대로 짙은 남색");
+  // 데스크톱에서 감춰 둔 발췌문이 여기선 원본 부제(15px #999 3줄) 자리를 맡는다.
+  const ex = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-excerpt,\n[^{]*\{[^}]*\}/);
+  assert.ok(ex, "모바일 히어로 부제 규칙이 있어야 한다");
+  assert.ok(ex[0].includes(":not(.has-post-thumbnail) .wp-block-post-excerpt"), "사진 없는 글의 숨김 규칙도 같이 눌러야 켜진다");
+  for (const v of ["display:block", "font-size:15px", "line-height:18px", "max-height:54px", "color:#999999"]) {
+    assert.ok(ex[0].includes(v), `모바일 히어로 부제에 ${v} 가 빠졌다`);
+  }
+  const d = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-date\{[^}]*\}/);
+  assert.ok(d && d[0].includes("position:static") && d[0].includes("font-size:13px") && d[0].includes("#999999"));
+});
+
 // ── SafeCSS 제약: WordPress.com 이 지우는 것을 애초에 만들지 않는다 ──────────
 test("flatten 된 CSS 에 var()·변수정의·@import 가 남지 않는다", () => {
   const css = flattenCss();

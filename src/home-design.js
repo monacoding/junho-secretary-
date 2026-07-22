@@ -757,17 +757,49 @@ body.home{overflow-x:hidden}
   .olla-home a.olla-pill{line-height:2.2;padding:0 10px 0 0;font-size:14px}
   /* 항목이 줄바꿈되면 줄 첫머리에 점만 덩그러니 남는다 — 좁은 화면에선 구분자를 접는다. */
   .olla-home a.olla-pill + a.olla-pill::before{display:none}
-  /* 여기서 사진 비율을 4:3 으로 세우려던 규칙이 오래 있었는데, 코어가 aspectRatio 를 img 인라인
-   * style 로 박아서 CSS 로는 못 이긴다 — 실측(390px)에서 비율이 계속 5:3(1.667)이었다. 죽은 규칙이라 걷어냈다.
-   * 대신 5:3 그대로 두고 그라디언트를 사진 전체에 깔아 제목이 어디 얹혀도 읽히게 한다. */
-  .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail){min-height:280px}
-  /* 납작한 사진 위 3줄 제목이면 첫 줄이 그라디언트 상단(65% 지점) 위로 넘어가 사진 배경에 흰 글자가
-   * 묻힌다(실측: 밝은 제품사진 위 첫 줄 거의 안 보임). 커버리지를 전체 높이로 늘리고 바닥을 깔아 둔다. */
-  .olla-home .olla-hero-post .wp-block-post::after,.olla-herocard::after{
-    height:100%;background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.6) 45%,rgba(0,0,0,.32));
+  /* ── 모바일 대형 헤드라인 — 더구루 .m_hdl_003 실측(mobile_main-cnts.css:118~137) ────
+   * 원본 모바일은 히어로를 두 층으로 나눈다 — 위는 #0e1720 판에 얹힌 2.15:1 사진(padding-top 46.471%),
+   * 아래는 흰 바탕에 제목 20px 3줄 + 부제 15px #999 3줄 + 날짜 13px. 글자가 사진 위에 얹히지 않는다.
+   * 지금까지 우리 모바일 히어로는 데스크톱과 같은 5:3 사진 위에 24px 흰 제목을 얹고, 밝은 사진에서
+   * 글자가 묻히는 걸 그라디언트를 사진 전체에 까는 식으로 계속 덧대 왔다(실측: 커버리지 65% → 100%).
+   * 사진을 어둡게 덮을수록 사진은 안 보이고 글자 대비는 여전히 아슬아슬한, 둘 다 지는 싸움이다.
+   * 층을 나누면 사진은 사진대로 밝게 보이고 제목은 검정 글씨로 확실히 읽힌다.
+   * 덤으로 데스크톱에서 감춰 둔 발췌문이 부제 자리를 얻는다.
+   *
+   * 검정 풀블리드 판은 데스크톱에서 사진 옆 여백을 채우려던 것이다 — 글자가 아래로 내려온 뒤에는
+   * 그 판 위에 검정 글씨를 얹는 꼴이 된다. 어두운 판은 사진 뒤(figure)에만 남긴다.
+   * padding 을 0 으로 두는 건 사진을 화면 끝까지 내보내려는 것이다(원본도 사진만 전체 폭이다).
+   * 음수 마진 쪽은 건드리지 않는다 — 100% 가 홈 콘텐츠 폭이라 padding 이 0 이어도 좌우 -16px 로 맞는다. */
+  .olla-home .olla-hero-post.olla-hero-post{background:none;padding:0}
+  /* 비율은 figure 가 아니라 그 안의 a 에 건다. 코어가 img 에 aspect-ratio:5/3 을 인라인으로 박아
+   * CSS 로는 못 이기지만, 부모 a 를 높이가 정해진 블록으로 만들고 img 에 height:100% 를 주면
+   * 폭·높이가 둘 다 확정돼 aspect-ratio 는 무시된다(리스트 155x103 과 같은 수법이다). */
+  .olla-home .olla-hero-post .wp-block-post-featured-image{max-width:none;background:#0e1720}
+  .olla-home .olla-hero-post .wp-block-post-featured-image a{display:block;aspect-ratio:2.15/1}
+  .olla-home .olla-hero-post .wp-block-post-featured-image img{height:100%;opacity:1}
+  /* 사진 아랫단 그림자는 글자가 사진 위에 있을 때만 필요하다 — 층을 나눴으니 걷어낸다. */
+  .olla-home .olla-hero-post .wp-block-post::after,.olla-herocard::after{display:none}
+  /* 글자는 사진과 달리 지면 정렬선(16px) 안쪽에 선다 — 원본도 사진은 화면 끝까지, 글자는 17px 안쪽이다. */
+  .olla-home .olla-hero-post .wp-block-post > :not(.wp-block-post-featured-image){padding:0 16px}
+  .olla-home .olla-hero-post .wp-block-post-title{
+    position:static;margin:14px 0 9px;
+    font-size:20px;line-height:26px;height:auto;max-height:78px;overflow:hidden;
+    color:var(--ink);text-shadow:none;
   }
-  .olla-home .olla-hero-post .wp-block-post-title{font-size:24px;line-height:32px;max-height:96px;left:20px;right:20px;bottom:52px}
-  .olla-home .olla-hero-post .wp-block-post-date{left:20px;bottom:24px}
+  .olla-home .olla-hero-post .wp-block-post-title a{color:var(--ink)}
+  /* 데스크톱에서 감춰 둔 발췌문이 여기선 원본 부제(15px #999, 세 줄) 자리를 맡는다.
+   * 사진 없는 글을 따로 숨기는 (0,4,0) 규칙까지 같이 눌러야 실제로 켜진다. */
+  .olla-home .olla-hero-post .wp-block-post-excerpt,
+  .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{
+    display:block;position:static;margin:0 0 10px;
+    font-size:15px;line-height:18px;height:auto;max-height:54px;min-height:0;flex:none;overflow:hidden;
+    color:var(--mute);letter-spacing:-.06em;
+  }
+  .olla-home .olla-hero-post .wp-block-post-date{
+    position:static;margin:0 0 17px;font-size:13px;line-height:1.4;color:var(--mute);text-shadow:none;
+  }
+  /* 사진 없는 글이 걸리면 검정 판을 세울 이유가 없다 — 제목·부제만 남는 텍스트 히어로가 된다. */
+  .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail){min-height:0}
   /* 390px 화면에서 사진 높이가 219px(16:9)뿐이라 26px 제목은 사진의 8분의 1을 덮는다. */
   .olla-home .olla-mid .wp-block-post-title{font-size:20px;line-height:26px;height:26px;bottom:34px;left:15px;right:15px}
   .olla-home .olla-mid .wp-block-post-excerpt{bottom:10px;left:15px;right:15px;font-size:12px;line-height:18px;height:18px}
