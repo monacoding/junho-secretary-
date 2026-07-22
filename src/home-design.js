@@ -839,10 +839,14 @@ export function homeBlocks(cats = []) {
   body.push(grid({ perPage: 4, columns: 4, offset: 1, categoryIds: newsIds, className: "olla-strip olla-cards" }));
   // 글이 실제로 있는 카테고리만, 많은 순으로. 유령 텀·미분류는 sectionCategories() 가 이미 걸렀다.
   // cats 가 비어도(API 실패) 헤드라인·최신 글은 그대로 렌더된다.
+  // 섹션 카드는 4열이다 — 더구루 메인의 카드 행은 예외 없이 .column.col04 하나뿐이고
+  // (스펙 1-3 #6·#8·#12), 실폭 1240÷4 = 310, 카드 286px, 갭 24px 이다(스펙 1-2).
+  // 지금까지 섹션만 3열이라 카드가 397px 로 부풀어, 바로 위 4칸 스트립과 열 폭이 어긋났다.
+  // 지면 전체가 같은 격자를 쓰는 게 포털처럼 보이는 이유다 — 행마다 폭이 달라지면 잡지가 된다.
   sectionCategories(cats).forEach((c, i) => {
     const tone = SECTION_TONES[i % SECTION_TONES.length];
     body.push(
-      section(esc(c.name), grid({ perPage: 3, columns: 3, categoryId: c.id, className: "olla-cards" }), esc(c.link), tone),
+      section(esc(c.name), grid({ perPage: 4, columns: 4, categoryId: c.id, className: "olla-cards" }), esc(c.link), tone),
     );
   });
   // 본문(최신 글 2열) + 사이드바(새로 올라온 글 목록) 2단.
@@ -947,13 +951,13 @@ export function previewHtml({ posts = [], cats = [] } = {}) {
     `<div class="olla-section"><div class="${["olla-secthead", tone].filter(Boolean).join(" ")}"><h2>${esc(title)}</h2>${
       more ? '<a href="#">더보기 +</a>' : ""
     }</div>${inner}</div>`;
-  const byCat = (name) => posts.filter((p) => p.category === name).slice(0, 3);
+  const byCat = (name) => posts.filter((p) => p.category === name).slice(0, 4);
 
   // 색 로테이션도 미리보기에서 그대로 보여야 한다 — homeBlocks() 와 같은 순서로 매긴다.
   const catSections = sectionCategories(cats)
     .map((c, i) =>
       byCat(c.name).length
-        ? sec(c.name, wpGrid(byCat(c.name), { columns: 3, wrapClass: "olla-cards" }), true, SECTION_TONES[i % SECTION_TONES.length])
+        ? sec(c.name, wpGrid(byCat(c.name), { columns: 4, wrapClass: "olla-cards" }), true, SECTION_TONES[i % SECTION_TONES.length])
         : "",
     )
     .filter(Boolean)

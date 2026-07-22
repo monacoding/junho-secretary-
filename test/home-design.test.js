@@ -24,8 +24,21 @@ test("홈 마크업은 코어의 flex 레이아웃 클래스를 유발하지 않
 
 test("열 수는 olla-cols-N 클래스로 전달된다", () => {
   const html = homeBlocks(CATS);
-  assert.ok(html.includes("olla-cols-3"), "최신 글·카테고리 그리드는 3열");
+  assert.ok(html.includes("olla-cols-4"), "카드 행은 4열");
   assert.ok(html.includes("olla-cols-1"), "히어로 글은 1열");
+});
+
+// 더구루 메인의 카드 행은 예외 없이 4열이다(.column.col04, 스펙 1-3 #6·#8·#12).
+// 섹션만 3열로 두면 바로 위 4칸 스트립과 카드 폭이 어긋나 지면 격자가 두 벌이 된다.
+test("카드 행은 스트립·섹션 모두 4열이고 카드도 4장씩이다", () => {
+  const html = homeBlocks(CATS);
+  // 카드 그리드(.olla-cards)에 붙은 열 클래스가 전부 4열인지 본다.
+  // 열 클래스는 블록 속성 JSON 과 div class 양쪽에 나오므로 div 쪽만 센다.
+  const cardGrids = [...html.matchAll(/class="wp-block-query olla-cols-(\d)[^"]*olla-cards"/g)].map((m) => m[1]);
+  assert.equal(cardGrids.length, 1 + sectionCategories(CATS).length, "상단 스트립 + 섹션 수만큼 카드 행이 있다");
+  assert.ok(cardGrids.every((n) => n === "4"), `카드 행이 4열이 아니다: ${cardGrids.join(",")}`);
+  // 열이 4칸이면 카드도 4장이어야 행이 찬다.
+  assert.ok(!/"perPage":3\b/.test(html), "3장짜리 카드 행이 남아 있으면 4열에 빈 칸이 생긴다");
 });
 
 test("CSS 에 코어 li width 를 되돌리는 방어막이 있다", () => {
