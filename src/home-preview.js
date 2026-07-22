@@ -8,6 +8,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { previewHtml } from "./home-design.js";
+import { resolveCategoryLinks } from "./wpapi.js";
 
 // .env 의 WORDPRESS_SITE 에는 스킴이 붙어 있을 수 있다(https://detail.press).
 // 그대로 쓰면 .../sites/https://detail.press/posts 가 되어 404 → 조용히 픽스처로 폴백하고,
@@ -65,13 +66,18 @@ async function loadLive() {
   ]);
   // v1.1 카테고리 응답엔 link 가 없다(wp/v2 엔 있다). 실제 배포는 wp/v2 를 쓰므로 사이트엔 문제없지만,
   // 여기서 link 를 안 채우면 liveCategories() 의 필터에 전부 걸려 미리보기에서만 카테고리가 사라진다.
-  const cats = (catsRes.categories ?? []).map((c) => ({
-    id: c.ID,
-    name: decodeEntities(c.name),
-    slug: c.slug,
-    link: `https://${SITE}/category/${c.slug}/`,
-    count: c.post_count, // wp/v2 의 count 와 이름만 다르고 의미는 같다
-  }));
+  // slug 로 주소를 조립하면 안 된다 — 한글 이름 카테고리는 slug 가 404 나는 값으로 온다.
+  // 실제 배포와 같은 방식으로 사이트에 정식 주소를 물어본다(wpapi.js resolveCategoryLinks).
+  const cats = await resolveCategoryLinks(
+    (catsRes.categories ?? []).map((c) => ({
+      id: c.ID,
+      name: decodeEntities(c.name),
+      slug: c.slug,
+      link: `https://${SITE}/category/${c.slug}/`,
+      count: c.post_count, // wp/v2 의 count 와 이름만 다르고 의미는 같다
+    })),
+    SITE,
+  );
   const posts = (postsRes.posts ?? []).map((p) => ({
     title: stripTags(p.title),
     category: Object.keys(p.categories ?? {})[0] ?? "",

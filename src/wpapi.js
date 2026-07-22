@@ -106,6 +106,32 @@ export async function wp(method, path, body) {
   return json;
 }
 
+// 카테고리 아카이브의 진짜 주소를 사이트에 직접 물어본다.
+//
+// REST 가 주는 slug/link 를 못 믿는 사고가 있었다(2026-07). 한글 이름으로 만든 카테고리의
+// link 가 이름을 퍼센트인코딩한 주소(/category/%ec%a1%b0.../)로 오는데 그 주소는 404 고,
+// 사이트가 실제로 여는 건 영문 슬러그(/category/shipbuilding/) 였다. 홈이 link 를 그대로
+// 믿는 바람에 카테고리 링크 5개가 전부 404 였다.
+// ?cat=<id> 는 WP 가 정식 아카이브 주소로 301 해 주니 이게 유일하게 확실한 출처다.
+export async function resolveCategoryLinks(cats = [], site = client?.site) {
+  const host = String(site || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  if (!host || !Array.isArray(cats)) return cats;
+  return Promise.all(
+    cats.map(async (c) => {
+      if (!c?.id) return c;
+      try {
+        const res = await fetch(`https://${host}/?cat=${c.id}`, { redirect: "manual" });
+        const loc = res.headers.get("location");
+        // /category/ 로 가는 리다이렉트만 채택. 그 밖(로그인·홈 등)이면 원래 link 를 둔다.
+        if (loc && loc.includes("/category/")) {
+          return { ...c, link: loc.replace(/^http:/, "https:") };
+        }
+      } catch { /* 네트워크가 안 되면 REST 가 준 link 로 간다 */ }
+      return c;
+    }),
+  );
+}
+
 // 같은 이름의 카테고리가 있으면 재사용, 없으면 생성하여 ID 반환.
 export async function ensureCategory(name) {
   const found = await wp("GET", `/categories?search=${encodeURIComponent(name)}`).catch(() => []);

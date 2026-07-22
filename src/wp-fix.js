@@ -7,7 +7,7 @@
 // 각 단계는 best-effort (플랜/권한으로 막히면 건너뛰고 안내). WordPress.com(토큰) 기준.
 import "./config.js";
 import fs from "node:fs/promises";
-import { hasClient, client, wp, wpcom, updateSettings, setCustomCss, getCustomCss } from "./wpapi.js";
+import { hasClient, client, wp, wpcom, updateSettings, setCustomCss, getCustomCss, resolveCategoryLinks } from "./wpapi.js";
 import { homeBlocks, flattenCss, sectionCategories, trioDesks, trioListCount } from "./home-design.js";
 
 // 재측정용 사이트 도메인. client.site 는 wpcom 모드에서만 있어, basic 모드는 BASE_URL 에서 뽑는다.
@@ -158,7 +158,8 @@ async function rebuildHome() {
 
   // cats 조회는 dry-run 보다 먼저. 그래야 "무엇이 렌더될지"를 미리 보여줄 수 있다
   // (예전엔 dry-run 이 cats 를 가져오기도 전에 return 해서 확인 게이트가 무의미했다).
-  const cats = await wp("GET", "/categories?per_page=100").catch(() => []);
+  // REST 의 link 는 404 인 경우가 있어(주석: wpapi.js resolveCategoryLinks) 사이트에 직접 물어본다.
+  const cats = await resolveCategoryLinks(await wp("GET", "/categories?per_page=100").catch(() => []), SITE);
   const picked = sectionCategories(cats);
   // 지면에 실제로 서는 섹션 수는 카테고리 수와 다르다 — 뉴스 부서 셋은 3분할 존 한 섹션으로 묶인다.
   const desks = trioDesks(cats);
