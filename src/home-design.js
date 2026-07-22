@@ -257,9 +257,12 @@ body.home header.wp-block-template-part{display:none}
  * 사진형에서 발췌문을 감추지 않는 것도 같은 이유다 — 더구루 카드는 사진·제목·발췌 세 층이
  * 다 있어야 그 비례가 나온다.
  * 사진이 없는 만큼 발췌문이 그 자리를 대신 채운다 — 최소 4줄(19×4)이고, 같은 행의 사진 카드가 더
- * 크면 flex 로 남는 높이를 마저 먹는다. 그래서 stretch 를 걸어도 아래가 빈 판으로 남지 않는다. */
+ * 크면 flex 로 남는 높이를 마저 먹는다. 그래서 stretch 를 걸어도 아래가 빈 판으로 남지 않는다.
+ * flex-basis 는 auto 가 아니라 0 이다. auto 면 기준 높이가 글 길이가 되어, 발췌문이 긴 텍스트 카드가
+ * 되레 행 높이를 끌어올린다 — 남는 자리를 채우라고 준 규칙이 자리를 만들어 내는 꼴이다.
+ * 0 으로 두면 카드 높이는 언제나 같은 행의 사진 카드가 정하고, 발췌문은 그 안에서만 늘어난다. */
 .olla-home .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,.olla-card.is-text .excerpt{
-  height:auto;min-height:76px;flex:1 1 auto;
+  height:auto;min-height:76px;flex:1 1 0;
 }
 
 /* ── 대형 헤드라인 — 더구루 .hdl_018_01 실측(index-cnts.css:4~30) ─────────────
@@ -500,10 +503,30 @@ body.home{overflow-x:hidden}
  * 행마다 네 번째 칸이 비었고, 같은 크기 카드 행이 네 줄 이어져 지면이 평평했다.
  * 세 부서를 세 열로 세우면 빈 칸이 사라지고 부서 셋이 한 화면에 같이 들어온다.
  * 열 폭은 (1240 - 30 - 30) / 3 = 393px 로 2:1 존 오른쪽 열과 같다.
- * grid-auto-flow:column 인 이유 — 살아 있는 뉴스 부서가 둘뿐이어도 열이 저절로 둘이 된다. */
+ * grid-auto-flow:column 인 이유 — 살아 있는 뉴스 부서가 둘뿐이어도 열이 저절로 둘이 된다.
+ *
+ * 행은 셋으로 못 박는다 — [부서 헤더][머리 카드][제목만 리스트]. 열마다 따로 쌓게 두면 머리 기사에
+ * 사진이 있는 열만 카드가 커져서 그 아래 리스트가 열마다 다른 높이에서 시작한다(실측: 사진 열 394px
+ * / 텍스트 열 190px, 리스트 시작점이 204px 어긋나고 존 밑단도 그만큼 들쭉날쭉했다).
+ * 그러면 세 열이 한 덩어리가 아니라 따로 노는 세 뭉치로 읽힌다 — 원본은 기사마다 사진이 있어
+ * 저절로 맞아떨어지던 자리다. 행을 공유시키면 사진 유무와 무관하게 같은 층이 같은 줄에 선다.
+ * align-items 는 start 가 아니라 stretch 다. 짧은 카드가 행 높이만큼 늘어나야 그 안의 발췌문이
+ * 남는 자리를 채운다(위 텍스트 카드 규칙) — start 로 두면 카드와 리스트 사이가 흰 구멍으로 남는다.
+ * 세로 간격은 gap 이 아니라 각 층의 margin 이 맡는다(헤더 11px, 리스트 30px) — 층마다 값이 달라서다. */
 .olla-home .olla-trio{
-  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:30px;align-items:start;
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  grid-template-rows:auto auto auto;gap:0 30px;align-items:stretch;
 }
+/* 열은 상자가 아니라 좌표다 — display:contents 로 열 상자를 지우면 아홉 조각(헤더·카드·리스트 × 3)이
+ * 3분할 존 격자에 직접 앉는다. auto-flow:column + 3행이라 조각들은 열 하나를 채우고 다음 열로 넘어가니
+ * DOM 은 부서별로 묶여 있는데 배치는 층별로 정렬되는, 두 마리를 다 잡는 자리다.
+ * 실측 확인: 열 상자의 자식은 정확히 셋뿐이다(워드프레스가 끼워 넣는 요소가 없다) — 하나라도 더 생기면
+ * 다음 열이 통째로 한 칸씩 밀리므로, 열 구조를 건드릴 땐 이 전제를 먼저 확인해야 한다. */
+.olla-home .olla-tcol{display:contents}
+/* 행 높이는 카드가 든 래퍼(query div)까지만 저절로 전해진다 — 그 안의 ul·li 는 블록이라 그냥 두면
+ * 카드가 원래 높이 그대로다. 래퍼를 세로 flex 로 만들고 목록에 flex:1 을 줘 높이를 카드까지 내려보낸다. */
+.olla-home .olla-tcol .olla-cards{display:flex;flex-direction:column}
+.olla-home .olla-tcol .olla-cards ul.wp-block-post-template{flex:1 1 auto}
 /* 코어 흐름 레이아웃이 두 번째 자식마다 margin-block-start:24px 를 얹는다 — 열이 어긋난다. */
 .olla-home .olla-trio > *,.olla-home .olla-tcol > *{margin-top:0}
 /* 카드와 리스트 사이 30px 은 원본이 두 블록 사이에 끼우는 skin_margin 값 그대로다(스펙 1-4). */
@@ -656,7 +679,10 @@ body.home{overflow-x:hidden}
   /* 2:1 을 유지하면 오른쪽 열이 300px 아래로 내려가 155px 썸네일이 열의 절반을 먹는다 — 세로로 푼다. */
   .olla-home .olla-duo{grid-template-columns:1fr;gap:24px}
   /* 3분할도 같은 이유다 — 1024px 에서 열 폭이 310px 이라 썸네일 155px 을 빼면 글자 자리가 135px 뿐이다. */
-  .olla-home .olla-trio{grid-auto-flow:row;gap:32px}
+  .olla-home .olla-trio{grid-auto-flow:row;grid-template-rows:none;gap:32px}
+  /* 열이 세로로 쌓이면 공유 행은 의미가 없다 — 열 상자를 되살려야 [헤더][카드][리스트]가 부서별로
+   * 뭉쳐 다닌다. display:contents 를 그대로 두면 아홉 조각이 한 줄씩 늘어서 부서 순서가 섞인다. */
+  .olla-home .olla-tcol{display:block}
   .olla-home .olla-mid .wp-block-post-title{font-size:22px;line-height:28px;height:28px;bottom:40px}
   /* 사진이 정렬선을 다 먹으면 왼쪽 검정 여백이 사라져 제목이 갈 곳이 없다 → 사진 위에 얹는 모드로 바꾼다.
    * 좌우 218px 마스크는 이때 사진 한가운데까지 먹어 들어가므로 접는다. */
@@ -888,7 +914,7 @@ export function flattenCss(css = OLLAMA_CSS) {
 // ── WordPress 블록 빌더 ───────────────────────────────────────────────────
 
 // 글 카드 그리드(Query Loop). big=true → 대형 헤드라인(사진 위 제목), mid=true → 2:1 존의 중형 헤드라인.
-function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null, offset = 0, big = false, mid = false, className = "" } = {}) {
+function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null, offset = 0, big = false, mid = false, excerptWords = 0, className = "" } = {}) {
   // 카테고리는 하나(categoryId) 또는 여럿(categoryIds) 으로 건다.
   // 여럿을 거는 이유: 헤드라인에 제휴 글이 못 올라오게 뉴스 부서만 묶어야 한다.
   const ids = categoryIds?.length ? categoryIds : categoryId ? [categoryId] : null;
@@ -917,7 +943,9 @@ function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null,
     // 사진 없는 카드는 이 글이 사진 자리를 대신 채워야 해서 짧으면 아래가 빈 판으로 남는다
     // (20단어면 3줄도 못 채웠다). 자르는 건 전적으로 CSS 높이가 맡는다.
     // 중형 헤드라인 부제는 어차피 한 줄에서 잘리므로 짧게 뽑는다.
-    `<!-- wp:post-excerpt {"excerptLength":${big ? 40 : mid ? 20 : 55}} /-->`,
+    // excerptWords 로 자리에 맞춰 더 길게 뽑을 수도 있다 — 3분할 존 머리 카드처럼 사진이 없으면
+    // 발췌문이 카드 한 장을 통째로 채워야 하는 자리가 있다.
+    `<!-- wp:post-excerpt {"excerptLength":${excerptWords || (big ? 40 : mid ? 20 : 55)}} /-->`,
     "<!-- wp:post-date /-->",
   ];
   return [
@@ -961,7 +989,7 @@ function trioZone(desks, listCount) {
       "<!-- wp:html -->",
       `<div class="olla-secthead"><h2>${esc(c.name)}</h2><a href="${esc(c.link)}">더보기 +</a></div>`,
       "<!-- /wp:html -->",
-      grid({ perPage: 1, columns: 1, categoryId: c.id, className: "olla-cards" }),
+      grid({ perPage: 1, columns: 1, categoryId: c.id, className: "olla-cards", excerptWords: TRIO_LEAD_WORDS }),
       grid({ perPage: listCount, columns: 1, offset: 1, categoryId: c.id, className: "olla-hlist" }),
       "</div>",
       "<!-- /wp:group -->",
@@ -1010,6 +1038,13 @@ const DUO_MIN_POSTS = 1 + DUO_LIST_POSTS;
 // 3분할 존은 뉴스 부서를 열 하나씩 맡긴다 — 부서마다 [카드 1 + 리스트 최대 3]. 원본도 열당 리스트 3건이다.
 const TRIO_LIST_POSTS = 3;
 const TRIO_MIN_DESKS = 2;
+// 3분할 존 머리 카드는 세 열이 같은 행을 쓰므로, 사진 없는 열의 카드가 사진 열 높이(394px)까지 늘어난다.
+// 그 안을 발췌문이 채워야 하는데 기본 55단어로는 6줄(114px)밖에 안 돼 나머지가 흰 구멍으로 남는다.
+// 100어절이면 10줄(190px)까지 찬다. 그 위로는 올려도 소용없다 — 실측: 160·260 어절로 올려도 글자 수가
+// 466자에서 473자로만 늘었다. 워드프레스가 발췌문을 뽑을 때 본문 블록 일부만 쓰기 때문에 원천이
+// 470자쯤에서 끝난다. 그래서 299px 자리 중 109px 은 흰 여백으로 남기고 간다 — 없는 글자를 만들어 낼 수는
+// 없고, 열이 어긋나는 것보다는 카드 안쪽 여백이 낫다.
+const TRIO_LEAD_WORDS = 100;
 
 // 편집국 부서 순서 — 글 수가 아니라 편집 우선순위로 줄을 세운다.
 // 제휴 글(쇼핑)이 압도적으로 많아서 count 순으로 두면 홈 전체를 상품 리뷰가 점령하고,

@@ -105,9 +105,12 @@ test("모든 카드에 발췌문이 들어가고, 텍스트 카드용 CSS 가 �
   const css = flattenCss();
   assert.ok(css.includes(":not(.has-post-thumbnail)"), "이미지 없는 카드 분기");
   assert.ok(
-    css.includes(".olla-home .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,.olla-card.is-text .excerpt{\n  height:auto;min-height:76px;flex:1 1 auto;\n}"),
+    css.includes(".olla-home .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt,.olla-card.is-text .excerpt{\n  height:auto;min-height:76px;flex:1 1 0;\n}"),
     "텍스트 카드는 발췌문이 최소 4줄(19px×4)이고 남는 높이를 마저 채운다",
   );
+  // flex-basis 가 auto 면 기준 높이가 글 길이가 되어, 발췌문이 긴 텍스트 카드가 되레 행 높이를 끌어올린다.
+  // 남는 자리를 채우라고 준 규칙이 자리를 만들어 내면 3분할 존의 공유 행이 텍스트 열에 끌려간다.
+  assert.ok(!css.includes("min-height:76px;flex:1 1 auto"), "flex-basis 는 0 이어야 카드가 행 높이를 못 끌어올린다");
   // 발췌문이 짧으면 사진 없는 카드 아래가 빈 판으로 남는다 — 자르는 건 CSS 높이가 맡는다.
   assert.ok(homeBlocks(CATS).includes('"excerptLength":55'), "카드 발췌문은 넉넉히 뽑는다");
   // 더구루 카드는 사진·제목·발췌 세 층이 다 있어야 비례가 나온다 — 사진형에서 발췌를 감추면 안 된다.
@@ -604,10 +607,10 @@ test("3분할 존은 열 사이가 30px 이고 열 수가 부서 수를 따라�
   const zone = css.match(/\.olla-home \.olla-trio\{[^}]*\}/);
   assert.ok(zone, "3분할 존 규칙이 있어야 한다");
   // 원본 .column.m15 의 실제 열 간격은 30px 이고, (1240 - 60) / 3 = 393px 로 2:1 존 우측 열과 같다.
-  assert.ok(zone[0].includes("gap:30px"));
+  // 세로 간격은 층마다 값이 달라(헤더 11px·리스트 30px) gap 이 아니라 각 층의 margin 이 맡는다.
+  assert.ok(zone[0].includes("gap:0 30px"));
   // 살아 있는 뉴스 부서가 둘뿐이어도 열이 저절로 둘이 된다 — 빈 열을 남기지 않는다.
   assert.ok(zone[0].includes("grid-auto-flow:column"), "열 수를 못 박으면 부서가 줄었을 때 빈 열이 남는다");
-  assert.ok(zone[0].includes("align-items:start"), "짧은 열이 늘어나면 열 안쪽에 빈 여백이 생긴다");
   assert.ok(css.includes(".olla-home .olla-trio > *,.olla-home .olla-tcol > *{margin-top:0}"), "코어 흐름 여백 상쇄");
   assert.ok(css.includes(".olla-home .olla-tcol .olla-hlist{margin-top:30px}"), "카드와 리스트 사이 30px");
   // 393px 열에서 26px 컬러 제목을 세 번 세우면 제목이 지면을 잡아먹는다 — 위젯 헤더(17px)로 낮춘다.
@@ -616,6 +619,41 @@ test("3분할 존은 열 사이가 30px 이고 열 수가 부서 수를 따라�
   // 좁은 화면에선 세로로 푼다 — 1024px 에서 열 폭이 310px 라 썸네일 155px 을 빼면 글자 자리가 없다.
   const at = css.indexOf("@media(max-width:1024px)");
   assert.ok(at > 0 && css.slice(at).includes(".olla-home .olla-trio{grid-auto-flow:row"));
+});
+
+// 열마다 따로 쌓게 두면 머리 기사에 사진이 있는 열만 카드가 커져(실측 394px vs 190px) 그 아래 리스트가
+// 열마다 다른 높이에서 시작하고 존 밑단도 204px 어긋난다 — 세 열이 한 덩어리로 안 읽힌다.
+// 열 상자를 지우고(display:contents) 아홉 조각을 존 격자에 직접 앉히면 같은 층이 같은 행을 쓴다.
+test("3분할 존 세 열은 [헤더][카드][리스트] 같은 층끼리 같은 행을 쓴다", () => {
+  const css = flattenCss();
+  const zone = css.match(/\.olla-home \.olla-trio\{[^}]*\}/)[0];
+  assert.ok(zone.includes("grid-template-rows:auto auto auto"), "행 셋을 못 박아야 층이 정렬된다");
+  // start 면 짧은 카드가 안 늘어나 카드와 리스트 사이가 흰 구멍으로 남는다.
+  assert.ok(zone.includes("align-items:stretch"), "짧은 카드가 행 높이만큼 늘어나야 발췌문이 자리를 채운다");
+  assert.ok(css.includes(".olla-home .olla-tcol{display:contents}"), "열 상자를 지워야 조각이 격자에 앉는다");
+  // 행 높이는 query 래퍼까지만 저절로 전해진다 — ul·li 는 블록이라 flex 로 한 번 더 내려보내야 한다.
+  assert.ok(css.includes(".olla-home .olla-tcol .olla-cards{display:flex;flex-direction:column}"));
+  assert.ok(css.includes(".olla-home .olla-tcol .olla-cards ul.wp-block-post-template{flex:1 1 auto}"));
+  // 열이 세로로 쌓이는 좁은 화면에선 공유 행이 오히려 부서 순서를 섞는다 — 열 상자를 되살린다.
+  const mobile = css.slice(css.indexOf("@media(max-width:1024px)"));
+  assert.ok(mobile.includes(".olla-home .olla-trio{grid-auto-flow:row;grid-template-rows:none"));
+  assert.ok(mobile.includes(".olla-home .olla-tcol{display:block}"));
+});
+
+// 사진 없는 머리 카드는 사진 열 높이(394px)까지 늘어나므로, 기본 55단어(6줄·114px)로는 카드 절반이
+// 흰 구멍으로 남는다. 100어절이면 10줄(190px)까지 차고, 그 위로는 올려도 원천이 470자쯤에서 끝난다(실측).
+test("3분할 존 머리 카드는 발췌문을 카드 한 장 분량으로 뽑는다", () => {
+  const html = homeBlocks(CATS);
+  const trio = html.slice(html.indexOf("olla-trio"), html.indexOf("olla-tone-red"));
+  // 열 하나에 query 가 둘(머리 카드 + 제목만 리스트)이라 머리 카드 쪽만 골라 본다.
+  const lens = trio
+    .split("<!-- wp:query ")
+    .filter((seg) => seg.includes("olla-cards"))
+    .map((seg) => Number(seg.match(/"excerptLength":(\d+)/)[1]));
+  assert.equal(lens.length, trioDesks(CATS).length, "열마다 머리 카드가 하나씩");
+  assert.ok(lens.every((n) => n >= 100), `머리 카드 발췌문이 짧으면 카드 아래가 빈다 (${lens})`);
+  // 다른 자리까지 길어지면 안 된다 — 2줄에서 잘리는 카드에 긴 글을 담을 이유가 없다.
+  assert.ok(html.includes('"excerptLength":55'), "일반 카드는 그대로 55단어");
 });
 
 test("제목만 리스트는 155x103 썸네일 + 17px bold 4줄이고 발췌가 없다", () => {
