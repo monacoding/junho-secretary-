@@ -974,6 +974,50 @@ body.home{overflow-x:hidden}
    * 바를 접는 좁은 화면에선 되돌려야 사진 있는 줄과 왼쪽 끝이 맞는다. */
   .olla-home .olla-list .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title,
   .olla-home .olla-hlist .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{padding-left:0}
+  /* ── 모바일 부서 열 머리 기사 — 더구루 .m_hdl_003 실측(mobile_main-cnts.css:118~137) ────
+   * 원본 모바일은 섹션마다 두 층으로 간다 — [대형 헤드라인 1건][리스트 4건](스펙 6-4 #3~#4).
+   * 머리 기사는 2.15:1 사진 아래 20px 제목·15px 부제·13px 날짜를 쌓아 아래 리스트 줄과
+   * 확실히 다른 크기로 앉는다. 우리 모바일은 여기까지 그 머리 카드까지 리스트와 같은 한 줄로
+   * 접어서, 부서마다 똑같이 생긴 줄 넷이 평평하게 늘어섰다(실측 390px: 사진 줄 102px·텍스트 줄 91px
+   * 로 높이만 다르고 생김새는 동일). 어느 게 그 부서의 머리 기사인지 지면이 말해주지 않는다.
+   * 게다가 데스크톱에서 카드와 리스트를 띄우던 30px 이 그대로 남아, 한 목록이 첫 줄 다음에서
+   * 통째로 끊긴 것처럼 보였다(실측: 첫 줄 밑에만 구멍 30px, 나머지 줄 사이는 0).
+   * 좌표는 모바일 히어로가 이미 쓰고 있는 m_hdl_003 그대로다 — 지면에 새 생김새가 늘지 않는다.
+   * 사진은 히어로처럼 화면 끝까지 빼지 않고 열 폭 안에 둔다. 부서 헤더 아래 안쪽 블록이라
+   * 풀블리드로 빼면 헤더·리스트와 왼쪽 끝이 어긋난다.
+   * 제목은 원본이 400 인데 700 으로 둔다 — 원본은 기사마다 사진이 있어 사진만으로 층이 갈리지만,
+   * 우리 부서 머리 기사는 사진이 없는 쪽이 더 많아(실측: 세 부서 중 둘) 400 이면 16px 리스트 줄과
+   * 굵기·색이 같은 긴 줄로만 읽힌다. 우리 모바일 히어로도 같은 자리에서 700 이다.
+   * 4열 카드 섹션(.olla-cards 만 붙는 인사이트)은 그대로 한 줄이다 — 원본도 그 자리(m_arl_008)엔
+   * 머리 기사를 따로 두지 않는다. 그래서 선택자를 .olla-tcol 로 못 박았고, 덤으로 (0,4,0) 이 되어
+   * 위 한 줄 규칙((0,3,0))을 누른다. */
+  .olla-home .olla-tcol .olla-cards .wp-block-post{display:block;padding:0;border:0}
+  .olla-home .olla-tcol .olla-cards .wp-block-post > :not(.wp-block-post-featured-image){padding:0}
+  /* 비율은 figure 가 아니라 그 안의 a 에 건다 — 코어가 img 에 aspect-ratio:3/2 를 인라인으로 박아
+   * CSS 로는 못 이기지만, 부모 a 를 높이가 정해진 블록으로 만들고 img 에 height:100% 를 주면
+   * 폭·높이가 둘 다 확정돼 aspect-ratio 는 무시된다(모바일 히어로와 같은 수법이다). */
+  .olla-home .olla-tcol .olla-cards .wp-block-post-featured-image{
+    display:block;margin:0;line-height:0;background:#0e1720;
+  }
+  .olla-home .olla-tcol .olla-cards .wp-block-post-featured-image a{display:block;aspect-ratio:2.15/1}
+  .olla-home .olla-tcol .olla-cards .wp-block-post-featured-image img{width:100%;height:100%;object-fit:cover}
+  .olla-home .olla-tcol .olla-cards .wp-block-post-title,
+  .olla-home .olla-tcol .olla-cards .wp-block-post:not(.has-post-thumbnail) .wp-block-post-title{
+    margin:14px 0 9px;font-size:20px;font-weight:700;line-height:26px;
+    height:auto;max-height:78px;overflow:hidden;
+  }
+  /* 데스크톱 카드에서 사진 자리를 대신 채우라고 늘려 둔 발췌문(min-height 76px·flex 1)이
+   * 여기선 원본 부제(15px #999 세 줄) 자리를 맡는다 — 늘어나는 규칙을 함께 눌러야 세 줄에서 끊긴다. */
+  .olla-home .olla-tcol .olla-cards .wp-block-post-excerpt,
+  .olla-home .olla-tcol .olla-cards .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{
+    display:block;margin:0 0 10px;
+    font-size:15px;line-height:18px;height:auto;max-height:54px;min-height:0;flex:none;overflow:hidden;
+    color:var(--mute);letter-spacing:-.06em;
+  }
+  .olla-home .olla-tcol .olla-cards .wp-block-post-date{display:block;margin:0;font-size:13px;color:var(--mute)}
+  /* 머리 기사와 리스트 사이는 원본 모바일이 블록 사이에 끼우는 skin_margin 5px 그대로다(스펙 1-4).
+   * 데스크톱의 30px 은 카드 한 장과 리스트를 띄우는 값이라 한 열로 쌓인 좁은 화면에선 구멍이 된다. */
+  .olla-home .olla-tcol .olla-hlist{margin-top:5px}
   /* 좁은 화면에선 상단 고정을 푼다 — 카테고리가 두 줄로 접히면 50px 바에 안 들어가고,
    * 390px 화면에서 고정 바가 50px 을 상시 먹으면 첫 화면 기사 수가 한 건 줄어든다.
    * 흐름으로 되돌리는 대신 풀블리드는 유지한다(히어로와 같은 음수 마진 수법).

@@ -984,6 +984,44 @@ test("모바일 섹션 헤더는 18px 검정 bold + 글자 폭만큼의 2px 검�
   assert.ok(more && more[0].includes("position:absolute") && more[0].includes("right:0"));
 });
 
+// ── 모바일 부서 열 머리 기사 (더구루 .m_hdl_003, design/theguru-spec.md 6-4·6-7) ──
+// 원본 모바일은 섹션마다 [대형 헤드라인 1건][리스트 4건] 두 층이다. 머리 기사까지 리스트와
+// 같은 한 줄로 접으면 부서마다 똑같이 생긴 줄 넷이 늘어서 어느 게 머리 기사인지 안 보인다.
+test("모바일 부서 열 머리 기사는 한 줄로 접히지 않고 사진 아래 20px 제목으로 선다", () => {
+  const css = mobileCss();
+  // 한 줄 규칙(.olla-cards, (0,3,0))을 .olla-tcol 로 눌러 되돌린다.
+  const row = css.match(/\.olla-home \.olla-tcol \.olla-cards \.wp-block-post\{[^}]*\}/);
+  assert.ok(row, "부서 열 머리 카드를 되돌리는 규칙이 있어야 한다");
+  assert.ok(row[0].includes("display:block"), "한 줄 그리드를 풀어야 사진 위·글자 아래로 쌓인다");
+  assert.ok(row[0].includes("border:0"), "한 줄 목록의 아래 구분선은 머리 기사엔 없다");
+  // 사진은 원본 padding-top 46.471% = 2.15:1. 모바일 히어로와 같은 수법으로 못 박는다.
+  assert.ok(
+    css.includes(".olla-home .olla-tcol .olla-cards .wp-block-post-featured-image a{display:block;aspect-ratio:2.15/1}"),
+    "머리 기사 사진은 2.15:1",
+  );
+  const t = css.match(/\.olla-home \.olla-tcol \.olla-cards \.wp-block-post-title,\n[^{]*\{[^}]*\}/);
+  assert.ok(t, "머리 기사 제목 규칙이 있어야 한다");
+  assert.ok(t[0].includes(":not(.has-post-thumbnail) .wp-block-post-title"), "사진 없는 글의 규칙도 같이 눌러야 한다");
+  for (const v of ["font-size:20px", "line-height:26px", "max-height:78px", "font-weight:700"]) {
+    assert.ok(t[0].includes(v), `머리 기사 제목에 ${v} 가 빠졌다`);
+  }
+  // 한 줄에서 접어 뒀던 발췌문이 여기선 원본 부제(15px #999 세 줄) 자리를 맡는다.
+  const ex = css.match(/\.olla-home \.olla-tcol \.olla-cards \.wp-block-post-excerpt,\n[^{]*\{[^}]*\}/);
+  assert.ok(ex, "머리 기사 부제 규칙이 있어야 한다");
+  assert.ok(ex[0].includes(":not(.has-post-thumbnail) .wp-block-post-excerpt"), "사진 없는 글의 숨김 규칙도 같이 눌러야 켜진다");
+  for (const v of ["display:block", "font-size:15px", "line-height:18px", "max-height:54px", "color:#999999"]) {
+    assert.ok(ex[0].includes(v), `머리 기사 부제에 ${v} 가 빠졌다`);
+  }
+  assert.ok(ex[0].includes("min-height:0") && ex[0].includes("flex:none"), "카드에서 발췌를 늘리던 규칙을 함께 눌러야 세 줄에서 끊긴다");
+  // 데스크톱의 30px 은 카드 한 장과 리스트를 띄우는 값이라 한 열로 쌓인 좁은 화면에선 구멍이 된다.
+  assert.ok(css.includes(".olla-home .olla-tcol .olla-hlist{margin-top:5px}"), "머리 기사와 리스트 사이는 원본 skin_margin 5px");
+  // 4열 카드 섹션(인사이트)은 그대로 한 줄이어야 한다 — 원본 m_arl_008 엔 머리 기사가 없다.
+  assert.ok(
+    !/\.olla-home \.olla-cards \.wp-block-post\{display:block/.test(css),
+    ".olla-tcol 없이 .olla-cards 전체를 되돌리면 카드 행 섹션까지 풀린다",
+  );
+});
+
 // ── 모바일 사이드 랭킹 (더구루 .m_arl_004, design/theguru-spec.md 5-3) ───────
 // 좁은 화면에서 원본은 썸네일을 버리고 [숫자 20px][제목 16px 한 줄]만 남긴다.
 test("모바일 랭킹은 썸네일을 버리고 [숫자 44px][제목] 두 열로 접힌다", () => {
