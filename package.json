@@ -39,7 +39,8 @@
     "qc:video": "node src/video-qc.js",
     "audit": "node src/content-audit.js",
     "org": "node src/org-cli.js",
-    "webhook": "node src/webhook.js"
+    "webhook": "node src/webhook.js",
+    "shipnews": "node src/shipnews.js"
   },
   "engines": {
     "node": ">=20"
