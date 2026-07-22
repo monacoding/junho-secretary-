@@ -343,8 +343,16 @@ body.home{overflow-x:hidden}
  * 놨는데 그러면 아래 섹션 카드들과 크기가 어긋난다. 일반 카드 규칙(3:2·19px·갭 24px)을 그대로 쓴다. */
 .olla-home .olla-strip{margin-top:14px}
 
-/* ── 본문 + 사이드바 2단 ───────────────────────────────── */
-.olla-home .olla-split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;margin-top:56px}
+/* ── 본문 + 랭킹 2단 — 더구루 2:1 존 실측(reset_cache.css:75~79, 스펙 1-3 #7) ───
+ * 더구루 메인에는 "본문 + 사이드바" 2단이 아예 없다. 랭킹(arl_076)은 사이드바가 아니라
+ * 2:1 존의 오른쪽 3분의 1에 들어간다 — 좌 영상(mov_004) 817px / 우 랭킹 393px.
+ * 우리는 여기까지 1fr + 300px 짜리 블로그식 사이드바였다. 그래서 랭킹 제목 열이 168px 밖에
+ * 안 돼(실측) 17px 제목이 한 줄에 여덟 자쯤에서 꺾였다. 스펙대로 393px 로 넓히면 261px 이 된다.
+ * 폭·갭은 2:1 존과 같은 값을 쓴다(817 + 30 + 393 = 1240). align-items:start 도 마찬가지 —
+ * stretch 로 두면 짧은 쪽 열이 늘어나 아래 여백이 열 안쪽에 생긴다. */
+.olla-home .olla-split{
+  display:grid;grid-template-columns:817fr 393fr;gap:30px;align-items:start;margin-top:56px;
+}
 /* 사이드바는 섹션이 아니라 위젯이라 헤더 형태가 다르다 — 더구루 .tit_set.ts01 실측(theme_title:41~46).
  * 위 굵은 선(#848484) + 아래 얇은 선(#dedede) 사이에 17px 무채색 제목. 컬러 로테이션을 타지 않는다. */
 .olla-home .olla-side .olla-secthead{
@@ -959,7 +967,9 @@ export function homeBlocks(cats = []) {
       '<!-- wp:html --><div class="olla-secthead"><h2 id="latest">최신 기사</h2></div><!-- /wp:html -->',
       // 카드가 아니라 썸네일 리스트다 — 위쪽이 온통 카드(히어로 아래 4칸 + 섹션마다 3칸)라
       // 여기까지 카드로 채우면 지면이 평평해진다. 더구루도 카드 행 사이에 리스트를 끼워 리듬을 준다.
-      grid({ perPage: 6, columns: 2, offset: 5, categoryIds: newsIds, className: "olla-list" }),
+      // 열은 하나다. 더구루의 썸네일 리스트(hdl_003_01·arl_069_02)는 예외 없이 1열이고,
+      // 2열로 두면 같은 기사 수가 절반 높이에서 끝나 오른쪽 랭킹 열보다 한참 짧게 잘린다.
+      grid({ perPage: 6, columns: 1, offset: 5, categoryIds: newsIds, className: "olla-list" }),
       "</div>",
       "<!-- /wp:group -->",
       '<!-- wp:group {"className":"olla-side"} -->',
@@ -1105,7 +1115,7 @@ body{margin:0;background:#fff}
   <div class="olla-split">
     <div class="olla-main">
       <div class="olla-secthead"><h2 id="latest">최신 기사</h2></div>
-      ${wpGrid(latest, { columns: 2, wrapClass: "olla-list" })}
+      ${wpGrid(latest, { columns: 1, wrapClass: "olla-list" })}
     </div>
     <div class="olla-side">
       <div class="olla-secthead"><h2>새로 올라온 글</h2></div>

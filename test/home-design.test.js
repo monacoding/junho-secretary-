@@ -348,6 +348,24 @@ test("최신 기사는 카드가 아니라 썸네일 리스트로 나간다", ()
   // 클래스 문자열은 query 속성과 div class 양쪽에 한 번씩 나온다.
   const duoSections = sectionCategories(CATS).filter((c) => c.count >= 5).length;
   assert.equal((html.match(/olla-list/g) || []).length, 2 * (1 + duoSections));
+  // 더구루의 썸네일 리스트는 예외 없이 1열이다 — 2열로 두면 같은 기사 수가 절반 높이에서 끝난다.
+  const latest = html.slice(html.indexOf('id="latest"'));
+  assert.ok(
+    latest.includes('"className":"olla-cols-1 olla-list"'),
+    "최신 기사 리스트는 1열이어야 한다",
+  );
+});
+
+// ── 본문 + 랭킹 2단 (더구루 .column.m15.comlay, design/theguru-spec.md 1-3 #7) ──
+// 더구루 메인엔 사이드바가 없다 — 랭킹은 2:1 존의 오른쪽 393px 열에 들어간다.
+test("본문+랭킹 2단은 2:1 존과 같은 817/393 열 폭을 쓴다", () => {
+  const css = flattenCss();
+  const split = css.match(/\.olla-home \.olla-split\{[^}]*\}/);
+  assert.ok(split, "2단 규칙이 있어야 한다");
+  // 817 + 30 + 393 = 1240 — 위쪽 카드 격자와 같은 정렬선에서 끝난다.
+  assert.ok(split[0].includes("grid-template-columns:817fr 393fr"), "300px 사이드바는 원본에 없는 폭이다");
+  assert.ok(split[0].includes("gap:30px"), "m15 그리드의 열 간격은 30px");
+  assert.ok(split[0].includes("align-items:start"), "짧은 열이 늘어나면 열 안쪽에 빈 여백이 생긴다");
 });
 
 // ── 2:1 존 (더구루 .column.m15.comlay + .hdl_018_02, design/theguru-spec.md 1-3 #11·4-5) ──
