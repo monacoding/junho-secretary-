@@ -109,7 +109,8 @@ export function parseRssItems(xml) {
   const blockRe = isAtom ? /<entry>([\s\S]*?)<\/entry>/g : /<item>([\s\S]*?)<\/item>/g;
   return [...xml.matchAll(blockRe)].map((m) => {
     const b = m[1];
-    const link = isAtom ? ((b.match(/<link[^>]*href=["']([^"']+)["']/) || [])[1] || "") : tagText(b, "link");
+    // RSS 의 <link> 도 CDATA 로 감싸 오는 매체가 있다 — 안 벗기면 URL 에 마커가 그대로 붙는다.
+    const link = isAtom ? ((b.match(/<link[^>]*href=["']([^"']+)["']/) || [])[1] || "") : decodeEntities(stripCdata(tagText(b, "link")));
     return {
       title: decodeEntities(stripCdata(tagText(b, "title"))),
       link,
