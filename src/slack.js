@@ -22,6 +22,8 @@ export const DESK_CHANNELS = {
   "조선·해양": env.SLACK_CH_SHIP || "조선해양-최도현",
   "산업·글로벌": env.SLACK_CH_INDUSTRY || "산업글로벌-오세진",
   "테크·AI": env.SLACK_CH_TECH || "테크ai-오윤성",
+  "부동산": env.SLACK_CH_REALESTATE || "부동산-문지호",
+  "금융": env.SLACK_CH_FINANCE || "금융-백승호",
   "쇼핑": env.SLACK_CH_SHOP || "쇼핑-최수진",
 };
 // 발행된 글이 부서 상관없이 한눈에 모이는 공용 피드. 부서 방을 안 만든 초기엔 여기(#디테일프레스)로 폴백.
@@ -184,6 +186,14 @@ export async function postMessage({ channel, text = "", blocks = null, thread_ts
   return { ok: true, ts: r.ts, channel: r.channel };
 }
 
+// 올린 메시지를 지운다(chat.delete). "작성 중…" 임시 메시지를 답 게시 직전에 치울 때 쓴다.
+// (update 로 덮으면 슬랙이 알림을 안 줘서, 답은 항상 새 메시지로 올리고 임시 메시지는 삭제한다.)
+export async function deleteMessage({ channel, ts }, { deps = {} } = {}) {
+  const id = await resolveChannel(channel, { deps });
+  const r = await slackApi("chat.delete", { channel: id, ts }, deps);
+  return { ok: true, ts: r.ts, channel: r.channel };
+}
+
 // ── 출고 카드 블록킷 ────────────────────────────────────────────────────────
 // 초고 하나를 #출고대기 에 올릴 때 쓰는 리치 카드. 형이 읽고 [발행][반려][수정지시] 를 누른다.
 // button 의 value 에 draft.id 를 실어, 클릭 이벤트에서 어떤 초고인지 되찾는다.
@@ -247,25 +257,39 @@ export function renderCardText(draft) {
 // onAction(버튼 클릭), onMention(멘션/메시지) 콜백으로 상위(newsroom)에 넘긴다.
 export async function runSocketMode({ onAction = null, onEvent = null, deps = {}, WS = globalThis.WebSocket } = {}) {
   if (!hasSocketMode()) throw new Error("Socket Mode 토큰 없음(.env 의 SLACK_APP_TOKEN)");
-  const open = await slackApi("apps.connections.open", {}, { token: env.SLACK_APP_TOKEN, ...deps });
-  const url = open.url;
-  const ws = new WS(url);
 
-  ws.addEventListener("message", async (ev) => {
-    let msg;
-    try { msg = JSON.parse(ev.data); } catch { return; }
-    if (msg.type === "hello") return;
-    if (msg.type === "disconnect") { try { ws.close(); } catch { /* noop */ } return; }
-    // 먼저 ack — 처리 지연으로 재전송되면 같은 버튼이 두 번 눌린 셈이 된다.
-    if (msg.envelope_id) { try { ws.send(JSON.stringify({ envelope_id: msg.envelope_id })); } catch { /* noop */ } }
-    try {
-      if (msg.type === "interactive" && onAction) await onAction(msg.payload);
-      else if (msg.type === "events_api" && onEvent) await onEvent(msg.payload?.event, msg.payload);
-    } catch (e) {
-      console.warn(`⚠️ Slack 이벤트 처리 실패: ${e.message}`);
-    }
-  });
-  ws.addEventListener("close", () => console.warn("⚠️ Slack 소켓 닫힘 — 재연결 필요"));
-  ws.addEventListener("error", (e) => console.warn(`⚠️ Slack 소켓 오류: ${e?.message || e?.type || e}`));
-  return ws;
+  // 슬랙은 주기적으로 disconnect(refresh)를 보내고 소켓도 가끔 끊긴다. 그때마다 새 URL로 다시 붙어야
+  // 데몬이 계속 이벤트를 받는다. 재연결 없이 놔두면 데몬은 살아있는데 조용히 먹통이 된다.
+  let ws = null;
+  let closed = false;
+
+  async function connect() {
+    const open = await slackApi("apps.connections.open", {}, { token: env.SLACK_APP_TOKEN, ...deps });
+    ws = new WS(open.url);
+
+    ws.addEventListener("message", async (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch { return; }
+      if (msg.type === "hello") { console.log("🔗 Slack 소켓 연결됨"); return; }
+      if (msg.type === "disconnect") { try { ws.close(); } catch { /* noop */ } return; }
+      // 먼저 ack — 처리 지연으로 재전송되면 같은 버튼이 두 번 눌린 셈이 된다.
+      if (msg.envelope_id) { try { ws.send(JSON.stringify({ envelope_id: msg.envelope_id })); } catch { /* noop */ } }
+      try {
+        if (msg.type === "interactive" && onAction) await onAction(msg.payload);
+        else if (msg.type === "events_api" && onEvent) await onEvent(msg.payload?.event, msg.payload);
+      } catch (e) {
+        console.warn(`⚠️ Slack 이벤트 처리 실패: ${e.message}`);
+      }
+    });
+    ws.addEventListener("close", () => {
+      if (closed) return;
+      console.warn("⚠️ Slack 소켓 닫힘 — 3초 후 재연결");
+      setTimeout(() => connect().catch((e) => console.warn(`⚠️ 재연결 실패: ${e.message}`)), 3000);
+    });
+    ws.addEventListener("error", (e) => console.warn(`⚠️ Slack 소켓 오류: ${e?.message || e?.type || e}`));
+    return ws;
+  }
+
+  await connect();
+  return { close: () => { closed = true; try { ws?.close(); } catch { /* noop */ } } };
 }

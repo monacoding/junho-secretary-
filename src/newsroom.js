@@ -33,6 +33,8 @@ export const SUPERVISORS = {
   "조선·해양": "jung-man-ho",
   "산업·글로벌": "lee-haneul",
   "테크·AI": "lee-jun-seo",
+  "부동산": "ha-seok-min",
+  "금융": "lee-haneul",
 };
 
 const nowId = (now = new Date()) =>

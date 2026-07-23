@@ -32,6 +32,8 @@ export const DESKS = {
   "조선·해양": "shipbuilding",
   "산업·글로벌": "industry",
   "테크·AI": "tech",
+  "부동산": "realestate",
+  "금융": "finance",
   "쇼핑": "living",
 };
 
