@@ -91,16 +91,25 @@ export async function ensureDeskChannels({ deps = {}, autoInvite = false, extraC
   return results;
 }
 
+// 테스트 러너(node --test) 안에서는 슬랙을 "미연동"으로 취급한다.
+// .env 의 실토큰이 테스트에도 로드되는 바람에, 픽스처 발행 보고("양밍해운 6척"·"GTT 로열티 7조원")가
+// npm test 돌 때마다 실제 #디테일프레스에 나갔던 사고(2026-07-23)의 재발 방지.
+const IN_TEST = Boolean(process.env.NODE_TEST_CONTEXT);
+
 export function hasSlack() {
-  return Boolean(env.SLACK_BOT_TOKEN);
+  return !IN_TEST && Boolean(env.SLACK_BOT_TOKEN);
 }
 export function hasSocketMode() {
-  return Boolean(env.SLACK_BOT_TOKEN && env.SLACK_APP_TOKEN);
+  return !IN_TEST && Boolean(env.SLACK_BOT_TOKEN && env.SLACK_APP_TOKEN);
 }
 
 // Slack Web API 호출. 네트워크 순단은 backoff 재시도, 앱 레벨 오류(ok:false)는 그대로 던진다
 // — telegram.js 의 call() 과 같은 원칙이다. token 을 인자로 받아 봇/앱 토큰을 갈아끼운다.
 export async function slackApi(method, params = {}, { token = env.SLACK_BOT_TOKEN, fetchImpl = fetch } = {}) {
+  // 이중 안전장치 — hasSlack() 을 안 거치고 직접 부르는 경로도 테스트에선 실호출 못 나가게.
+  if (Boolean(process.env.NODE_TEST_CONTEXT) && fetchImpl === fetch) {
+    throw new Error(`Slack ${method}: 테스트에서 실호출 차단(가짜 fetchImpl 을 주입해라)`);
+  }
   if (!token) throw new Error(`Slack ${method}: 토큰 없음(.env 의 SLACK_BOT_TOKEN/SLACK_APP_TOKEN)`);
   const backoffs = [500, 1500, 3000];
   let lastErr;
