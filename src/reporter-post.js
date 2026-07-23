@@ -10,7 +10,7 @@ import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
 import { hasImageAgent, generateImage } from "./image-agent.js";
-import { reporterForCategory, bylineHtml } from "./press-agents.js";
+import { reporterForCategory, bylineHtml, authorBoxHtml, reporterRecordForCategory } from "./press-agents.js";
 
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 const STATUS = process.env.REPORTER_STATUS || process.env.WORDPRESS_STATUS || "publish";
@@ -180,9 +180,10 @@ export async function writeArticle({ topic, category = null, makeImage = true, i
     /* 카테고리 실패해도 발행 */
   }
 
-  // 작성자는 계정(회장)이 아니라 담당 기자다 — 본문 맨 앞에 카테고리별 기자 바이라인을 붙인다.
+  // 작성자는 계정(회장)이 아니라 담당 기자다 — 위엔 바이라인, 아래엔 사진+소개 박스를 붙인다.
   const byline = bylineHtml(reporterForCategory(finalCategory));
-  const content = byline + mdToHtml((imgUrl && inlineImage ? `![${title}](${imgUrl})\n\n` : "") + article);
+  const authorBox = authorBoxHtml(reporterRecordForCategory(finalCategory));
+  const content = byline + mdToHtml((imgUrl && inlineImage ? `![${title}](${imgUrl})\n\n` : "") + article) + authorBox;
   const post = await createPost({ title, content, status: STATUS, categories, featuredMedia });
   const link = post.link || `(#${post.id})`;
 

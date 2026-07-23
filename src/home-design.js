@@ -64,6 +64,13 @@ body.single .wp-block-post-title{
 body.single .wp-block-post-content{font-size:17.5px;line-height:1.85;color:#1f2937}
 /* 기자 바이라인 — 본문 맨 앞 "최도현 기자". 작성자를 테마 메타에서 뺐으니(계정=회장) 여기가 서명이다. */
 .dp-byline{font-size:14px;font-weight:600;color:var(--accent);margin:0 0 22px;letter-spacing:-.02em}
+/* 기사 하단 기자 소개 박스 — 증명사진 + 이름·직함 + 한 줄 소개. 신문 기명기사의 기자 프로필과 같다. */
+.dp-author{display:flex;gap:16px;align-items:center;margin:40px 0 8px;padding:20px;
+  border:1px solid #e5e7eb;border-radius:10px;background:#fafbfc}
+.dp-author-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:0 0 72px;border:1px solid #e5e7eb}
+.dp-author-name{font-size:16px;font-weight:700;color:#0f1b2d;letter-spacing:-.02em}
+.dp-author-role{font-size:13px;font-weight:500;color:var(--accent);margin-left:2px}
+.dp-author-bio{font-size:13.5px;line-height:1.65;color:#4b5563;margin-top:6px}
 body.single .wp-block-post-content p{margin:0 0 20px}
 body.single .wp-block-post-content h2{
   font-size:22px;font-weight:700;color:#0f1b2d;margin:40px 0 14px;

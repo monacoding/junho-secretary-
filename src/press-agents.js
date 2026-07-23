@@ -62,6 +62,29 @@ export function hasByline(html) {
   return new RegExp(`class=["']${BYLINE_CLASS}["']`).test(String(html || ""));
 }
 
+// 기사 하단 기자 소개 박스 — 증명사진 + 이름·직함 + 한 줄 소개. class .dp-author 로 스타일.
+export const AUTHORBOX_CLASS = "dp-author";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+export function authorBoxHtml(rep) {
+  if (!rep || !rep.name) return "";
+  const photo = rep.avatarUrl
+    ? `<img class="dp-author-photo" src="${esc(rep.avatarUrl)}" alt="${esc(rep.name)}" width="72" height="72" />`
+    : "";
+  const title = rep.title ? ` · ${esc(rep.title)}` : " 기자";
+  const bio = rep.bio ? `<div class="dp-author-bio">${esc(rep.bio)}</div>` : "";
+  return `<div class="${AUTHORBOX_CLASS}">${photo}<div class="dp-author-txt">`
+    + `<div class="dp-author-name">${esc(rep.name)}<span class="dp-author-role">${title}</span></div>${bio}</div></div>`;
+}
+export function hasAuthorBox(html) {
+  return new RegExp(`class=["']${AUTHORBOX_CLASS}["']`).test(String(html || ""));
+}
+// 카테고리(부서)로 기자 레코드 전체를 찾는다 — 저자 박스가 사진·소개를 쓰려면 이름만으론 부족하다.
+export function reporterRecordForCategory(category) {
+  const name = CATEGORY_ALIASES[category] || category;
+  const slug = DESKS[name];
+  return slug ? getReporter(slug) : null;
+}
+
 export function getReporter(slug) {
   const meta = listReporters().find((a) => a.slug === slug);
   if (!meta) return null;

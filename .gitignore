@@ -10,3 +10,4 @@ secretary-forge/*
 preview-*.png
 *.log
 .DS_Store
+press/agents/*/avatar.png

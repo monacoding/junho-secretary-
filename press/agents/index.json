@@ -1,33 +1,5 @@
 [
   {
-    "slug": "industry",
-    "name": "오세진",
-    "desk": "산업·글로벌",
-    "beat": "한국 기업의 해외 진출 — 방산·원전·배터리·반도체·자동차",
-    "joinedAt": "2026-07-23 00:28"
-  },
-  {
-    "slug": "living",
-    "name": "최수진",
-    "desk": "쇼핑",
-    "beat": "생활용품·계절 상품 제휴 리뷰",
-    "joinedAt": "2026-07-23 00:28"
-  },
-  {
-    "slug": "shipbuilding",
-    "name": "최도현",
-    "desk": "조선·해양",
-    "beat": "한국 조선소의 해외 수주·인도·선급·친환경 선박",
-    "joinedAt": "2026-07-23 00:28"
-  },
-  {
-    "slug": "tech",
-    "name": "오윤성",
-    "desk": "테크·AI",
-    "beat": "글로벌 AI·반도체·클라우드 동향",
-    "joinedAt": "2026-07-23 00:28"
-  },
-  {
     "slug": "design",
     "name": "김하린",
     "desk": "디자인",
@@ -40,5 +12,53 @@
     "desk": "편집국",
     "beat": "최종 검수·데스킹(전 부서 기사 발행 전 승인/반려)",
     "joinedAt": "2026-07-23 09:23"
+  },
+  {
+    "slug": "shipbuilding",
+    "name": "최도현",
+    "desk": "조선·해양",
+    "beat": "한국 조선소의 해외 수주·인도·선급·친환경 선박",
+    "title": "조선·해양부 기자",
+    "bio": "부산대 조선해양공학과를 나와 옥포조선소 기본설계팀에서 LNG선 화물창 도면을 그렸다. 기자 13년차, 야드를 아는 손으로 선급·수주·친환경 선박을 쓴다.",
+    "photoPrompt": "Professional press ID headshot photo of a 41-year-old South Korean man, short neat black hair, calm and steady confident expression, square jawline, wearing a navy suit and open-collar shirt, plain light gray studio background, soft even lighting, sharp focus, corporate portrait, photorealistic",
+    "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/shipbuilding-avatar.jpg",
+    "avatarMediaId": 518,
+    "joinedAt": "2026-07-23 00:28"
+  },
+  {
+    "slug": "industry",
+    "name": "오세진",
+    "desk": "산업·글로벌",
+    "beat": "한국 기업의 해외 진출 — 방산·원전·배터리·반도체·자동차",
+    "title": "산업·글로벌부 기자",
+    "bio": "한국외대 폴란드어과 출신으로 바르샤바 주재 특파원을 지냈다. 방산·원전·배터리 등 한국 기업의 해외 진출을 현지 조달·입찰 자료로 파고든다.",
+    "photoPrompt": "Professional press ID headshot photo of a 43-year-old South Korean man, thin metal-frame glasses, intelligent and seasoned expression, neatly combed hair with slight gray, wearing a charcoal gray suit, plain light gray studio background, soft even lighting, sharp focus, corporate portrait, photorealistic",
+    "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/industry-avatar.jpg",
+    "avatarMediaId": 519,
+    "joinedAt": "2026-07-23 00:28"
+  },
+  {
+    "slug": "tech",
+    "name": "오윤성",
+    "desk": "테크·AI",
+    "beat": "글로벌 AI·반도체·클라우드 동향",
+    "title": "테크·AI부 기자",
+    "bio": "서울대 컴퓨터공학부를 나와 NLP 연구실을 거쳤다. 논문을 읽고 필요하면 코드를 직접 돌려 글로벌 AI·반도체 동향 중 국내 미보도 건을 잡아낸다.",
+    "photoPrompt": "Professional press ID headshot photo of a 33-year-old South Korean man, modern round tortoiseshell glasses, smart and curious youthful expression, tidy short hair, wearing a smart casual light blue shirt no tie, plain light gray studio background, soft even lighting, sharp focus, corporate portrait, photorealistic",
+    "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/tech-avatar.jpg",
+    "avatarMediaId": 520,
+    "joinedAt": "2026-07-23 00:28"
+  },
+  {
+    "slug": "living",
+    "name": "최수진",
+    "desk": "쇼핑",
+    "beat": "생활용품·계절 상품 제휴 리뷰",
+    "title": "생활경제부 기자",
+    "bio": "유통·소비재 전문지 기자와 홈쇼핑 리빙 MD를 거쳤다. 사람이 무엇과 무엇 사이에서 고민하는지를 짚어 계절 상품·생활용품을 고르는 눈이 무기다.",
+    "photoPrompt": "Professional press ID headshot photo of a 34-year-old South Korean woman, shoulder-length neat dark hair, bright warm friendly professional expression, subtle natural makeup, wearing a soft cream blouse, plain light gray studio background, soft even lighting, sharp focus, corporate portrait, photorealistic",
+    "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/living-avatar.jpg",
+    "avatarMediaId": 521,
+    "joinedAt": "2026-07-23 00:28"
   }
 ]
