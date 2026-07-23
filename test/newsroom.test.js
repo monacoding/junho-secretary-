@@ -224,22 +224,24 @@ test("cleanDraftBody: 기사 끝의 편집자 노트(확인 못 한 것/감수 �
 // ── 기자 저자 박스 (형 요청 2026-07-23) ─────────────────────────────────────
 import { authorBoxHtml, hasAuthorBox, bylineHtml } from "../src/press-agents.js";
 
-test("authorBoxHtml: 사진·이름·직함·소개를 담고, 이름 없으면 빈 문자열", () => {
+test("authorBoxHtml: 사진 + 이름만(소개·직함 없음), 이름 없으면 빈 문자열", () => {
   const box = authorBoxHtml({ name: "최도현", title: "조선·해양부 기자", bio: "야드를 아는 기자.", avatarUrl: "https://x/a.jpg" });
   assert.match(box, /dp-author/);
   assert.match(box, /최도현/);
-  assert.match(box, /조선·해양부 기자/);
-  assert.match(box, /야드를 아는 기자/);
   assert.match(box, /<img[^>]+a\.jpg/);
+  // 형 요청으로 직함·소개는 빼고 이름만.
+  assert.ok(!box.includes("조선·해양부 기자"), "부서 직함은 빼야 한다");
+  assert.ok(!box.includes("야드를 아는 기자"), "소개는 빼야 한다");
   assert.ok(hasAuthorBox(box));
   assert.equal(authorBoxHtml(null), "");
   assert.equal(authorBoxHtml({}), "");
 });
 
-test("authorBoxHtml: 사진이 없어도 이름·소개는 나온다", () => {
+test("authorBoxHtml: 사진이 없어도 이름은 나온다", () => {
   const box = authorBoxHtml({ name: "오윤성", bio: "AI 담당" });
   assert.match(box, /오윤성/);
   assert.ok(!box.includes("<img"), "사진 없으면 img 없음");
+  assert.ok(!box.includes("AI 담당"), "소개는 빼야 한다");
 });
 
 test("hasAuthorBox: 중복 소급 방지", () => {

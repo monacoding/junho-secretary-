@@ -67,13 +67,12 @@ export const AUTHORBOX_CLASS = "dp-author";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export function authorBoxHtml(rep) {
   if (!rep || !rep.name) return "";
+  // 형 요청(2026-07-23): 소개·직함 다 빼고 사진 + 이름만. 담백하게.
   const photo = rep.avatarUrl
     ? `<img class="dp-author-photo" src="${esc(rep.avatarUrl)}" alt="${esc(rep.name)}" width="72" height="72" />`
     : "";
-  const title = rep.title ? ` · ${esc(rep.title)}` : " 기자";
-  const bio = rep.bio ? `<div class="dp-author-bio">${esc(rep.bio)}</div>` : "";
   return `<div class="${AUTHORBOX_CLASS}">${photo}<div class="dp-author-txt">`
-    + `<div class="dp-author-name">${esc(rep.name)}<span class="dp-author-role">${title}</span></div>${bio}</div></div>`;
+    + `<div class="dp-author-name">${esc(rep.name)}<span class="dp-author-role"> 기자</span></div></div></div>`;
 }
 export function hasAuthorBox(html) {
   return new RegExp(`class=["']${AUTHORBOX_CLASS}["']`).test(String(html || ""));
