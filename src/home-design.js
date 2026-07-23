@@ -1353,8 +1353,9 @@ function trioZone(desks, listCount) {
       "<!-- wp:html -->",
       `<div class="olla-secthead"><h2>${esc(c.name)}</h2><a href="${esc(c.link)}">더보기 +</a></div>`,
       "<!-- /wp:html -->",
-      grid({ perPage: 1, columns: 1, offset: skip, categoryId: c.id, className: "olla-cards", excerptWords: TRIO_LEAD_WORDS }),
-      grid({ perPage: listCount, columns: 1, offset: skip + 1, categoryId: c.id, className: "olla-hlist" }),
+      // 성능: 예전엔 머리 카드(1) + 리스트(listCount) 두 쿼리였다. 홈이 DB 쿼리 12개라 캐시 미스 첫
+      // 로딩이 느렸다(실측 TTFB 500ms). 부서마다 한 쿼리로 합쳐 카드 (1+listCount)장을 세로로 쌓는다.
+      grid({ perPage: 1 + listCount, columns: 1, offset: skip, categoryId: c.id, className: "olla-cards", excerptWords: TRIO_LEAD_WORDS }),
       "</div>",
       "<!-- /wp:group -->",
     ].join("\n");
@@ -1635,33 +1636,16 @@ export function homeBlocks(cats = []) {
   // 사이드바를 "많이 본 글"로 하고 싶어도 조회수 API 가 없어(WordPress.com 통계는 별도 권한)
   // 최신순 목록으로 둔다 — 없는 데이터를 랭킹인 척 보여주지 않는다.
   body.push(
-    [
-      '<!-- wp:group {"className":"olla-split"} -->',
-      '<div class="wp-block-group olla-split">',
-      '<!-- wp:group {"className":"olla-main"} -->',
-      '<div class="wp-block-group olla-main">',
-      '<!-- wp:html --><div class="olla-secthead"><h2 id="latest">최신 기사</h2></div><!-- /wp:html -->',
-      // 카드가 아니라 썸네일 리스트다 — 위쪽이 온통 카드(히어로 아래 4칸 + 섹션마다 3칸)라
-      // 여기까지 카드로 채우면 지면이 평평해진다. 더구루도 카드 행 사이에 리스트를 끼워 리듬을 준다.
-      // 열은 하나다. 더구루의 썸네일 리스트(hdl_003_01·arl_069_02)는 예외 없이 1열이고,
-      // 2열로 두면 같은 기사 수가 절반 높이에서 끝나 오른쪽 랭킹 열보다 한참 짧게 잘린다.
-      // 어디서 뽑을지는 tailFeed() 가 정한다 — 위 블록이 안 쓴 재고가 남은 카테고리에서 그만큼
-      // 건너뛰고 잇는다. 재고가 여섯 줄에 못 미치면 예전대로 뉴스 부서에서 뽑는다.
+    // 성능: 예전엔 "최신 기사"(리스트) + "새로 올라온 기사"(랭킹 사이드바) 2단 = 쿼리 2개였다.
+    // 캐시 미스 첫 로딩을 줄이려 최신 기사 한 섹션(3열 카드)으로 합친다 — 쿼리 1개.
+    section(
+      "최신 기사",
       grid({
-        perPage: TAIL_POSTS, columns: 1, className: "olla-list",
+        perPage: 6, columns: 3, className: "olla-cards",
         ...(tail ? { categoryId: tail.id, offset: tail.offset } : { categoryIds: newsIds, offset: 5 }),
       }),
-      "</div>",
-      "<!-- /wp:group -->",
-      '<!-- wp:group {"className":"olla-side"} -->',
-      '<div class="wp-block-group olla-side">',
-      '<!-- wp:html --><div class="olla-secthead"><h2>새로 올라온 기사</h2></div><!-- /wp:html -->',
-      grid({ perPage: 8, columns: 1, categoryIds: newsIds }),
-      "</div>",
-      "<!-- /wp:group -->",
-      "</div>",
-      "<!-- /wp:group -->",
-    ].join("\n"),
+      null,
+    ),
   );
   return [
     // align:full — 테마가 본문 폭(620px)으로 묶지 않고 화면 전체를 내주게 하는 코어 정식 경로.
