@@ -1392,7 +1392,7 @@ function section(headingText, gridHtml, moreLink, tone = "") {
 //  홈에 빈 섹션이 두 개 렌더되고 정작 글이 많은 노트·쇼핑·뉴스는 섹션이 아예 없었다.)
 const CAT_DENY = new Set(["uncategorized", "Uncategorized", "미분류"]);
 const MIN_SECTION_POSTS = 2; // 카드 한 장짜리 섹션은 오히려 초라하다
-const MAX_SECTIONS = 5;
+const MAX_SECTIONS = 7; // 부서 수(6) + 인사이트. 이 수를 부서보다 적게 두면 뒷 부서가 홈에서 통째로 사라진다.
 const MAX_PILLS = 8;
 // 2:1 존은 중형 헤드라인 1건 + 리스트 4건을 쓴다 — 글이 그만큼 있는 섹션만 이 배치로 간다.
 // 4열 카드 행은 4편이 딱 차야 격자가 안 비는데, 5편 이상인 섹션은 카드로 두면 나머지가 버려진다.
@@ -1402,6 +1402,9 @@ const DUO_MIN_POSTS = 1 + DUO_LIST_POSTS;
 // 3분할 존은 뉴스 부서를 열 하나씩 맡긴다 — 부서마다 [카드 1 + 리스트 최대 3]. 원본도 열당 리스트 3건이다.
 const TRIO_LIST_POSTS = 3;
 const TRIO_MIN_DESKS = 2;
+// 3분할 존은 이름 그대로 열이 셋까지다(.olla-trio 는 grid-auto-flow:column — 부서를 넘겨준 만큼
+// 열이 늘어난다). 뉴스 부서가 다섯이 된 뒤로 그냥 두면 한 행에 다섯 열이 끼어 카드가 짜부라진다.
+const TRIO_MAX_DESKS = 3;
 // 3분할 존 머리 카드는 세 열이 같은 행을 쓰므로, 사진 없는 열의 카드가 사진 열 높이(394px)까지 늘어난다.
 // 그 안을 발췌문이 채워야 하는데 기본 55단어로는 6줄(114px)밖에 안 돼 나머지가 흰 구멍으로 남는다.
 // 100어절이면 10줄(190px)까지 찬다. 그 위로는 올려도 소용없다 — 실측: 160·260 어절로 올려도 글자 수가
@@ -1413,9 +1416,9 @@ const TRIO_LEAD_WORDS = 100;
 // 편집국 부서 순서 — 글 수가 아니라 편집 우선순위로 줄을 세운다.
 // 제휴 글(쇼핑)이 압도적으로 많아서 count 순으로 두면 홈 전체를 상품 리뷰가 점령하고,
 // 그러면 구글도 사람도 이 사이트를 산업 매체로 보지 않는다. 쇼핑은 살리되 맨 끝에 둔다.
-const DESK_ORDER = ["조선·해양", "산업·글로벌", "테크·AI", "인사이트", "쇼핑"];
+export const DESK_ORDER = ["조선·해양", "산업·글로벌", "테크·AI", "부동산", "금융", "인사이트", "쇼핑"];
 // 헤드라인·상단 스트립에 올릴 수 있는 부서 — 제휴 글은 여기 못 온다.
-const HEADLINE_DESKS = ["조선·해양", "산업·글로벌", "테크·AI"];
+const HEADLINE_DESKS = ["조선·해양", "산업·글로벌", "테크·AI", "부동산", "금융"];
 
 const deskRank = (c) => {
   const i = DESK_ORDER.indexOf(c.name);
@@ -1443,7 +1446,9 @@ export function headlineCategoryIds(cats = []) {
 
 // 3분할 존을 맡을 뉴스 부서. 카드 1 + 리스트 1건은 돼야 열이 열답다.
 export function trioDesks(cats = []) {
-  return sectionCategories(cats).filter((c) => HEADLINE_DESKS.includes(c.name) && c.count >= 2);
+  return sectionCategories(cats)
+    .filter((c) => HEADLINE_DESKS.includes(c.name) && c.count >= 2)
+    .slice(0, TRIO_MAX_DESKS);
 }
 
 // 열마다 글 수가 다르면 열 밑단이 들쭉날쭉해진다 — 가장 여유 없는 부서에 맞춰 리스트 건수를 통일한다.

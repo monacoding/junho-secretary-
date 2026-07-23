@@ -1,5 +1,6 @@
 // 편집국 CLI — 초고 준비·상신, 발행/반려, 출고대기 조회, 슬랙 상주.
 //   npm run newsroom -- desk "<부서>" "<주제>"   초고 준비 → 편집장 검수 → (승인 시) 발행
+//   npm run newsroom -- hire <slug>              신입 기자 온보딩 점검·마무리
 //   npm run newsroom -- list                     출고대기 목록
 //   npm run newsroom -- publish <id>             해당 초고 발행(승인)
 //   npm run newsroom -- reject <id> "<사유>"      반려
@@ -49,6 +50,18 @@ async function main() {
       }
       break;
     }
+    case "hire": {
+      // 채용 마무리 점검 — press/HIRING.md 의 체크리스트를 기계가 대신 센다.
+      const slug = rest[0];
+      if (!slug) return fail(`기자 slug 를 적어줘: npm run newsroom -- hire <slug>\n등록된 부서: ${Object.entries(DESKS).map(([d, s]) => `${d}=${s}`).join(", ")}`);
+      const { inspectHire } = await import("./newsroom-hire.js");
+      const r = await inspectHire(slug);
+      if (r.error) return fail(r.error);
+      console.log(`\n── 온보딩 점검: ${r.reporter.name} (${r.desk}) ──`);
+      for (const row of r.rows) console.log(`  ${row.ok ? "✅" : "❌"} ${row.label}${row.ok || !row.fix ? "" : `\n       ↳ ${row.fix}`}`);
+      console.log(r.ok ? "\n🎉 온보딩 완료 — 이 기자는 바로 취재·발행할 수 있어." : "\n⚠️ 위 ❌ 를 해결해야 이 기자 기사가 지면에 제대로 나간다. press/HIRING.md 참고.");
+      break;
+    }
     case "list": {
       const drafts = listDrafts().filter((d) => d.status === "awaiting");
       if (!drafts.length) { console.log("출고대기 없음."); break; }
@@ -92,7 +105,13 @@ async function main() {
       await runSocketMode({
         onAction: (payload) => handleAction(payload),
         // 채널 메시지 → 담당 기자/디자이너/편집장이 클로드로 답한다(텔레그램 릴레이와 동일).
-        onEvent: (event) => (event?.type === "message" ? handleSlackMessage(event, { botUserId }) : null),
+        onEvent: async (event) => {
+          if (event?.type !== "message") return null;
+          console.log(`📨 이벤트 수신 ch=${event.channel} user=${event.user || "-"} subtype=${event.subtype || "-"} text=${(event.text || "").slice(0, 40)}`);
+          const r = await handleSlackMessage(event, { botUserId });
+          console.log(`   ↳ 처리결과 ok=${r?.ok} skip=${r?.skip || false} slug=${r?.slug || "-"}`);
+          return r;
+        },
       });
       await new Promise(() => {}); // 소켓 이벤트 대기
       break;
@@ -100,6 +119,7 @@ async function main() {
     default:
       console.log(`편집국 CLI
   npm run newsroom -- desk "<부서>" "<주제>"   초고 준비 → 편집장 검수 → 발행
+  npm run newsroom -- hire <slug>              신입 기자 온보딩 점검(press/HIRING.md)
   npm run newsroom -- list                     출고대기 목록
   npm run newsroom -- publish <id>             승인 발행
   npm run newsroom -- reject <id> "<사유>"      반려
