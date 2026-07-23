@@ -32,6 +32,7 @@ const STATUS = process.env.REPORTER_STATUS || process.env.WORDPRESS_STATUS || "p
 export const SUPERVISORS = {
   "조선·해양": "jung-man-ho",
   "산업·글로벌": "lee-haneul",
+  "테크·AI": "lee-jun-seo",
 };
 
 const nowId = (now = new Date()) =>
