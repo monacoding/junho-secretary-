@@ -153,12 +153,12 @@ export async function channelNameById(channelId, { deps = {} } = {}) {
 
 // 슬랙이 살아 있으면 게시, 아니면 콘솔에 그려 흐름을 눈으로 보게 한다(토큰 없을 때·테스트·데모).
 // 편집국·디자이너가 공통으로 쓰는 얇은 래퍼라 slack.js 에 둔다(순환 import 회피).
-export async function say(channel, text, { thread_ts = null, blocks = null, deps = {} } = {}) {
+export async function say(channel, text, { thread_ts = null, blocks = null, deps = {}, username = null, icon_url = null } = {}) {
   if (hasSlack()) {
-    try { return await postMessage({ channel, text, blocks, thread_ts }, { deps }); }
+    try { return await postMessage({ channel, text, blocks, thread_ts, username, icon_url }, { deps }); }
     catch (e) { console.warn(`⚠️ 슬랙 게시 실패(${channel}): ${e.message}`); }
   }
-  console.log(`\n[#${channel}]${thread_ts ? " ↳" : ""} ${text}`);
+  console.log(`\n[#${channel}]${username ? ` (${username})` : ""}${thread_ts ? " ↳" : ""} ${text}`);
   return { ok: false, ts: null };
 }
 

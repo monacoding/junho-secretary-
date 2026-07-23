@@ -12,7 +12,7 @@ import "./config.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
-import { DESKS, runReporter, knowledgeForPrompt } from "./press-agents.js";
+import { DESKS, runReporter, knowledgeForPrompt, identityOf } from "./press-agents.js";
 import { prepareDraft, publishDraft } from "./newsroom.js";
 import { deskChannel, say } from "./slack.js";
 import { epochToKst } from "./secretary-store.js";
@@ -76,13 +76,13 @@ export async function runCycle({ now = new Date(), deps = {}, only = null } = {}
     : await runReporter(slug, scanTask, { deps, now, context: knowledgeForPrompt(slug, { maxChars: 4000 }) });
 
   if (!scan.ok) {
-    await say(channel, `📡 ${desk} 취재 스캔 실패 — ${scan.error}`, { deps });
+    await say(channel, `📡 ${desk} 취재 스캔 실패 — ${scan.error}`, { deps, ...identityOf(slug) });
     state.cursor += 1; saveDay(state);
     return { ok: false, desk, error: scan.error };
   }
 
   const note = String(scan.output).trim();
-  await say(channel, `📡 [${desk}] 취재 노트\n${note.slice(0, 1500)}`, { deps });
+  await say(channel, `📡 [${desk}] 취재 노트\n${note.slice(0, 1500)}`, { deps, ...identityOf(slug) });
   state.notes += 1;
 
   // ② 기사감이 있고 하루 상한을 안 넘었으면 초고를 준비해 출고 카드로 올린다.
@@ -97,7 +97,7 @@ export async function runCycle({ now = new Date(), deps = {}, only = null } = {}
       prepared = { id: p.draft.id, headline: p.draft.headline, link: pub.link };
     }
   } else if (angle) {
-    await say(channel, `🗓️ 오늘 발행 상한(${state.target || DAILY_TARGET}건) 채웠어 — 이 기사감은 내일 1순위로 쓸게: “${angle}”`, { deps });
+    await say(channel, `🗓️ 오늘 발행 상한(${state.target || DAILY_TARGET}건) 채웠어 — 이 기사감은 내일 1순위로 쓸게: “${angle}”`, { deps, ...identityOf(slug) });
   }
 
   state.cursor += 1;

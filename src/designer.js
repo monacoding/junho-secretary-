@@ -13,6 +13,7 @@ import "./config.js";
 import { generateImage, hasImageAgent } from "./image-agent.js";
 import { uploadMedia } from "./wpapi.js";
 import { say } from "./slack.js";
+import { identityOf } from "./press-agents.js";
 
 export const DESIGNER = { slug: "design", name: "김하린", channel: process.env.SLACK_CH_DESIGN || "디자인-김하린" };
 
@@ -73,20 +74,20 @@ export async function makeOrFind({ title = "", brief = "", desk = "" } = {}, { d
 // 기자 → 디자이너 요청. 디자인 채널에 요청·결과를 남기고, 대표 이미지 정보를 돌려준다.
 export async function requestImage({ from = "기자", desk = "", title = "", brief = "", deps = {} } = {}) {
   const ch = DESIGNER.channel;
-  await say(ch, `🎨 [${desk}] ${from} → 디자이너 ${DESIGNER.name}\n요청: “${title}” 커버 이미지\n${brief ? `주문: ${brief}` : ""}`, { deps });
+  await say(ch, `🎨 [${desk}] ${from} → 디자이너 ${DESIGNER.name}\n요청: “${title}” 커버 이미지\n${brief ? `주문: ${brief}` : ""}`, { deps, ...identityOf(DESIGNER.slug) });
 
   const img = await makeOrFind({ title, brief, desk }, { deps });
   if (!img?.buffer) {
-    await say(ch, `⚠️ ${DESIGNER.name}: 이미지를 못 구했어(생성 키·스톡 모두 실패). 이 기사는 사진 없이 나가.`, { deps });
+    await say(ch, `⚠️ 이미지를 못 구했어(생성 키·스톡 모두 실패). 이 기사는 사진 없이 나가.`, { deps, ...identityOf(DESIGNER.slug) });
     return { ok: false };
   }
 
   // WordPress 미디어에 올려 URL 을 얻는다 — 슬랙에 URL 을 던지면 미리보기로 펼쳐져 형이 바로 본다.
   let uploaded = null;
   try { uploaded = await (deps.uploadMediaImpl || uploadMedia)(img); }
-  catch (e) { await say(ch, `⚠️ ${DESIGNER.name}: 이미지는 구했는데 업로드 실패 — ${e.message}`, { deps }); return { ok: false }; }
+  catch (e) { await say(ch, `⚠️ 이미지는 구했는데 업로드 실패 — ${e.message}`, { deps, ...identityOf(DESIGNER.slug) }); return { ok: false }; }
 
   const tag = img.source === "generated" ? "🖌️ 생성" : "🔎 스톡에서 찾음";
-  await say(ch, `✅ ${DESIGNER.name} 납품 (${tag}) — “${title}”\n${uploaded.url}`, { deps });
+  await say(ch, `✅ 납품 (${tag}) — “${title}”\n${uploaded.url}`, { deps, ...identityOf(DESIGNER.slug) });
   return { ok: true, url: uploaded.url, mediaId: uploaded.id, source: img.source };
 }

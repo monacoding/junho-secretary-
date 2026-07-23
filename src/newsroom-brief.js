@@ -5,6 +5,7 @@
 import "./config.js";
 import { wp, wpcom } from "./wpapi.js";
 import { say, PUBLISHED_FEED } from "./slack.js";
+import { identityOf } from "./press-agents.js";
 import { epochToKst } from "./secretary-store.js";
 
 const DRY = process.argv.includes("--dry-run");
@@ -100,7 +101,7 @@ export async function buildBrief(now = new Date()) {
 async function main() {
   const text = await buildBrief();
   if (DRY) { console.log(text); return; }
-  await say(PUBLISHED_FEED, text);
+  await say(PUBLISHED_FEED, text, { ...identityOf("chief") });
   console.log("✅ 아침 브리핑 게시:", PUBLISHED_FEED);
 }
 

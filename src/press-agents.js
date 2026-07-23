@@ -40,6 +40,13 @@ export function listReporters() {
   try { return JSON.parse(readFileSync(indexPath(), "utf8")); } catch { return []; }
 }
 
+// press-agent slug → 슬랙 표시 신원(이름·얼굴). 자동 글을 담당자 신원으로 게시할 때 쓴다.
+export function identityOf(slug) {
+  const r = getReporter(slug);
+  if (!r) return {};
+  return { username: r.name, ...(r.avatarUrl ? { icon_url: r.avatarUrl } : {}) };
+}
+
 // 카테고리(부서) → 담당 기자 이름. 작성자 바이라인에 쓴다.
 // 계정이 하나뿐이라(김태형=회장) WordPress 작성자로는 못 나눈다 — 이름은 글 안 바이라인으로 붙인다.
 // 인사이트 등 담당 없는 카테고리는 기본값(산업부 오세진)으로. 못 찾으면 null → 바이라인 생략.

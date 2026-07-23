@@ -12,7 +12,7 @@ import "./config.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
-import { DESKS, runReporter, bylineHtml, authorBoxHtml, getReporter } from "./press-agents.js";
+import { DESKS, runReporter, bylineHtml, authorBoxHtml, getReporter, identityOf } from "./press-agents.js";
 import { runAgent } from "./agents.js";
 import { splitTitle, mdToHtml } from "./markdown.js";
 import { createPost, ensureCategory, hasClient } from "./wpapi.js";
@@ -143,7 +143,7 @@ export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } 
   if (!slug) return { ok: false, error: `모르는 부서: ${desk} (가능: ${Object.keys(DESKS).join(", ")})` };
 
   const channel = deskChannel(desk);
-  const thread = await say(channel, `📋 [${desk}] 취재 착수 — ${topic}`, { deps });
+  const thread = await say(channel, `📋 [${desk}] 취재 착수 — ${topic}`, { deps, ...identityOf(slug) });
   const ts = thread?.ts || null;
 
   // 기자에게 출력 형식을 못박는다 — 인사말·취재경과 없이 '# 제목' 한 줄로 시작하는 기사 본문만.
@@ -162,7 +162,7 @@ export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } 
     factcheck: null, status: "prepared", createdAt: epochToKst(now.getTime()),
   };
 
-  await say(channel, `✍️ ${r.reporter} 초고 완료 — “${headline}”`, { thread_ts: ts, deps });
+  await say(channel, `✍️ 초고 완료 — “${headline}”`, { thread_ts: ts, deps, ...identityOf(slug) });
 
   // ② 감수 — 부서에 감수자가 있으면 팩트체크를 받아 카드에 싣는다.
   const supSlug = SUPERVISORS[desk];
@@ -175,7 +175,7 @@ export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } 
     if (fc.ok) {
       draft.factcheck = String(fc.output).trim().slice(0, 600);
       draft.supervisor = fc.agent || supSlug;
-      await say(channel, `🔎 감수(${draft.supervisor}) — ${draft.factcheck}`, { thread_ts: ts, deps });
+      await say(channel, `🔎 감수 — ${draft.factcheck}`, { thread_ts: ts, deps, username: draft.supervisor });
     }
   }
 
@@ -187,18 +187,18 @@ export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } 
   if (!review.approved) {
     draft.status = "editor_rejected";
     saveDraft(draft);
-    await say(channel, `⛔ 편집장(${review.agent}) 반려 — 발행하지 않음\n사유: ${review.reasons}`, { thread_ts: ts, deps });
+    await say(channel, `⛔ 반려 — 발행하지 않음\n사유: ${review.reasons}`, { thread_ts: ts, deps, ...identityOf(CHIEF) });
     return { ok: true, draft, approved: false };
   }
   // 출고 결정은 편집장이 최종한다(형=회장은 일일이 승인 안 함). 승인 = 발행이다.
-  await say(channel, `🟢 편집장(${review.agent}) 승인 → 발행`, { thread_ts: ts, deps });
+  await say(channel, `🟢 승인 → 발행`, { thread_ts: ts, deps, ...identityOf(CHIEF) });
 
   // ④ 커버 이미지 — 승인된 기사에만 붙인다(반려 기사에 이미지 소모 안 함). NEWSROOM_NO_IMAGE 로 끔.
   if (!process.env.NEWSROOM_NO_IMAGE) {
     try {
       const img = await requestImage({ from: r.reporter, desk, title: headline, brief: lead, deps });
       if (img.ok) { draft.image = { url: img.url, mediaId: img.mediaId, source: img.source }; }
-    } catch (e) { await say(channel, `⚠️ 커버 이미지 요청 실패(기사는 진행): ${e.message}`, { thread_ts: ts, deps }); }
+    } catch (e) { await say(channel, `⚠️ 커버 이미지 요청 실패(기사는 진행): ${e.message}`, { thread_ts: ts, deps, ...identityOf(slug) }); }
   }
   return { ok: true, draft, approved: true };
 }
@@ -216,6 +216,7 @@ export async function submitForApproval(draft, { deps = {} } = {}) {
           text: `출고대기: ${draft.headline}`,
           blocks: draftCardBlocks(draft),
           thread_ts: draft.threadTs || null,
+          ...identityOf(draft.slug),
         },
         { deps },
       );
@@ -255,11 +256,11 @@ export async function publishDraft(id, { deps = {}, actor = "형" } = {}) {
   draft.status = "published"; draft.link = link; draft.publishedBy = actor;
   saveDraft(draft);
   // 부서 방의 그 스레드에 결과를 잇고, 공용 피드(#디테일프레스)엔 편집장이 발행 보고를 남긴다.
-  await say(draft.channel || deskChannel(draft.desk), `✅ 발행 — ${title}\n${link}`, { thread_ts: draft.threadTs || null, deps });
+  await say(draft.channel || deskChannel(draft.desk), `✅ 발행 — ${title}\n${link}`, { thread_ts: draft.threadTs || null, deps, ...identityOf(draft.slug) });
   const feed = PUBLISHED_FEED;
   if (feed && feed !== (draft.channel || deskChannel(draft.desk))) {
     const chief = draft.editor || "남기훈";
-    await say(feed, `📰 편집장 ${chief} 보고 — [${draft.desk}] ${draft.reporter || ""} 기자 기사를 홈에 발행했습니다.\n「${title}」\n${link}`, { deps });
+    await say(feed, `📰 [${draft.desk}] ${draft.reporter || ""} 기자 기사를 홈에 발행했습니다.\n「${title}」\n${link}`, { deps, ...identityOf(CHIEF) });
   }
   return { ok: true, title, link, draft };
 }
@@ -269,7 +270,7 @@ export async function rejectDraft(id, { reason = "", actor = "형", deps = {} } 
   if (!draft) return { ok: false, error: `초고 없음: ${id}` };
   draft.status = "rejected"; draft.rejectReason = reason; draft.rejectedBy = actor;
   saveDraft(draft);
-  await say(draft.channel || deskChannel(draft.desk), `⛔ 반려 — “${draft.headline}”${reason ? `\n사유: ${reason}` : ""}`, { thread_ts: draft.threadTs || null, deps });
+  await say(draft.channel || deskChannel(draft.desk), `⛔ 반려 — “${draft.headline}”${reason ? `\n사유: ${reason}` : ""}`, { thread_ts: draft.threadTs || null, deps, ...identityOf(CHIEF) });
   return { ok: true, draft };
 }
 
