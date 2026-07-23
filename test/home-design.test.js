@@ -500,18 +500,19 @@ test("사진 없는 랭킹 줄은 썸네일 칸을 제목에 되돌려준다", (
 // ── 썸네일 리스트 (더구루 .arl_069_02, design/theguru-spec.md 4-6) ───────────
 // 항목 높이 103px(=155x0.667), 텍스트 좌표 175px(썸네일 155 + 여백 20),
 // 제목 17px bold 2줄(52px), 발췌 12px 2줄, 썸네일 왼쪽 5px 컬러 바.
-test("최신 기사는 3열 카드 섹션으로 합쳤다(성능: 사이드바 병합)", () => {
+test("최신 기사는 카드가 아니라 썸네일 리스트로 나간다", () => {
   const html = homeBlocks(CATS);
-  // 예전엔 최신 기사(1열 리스트) + 새로 올라온 기사(랭킹 사이드바) 2쿼리였다.
-  // 캐시 미스 첫 로딩을 줄이려 최신 기사 한 섹션(3열 카드) 1쿼리로 합쳤다.
-  const q = queries(html).find((x) => x.query.offset === 5);
-  assert.ok(q, "최신 기사 쿼리가 있어야 한다");
-  assert.ok(q.className.includes("olla-cards") && q.className.includes("olla-cols-3"), "3열 카드");
-  assert.equal(q.query.perPage, 6);
-  assert.ok(!html.includes("새로 올라온 기사"), "성능상 랭킹 사이드바는 뺐다");
-  // 2:1 존(쇼핑 등)의 리스트만 olla-list 로 남는다.
+  assert.ok(html.includes("olla-list"), "카드만 반복하면 지면이 평평해진다 — 리스트를 섞는다");
+  // 리스트가 걸리는 그리드는 최신 기사(offset 5) + 2:1 존마다 하나씩이고,
+  // 클래스 문자열은 query 속성과 div class 양쪽에 한 번씩 나온다.
   const duoSections = sectionCategories(CATS).filter((c) => c.count >= 5).length;
-  assert.equal((html.match(/olla-list/g) || []).length, 2 * duoSections);
+  assert.equal((html.match(/olla-list/g) || []).length, 2 * (1 + duoSections));
+  // 더구루의 썸네일 리스트는 예외 없이 1열이다 — 2열로 두면 같은 기사 수가 절반 높이에서 끝난다.
+  const latest = html.slice(html.indexOf('id="latest"'));
+  assert.ok(
+    latest.includes('"className":"olla-cols-1 olla-list"'),
+    "최신 기사 리스트는 1열이어야 한다",
+  );
 });
 
 // ── 하단 「최신 기사」 목록의 재고 (지면 재탕 방지) ─────────────────────────
@@ -525,8 +526,8 @@ test("하단 최신 기사는 위 블록이 안 쓴 재고에서 뽑는다", () 
   assert.equal(tail.offset, 5);
 
   const html = homeBlocks(CATS);
-  const latest = queries(html).find((q) => q.query.offset === 5);
-  assert.ok(latest, "최신 기사 쿼리가 있어야 한다");
+  const latest = queries(html).find((q) => q.className.includes("olla-list") && q.query.offset === 5);
+  assert.ok(latest, "최신 기사 목록 쿼리가 있어야 한다");
   assert.deepEqual(latest.query.taxQuery, { category: [1508] }, "뉴스 부서로 묶어 두면 재탕이 된다");
   assert.equal(latest.query.perPage, 6);
 });
@@ -556,7 +557,9 @@ test("한 카테고리를 긁는 블록들의 구간이 겹치지 않는다", ()
 test("재고가 여섯 줄에 못 미치면 예전대로 뉴스 부서에서 뽑는다", () => {
   const thin = CATS.map((c) => (c.id === 1508 ? { ...c, count: 5 } : c));
   assert.equal(tailFeed(thin), null, "쇼핑을 다 쓰면 남는 재고가 없다");
-  const latest = queries(homeBlocks(thin)).find((q) => q.query.offset === 5);
+  const latest = queries(homeBlocks(thin)).find(
+    (q) => q.className.includes("olla-list") && q.query.offset === 5,
+  );
   assert.deepEqual(latest.query.taxQuery, { category: headlineCategoryIds(thin) });
 });
 
@@ -811,19 +814,22 @@ test("히어로와 3분할 존이 뉴스를 겹침 없이 나눠 갖는다", () 
   assert.deepEqual(used[leadId], [0, 1, 2, 3]);
 });
 
-test("3분할 존 열은 [부서 위젯 헤더][카드 여러 장]이다(쿼리 병합)", () => {
+test("3분할 존 열은 [부서 위젯 헤더][카드 1건][제목만 리스트]다", () => {
   const html = homeBlocks(CATS);
   const listCount = trioListCount(trioDesks(CATS));
   assert.ok(listCount > 0, "테스트 데이터로 3분할 존이 서야 의미가 있다");
+  // 부서 이름과 더보기 링크는 열 헤더가 들고 있다 — 카드 행을 접어도 부서로 들어가는 길이 남아야 한다.
   assert.ok(html.includes('<div class="olla-secthead"><h2>조선·해양</h2><a href='), "열 헤더에 부서명 + 더보기");
   const trio = html.slice(html.indexOf("olla-trio"), html.indexOf("olla-tone-red"));
   const cols = queries(trio);
-  // 성능: 예전엔 열마다 카드 그리드 + 리스트 그리드 2쿼리였다. 카드 (1+리스트)장 한 쿼리로 합쳤다.
-  assert.equal(cols.length, trioDesks(CATS).length, "열마다 카드 그리드 하나");
-  assert.ok(cols.every((q) => q.className.includes("olla-cards")), "모두 카드 그리드");
+  assert.equal(cols.length, 2 * trioDesks(CATS).length, "열마다 카드 그리드 + 리스트 그리드");
   // 첫 열만 한 칸씩 밀린다 — 히어로가 그 부서의 톱기사를 먼저 가져갔다.
-  assert.deepEqual(cols.map((q) => q.query.offset), [1, 0, 0], "첫 열은 히어로 다음 글부터");
-  assert.ok(cols.every((q) => q.query.perPage === 1 + listCount), "머리 카드 포함 1+리스트 장");
+  const cards = cols.filter((x) => x.className.includes("olla-cards"));
+  const lists = cols.filter((x) => x.className.includes("olla-hlist"));
+  assert.deepEqual(cards.map((q) => q.query.offset), [1, 0, 0], "첫 열 머리 카드는 히어로 다음 글");
+  assert.deepEqual(lists.map((q) => q.query.offset), [2, 1, 1], "리스트는 그 열 머리 카드 다음 글부터");
+  assert.ok(cards.every((q) => q.query.perPage === 1), "열 머리는 카드 한 장(hdl_002_01)");
+  assert.ok(lists.every((q) => q.query.perPage === listCount), "그 아래가 제목만 리스트(hdl_003_01)");
 });
 
 test("열 밑단이 들쭉날쭉하지 않게 리스트 건수를 가장 적은 부서에 맞춘다", () => {
@@ -967,8 +973,7 @@ test("카드 그리드에는 모바일 목록 표식(olla-cards)이 붙는다", 
   // 3분할 존의 열별 카드 + 카드 행으로 남은 섹션(2:1 존이 된 섹션은 빠진다),
   // 각각 query 속성과 div 클래스에 한 번씩.
   const cardSections = restSections(CATS).filter((c) => c.count < 5).length;
-  // 3분할 존 열(부서 수) + 카드 행 섹션 + 최신 기사(3열 카드) 각각 query 속성·div class 한 번씩.
-  assert.equal((html.match(/olla-cards/g) || []).length, 2 * (trioDesks(CATS).length + cardSections + 1));
+  assert.equal((html.match(/olla-cards/g) || []).length, 2 * (trioDesks(CATS).length + cardSections));
   assert.ok(!html.includes("olla-hero-post olla-cards"), "히어로는 목록으로 접히면 안 된다");
 });
 
