@@ -48,3 +48,28 @@ test("handleSlackMessage: 릴레이 대상이 아닌 채널은 건너뛴다", as
   );
   assert.equal(r.skip, true);
 });
+
+// ── 마크다운 제거 (발행인 지시 2026-07-23: 슬랙 답변에 **·##·백틱 금지) ─────────
+import { stripMarkdown } from "../src/slack-relay.js";
+
+test("stripMarkdown: 볼드·제목·백틱·링크 문법을 평문으로 바꾼다", () => {
+  assert.equal(stripMarkdown("**중요** 내용"), "중요 내용");
+  assert.equal(stripMarkdown("## 보고\n본문"), "보고\n본문");
+  assert.equal(stripMarkdown("`코드` 와 [기사](https://a.b/c)"), "코드 와 기사 https://a.b/c");
+  assert.equal(stripMarkdown("곱하기 2*3 은 안 건드린다"), "곱하기 2*3 은 안 건드린다");
+});
+
+test("handleSlackMessage: 클로드가 마크다운을 써도 발신 전에 걷어낸다", async () => {
+  const posted = [];
+  const deps = {
+    channelName: () => "조선해양-최도현",
+    personaFor: () => "너는 최도현 기자다.",
+    getReporter: () => ({ name: "최도현" }),
+    runText: async () => ({ ok: true, out: "**핵심**만 보고드립니다." }),
+    postMessage: async (m) => { posted.push(m); return { ok: true, ts: String(posted.length) }; },
+    deleteMessage: async () => ({ ok: true }),
+  };
+  await handleSlackMessage({ type: "message", user: "UBOSS", channel: "C1", text: "보고해" }, { botUserId: "UBOT", deps });
+  const final = posted[posted.length - 1];
+  assert.equal(final.text, "핵심만 보고드립니다.");
+});

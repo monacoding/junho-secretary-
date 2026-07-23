@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { ROOT } from "./config.js";
 import { runClaudeText, WORKER_MODEL } from "./claude-agent.js";
 import { getReporter, knowledgeForPrompt, DESKS } from "./press-agents.js";
-import { DESK_CHANNELS, PUBLISHED_FEED, postMessage, channelNameById } from "./slack.js";
+import { DESK_CHANNELS, PUBLISHED_FEED, postMessage, deleteMessage, channelNameById } from "./slack.js";
 import { DESIGNER } from "./designer.js";
 
 const SESS_TTL = Number(process.env.SLACK_RELAY_TTL_MS || 6 * 60 * 60 * 1000);
@@ -50,8 +50,20 @@ function personaFor(slug) {
   const rep = getReporter(slug);
   if (!rep) return null;
   const know = ["shipbuilding", "industry", "tech", "living"].includes(slug) ? knowledgeForPrompt(slug, { maxChars: 6000 }) : "";
-  const relay = `\n\n[슬랙 대화]\n지금 너는 detail.press 편집국 슬랙에서 발행인(사장)과 직접 대화 중이다. 네 페르소나·호칭·말투 그대로 자연스럽게 답하라. 담당 분야 질문엔 아는 대로 답하고, 취재·기사 지시를 받으면 어떻게 하겠다고 답하라. 답은 슬랙 메시지에 맞게 간결하게.`;
+  const relay = `\n\n[슬랙 대화]\n지금 너는 detail.press 편집국 슬랙에서 발행인(사장)과 직접 대화 중이다. 네 페르소나·호칭·말투 그대로 자연스럽게 답하라. 담당 분야 질문엔 아는 대로 답하고, 취재·기사 지시를 받으면 어떻게 하겠다고 답하라. 답은 슬랙 메시지에 맞게 간결하게. 마크다운 문법(**볼드**, ## 제목, 백틱, [링크](url))은 슬랙에서 깨져 보이니 절대 쓰지 말고 평문으로만 쓴다(발행인 지시 2026-07-23).`;
   return rep.persona + know + relay;
+}
+
+// 슬랙은 **볼드**·## 제목·백틱을 렌더링하지 못해 그대로 노출된다(발행인 지시로 전면 제거).
+// 모델이 지시를 어겨도 발신 직전에 걷어내는 최종 방어선.
+export function stripMarkdown(text) {
+  return String(text || "")
+    .replace(/^#{1,6}\s+/gm, "")                 // ## 제목
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")          // **볼드**
+    .replace(/__([^_\n]+)__/g, "$1")              // __볼드__
+    .replace(/```[a-z]*\n?([\s\S]*?)```/g, "$1")  // 코드 펜스
+    .replace(/`([^`\n]+)`/g, "$1")                // 인라인 백틱
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1 $2"); // [텍스트](링크)
 }
 
 // 봇 자신·다른 봇·시스템 메시지는 무시하고, 사람이 부서 채널에 남긴 말에만 응답한다.
@@ -75,6 +87,21 @@ export async function handleSlackMessage(event, { botUserId = null, deps = {}, n
   if (!system) return { ok: false, skip: true };
   const rep = (deps.getReporter || getReporter)(slug);
 
+  const send = deps.postMessage || postMessage;
+  const del = deps.deleteMessage || deleteMessage;
+
+  // 형이 말 건 즉시 "작성 중…" 임시 메시지를 담당자 얼굴로 올린다("받았고 쓰는 중" 신호).
+  // 답이 오면 이 임시 메시지를 지우고 답을 새 메시지로 올린다 — chat.update 로 덮으면 슬랙이 알림을
+  // 안 줘서, 형이 답 완성을 놓친다. 새 메시지여야 알림이 뜬다. 게시 실패하면 placeholder 없이 진행.
+  let placeholderTs = null;
+  try {
+    const ph = await send({
+      channel: event.channel, text: `✍️ ${rep?.name || "담당"} 작성 중…`,
+      thread_ts: event.thread_ts || null, username: rep?.name, icon_url: rep?.avatarUrl,
+    }, { deps });
+    placeholderTs = ph?.ts || null;
+  } catch { /* placeholder 실패는 치명적이지 않다 */ }
+
   const sess = channelSession(event.channel, now);
   const runText = deps.runText || runClaudeText;
   const r = await runText(event.text.trim(), {
@@ -95,10 +122,14 @@ export async function handleSlackMessage(event, { botUserId = null, deps = {}, n
   } else {
     reply = out.trim() ? out : `(${rep?.name || "담당"}: 지금 답을 못 만들었어요. 다시 한 번 말씀해 주세요.)`;
   }
-  const send = deps.postMessage || postMessage;
+  // "작성 중…" 임시 메시지를 먼저 지우고(있으면), 답을 새 메시지로 올린다 → 알림이 뜬다.
+  if (placeholderTs) {
+    try { await del({ channel: event.channel, ts: placeholderTs }, { deps }); }
+    catch { /* 삭제 실패해도 답은 올린다(임시 메시지가 잔재로 남을 뿐) */ }
+  }
   // 답은 그 기자 이름·얼굴로 뜬다("Demo App" 대신). chat:write.customize 필요.
   await send({
-    channel: event.channel, text: reply.slice(0, 3500), thread_ts: event.thread_ts || null,
+    channel: event.channel, text: stripMarkdown(reply).slice(0, 3500), thread_ts: event.thread_ts || null,
     username: rep?.name, icon_url: rep?.avatarUrl,
   }, { deps });
   return { ok: true, slug, reply };
