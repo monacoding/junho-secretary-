@@ -40,10 +40,12 @@ async function main() {
     }
     case "setup-channels": {
       if (!hasSlack()) return fail("SLACK_BOT_TOKEN 이 없어.");
-      const r = await ensureDeskChannels();
+      const { DESIGNER } = await import("./designer.js");
+      // 부서 방 + 디자인 방을 만들고, users:read 가 있으면 사람 멤버(형)를 자동 초대한다.
+      const r = await ensureDeskChannels({ autoInvite: true, extraChannels: [DESIGNER.channel] });
       for (const c of r) {
         if (c.error) console.log(`  ⚠️ #${c.name} — ${c.error}`);
-        else console.log(`  ${c.created ? "🆕 만듦" : "✅ 있음"}  #${c.name}  (${c.desk})`);
+        else console.log(`  ${c.created ? "🆕 만듦" : "✅ 있음"}  #${c.name}${c.invited ? "  · 형 초대함" : ""}`);
       }
       break;
     }

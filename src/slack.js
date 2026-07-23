@@ -32,25 +32,61 @@ export function deskChannel(desk) {
   return DESK_CHANNELS[desk] || PUBLISHED_FEED;
 }
 
+// 워크스페이스의 사람 멤버(봇·삭제계정 제외). users:read 스코프가 있어야 한다.
+export async function listHumanUsers({ deps = {} } = {}) {
+  const out = [];
+  let cursor;
+  for (let i = 0; i < 10; i++) {
+    const r = await slackApi("users.list", { limit: 200, cursor }, deps);
+    for (const u of r.members || []) {
+      if (u.is_bot || u.deleted || u.id === "USLACKBOT") continue;
+      out.push({ id: u.id, name: u.name, real: u.real_name });
+    }
+    cursor = r.response_metadata?.next_cursor;
+    if (!cursor) break;
+  }
+  return out;
+}
+
+// 사람 멤버를 채널에 초대한다. 이미 멤버면 Slack 이 already_in_channel 을 던지므로 삼킨다.
+export async function inviteUsersToChannel(channelId, userIds, { deps = {} } = {}) {
+  if (!channelId || !userIds?.length) return { ok: false };
+  try {
+    await slackApi("conversations.invite", { channel: channelId, users: userIds.join(",") }, deps);
+    return { ok: true };
+  } catch (e) {
+    if (/already_in_channel|cant_invite_self/.test(e.message)) return { ok: true, already: true };
+    return { ok: false, error: e.message };
+  }
+}
+
 // 부서 방을 만든다(이미 있으면 재사용). 봇이 conversations.create 로 만들면 자동으로 그 방 멤버가 되므로
-// 초대 절차가 필요 없다. channels:manage 스코프가 있어야 한다 — 없으면 그 사실을 담아 돌려준다.
-export async function ensureDeskChannels({ deps = {} } = {}) {
+// 봇 초대는 필요 없다. autoInvite=true 면 사람 멤버(형)도 그 방에 자동 초대한다(users:read 필요).
+// channels:manage 스코프가 있어야 한다 — 없으면 그 사실을 담아 돌려준다.
+export async function ensureDeskChannels({ deps = {}, autoInvite = false, extraChannels = [] } = {}) {
+  const humans = autoInvite ? await listHumanUsers({ deps }).catch(() => []) : [];
+  const humanIds = humans.map((h) => h.id);
+  const wanted = [...Object.entries(DESK_CHANNELS), ...extraChannels.map((c) => [c, c])];
   const results = [];
-  for (const [desk, name] of Object.entries(DESK_CHANNELS)) {
+  for (const [desk, name] of wanted) {
+    let id = null, created = false, error = null;
     try {
       const r = await slackApi("conversations.create", { name }, deps);
-      _channelCache.set(name, r.channel.id);
-      results.push({ desk, name, id: r.channel.id, created: true });
+      id = r.channel.id; created = true; _channelCache.set(name, id);
     } catch (e) {
       // 이미 있으면 목록에서 id 를 찾아 봇을 초대(멤버가 아닐 수 있다).
       if (/name_taken/.test(e.message)) {
-        const id = await resolveChannel(name, { deps });
+        id = await resolveChannel(name, { deps });
         try { await slackApi("conversations.join", { channel: id }, deps); } catch { /* 이미 멤버거나 join 불가 */ }
-        results.push({ desk, name, id, created: false });
-      } else {
-        results.push({ desk, name, error: e.message });
-      }
+      } else { error = e.message; }
     }
+    // 사람 멤버(형) 자동 초대 — users:read + channels:manage 가 있어야 한다.
+    let invited = false;
+    if (id && humanIds.length) {
+      const iv = await inviteUsersToChannel(id, humanIds, { deps });
+      invited = iv.ok;
+    }
+    results.push({ desk, name, id, created, invited, ...(error ? { error } : {}) });
   }
   return results;
 }
