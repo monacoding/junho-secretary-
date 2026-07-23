@@ -84,8 +84,16 @@ async function main() {
     }
     case "serve": {
       if (!hasSocketMode()) return fail("Socket Mode 토큰이 없어. .env 에 SLACK_BOT_TOKEN + SLACK_APP_TOKEN 을 넣어줘.");
-      console.log("🛰️  편집국 슬랙 상주 시작 — 버튼 클릭 대기 중… (Ctrl+C 로 종료)");
-      await runSocketMode({ onAction: (payload) => handleAction(payload) });
+      const { slackApi } = await import("./slack.js");
+      const { handleSlackMessage } = await import("./slack-relay.js");
+      // 봇 자기 user id — 자기가 쓴 글엔 반응하지 않으려고.
+      const botUserId = await slackApi("auth.test").then((r) => r.user_id).catch(() => null);
+      console.log("🛰️  편집국 슬랙 상주 시작 — 버튼 클릭 + 채널 대화 대기 중… (Ctrl+C 로 종료)");
+      await runSocketMode({
+        onAction: (payload) => handleAction(payload),
+        // 채널 메시지 → 담당 기자/디자이너/편집장이 클로드로 답한다(텔레그램 릴레이와 동일).
+        onEvent: (event) => (event?.type === "message" ? handleSlackMessage(event, { botUserId }) : null),
+      });
       await new Promise(() => {}); // 소켓 이벤트 대기
       break;
     }
