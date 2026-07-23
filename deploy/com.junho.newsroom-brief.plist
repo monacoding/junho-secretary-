@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.junho.newsroom-brief</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/gimtaehyeong/junho/src/newsroom-brief.js</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/gimtaehyeong/junho</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+  <!-- 편집국 아침 운영 브리핑 — 매일 07:00 편집장(남기훈)이 #디테일프레스에 지면·트래픽 현황 보고. -->
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/Users/gimtaehyeong/junho/secretary/bg/newsroom-brief.log</string>
+  <key>StandardErrorPath</key><string>/Users/gimtaehyeong/junho/secretary/bg/newsroom-brief.err</string>
+</dict>
+</plist>

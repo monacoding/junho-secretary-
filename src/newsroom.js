@@ -254,11 +254,12 @@ export async function publishDraft(id, { deps = {}, actor = "형" } = {}) {
 
   draft.status = "published"; draft.link = link; draft.publishedBy = actor;
   saveDraft(draft);
-  // 부서 방의 그 스레드에 결과를 잇고, 발행 피드에도 한 줄 남긴다(공용 피드가 부서 방과 같으면 한 번만).
+  // 부서 방의 그 스레드에 결과를 잇고, 공용 피드(#디테일프레스)엔 편집장이 발행 보고를 남긴다.
   await say(draft.channel || deskChannel(draft.desk), `✅ 발행 — ${title}\n${link}`, { thread_ts: draft.threadTs || null, deps });
   const feed = PUBLISHED_FEED;
   if (feed && feed !== (draft.channel || deskChannel(draft.desk))) {
-    await say(feed, `📰 [${draft.desk}] ${title}\n${link}`, { deps });
+    const chief = draft.editor || "남기훈";
+    await say(feed, `📰 편집장 ${chief} 보고 — [${draft.desk}] ${draft.reporter || ""} 기자 기사를 홈에 발행했습니다.\n「${title}」\n${link}`, { deps });
   }
   return { ok: true, title, link, draft };
 }

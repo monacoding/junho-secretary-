@@ -198,5 +198,14 @@ export async function writeArticle({ topic, category = null, makeImage = true, i
     createdAt: new Date().toISOString(),
   });
 
+  // 편집장 발행 보고 — 홈에 나간 글은 전부 #디테일프레스에 편집장이 알린다(쿠팡·기타 파이프라인 포함).
+  if (STATUS === "publish") {
+    try {
+      const { say, PUBLISHED_FEED } = await import("./slack.js");
+      const reporter = reporterForCategory(finalCategory) || "";
+      await say(PUBLISHED_FEED, `📰 편집장 남기훈 보고 — [${finalCategory}] ${reporter} 기자 기사를 홈에 발행했습니다.\n「${title}」\n${link}`);
+    } catch { /* 슬랙 미연동/실패는 발행에 영향 없음 */ }
+  }
+
   return { ok: true, title, link, status: STATUS, category: finalCategory, image: Boolean(imgUrl) };
 }
