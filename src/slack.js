@@ -163,11 +163,14 @@ export async function say(channel, text, { thread_ts = null, blocks = null, deps
 }
 
 // 메시지 게시. blocks 가 있으면 리치 메시지, text 는 알림/폴백용. thread_ts 로 스레드에 답글.
-export async function postMessage({ channel, text = "", blocks = null, thread_ts = null }, { deps = {} } = {}) {
+// username·icon_url 을 주면 그 메시지만 그 이름·얼굴로 표시된다(기자별 신원). chat:write.customize 필요.
+export async function postMessage({ channel, text = "", blocks = null, thread_ts = null, username = null, icon_url = null }, { deps = {} } = {}) {
   const id = await resolveChannel(channel, { deps });
   const params = { channel: id, text: text.slice(0, 3000) };
   if (blocks) params.blocks = blocks;
   if (thread_ts) params.thread_ts = thread_ts;
+  if (username) params.username = username;
+  if (icon_url) params.icon_url = icon_url;
   const r = await slackApi("chat.postMessage", params, deps);
   return { ok: true, ts: r.ts, channel: r.channel };
 }

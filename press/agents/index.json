@@ -1,19 +1,5 @@
 [
   {
-    "slug": "design",
-    "name": "김하린",
-    "desk": "디자인",
-    "beat": "기사 커버 이미지 제작·검색(생성 OpenAI / 스톡 Pexels)",
-    "joinedAt": "2026-07-23 09:10"
-  },
-  {
-    "slug": "chief",
-    "name": "남기훈",
-    "desk": "편집국",
-    "beat": "최종 검수·데스킹(전 부서 기사 발행 전 승인/반려)",
-    "joinedAt": "2026-07-23 09:23"
-  },
-  {
     "slug": "shipbuilding",
     "name": "최도현",
     "desk": "조선·해양",
@@ -60,5 +46,23 @@
     "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/living-avatar.jpg",
     "avatarMediaId": 521,
     "joinedAt": "2026-07-23 00:28"
+  },
+  {
+    "slug": "chief",
+    "name": "남기훈",
+    "desk": "편집국",
+    "beat": "최종 검수·데스킹(전 부서 기사 발행 전 승인/반려)",
+    "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/chief-avatar.jpg",
+    "avatarMediaId": 804,
+    "joinedAt": "2026-07-23 09:23"
+  },
+  {
+    "slug": "design",
+    "name": "김하린",
+    "desk": "디자인",
+    "beat": "기사 커버 이미지 제작·검색(생성 OpenAI / 스톡 Pexels)",
+    "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/design-avatar.jpg",
+    "avatarMediaId": 805,
+    "joinedAt": "2026-07-23 09:10"
   }
 ]

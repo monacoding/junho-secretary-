@@ -88,6 +88,10 @@ export async function handleSlackMessage(event, { botUserId = null, deps = {}, n
 
   const reply = r && r.ok && r.out ? r.out : `(${rep?.name || "담당"}: 지금 답을 못 만들었어요. 다시 한 번 말씀해 주세요.)`;
   const send = deps.postMessage || postMessage;
-  await send({ channel: event.channel, text: reply.slice(0, 3500), thread_ts: event.thread_ts || null }, { deps });
+  // 답은 그 기자 이름·얼굴로 뜬다("Demo App" 대신). chat:write.customize 필요.
+  await send({
+    channel: event.channel, text: reply.slice(0, 3500), thread_ts: event.thread_ts || null,
+    username: rep?.name, icon_url: rep?.avatarUrl,
+  }, { deps });
   return { ok: true, slug, reply };
 }
