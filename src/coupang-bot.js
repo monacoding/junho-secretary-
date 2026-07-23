@@ -21,6 +21,9 @@ import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
 import { auditRules } from "./audit-rules.js";
+// 편집국 연결 — 쿠팡 글도 detail.press 편집국 체계로: 최수진 담당 바이라인·저자박스 + 슬랙 노출.
+import { bylineHtml, authorBoxHtml, reporterForCategory, reporterRecordForCategory, identityOf } from "./press-agents.js";
+import { say, PUBLISHED_FEED, deskChannel } from "./slack.js";
 
 const ONCE = process.argv.includes("--once");
 const DRY = process.argv.includes("--dry-run");
@@ -290,9 +293,12 @@ async function cycle() {
     console.warn(`   ⚠️ 대표이미지 등록 실패(${e.message}) — 사진 없이 발행`);
     return null;
   });
+  // 대가성 고지문은 반드시 최상단(감사 규칙). 그 아래 최수진 바이라인, 맨 끝에 저자 소개 박스.
+  const byline = bylineHtml(reporterForCategory(WP_CATEGORY));
+  const authorBox = authorBoxHtml(reporterRecordForCategory(WP_CATEGORY));
   const post = await createPost({
     title,
-    content: DISCLOSURE_TOP_HTML + "\n" + sizeImages(mdToHtml(finalBody)),
+    content: DISCLOSURE_TOP_HTML + "\n" + byline + sizeImages(mdToHtml(finalBody)) + authorBox,
     status: STATUS,
     categories,
     featuredMedia,
@@ -300,6 +306,18 @@ async function cycle() {
   });
   const link = post.link || `(#${post.id})`;
   console.log(`✅ 발행 완료! ${link}`);
+
+  // 편집국 슬랙에 노출 — 최수진이 #쇼핑 방에 발행 보고, 편집장이 #디테일프레스 공용 피드에 보고.
+  if (STATUS === "publish") {
+    try {
+      await say(deskChannel(WP_CATEGORY), `📰 발행 — ${title}\n${link}`, { ...identityOf(reporterRecordForCategory(WP_CATEGORY)?.slug || "living") });
+      const feed = PUBLISHED_FEED;
+      const reporter = reporterForCategory(WP_CATEGORY) || "";
+      if (feed && feed !== deskChannel(WP_CATEGORY)) {
+        await say(feed, `📰 [${WP_CATEGORY}] ${reporter} 기자 기사를 홈에 발행했습니다.\n「${title}」\n${link}`, { ...identityOf("chief") });
+      }
+    } catch { /* 슬랙 미연동/실패는 발행에 영향 없음 */ }
+  }
 
   // 4) 기록 (중복 방지 + 피드)
   state.postedIds.push(String(pick.productId));
