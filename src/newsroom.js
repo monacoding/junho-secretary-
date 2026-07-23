@@ -101,7 +101,7 @@ export function extractSources(md) {
 }
 
 // 슬랙이 살아 있으면 게시, 아니면 콘솔에 그려 흐름을 눈으로 보게 한다. thread_ts 를 반환/전달.
-async function say(channel, text, { thread_ts = null, blocks = null, deps = {} } = {}) {
+export async function say(channel, text, { thread_ts = null, blocks = null, deps = {} } = {}) {
   if (hasSlack()) {
     try { return await postMessage({ channel, text, blocks, thread_ts }, { deps }); }
     catch (e) { console.warn(`⚠️ 슬랙 게시 실패(${channel}): ${e.message}`); }

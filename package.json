@@ -42,7 +42,8 @@
     "org": "node src/org-cli.js",
     "webhook": "node src/webhook.js",
     "shipnews": "node src/shipnews.js",
-    "newsroom": "node src/newsroom-cli.js"
+    "newsroom": "node src/newsroom-cli.js",
+    "newsroom:loop": "node src/newsroom-loop.js"
   },
   "engines": {
     "node": ">=20"
