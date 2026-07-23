@@ -18,8 +18,9 @@ import { splitTitle, mdToHtml } from "./markdown.js";
 import { createPost, ensureCategory, hasClient } from "./wpapi.js";
 import { epochToKst } from "./secretary-store.js";
 import {
-  hasSlack, postMessage, draftCardBlocks, renderCardText, deskChannel, PUBLISHED_FEED,
+  hasSlack, postMessage, draftCardBlocks, renderCardText, deskChannel, PUBLISHED_FEED, say,
 } from "./slack.js";
+import { requestImage } from "./designer.js";
 
 // 큐는 press/ 아래 둔다(편집 데이터). 테스트·격리를 위해 PRESS_DIR 로 갈아끼울 수 있어
 // 함수로 매번 읽는다(모듈 로드 시점에 굳으면 테스트가 env 를 못 바꾼다).
@@ -100,16 +101,6 @@ export function extractSources(md) {
   return [...urls].slice(0, 6);
 }
 
-// 슬랙이 살아 있으면 게시, 아니면 콘솔에 그려 흐름을 눈으로 보게 한다. thread_ts 를 반환/전달.
-export async function say(channel, text, { thread_ts = null, blocks = null, deps = {} } = {}) {
-  if (hasSlack()) {
-    try { return await postMessage({ channel, text, blocks, thread_ts }, { deps }); }
-    catch (e) { console.warn(`⚠️ 슬랙 게시 실패(${channel}): ${e.message}`); }
-  }
-  console.log(`\n[#${channel}]${thread_ts ? " ↳" : ""} ${text}`);
-  return { ok: false, ts: null };
-}
-
 // ① 초고 준비 — 기자 취재 → 감수. 발행하지 않고 draft 객체를 돌려준다.
 // 부서 방 하나에 한 스레드로 흐른다: 착수 → 초고 → 감수(→ 나중에 출고 카드까지 같은 스레드).
 export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } = {}) {
@@ -151,6 +142,15 @@ export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } 
       draft.supervisor = fc.agent || supSlug;
       await say(channel, `🔎 감수(${draft.supervisor}) — ${draft.factcheck}`, { thread_ts: ts, deps });
     }
+  }
+
+  // ③ 커버 이미지 — 기자가 디자이너에게 요청한다(NEWSROOM_NO_IMAGE 로 끌 수 있다).
+  // 디자인 채널에서 요청·납품이 오가고, 결과 URL 을 대표 이미지로 붙인다. 실패해도 기사는 진행.
+  if (!process.env.NEWSROOM_NO_IMAGE) {
+    try {
+      const img = await requestImage({ from: r.reporter, desk, title: headline, brief: lead, deps });
+      if (img.ok) { draft.image = { url: img.url, mediaId: img.mediaId, source: img.source }; }
+    } catch (e) { await say(channel, `⚠️ 커버 이미지 요청 실패(기사는 진행): ${e.message}`, { thread_ts: ts, deps }); }
   }
   return { ok: true, draft };
 }
@@ -196,7 +196,10 @@ export async function publishDraft(id, { deps = {}, actor = "형" } = {}) {
   }
   let categories = [];
   try { categories = [await ensureCategory(draft.desk)]; } catch { /* 카테고리 실패해도 발행 */ }
-  const res = await (deps.createPostImpl || createPost)({ title, content: mdToHtml(body), status: STATUS, categories });
+  const res = await (deps.createPostImpl || createPost)({
+    title, content: mdToHtml(body), status: STATUS, categories,
+    ...(draft.image?.mediaId ? { featuredMedia: draft.image.mediaId } : {}),
+  });
   const link = res.link || `(#${res.id})`;
 
   draft.status = "published"; draft.link = link; draft.publishedBy = actor;

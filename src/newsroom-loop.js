@@ -13,8 +13,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
 import { DESKS, runReporter, knowledgeForPrompt } from "./press-agents.js";
-import { prepareDraft, submitForApproval, say } from "./newsroom.js";
-import { deskChannel } from "./slack.js";
+import { prepareDraft, submitForApproval } from "./newsroom.js";
+import { deskChannel, say } from "./slack.js";
 import { epochToKst } from "./secretary-store.js";
 
 const argv = process.argv.slice(2);

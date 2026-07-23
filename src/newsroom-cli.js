@@ -28,6 +28,16 @@ async function main() {
       console.log(hasSlack() ? `   #${deskChannel(desk)} 에서 승인 눌러줘.` : "   (슬랙 미연동 — 위 카드가 실제로 올라갈 모습이야)");
       break;
     }
+    case "image": {
+      // 수동 커버 요청 — npm run newsroom -- image "조선·해양" "제목" "주문(선택)"
+      const [desk, title, ...b] = rest;
+      if (!desk || !title) return fail('부서와 제목을 적어줘: npm run newsroom -- image "조선·해양" "<제목>" "<주문>"');
+      const { requestImage, DESIGNER } = await import("./designer.js");
+      const r = await requestImage({ from: "형(수동)", desk, title, brief: b.join(" ") });
+      if (!r.ok) return fail("이미지를 못 구했어(생성 키·스톡 모두 실패).");
+      console.log(`✅ ${DESIGNER.name} 납품 (${r.source}) → ${r.url}`);
+      break;
+    }
     case "setup-channels": {
       if (!hasSlack()) return fail("SLACK_BOT_TOKEN 이 없어.");
       const r = await ensureDeskChannels();

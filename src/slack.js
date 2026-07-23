@@ -106,6 +106,17 @@ export async function resolveChannel(name, { deps = {} } = {}) {
   return _channelCache.get(clean) || clean;
 }
 
+// 슬랙이 살아 있으면 게시, 아니면 콘솔에 그려 흐름을 눈으로 보게 한다(토큰 없을 때·테스트·데모).
+// 편집국·디자이너가 공통으로 쓰는 얇은 래퍼라 slack.js 에 둔다(순환 import 회피).
+export async function say(channel, text, { thread_ts = null, blocks = null, deps = {} } = {}) {
+  if (hasSlack()) {
+    try { return await postMessage({ channel, text, blocks, thread_ts }, { deps }); }
+    catch (e) { console.warn(`⚠️ 슬랙 게시 실패(${channel}): ${e.message}`); }
+  }
+  console.log(`\n[#${channel}]${thread_ts ? " ↳" : ""} ${text}`);
+  return { ok: false, ts: null };
+}
+
 // 메시지 게시. blocks 가 있으면 리치 메시지, text 는 알림/폴백용. thread_ts 로 스레드에 답글.
 export async function postMessage({ channel, text = "", blocks = null, thread_ts = null }, { deps = {} } = {}) {
   const id = await resolveChannel(channel, { deps });
@@ -131,6 +142,10 @@ export function draftCardBlocks(draft) {
     { type: "header", text: { type: "plain_text", text: cut(draft.headline || "(제목 없음)", 150), emoji: true } },
     { type: "section", fields: fields.map((t) => ({ type: "mrkdwn", text: cut(t, 2000) })) },
   ];
+  // 디자이너가 붙인 커버가 있으면 카드에 미리보기로 얹는다 — 형이 사진까지 보고 승인한다.
+  if (draft.image?.url) {
+    blocks.push({ type: "image", image_url: draft.image.url, alt_text: cut(draft.headline || "cover", 100) });
+  }
   if (draft.lead) blocks.push({ type: "section", text: { type: "mrkdwn", text: cut(draft.lead, 2900) } });
   if (draft.factcheck) {
     blocks.push({ type: "section", text: { type: "mrkdwn", text: cut(`*감수* ${draft.factcheck}`, 2900) } });
