@@ -798,30 +798,6 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
  * "Previous: …" "Next: …" 만 있었고, 그 위아래로 200px 넘는 빈칸이 남았다. 뉴스 지면의 기사 끝은
  * 다음에 읽을 것을 사진으로 보여주는 자리라, 카드 네 장을 먼저 놓고 이전/다음·댓글을 뒤로 보낸다
  * (마크업은 singleTemplate 참고). 여기서는 그 세 덩이의 꼴만 잡는다. */
-.olla-tail{max-width:1240px;margin:0 auto;padding:0 20px}
-.olla-tail .olla-secthead{margin-bottom:22px}
-
-/* 다른 기사 4열 — 홈 카드와 같은 격자·같은 3:2 사진. latest-posts 는 ul 이라 목록 점을 지운다. */
-.olla-more ul.wp-block-latest-posts__list{
-  list-style:none;margin:0;padding:0;
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;
-}
-.olla-more ul.wp-block-latest-posts__list li{margin:0;padding:0}
-.olla-more .wp-block-latest-posts__featured-image{margin:0 0 14px}
-.olla-more .wp-block-latest-posts__featured-image img{
-  width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:0;display:block;
-}
-/* 사진 없는 카드에 회색 판을 깔지 않는다 — 홈 카드에서 이미 배운 것이다(위 "사진 없는 카드" 주석).
- * 줄 수도 line-clamp 이 아니라 "줄높이 × 줄 수" 로 자른다. SafeCSS 가 line-clamp 을 통째로 지운다. */
-.olla-more .wp-block-latest-posts__post-title{
-  display:block;font-size:17px;font-weight:700;line-height:25px;height:75px;overflow:hidden;
-  letter-spacing:-.03em;color:var(--charcoal);text-decoration:none;word-break:keep-all;
-}
-.olla-more .wp-block-latest-posts__post-title:hover{text-decoration:underline}
-.olla-more .wp-block-latest-posts__post-date{
-  display:block;font-size:12px;color:#8a94a3;margin-top:8px;letter-spacing:0;
-}
-
 /* 이전/다음 — 두 칸으로 갈라 세운다. 테마 기본은 링크가 파란 밑줄이고 라벨이 영문이라
  * 지면 어디에도 없는 색이 기사 끝에서만 튀었다. 라벨 한국어는 singleTemplate 에서 준다. */
 .olla-postnav{
@@ -1291,7 +1267,6 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
  * 위쪽 @media 들 사이가 아니라 맨 끝에 둔다 — 사이에 끼우면 구간별로 CSS 를 잘라 검사하는
  * 테스트(css.slice(indexOf("@media(max-width:768px)")))가 엉뚱한 구간을 본다. */
 @media(max-width:768px){
-  .olla-more ul.wp-block-latest-posts__list{grid-template-columns:1fr 1fr;gap:20px}
   .olla-postnav{grid-template-columns:1fr;gap:20px;margin-top:40px}
   .olla-postnav .post-navigation-link-next{text-align:left}
 }
@@ -1666,22 +1641,22 @@ export function singleTemplate() {
     "<!-- /wp:group -->",
     // ── 본문 ──
     '<!-- wp:post-content {"lock":{"move":false,"remove":true},"align":"full","layout":{"type":"constrained"}} /-->',
-    // ── 꼬리 ①: 다른 기사 4장(사진 포함, 지금 글 제외) ──
-    '<!-- wp:group {"className":"olla-tail olla-more","layout":{"type":"default"}} -->',
-    '<div class="wp-block-group olla-tail olla-more">',
-    '<!-- wp:html --><div class="olla-secthead"><h2>다른 기사</h2></div><!-- /wp:html -->',
-    '<!-- wp:latest-posts {"postsToShow":4,"displayPostDate":true,"displayFeaturedImage":true,'
-      + '"addLinkToFeaturedImage":true,"excludeCurrentPost":true,"featuredImageSizeSlug":"medium_large"} /-->',
-    "</div>",
-    "<!-- /wp:group -->",
+    // 여기 "다른 기사" 카드 4장을 뒀다가 걷어냈다(2026-07-24). 코어 블록에는 "지금 글의 카테고리"를
+    // 동적으로 넘길 방법이 없어서 전체 최신 4건이 나왔고, 우리 글은 아홉 중 여덟이 쇼핑이라
+    // 조선 기사 끝에 쿠팡 리뷰 네 장이 붙었다(실측). 부서를 못 지키는 추천은 없느니만 못하다.
+    // 더구루도 기사 하단엔 추천을 두지 않는다 — 부서별 큐레이션은 사이드바가 맡고,
+    // 하단은 [기자의 전체기사][태그][공유][댓글] 로 끝낸다.
+    // 사진 있는 같은 부서 추천이 필요하면 발행 시점에 본문으로 심어야 한다(템플릿으로는 불가).
     // ── 꼬리 ②: 이전/다음 ──
     // tagName:"nav" 를 쓰면 안 된다 — 템플릿을 API 로 저장할 때 워드프레스 KSES 가 <nav> 태그를
     // 통째로 지워서, 그룹이 껍데기 없는 블록이 되고 className 이 사라진다(실측: CSS 가 하나도 안 먹었다).
     // 테마 원본 파일은 KSES 를 안 거치므로 nav 를 쓸 수 있지만, 우리는 사용자 템플릿이라 div 로 간다.
     '<!-- wp:group {"className":"olla-postnav","layout":{"type":"default"}} -->',
     '<div class="wp-block-group olla-postnav">',
-    '<!-- wp:post-navigation-link {"type":"previous","label":"이전 기사","showTitle":true,"linkLabel":true,"arrow":"arrow"} /-->',
-    '<!-- wp:post-navigation-link {"label":"다음 기사","showTitle":true,"linkLabel":true,"arrow":"arrow"} /-->',
+    // taxonomy:"category" — 이전/다음을 같은 부서 안에서만 잇는다. 없으면 전체 글에서 시간순으로
+    // 이어져서, 조선 기사를 읽다가 다음 기사로 쿠팡 리뷰가 나온다(형 지적 2026-07-24).
+    '<!-- wp:post-navigation-link {"type":"previous","label":"이전 기사","showTitle":true,"linkLabel":true,"arrow":"arrow","taxonomy":"category"} /-->',
+    '<!-- wp:post-navigation-link {"label":"다음 기사","showTitle":true,"linkLabel":true,"arrow":"arrow","taxonomy":"category"} /-->',
     "</div>",
     "<!-- /wp:group -->",
     // ── 꼬리 ③: 댓글 ──

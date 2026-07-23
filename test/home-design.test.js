@@ -1358,12 +1358,12 @@ test("기사 바이라인 날짜는 Y-m-d 다", () => {
 // ── 기사 페이지 꼬리 ────────────────────────────────────────────────────────
 // 실측(2026-07-24): 기사 끝이 [구분선][댓글][Previous:/Next:] 였고, 이전/다음이 파란 밑줄
 // 텍스트뿐이라 기사 끝에 사진이 한 장도 없었다. 영문 라벨이 한국어 지면에 그대로 박혔다.
-test("기사 끝은 사진 있는 카드로 다음 기사를 보여준다", () => {
+// 여기 "다른 기사" 카드 4장을 뒀다가 걷어냈다 — 코어 블록에 "지금 글의 카테고리"를 넘길 방법이
+// 없어 전체 최신 4건이 나왔고, 우리 글은 아홉 중 여덟이 쇼핑이라 조선 기사 끝에 쿠팡 리뷰가 붙었다.
+test("기사 끝에 부서를 못 지키는 추천을 붙이지 않는다", () => {
   const tpl = singleTemplate();
-  assert.ok(tpl.includes("wp:latest-posts"), "다음에 읽을 기사 목록이 있어야 한다");
-  assert.ok(tpl.includes('"displayFeaturedImage":true'), "사진 없는 링크 목록이면 고친 의미가 없다");
-  // query-loop 에는 "지금 보는 글 빼기"가 없다 — 최신 글을 읽으면 그 글이 목록에 또 나온다.
-  assert.ok(tpl.includes('"excludeCurrentPost":true'), "지금 보고 있는 글이 목록에 또 나오면 안 된다");
+  assert.ok(!tpl.includes("wp:latest-posts"), "부서를 못 가리는 최신 글 목록을 기사 끝에 두면 안 된다");
+  assert.ok(!tpl.includes("wp:query"), "single 에서는 질의 블록도 지금 글의 부서를 못 받는다");
 });
 
 test("이전·다음 기사 라벨은 한국어다", () => {
@@ -1373,25 +1373,31 @@ test("이전·다음 기사 라벨은 한국어다", () => {
   assert.ok(tpl.includes('"className":"olla-postnav"'), "테마 기본 파란 밑줄을 우리 CSS 로 덮는다");
 });
 
-test("기사 꼬리 순서는 [다른 기사][이전·다음][댓글] 이다", () => {
+test("기사 꼬리 순서는 [이전·다음][댓글] 이다", () => {
   const tpl = singleTemplate();
-  const more = tpl.indexOf("olla-more");
   const nav = tpl.indexOf("olla-postnav");
   const comments = tpl.indexOf("olla-comments");
-  assert.ok(more > 0 && nav > more, "다음에 읽을 기사가 먼저다 — 독자를 다음 기사로 넘기는 자리다");
-  assert.ok(comments > nav, "댓글은 맨 뒤다");
+  assert.ok(nav > 0 && comments > nav, "댓글은 맨 뒤다 — 다음 기사로 넘기는 길이 먼저다");
   // 머리·본문은 테마 기본 그대로 둔다 — 여기서 빠지면 기사 페이지가 통째로 빈다.
   assert.ok(tpl.includes("wp:post-content"), "본문 블록이 빠지면 기사가 안 나온다");
   assert.ok(tpl.includes('"slug":"post-meta"'), "바이라인 파트를 불러야 날짜·카테고리가 나온다");
   assert.ok(tpl.includes('"slug":"header"') && tpl.includes('"slug":"footer"'));
 });
 
-test("기사 꼬리도 카드 규칙을 따른다 (회색 판·line-clamp 금지)", () => {
+test("이전·다음은 같은 부서 안에서만 잇는다", () => {
+  const tpl = singleTemplate();
+  // 없으면 전체 글에서 시간순으로 이어져, 조선 기사 다음 기사가 쿠팡 리뷰가 된다(실측 2026-07-24).
+  const links = tpl.match(/wp:post-navigation-link \{[^}]*\}/g) || [];
+  assert.equal(links.length, 2, "이전·다음 두 개여야 한다");
+  for (const l of links) assert.ok(l.includes('"taxonomy":"category"'), `부서 제한이 빠졌다: ${l}`);
+});
+
+test("기사 꼬리 CSS 는 지면 규칙을 따른다", () => {
   const css = flattenCss().replace(/\/\*[\s\S]*?\*\//g, "");
-  const tail = css.slice(css.indexOf(".olla-more"), css.indexOf(".olla-comments"));
+  const tail = css.slice(css.indexOf(".olla-postnav"), css.indexOf(".olla-comments"));
   assert.ok(tail.length > 100, "꼬리 CSS 가 있어야 한다");
   assert.ok(!tail.includes("line-clamp"), "SafeCSS 가 지운다 — 줄높이 × 줄 수로 자른다");
-  // 높이를 못 박아야 카드 네 장의 날짜 줄이 한 선에 선다 — max-height 로 두면 제목 줄 수를 따라 흔들린다.
-  assert.ok(/line-height:25px;height:75px;overflow:hidden/.test(tail), "제목은 줄높이 × 줄 수로 자른다");
-  assert.ok(tail.includes("aspect-ratio:3/2"), "사진 비율은 홈 카드와 같다");
+  // 화살표는 글자 그대로 — 유니코드 이스케이프는 SafeCSS 가 역슬래시를 한 번 더 escape 한다.
+  assert.ok(!/content:"[^"]*\\\\2/.test(tail), "이스케이프 화살표가 남으면 화면에 글자로 찍힌다");
+  assert.ok(tail.includes("grid-template-columns:1fr 1fr"), "이전·다음은 좌우 두 칸이다");
 });
