@@ -40,6 +40,28 @@ export function listReporters() {
   try { return JSON.parse(readFileSync(indexPath(), "utf8")); } catch { return []; }
 }
 
+// 카테고리(부서) → 담당 기자 이름. 작성자 바이라인에 쓴다.
+// 계정이 하나뿐이라(김태형=회장) WordPress 작성자로는 못 나눈다 — 이름은 글 안 바이라인으로 붙인다.
+// 인사이트 등 담당 없는 카테고리는 기본값(산업부 오세진)으로. 못 찾으면 null → 바이라인 생략.
+const CATEGORY_ALIASES = { "뉴스": "조선·해양", "인사이트": "산업·글로벌", "산업": "산업·글로벌" };
+export function reporterForCategory(category) {
+  const name = CATEGORY_ALIASES[category] || category;
+  const slug = DESKS[name];
+  if (!slug) return null;
+  return getReporter(slug)?.name || null;
+}
+
+// 글 맨 앞에 붙이는 기자 바이라인 HTML. class 로 스타일(.dp-byline)을 건다.
+export const BYLINE_CLASS = "dp-byline";
+export function bylineHtml(reporter) {
+  if (!reporter) return "";
+  return `<p class="${BYLINE_CLASS}">${reporter} 기자</p>`;
+}
+// 이미 바이라인이 붙어 있으면 중복으로 또 붙이지 않는다(소급 적용을 여러 번 돌려도 안전).
+export function hasByline(html) {
+  return new RegExp(`class=["']${BYLINE_CLASS}["']`).test(String(html || ""));
+}
+
 export function getReporter(slug) {
   const meta = listReporters().find((a) => a.slug === slug);
   if (!meta) return null;

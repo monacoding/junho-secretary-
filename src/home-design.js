@@ -62,6 +62,8 @@ body.single .wp-block-post-title{
   font-size:34px;line-height:1.35;letter-spacing:-.02em;font-weight:800;color:#0f1b2d;
 }
 body.single .wp-block-post-content{font-size:17.5px;line-height:1.85;color:#1f2937}
+/* 기자 바이라인 — 본문 맨 앞 "최도현 기자". 작성자를 테마 메타에서 뺐으니(계정=회장) 여기가 서명이다. */
+.dp-byline{font-size:14px;font-weight:600;color:var(--accent);margin:0 0 22px;letter-spacing:-.02em}
 body.single .wp-block-post-content p{margin:0 0 20px}
 body.single .wp-block-post-content h2{
   font-size:22px;font-weight:700;color:#0f1b2d;margin:40px 0 14px;
@@ -1547,9 +1549,10 @@ export function archiveTemplate(cats = []) {
   ].join("\n");
 }
 
-// 기사 바이라인 — 날짜 형식만 우리 것으로 못 박는다.
-// 테마 기본은 "M j, Y"(Jul 23, 2026)라 한국어 기사 밑에 영문 날짜가 그대로 박힌다.
-// 홈 카드는 이미 Y-m-d 로 통일해 뒀는데 기사 본문만 어긋나 있었다.
+// 기사 바이라인 — 날짜 + 카테고리. 작성자(post-author-name)는 뺀다.
+// 계정이 하나뿐(김태형=회장)이라 author 를 그대로 두면 모든 기사가 회장이 쓴 꼴이 된다.
+// 담당 기자 이름은 글 본문 맨 앞 바이라인(bylineHtml)으로 붙인다.
+// 날짜는 Y-m-d 로 못박는다 — 테마 기본 "M j, Y" 는 한국어 지면에 영문 날짜를 남긴다.
 export function postMetaPart() {
   return [
     '<!-- wp:group {"layout":{"type":"constrained"}} -->',
@@ -1557,7 +1560,6 @@ export function postMetaPart() {
     '<!-- wp:group {"style":{"spacing":{"blockGap":"0.5em"}},"layout":{"type":"flex","justifyContent":"left"}} -->',
     '<div class="wp-block-group">',
     '<!-- wp:post-date {"format":"Y-m-d"} /-->',
-    '<!-- wp:post-author-name /-->',
     '<!-- wp:post-terms {"term":"category"} /-->',
     "</div>",
     "<!-- /wp:group -->",

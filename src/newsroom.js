@@ -12,7 +12,7 @@ import "./config.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
-import { DESKS, runReporter } from "./press-agents.js";
+import { DESKS, runReporter, bylineHtml } from "./press-agents.js";
 import { runAgent } from "./agents.js";
 import { splitTitle, mdToHtml } from "./markdown.js";
 import { createPost, ensureCategory, hasClient } from "./wpapi.js";
@@ -196,8 +196,10 @@ export async function publishDraft(id, { deps = {}, actor = "형" } = {}) {
   }
   let categories = [];
   try { categories = [await ensureCategory(draft.desk)]; } catch { /* 카테고리 실패해도 발행 */ }
+  // 작성자는 계정(회장)이 아니라 담당 기자다 — 본문 맨 앞에 바이라인을 붙인다.
+  const content = bylineHtml(draft.reporter) + mdToHtml(body);
   const res = await (deps.createPostImpl || createPost)({
-    title, content: mdToHtml(body), status: STATUS, categories,
+    title, content, status: STATUS, categories,
     ...(draft.image?.mediaId ? { featuredMedia: draft.image.mediaId } : {}),
   });
   const link = res.link || `(#${res.id})`;
