@@ -10,7 +10,7 @@ import fs from "node:fs/promises";
 import { hasClient, client, wp, wpcom, updateSettings, setCustomCss, getCustomCss, resolveCategoryLinks } from "./wpapi.js";
 import {
   homeBlocks, flattenCss, sectionCategories, trioDesks, trioListCount,
-  siteHeaderPart, siteFooterPart, postMetaPart, archiveTemplate, TAGLINE,
+  siteHeaderPart, siteFooterPart, postMetaPart, archiveTemplate, singleTemplate, TAGLINE,
 } from "./home-design.js";
 
 // 재측정용 사이트 도메인. client.site 는 wpcom 모드에서만 있어, basic 모드는 BASE_URL 에서 뽑는다.
@@ -217,7 +217,10 @@ async function rebuildHome() {
   }
   await rebuildTemplates(cats);
   try {
-    const settings = { show_on_front: "page", page_on_front: home.id };
+    // 날짜는 사이트 기본 형식도 Y-m-d 로 못 박는다. 우리가 짜는 블록은 전부 format 을 직접 주지만,
+    // 코어 블록 중엔 형식을 못 주는 게 있다(기사 끝 "다른 기사"의 latest-posts) — 그런 자리는 이 값을
+    // 그대로 쓰기 때문에, 기본값이 "F j, Y" 면 한국어 지면에 "7월 24, 2026" 이 박힌다(실측 2026-07-24).
+    const settings = { show_on_front: "page", page_on_front: home.id, date_format: "Y-m-d" };
     if (blog) settings.page_for_posts = blog.id;
     await updateSettings(settings);
     console.log("   ✅ 정적 첫 페이지(Home) + 글 목록(Blog) 지정");
@@ -253,6 +256,7 @@ async function rebuildTemplates(cats) {
     ["templates", findId(templates, "archive"), archiveTemplate(cats), "카테고리 목록"],
     // 카테고리 전용 템플릿이 따로 있으면 그쪽이 archive 를 이긴다 — 있으면 같이 맞춰 준다.
     ["templates", findId(templates, "category"), archiveTemplate(cats), "카테고리 목록(전용)"],
+    ["templates", findId(templates, "single"), singleTemplate(), "기사 페이지"],
   ];
   for (const [type, id, content, label] of jobs) {
     if (!id) continue;

@@ -793,6 +793,74 @@ body.single .wp-block-post-terms a{color:var(--accent);text-decoration:none}
 body.single .wp-block-post-featured-image img,
 body.archive .wp-block-post-featured-image img{border-radius:0}
 
+/* ── 기사 꼬리 (다른 기사 · 이전/다음 · 댓글) ────────────────────────────────
+ * 여기까지 기사 끝은 테마 기본이었다(실측 2026-07-24): 사진이 한 장도 없이 파란 밑줄 링크로
+ * "Previous: …" "Next: …" 만 있었고, 그 위아래로 200px 넘는 빈칸이 남았다. 뉴스 지면의 기사 끝은
+ * 다음에 읽을 것을 사진으로 보여주는 자리라, 카드 네 장을 먼저 놓고 이전/다음·댓글을 뒤로 보낸다
+ * (마크업은 singleTemplate 참고). 여기서는 그 세 덩이의 꼴만 잡는다. */
+.olla-tail{max-width:1240px;margin:0 auto;padding:0 20px}
+.olla-tail .olla-secthead{margin-bottom:22px}
+
+/* 다른 기사 4열 — 홈 카드와 같은 격자·같은 3:2 사진. latest-posts 는 ul 이라 목록 점을 지운다. */
+.olla-more ul.wp-block-latest-posts__list{
+  list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;
+}
+.olla-more ul.wp-block-latest-posts__list li{margin:0;padding:0}
+.olla-more .wp-block-latest-posts__featured-image{margin:0 0 14px}
+.olla-more .wp-block-latest-posts__featured-image img{
+  width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:0;display:block;
+}
+/* 사진 없는 카드에 회색 판을 깔지 않는다 — 홈 카드에서 이미 배운 것이다(위 "사진 없는 카드" 주석).
+ * 줄 수도 line-clamp 이 아니라 "줄높이 × 줄 수" 로 자른다. SafeCSS 가 line-clamp 을 통째로 지운다. */
+.olla-more .wp-block-latest-posts__post-title{
+  display:block;font-size:17px;font-weight:700;line-height:25px;height:75px;overflow:hidden;
+  letter-spacing:-.03em;color:var(--charcoal);text-decoration:none;word-break:keep-all;
+}
+.olla-more .wp-block-latest-posts__post-title:hover{text-decoration:underline}
+.olla-more .wp-block-latest-posts__post-date{
+  display:block;font-size:12px;color:#8a94a3;margin-top:8px;letter-spacing:0;
+}
+
+/* 이전/다음 — 두 칸으로 갈라 세운다. 테마 기본은 링크가 파란 밑줄이고 라벨이 영문이라
+ * 지면 어디에도 없는 색이 기사 끝에서만 튀었다. 라벨 한국어는 singleTemplate 에서 준다. */
+.olla-postnav{
+  max-width:1240px;margin:56px auto 0;padding:24px 20px 0;border-top:1px solid #e5e7eb;
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+}
+.olla-postnav .wp-block-post-navigation-link{
+  font-size:12px;color:#8a94a3;letter-spacing:-.01em;min-width:0;
+}
+.olla-postnav .post-navigation-link-next{text-align:right}
+.olla-postnav .wp-block-post-navigation-link a{
+  display:block;margin-top:6px;font-size:16px;font-weight:700;line-height:1.5;
+  letter-spacing:-.03em;color:var(--ink);text-decoration:none;
+}
+.olla-postnav .wp-block-post-navigation-link a:hover{text-decoration:underline}
+/* 라벨은 링크 안에 들어오므로(linkLabel) 제목과 크기가 같아진다 — 라벨만 작은 회색으로 되돌린다. */
+.olla-postnav .post-navigation-link__label{
+  display:block;font-size:12px;font-weight:500;color:#8a94a3;letter-spacing:0;margin-bottom:6px;
+}
+/* 화살표 span 은 링크 밖 형제라 그대로 두면 라벨 위·아래로 따로 떨어진다(실측).
+ * 방향은 라벨이 이미 말하고 있으니, span 은 접고 화살표를 라벨 줄에 글자로 붙인다. */
+.olla-postnav .wp-block-post-navigation-link__arrow-previous,
+.olla-postnav .wp-block-post-navigation-link__arrow-next{display:none}
+/* 유니코드 이스케이프(\\2192)를 쓰면 안 된다 — SafeCSS 가 저장하면서 역슬래시를 한 번 더 escape 해
+ * 화면에 "\\2192" 라는 글자가 그대로 찍혔다(실측). 화살표는 글자 그대로 넣는다. */
+.olla-postnav .post-navigation-link-previous .post-navigation-link__label::before{content:"\u2190  "}
+.olla-postnav .post-navigation-link-next .post-navigation-link__label::after{content:"  \u2192"}
+
+/* 댓글 — 테마 기본 제목이 세리프 대형이라 기사 본문보다 커 보였다. 지면 서체로 맞추고 여백을 줄인다. */
+.olla-comments{max-width:1240px;margin:56px auto 0;padding:0 20px}
+.olla-comments .wp-block-comments-title,
+.olla-comments h2,
+.olla-comments h3{
+  font-size:20px!important;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin:0 0 16px;
+}
+.olla-comments .wp-block-post-comments-form{padding:0}
+/* 꼬리의 좁은 화면 규칙은 이 파일 맨 끝에 있다 — 반응형 블록 사이에 끼면 아래 @media 들의
+ * 시작 위치가 바뀌어, 구간별로 CSS 를 잘라 검사하는 테스트가 엉뚱한 구간을 본다. */
+
 /* ── 반응형 ────────────────────────────────────────── */
 /* .olla-cols-N 규칙이 (0,3,2) 라, 여기서도 같은 무게로 맞춰야 이긴다.
  * (미디어쿼리는 특이도에 기여하지 않는다 — 예전엔 소스 순서로만 겨우 이기고 있었다.) */
@@ -1218,6 +1286,15 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
   .olla-home .olla-tcol .olla-secthead{grid-column:1 / -1}
   .olla-home .olla-tcol .olla-hlist{margin-top:0}
 }
+
+/* ── 기사 꼬리의 좁은 화면 ────────────────────────────────────────────────
+ * 위쪽 @media 들 사이가 아니라 맨 끝에 둔다 — 사이에 끼우면 구간별로 CSS 를 잘라 검사하는
+ * 테스트(css.slice(indexOf("@media(max-width:768px)")))가 엉뚱한 구간을 본다. */
+@media(max-width:768px){
+  .olla-more ul.wp-block-latest-posts__list{grid-template-columns:1fr 1fr;gap:20px}
+  .olla-postnav{grid-template-columns:1fr;gap:20px;margin-top:40px}
+  .olla-postnav .post-navigation-link-next{text-align:left}
+}
 `.trim();
 
 // ── 디자인 토큰(실제 값) ──────────────────────────────────────────────────
@@ -1555,6 +1632,96 @@ export function archiveTemplate(cats = []) {
     // showPrefix:false — 기본값이면 한국어 지면에 "Category: 조선·해양" 으로 영문 접두사가 박힌다.
     '<!-- wp:query-title {"type":"archive","showPrefix":false} /-->',
     grid({ perPage: 12, columns: 4, className: "olla-cards", inherit: true, withPagination: true }),
+    "</main>",
+    "<!-- /wp:group -->",
+    '<!-- wp:template-part {"slug":"footer","area":"footer","tagName":"footer"} /-->',
+  ].join("\n");
+}
+
+// 기사 페이지 — 머리(대표사진·제목·바이라인·본문)는 테마 기본을 그대로 두고 꼬리만 새로 짠다.
+//
+// 왜 손대나(실측 2026-07-24): 기사 끝이 [구분선][댓글][Previous:/Next:] 순서였고, 이전/다음이
+// 파란 밑줄 텍스트뿐이라 기사 끝에 사진이 한 장도 없었다. 영문 라벨("Previous: ")이 한국어 지면에
+// 그대로 박혔고, 댓글 제목은 세리프 대형이라 본문보다 커 보였다. 뉴스 지면의 기사 끝은 독자를
+// 다음 기사로 넘기는 자리다 — 그래서 순서를 [다른 기사 카드 4장][이전/다음][댓글] 로 뒤집는다.
+//
+// 다른 기사에 query-loop 대신 latest-posts 를 쓰는 이유: query-loop 에는 "지금 보고 있는 글 빼기"가
+// 없어서 최신 글을 읽을 때 그 글이 목록에 또 나온다. latest-posts 의 excludeCurrentPost 가 그걸 막는다.
+export function singleTemplate() {
+  return [
+    '<!-- wp:template-part {"slug":"header","area":"header","tagName":"header"} /-->',
+    '<!-- wp:group {"tagName":"main","align":"full"} -->',
+    '<main class="wp-block-group alignfull">',
+    // ── 머리: 대표사진 → 제목 → 바이라인(post-meta 파트) ──
+    '<!-- wp:group {"style":{"spacing":{"padding":{"top":"var:preset|spacing|50"},"margin":{"bottom":"var:preset|spacing|40"}}},"layout":{"type":"constrained"}} -->',
+    '<div class="wp-block-group">',
+    '<!-- wp:post-featured-image {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|40"}}}} /-->',
+    '<!-- wp:group {"style":{"spacing":{"blockGap":"var:preset|spacing|10"}},"layout":{"type":"flex","orientation":"vertical","justifyContent":"stretch"}} -->',
+    '<div class="wp-block-group">',
+    '<!-- wp:post-title {"level":1,"fontSize":"x-large"} /-->',
+    '<!-- wp:template-part {"slug":"post-meta"} /-->',
+    "</div>",
+    "<!-- /wp:group -->",
+    "</div>",
+    "<!-- /wp:group -->",
+    // ── 본문 ──
+    '<!-- wp:post-content {"lock":{"move":false,"remove":true},"align":"full","layout":{"type":"constrained"}} /-->',
+    // ── 꼬리 ①: 다른 기사 4장(사진 포함, 지금 글 제외) ──
+    '<!-- wp:group {"className":"olla-tail olla-more","layout":{"type":"default"}} -->',
+    '<div class="wp-block-group olla-tail olla-more">',
+    '<!-- wp:html --><div class="olla-secthead"><h2>다른 기사</h2></div><!-- /wp:html -->',
+    '<!-- wp:latest-posts {"postsToShow":4,"displayPostDate":true,"displayFeaturedImage":true,'
+      + '"addLinkToFeaturedImage":true,"excludeCurrentPost":true,"featuredImageSizeSlug":"medium_large"} /-->',
+    "</div>",
+    "<!-- /wp:group -->",
+    // ── 꼬리 ②: 이전/다음 ──
+    // tagName:"nav" 를 쓰면 안 된다 — 템플릿을 API 로 저장할 때 워드프레스 KSES 가 <nav> 태그를
+    // 통째로 지워서, 그룹이 껍데기 없는 블록이 되고 className 이 사라진다(실측: CSS 가 하나도 안 먹었다).
+    // 테마 원본 파일은 KSES 를 안 거치므로 nav 를 쓸 수 있지만, 우리는 사용자 템플릿이라 div 로 간다.
+    '<!-- wp:group {"className":"olla-postnav","layout":{"type":"default"}} -->',
+    '<div class="wp-block-group olla-postnav">',
+    '<!-- wp:post-navigation-link {"type":"previous","label":"이전 기사","showTitle":true,"linkLabel":true,"arrow":"arrow"} /-->',
+    '<!-- wp:post-navigation-link {"label":"다음 기사","showTitle":true,"linkLabel":true,"arrow":"arrow"} /-->',
+    "</div>",
+    "<!-- /wp:group -->",
+    // ── 꼬리 ③: 댓글 ──
+    '<!-- wp:group {"className":"olla-comments","layout":{"type":"default"}} -->',
+    '<div class="wp-block-group olla-comments">',
+    '<!-- wp:comments -->',
+    '<div class="wp-block-comments">',
+    '<!-- wp:comments-title {"level":2} /-->',
+    "<!-- wp:comment-template -->",
+    '<!-- wp:group {"style":{"spacing":{"margin":{"top":"0","bottom":"var:preset|spacing|30"}}}} -->',
+    '<div class="wp-block-group">',
+    '<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"},"style":{"spacing":{"blockGap":"0.5em"}}} -->',
+    '<div class="wp-block-group">',
+    '<!-- wp:avatar {"size":40} /-->',
+    "<!-- wp:group -->",
+    '<div class="wp-block-group">',
+    "<!-- wp:comment-author-name /-->",
+    "<!-- wp:comment-date /-->",
+    "</div>",
+    "<!-- /wp:group -->",
+    "</div>",
+    "<!-- /wp:group -->",
+    "<!-- wp:comment-content /-->",
+    '<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} -->',
+    '<div class="wp-block-group">',
+    "<!-- wp:comment-reply-link /-->",
+    "</div>",
+    "<!-- /wp:group -->",
+    "</div>",
+    "<!-- /wp:group -->",
+    "<!-- /wp:comment-template -->",
+    '<!-- wp:comments-pagination {"layout":{"type":"flex","justifyContent":"space-between"}} -->',
+    "<!-- wp:comments-pagination-previous /-->",
+    "<!-- wp:comments-pagination-next /-->",
+    "<!-- /wp:comments-pagination -->",
+    "<!-- wp:post-comments-form /-->",
+    "</div>",
+    "<!-- /wp:comments -->",
+    "</div>",
+    "<!-- /wp:group -->",
     "</main>",
     "<!-- /wp:group -->",
     '<!-- wp:template-part {"slug":"footer","area":"footer","tagName":"footer"} /-->',

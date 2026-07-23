@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { homeBlocks, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, tailFeed, trioDesks, trioListCount, previewHtml, OLLAMA_CSS, siteHeaderPart, siteFooterPart, archiveTemplate, postMetaPart, TAGLINE } from "../src/home-design.js";
+import { homeBlocks, singleTemplate, flattenCss, liveCategories, sectionCategories, headlineCategoryIds, tailFeed, trioDesks, trioListCount, previewHtml, OLLAMA_CSS, siteHeaderPart, siteFooterPart, archiveTemplate, postMetaPart, TAGLINE } from "../src/home-design.js";
 
 // wp:query 블록 속성을 통째로 뽑는다 — 열 수(className)와 건수(perPage)를 같이 봐야
 // "4열 격자인데 카드가 3장" 같은 어긋남이 잡힌다.
@@ -1353,4 +1353,45 @@ test("기사 바이라인 날짜는 Y-m-d 다", () => {
   // 테마 기본은 "M j, Y" 라 한국어 기사 밑에 "Jul 23, 2026" 이 박힌다. 홈 카드는 이미 Y-m-d 다.
   assert.ok(postMetaPart().includes('"format":"Y-m-d"'));
   assert.ok(!postMetaPart().includes("M j, Y"));
+});
+
+// ── 기사 페이지 꼬리 ────────────────────────────────────────────────────────
+// 실측(2026-07-24): 기사 끝이 [구분선][댓글][Previous:/Next:] 였고, 이전/다음이 파란 밑줄
+// 텍스트뿐이라 기사 끝에 사진이 한 장도 없었다. 영문 라벨이 한국어 지면에 그대로 박혔다.
+test("기사 끝은 사진 있는 카드로 다음 기사를 보여준다", () => {
+  const tpl = singleTemplate();
+  assert.ok(tpl.includes("wp:latest-posts"), "다음에 읽을 기사 목록이 있어야 한다");
+  assert.ok(tpl.includes('"displayFeaturedImage":true'), "사진 없는 링크 목록이면 고친 의미가 없다");
+  // query-loop 에는 "지금 보는 글 빼기"가 없다 — 최신 글을 읽으면 그 글이 목록에 또 나온다.
+  assert.ok(tpl.includes('"excludeCurrentPost":true'), "지금 보고 있는 글이 목록에 또 나오면 안 된다");
+});
+
+test("이전·다음 기사 라벨은 한국어다", () => {
+  const tpl = singleTemplate();
+  assert.ok(tpl.includes('"label":"이전 기사"') && tpl.includes('"label":"다음 기사"'));
+  assert.ok(!/"label":"(Previous|Next)/.test(tpl), "영문 라벨이 남으면 안 된다");
+  assert.ok(tpl.includes('"className":"olla-postnav"'), "테마 기본 파란 밑줄을 우리 CSS 로 덮는다");
+});
+
+test("기사 꼬리 순서는 [다른 기사][이전·다음][댓글] 이다", () => {
+  const tpl = singleTemplate();
+  const more = tpl.indexOf("olla-more");
+  const nav = tpl.indexOf("olla-postnav");
+  const comments = tpl.indexOf("olla-comments");
+  assert.ok(more > 0 && nav > more, "다음에 읽을 기사가 먼저다 — 독자를 다음 기사로 넘기는 자리다");
+  assert.ok(comments > nav, "댓글은 맨 뒤다");
+  // 머리·본문은 테마 기본 그대로 둔다 — 여기서 빠지면 기사 페이지가 통째로 빈다.
+  assert.ok(tpl.includes("wp:post-content"), "본문 블록이 빠지면 기사가 안 나온다");
+  assert.ok(tpl.includes('"slug":"post-meta"'), "바이라인 파트를 불러야 날짜·카테고리가 나온다");
+  assert.ok(tpl.includes('"slug":"header"') && tpl.includes('"slug":"footer"'));
+});
+
+test("기사 꼬리도 카드 규칙을 따른다 (회색 판·line-clamp 금지)", () => {
+  const css = flattenCss().replace(/\/\*[\s\S]*?\*\//g, "");
+  const tail = css.slice(css.indexOf(".olla-more"), css.indexOf(".olla-comments"));
+  assert.ok(tail.length > 100, "꼬리 CSS 가 있어야 한다");
+  assert.ok(!tail.includes("line-clamp"), "SafeCSS 가 지운다 — 줄높이 × 줄 수로 자른다");
+  // 높이를 못 박아야 카드 네 장의 날짜 줄이 한 선에 선다 — max-height 로 두면 제목 줄 수를 따라 흔들린다.
+  assert.ok(/line-height:25px;height:75px;overflow:hidden/.test(tail), "제목은 줄높이 × 줄 수로 자른다");
+  assert.ok(tail.includes("aspect-ratio:3/2"), "사진 비율은 홈 카드와 같다");
 });
