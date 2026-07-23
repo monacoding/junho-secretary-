@@ -1,9 +1,20 @@
 [
   {
+    "slug": "chief",
+    "name": "남기훈",
+    "desk": "편집국",
+    "beat": "최종 검수·데스킹(전 부서 기사 발행 전 승인/반려)",
+    "model": "claude-fable-5",
+    "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/chief-avatar.jpg",
+    "avatarMediaId": 804,
+    "joinedAt": "2026-07-23 09:23"
+  },
+  {
     "slug": "shipbuilding",
     "name": "최도현",
     "desk": "조선·해양",
     "beat": "한국 조선소의 해외 수주·인도·선급·친환경 선박",
+    "model": "claude-sonnet-5",
     "title": "조선·해양부 기자",
     "bio": "한국 조선소의 수주·선급·친환경 선박을 취재합니다.",
     "photoPrompt": "Professional press ID headshot photo of a 41-year-old South Korean man, short neat black hair, calm and steady confident expression, square jawline, wearing a navy suit and open-collar shirt, plain light gray studio background, soft even lighting, sharp focus, corporate portrait, photorealistic",
@@ -16,6 +27,7 @@
     "name": "오세진",
     "desk": "산업·글로벌",
     "beat": "한국 기업의 해외 진출 — 방산·원전·배터리·반도체·자동차",
+    "model": "claude-sonnet-5",
     "title": "산업·글로벌부 기자",
     "bio": "한국 기업의 해외 진출을 취재합니다.",
     "photoPrompt": "Professional press ID headshot photo of a 43-year-old South Korean man, thin metal-frame glasses, intelligent and seasoned expression, neatly combed hair with slight gray, wearing a charcoal gray suit, plain light gray studio background, soft even lighting, sharp focus, corporate portrait, photorealistic",
@@ -28,6 +40,7 @@
     "name": "오윤성",
     "desk": "테크·AI",
     "beat": "글로벌 AI·반도체·클라우드 동향",
+    "model": "claude-sonnet-5",
     "title": "테크·AI부 기자",
     "bio": "글로벌 AI·반도체 동향을 취재합니다.",
     "photoPrompt": "Professional press ID headshot photo of a 33-year-old South Korean man, modern round tortoiseshell glasses, smart and curious youthful expression, tidy short hair, wearing a smart casual light blue shirt no tie, plain light gray studio background, soft even lighting, sharp focus, corporate portrait, photorealistic",
@@ -40,6 +53,7 @@
     "name": "최수진",
     "desk": "쇼핑",
     "beat": "생활용품·계절 상품 제휴 리뷰",
+    "model": "claude-sonnet-5",
     "title": "생활경제부 기자",
     "bio": "생활용품·계절 상품을 살펴봅니다.",
     "photoPrompt": "Professional press ID headshot photo of a 34-year-old South Korean woman, shoulder-length neat dark hair, bright warm friendly professional expression, subtle natural makeup, wearing a soft cream blouse, plain light gray studio background, soft even lighting, sharp focus, corporate portrait, photorealistic",
@@ -48,19 +62,11 @@
     "joinedAt": "2026-07-23 00:28"
   },
   {
-    "slug": "chief",
-    "name": "남기훈",
-    "desk": "편집국",
-    "beat": "최종 검수·데스킹(전 부서 기사 발행 전 승인/반려)",
-    "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/chief-avatar.jpg",
-    "avatarMediaId": 804,
-    "joinedAt": "2026-07-23 09:23"
-  },
-  {
     "slug": "design",
     "name": "김하린",
     "desk": "디자인",
     "beat": "기사 커버 이미지 제작·검색(생성 OpenAI / 스톡 Pexels)",
+    "model": "claude-sonnet-5",
     "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/design-avatar.jpg",
     "avatarMediaId": 805,
     "joinedAt": "2026-07-23 09:10"

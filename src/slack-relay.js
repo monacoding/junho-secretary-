@@ -80,13 +80,21 @@ export async function handleSlackMessage(event, { botUserId = null, deps = {}, n
   const r = await runText(event.text.trim(), {
     timeoutMs: deps.timeoutMs || 10 * 60 * 1000,
     appendSystemPrompt: system,
-    model: deps.model || WORKER_MODEL,
+    // 모델은 담당자 설정(남기훈=fable-5, 기자=sonnet)을 따른다.
+    model: deps.model || rep?.model || WORKER_MODEL,
     ...(sess.resume ? { resume: sess.resume } : { sessionId: sess.sessionId }),
   });
   // 새 세션이었으면(발급) 저장해 다음 턴에 resume 한다.
   if (sess.sessionId) saveSessions(sess.all);
 
-  const reply = r && r.ok && r.out ? r.out : `(${rep?.name || "담당"}: 지금 답을 못 만들었어요. 다시 한 번 말씀해 주세요.)`;
+  // 사용량 한도·로그인 만료 같은 CLI 안내가 그대로 나가지 않게 부드럽게 바꾼다.
+  const out = r && r.ok ? String(r.out || "") : "";
+  let reply;
+  if (/hit your session limit|usage limit|session limit|rate limit/i.test(out) || /hit your session limit|Not logged in|Invalid API key/i.test(r?.err || "")) {
+    reply = `(${rep?.name || "담당"}: 지금 편집국이 잠깐 몰려서 답이 밀렸어요. 조금 뒤 다시 말씀 주세요.)`;
+  } else {
+    reply = out.trim() ? out : `(${rep?.name || "담당"}: 지금 답을 못 만들었어요. 다시 한 번 말씀해 주세요.)`;
+  }
   const send = deps.postMessage || postMessage;
   // 답은 그 기자 이름·얼굴로 뜬다("Demo App" 대신). chat:write.customize 필요.
   await send({

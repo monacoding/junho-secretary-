@@ -153,8 +153,10 @@ export async function runReporter(slug, task, { deps = {}, context = "", log = t
   try { notify?.(`📰 ${rep.name} 기자 착수 — ${String(task).slice(0, 80)}`); } catch { /* noop */ }
 
   const system = rep.persona + knowledgeForPrompt(slug);
+  // 모델 우선순위: 호출자 지정 > 기자별 설정(index.json 의 model) > 기본(WORKER_MODEL=sonnet).
+  // 남기훈(편집장/지휘자)은 fable-5, 기자는 sonnet 으로 index.json 에 박아 둔다.
   const r = await callWithRetry(
-    () => runText(prompt, { timeoutMs: deps.timeoutMs, appendSystemPrompt: system, model: deps.model || WORKER_MODEL }),
+    () => runText(prompt, { timeoutMs: deps.timeoutMs, appendSystemPrompt: system, model: deps.model || rep.model || WORKER_MODEL }),
     { backoffsMs: deps.retryBackoffsMs },
   );
   const out = r.ok ? r.out : "";
