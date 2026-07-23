@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
 import { DESKS, runReporter, knowledgeForPrompt } from "./press-agents.js";
-import { prepareDraft, submitForApproval } from "./newsroom.js";
+import { prepareDraft, publishDraft } from "./newsroom.js";
 import { deskChannel, say } from "./slack.js";
 import { epochToKst } from "./secretary-store.js";
 
@@ -90,14 +90,14 @@ export async function runCycle({ now = new Date(), deps = {}, only = null } = {}
   let prepared = null;
   if (angle && state.prepared < (state.target || DAILY_TARGET)) {
     const p = await prepareDraft(desk, angle, { deps, now });
-    // 편집장이 승인한 기사만 출고대기로 올리고 하루 상한에 센다. 반려면 상신 안 함(카운트 X).
+    // 편집장 승인 = 발행. 승인분만 하루 상한에 센다. 반려면 안 나감(카운트 X).
     if (p.ok && p.approved) {
-      await submitForApproval(p.draft, { deps });
+      const pub = await publishDraft(p.draft, { deps, actor: `편집장 ${p.draft.editor || "남기훈"}` });
       state.prepared += 1;
-      prepared = { id: p.draft.id, headline: p.draft.headline };
+      prepared = { id: p.draft.id, headline: p.draft.headline, link: pub.link };
     }
   } else if (angle) {
-    await say(channel, `🗓️ 오늘 상신 상한(${state.target || DAILY_TARGET}건) 채웠어 — 이 기사감은 내일 1순위로 올릴게: “${angle}”`, { deps });
+    await say(channel, `🗓️ 오늘 발행 상한(${state.target || DAILY_TARGET}건) 채웠어 — 이 기사감은 내일 1순위로 쓸게: “${angle}”`, { deps });
   }
 
   state.cursor += 1;
@@ -116,7 +116,7 @@ async function main() {
   const only = flag("desk", null);
   if (has("once")) {
     const r = await runCycle({ only, deps: { timeoutMs: 15 * 60 * 1000 } });
-    console.log(r.ok ? `✅ ${r.desk} — 취재 노트 게시${r.prepared ? `, 출고 상신: ${r.prepared.headline}` : ""} (오늘 ${r.prepared_today}건)` : `⚠️ ${r.error}`);
+    console.log(r.ok ? `✅ ${r.desk} — 취재 노트 게시${r.prepared ? `, 발행: ${r.prepared.headline}` : ""} (오늘 ${r.prepared_today}건)` : `⚠️ ${r.error}`);
     return;
   }
   const until = untilTs(flag("until", "22:00"));

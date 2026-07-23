@@ -1,5 +1,5 @@
 // 편집국 CLI — 초고 준비·상신, 발행/반려, 출고대기 조회, 슬랙 상주.
-//   npm run newsroom -- desk "<부서>" "<주제>"   초고 준비 → 출고대기 상신
+//   npm run newsroom -- desk "<부서>" "<주제>"   초고 준비 → 편집장 검수 → (승인 시) 발행
 //   npm run newsroom -- list                     출고대기 목록
 //   npm run newsroom -- publish <id>             해당 초고 발행(승인)
 //   npm run newsroom -- reject <id> "<사유>"      반려
@@ -24,8 +24,8 @@ async function main() {
       if (!desk || !topic) return fail(`부서와 주제를 적어줘: npm run newsroom -- desk "조선·해양" "<주제>"\n부서: ${Object.keys(DESKS).join(", ")}`);
       const r = await runDesk(desk, topic, { deps: { timeoutMs: 15 * 60 * 1000 } });
       if (!r.ok) return fail(r.error);
-      console.log(`\n🗞️  출고대기 상신 완료 — ${r.draft.headline} (id ${r.draft.id})`);
-      console.log(hasSlack() ? `   #${deskChannel(desk)} 에서 승인 눌러줘.` : "   (슬랙 미연동 — 위 카드가 실제로 올라갈 모습이야)");
+      if (r.approved === false) { console.log(`\n⛔ 편집장 반려 — 발행 안 함\n   사유: ${r.draft.editorNotes || ""}`); break; }
+      console.log(`\n🗞️  편집장 승인 → 발행 완료 — ${r.draft.headline}\n   ${r.link || ""}`);
       break;
     }
     case "image": {
@@ -79,7 +79,7 @@ async function main() {
       };
       console.log("\n출고대기 채널에 이렇게 올라가:\n");
       console.log(renderCardText(sample));
-      console.log("\n형이 [발행]을 누르면 → 저장된 이 초고 그대로 detail.press 에 나가고 #발행완료 에 링크가 떠.");
+      console.log("\n편집장(남기훈)이 승인하면 → 저장된 이 초고 그대로 detail.press 에 나가고 #발행완료 에 링크가 떠. 형은 안 눌러도 돼.");
       break;
     }
     case "serve": {
@@ -91,7 +91,7 @@ async function main() {
     }
     default:
       console.log(`편집국 CLI
-  npm run newsroom -- desk "<부서>" "<주제>"   초고 준비 → 출고대기 상신
+  npm run newsroom -- desk "<부서>" "<주제>"   초고 준비 → 편집장 검수 → 발행
   npm run newsroom -- list                     출고대기 목록
   npm run newsroom -- publish <id>             승인 발행
   npm run newsroom -- reject <id> "<사유>"      반려

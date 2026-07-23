@@ -194,15 +194,17 @@ test("runDesk: 편집장이 반려하면 출고 카드를 형에게 올리지 �
   assert.equal(r.draft.editorNotes, "편집자 노트가 본문에 남음");
 });
 
-test("runDesk: 편집장이 승인하면 출고 상신한다", async () => {
+test("runDesk: 편집장이 승인하면 곧바로 발행한다(형 버튼 없음)", async () => {
   const deps = {
     prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: SAMPLE }),
     factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
     editorReviewImpl: async () => ({ approved: true, reasons: "이상 없음", agent: "남기훈" }),
+    createPostImpl: async ({ title }) => ({ id: 42, link: "https://detail.press/p/42", title }),
   };
   const r = await runDesk("조선·해양", "양밍 6척", { deps });
-  assert.ok(r.ok);
-  assert.equal(r.draft.status, "awaiting", "승인되면 출고대기로");
+  assert.ok(r.ok, r.error);
+  assert.equal(r.draft.status, "published", "편집장 승인=발행");
+  assert.equal(r.link, "https://detail.press/p/42");
 });
 
 test("cleanDraftBody: 기사 끝의 편집자 노트(확인 못 한 것/감수 넘길까요)를 잘라낸다", () => {

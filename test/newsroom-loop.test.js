@@ -32,6 +32,7 @@ test("runCycle: 취재 노트를 채널에 올리고, 기사감이 있으면 출
     prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: "# GTT 로열티 7조원\n\n프랑스 GTT에 30년간 7조원을 냈다." }),
     factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
     editorReviewImpl: async () => ({ approved: true, reasons: "이상 없음", agent: "남기훈" }),
+    createPostImpl: async ({ title }) => ({ id: 7, link: "https://detail.press/p/7", title }),
   };
   const r = await runCycle({ only: "조선·해양", deps });
   assert.ok(r.ok);
@@ -61,6 +62,7 @@ test("하루 상한: target 을 채우면 더는 상신하지 않는다", async 
     prepareDraftImpl: async () => ({ ok: true, reporter: "x", output: "# t\n\n본문" }),
     factcheckImpl: async () => ({ ok: true, output: "ok" }),
     editorReviewImpl: async () => ({ approved: true, reasons: "ok", agent: "남기훈" }),
+    createPostImpl: async ({ title }) => ({ id: 9, link: "x", title }),
   };
   const r = await runCycle({ only: "테크·AI", deps });
   assert.ok(r.ok);

@@ -187,10 +187,11 @@ export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } 
   if (!review.approved) {
     draft.status = "editor_rejected";
     saveDraft(draft);
-    await say(channel, `⛔ 편집장(${review.agent}) 반려 — 형에게 올리지 않음\n사유: ${review.reasons}`, { thread_ts: ts, deps });
+    await say(channel, `⛔ 편집장(${review.agent}) 반려 — 발행하지 않음\n사유: ${review.reasons}`, { thread_ts: ts, deps });
     return { ok: true, draft, approved: false };
   }
-  await say(channel, `🟢 편집장(${review.agent}) 승인 — 출고대기로 올릴게`, { thread_ts: ts, deps });
+  // 출고 결정은 편집장이 최종한다(형=회장은 일일이 승인 안 함). 승인 = 발행이다.
+  await say(channel, `🟢 편집장(${review.agent}) 승인 → 발행`, { thread_ts: ts, deps });
 
   // ④ 커버 이미지 — 승인된 기사에만 붙인다(반려 기사에 이미지 소모 안 함). NEWSROOM_NO_IMAGE 로 끔.
   if (!process.env.NEWSROOM_NO_IMAGE) {
@@ -287,10 +288,11 @@ export async function handleAction(payload, { deps = {} } = {}) {
   return { ok: false, error: `모르는 액션: ${action.action_id}` };
 }
 
-// 한 부서에 주제 하나를 통째로 돌린다: 준비 → 편집장 검수 → (승인 시) 상신. CLI/스케줄러 진입점.
+// 한 부서에 주제 하나를 통째로 돌린다: 준비 → 편집장 검수 → (승인 시) 발행. CLI/스케줄러 진입점.
+// 출고 결정은 편집장이 최종한다 — 승인되면 형 버튼을 기다리지 않고 바로 발행한다.
 export async function runDesk(desk, topic, { deps = {}, now = new Date() } = {}) {
   const p = await prepareDraft(desk, topic, { deps, now });
   if (!p.ok) return p;
-  if (!p.approved) return { ok: true, approved: false, draft: p.draft }; // 편집장 반려 — 형에게 안 올림
-  return submitForApproval(p.draft, { deps });
+  if (!p.approved) return { ok: true, approved: false, draft: p.draft }; // 편집장 반려 — 안 나감
+  return publishDraft(p.draft, { deps, actor: `편집장 ${p.draft.editor || "남기훈"}` });
 }
