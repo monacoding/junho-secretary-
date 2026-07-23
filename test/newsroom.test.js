@@ -8,6 +8,7 @@ import { join } from "node:path";
 // 큐를 임시 디렉터리로 격리한다 — 테스트가 저장소 안 press/queue 를 더럽히면 안 된다.
 // newsroom.js 는 PRESS_DIR 을 매 호출 읽으므로, import 전에 세팅하면 큐가 여기로 간다.
 process.env.PRESS_DIR = mkdtempSync(join(tmpdir(), "newsroom-"));
+process.env.NEWSROOM_NO_IMAGE = "1"; // 테스트는 이미지 네트워크 안 탐
 import { draftCardBlocks, renderCardText } from "../src/slack.js";
 import { parseDraftBody, extractSources, handleAction, SUPERVISORS } from "../src/newsroom.js";
 
@@ -81,6 +82,7 @@ test("prepareDraft→submit→publish 전 과정을 주입으로 태운다", asy
   const deps = {
     prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: SAMPLE }),
     factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
+    editorReviewImpl: async () => ({ approved: true, reasons: "이상 없음", agent: "남기훈" }),
     createPostImpl: async ({ title }) => ({ id: 999, link: "https://detail.press/p/999", title }),
   };
   const p = await prepareDraft("조선·해양", "양밍 6척", { deps });
@@ -127,6 +129,7 @@ test("prepareDraft 는 부서 방에 스레드를 열고 draft 에 채널·threa
   const deps = {
     prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: SAMPLE }),
     factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
+    editorReviewImpl: async () => ({ approved: true, reasons: "이상 없음", agent: "남기훈" }),
   };
   // 슬랙 없이도 흐름이 도므로(콘솔 폴백), 여기선 draft 에 채널이 박혔는지만 본다.
   const p = await prepareDraft("조선·해양", "양밍 6척", { deps });
@@ -165,4 +168,53 @@ test("publishDraft: 제목이 취재 멘트면 발행을 막는다", async () =>
   const r = await publishDraft("META-1", { deps: { createPostImpl: async () => ({ id: 1, link: "x" }) } });
   assert.equal(r.ok, false);
   assert.match(r.error, /취재 멘트|멈췄/);
+});
+
+// ── 총괄 편집장 검수 게이트 (형 요청 2026-07-23) ─────────────────────────────
+import { parseVerdict, runDesk } from "../src/newsroom.js";
+
+test("parseVerdict: 판정 줄에서 승인/반려를 읽는다", () => {
+  assert.equal(parseVerdict("판정: 승인\n이상 없음").approved, true);
+  assert.equal(parseVerdict("판정: 반려\n미확인 수치 단정").approved, false);
+  // 판정 줄이 아예 없으면 보수적으로 반려(형에게 안 나가는 게 안전).
+  assert.equal(parseVerdict("그냥 잡담").approved, false);
+});
+
+test("runDesk: 편집장이 반려하면 출고 카드를 형에게 올리지 않는다", async () => {
+  let submitted = false;
+  const deps = {
+    prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: SAMPLE }),
+    factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
+    editorReviewImpl: async () => ({ approved: false, reasons: "편집자 노트가 본문에 남음", agent: "남기훈" }),
+  };
+  const r = await runDesk("조선·해양", "양밍 6척", { deps });
+  assert.ok(r.ok);
+  assert.equal(r.approved, false, "반려면 approved:false");
+  assert.equal(r.draft.status, "editor_rejected");
+  assert.equal(r.draft.editorNotes, "편집자 노트가 본문에 남음");
+});
+
+test("runDesk: 편집장이 승인하면 출고 상신한다", async () => {
+  const deps = {
+    prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: SAMPLE }),
+    factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
+    editorReviewImpl: async () => ({ approved: true, reasons: "이상 없음", agent: "남기훈" }),
+  };
+  const r = await runDesk("조선·해양", "양밍 6척", { deps });
+  assert.ok(r.ok);
+  assert.equal(r.draft.status, "awaiting", "승인되면 출고대기로");
+});
+
+test("cleanDraftBody: 기사 끝의 편집자 노트(확인 못 한 것/감수 넘길까요)를 잘라낸다", () => {
+  const md = `# GTT, HD현대삼호 LNG선 2척 수주
+
+프랑스 GTT가 소난골 발주 2척의 화물창 설계를 수주했다.
+
+한국 조선 3사가 GTT에 낸 로열티는 30년간 7조4097억원이다.
+
+확인 못 한 것 — 설계 계약 금액(미공개), 본 선박 선가(별도 공시 미확인). 숫자로 쓰지 않았습니다.
+지식베이스에 로열티 수치를 갱신해뒀습니다. 발행 전 감수 넘길까요?`;
+  const out = cleanDraftBody(md);
+  assert.ok(!/확인 못 한 것|갱신해|감수 넘길까요/.test(out), "편집자 노트가 남았다");
+  assert.match(out, /7조4097억원이다\.$/, "진짜 마지막 기사 문장은 보존");
 });

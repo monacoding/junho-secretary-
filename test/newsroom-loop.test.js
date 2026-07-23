@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 // 큐·루프 상태를 임시 디렉터리로 격리한다(저장소 오염 방지). import 전에 세팅해야 한다.
 process.env.PRESS_DIR = mkdtempSync(join(tmpdir(), "nloop-"));
+process.env.NEWSROOM_NO_IMAGE = "1";
 const { runCycle, parseAngle, pickDesk, loadDay, saveDay } = await import("../src/newsroom-loop.js");
 
 test("parseAngle: [기사감] 줄을 뽑고, 없음/빈값은 null", () => {
@@ -30,6 +31,7 @@ test("runCycle: 취재 노트를 채널에 올리고, 기사감이 있으면 출
     // prepareDraft 내부의 기자·감수를 가짜로 막는다.
     prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: "# GTT 로열티 7조원\n\n프랑스 GTT에 30년간 7조원을 냈다." }),
     factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
+    editorReviewImpl: async () => ({ approved: true, reasons: "이상 없음", agent: "남기훈" }),
   };
   const r = await runCycle({ only: "조선·해양", deps });
   assert.ok(r.ok);
@@ -58,6 +60,7 @@ test("하루 상한: target 을 채우면 더는 상신하지 않는다", async 
     scanImpl: async () => ({ ok: true, output: "[기사감] 넘치는 기사감" }),
     prepareDraftImpl: async () => ({ ok: true, reporter: "x", output: "# t\n\n본문" }),
     factcheckImpl: async () => ({ ok: true, output: "ok" }),
+    editorReviewImpl: async () => ({ approved: true, reasons: "ok", agent: "남기훈" }),
   };
   const r = await runCycle({ only: "테크·AI", deps });
   assert.ok(r.ok);

@@ -59,6 +59,8 @@ export function listDrafts() {
 // 실제 사고(2026-07-23): 이 멘트가 제목으로 올라갔다. 기자가 '#' 제목 없이 **볼드**로 제목을 쓰고
 // 그 앞에 메타 문단 + '---' 를 붙이는 바람에, 첫 줄(혼잣말)이 제목으로 뽑혔다.
 const META_LINE = /(취재|리서치|자료|사실관계|팩트체크|확인).*(마쳤|했|끝냈|씁니다|쓰겠|작성|정리)|기사(를| ).*(씁니다|쓰겠|작성)|아래(는| )?.*(기사|초고|원고)/;
+// 기사 끝에 붙는 편집자 대상 노트 — 데스크에게 묻거나 진행상황을 보고하는 말투.
+const TRAILING_META = /확인 (못|안) ?한|미확인|지식베이스|knowledge|갱신해|업데이트해 ?뒀|감수(에|로)? ?넘|발행 (전|할지)|더 손볼|검토(가|해| ) ?필요|할까요\??$|드릴까요\??$|넘길까요\??$|겠습니다[.\s]*$|뒀습니다[.\s]*$/;
 export function cleanDraftBody(md) {
   let lines = String(md ?? "").split("\n");
   // 1) 맨 앞의 '---' 로 프리앰블을 잘라 놓은 경우 — 첫 구분선 앞이 짧은 메타면 통째로 버린다.
@@ -75,13 +77,46 @@ export function cleanDraftBody(md) {
     if (META_LINE.test(l)) { lines.shift(); continue; }
     break;
   }
-  // 3) '#' 제목이 하나도 없고 첫 줄이 **볼드 제목**이면 진짜 제목으로 승격한다.
+  // 3) 꼬리 편집자 노트 제거 — 기사가 끝나고 기자가 데스크에게 남기는 말이 본문에 붙어 나왔다
+  //    (실사고 2026-07-23: "확인 못 한 것 — …", "지식베이스에 갱신해뒀습니다. 발행 전 감수 넘길까요?").
+  //    끝에서부터 편집자에게 하는 말로 보이는 문단을 걷어낸다. 진짜 기사 문장을 만나면 멈춘다.
+  while (lines.length) {
+    const l = lines[lines.length - 1].trim();
+    if (!l || /^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)) { lines.pop(); continue; }
+    if (TRAILING_META.test(l)) { lines.pop(); continue; }
+    break;
+  }
+  // 4) '#' 제목이 하나도 없고 첫 줄이 **볼드 제목**이면 진짜 제목으로 승격한다.
   let out = lines.join("\n").trim();
   if (!/^#\s+\S/m.test(out)) {
     const m = out.match(/^\*\*(.+?)\*\*\s*$/m);
     if (m) out = `# ${m[1].trim()}\n\n` + out.replace(m[0], "").trim();
   }
   return out;
+}
+
+// 총괄 편집장 — 발행 전 최종 검수. 승인해야만 형에게 출고 카드가 올라간다.
+export const CHIEF = process.env.NEWSROOM_CHIEF_SLUG || "chief";
+export function parseVerdict(text) {
+  const t = String(text || "");
+  const m = t.match(/판정\s*[:：]?\s*(승인|반려|approve|reject)/i);
+  // 판정 줄이 없으면 본문에서 반려 신호를 찾고, 그래도 없으면 보수적으로 반려(형에게 안 나가는 게 안전).
+  const approved = m ? /승인|approve/i.test(m[1]) : /\b승인\b/.test(t) && !/\b반려\b/.test(t);
+  const reasons = t.replace(/^.*판정\s*[:：]?\s*(승인|반려|approve|reject).*$/im, "").trim().slice(0, 500);
+  return { approved, reasons: reasons || t.trim().slice(0, 500) };
+}
+
+// 초고를 편집장에게 넘겨 검수받는다. { approved, reasons, agent } 반환. deps 로 주입 가능(테스트).
+export async function editorReview(draft, { deps = {}, now = new Date() } = {}) {
+  if (deps.editorReviewImpl) return deps.editorReviewImpl(draft);
+  const task =
+    `아래는 ${draft.desk}부 ${draft.reporter} 기자의 발행 대기 초고다. 최종 검수해라.\n` +
+    `너의 반려 기준(편집자 노트 잔존·미확인 수치 단정·제목 부적격·출처 불명·고지 누락·과장)에 하나라도 걸리면 반려다.\n\n` +
+    `제목: ${draft.headline}\n\n본문:\n${draft.body}`;
+  const r = await runReporter(CHIEF, task, { deps, now, log: false });
+  if (!r.ok) return { approved: false, reasons: `검수 실패: ${r.error}`, agent: "남기훈" };
+  const v = parseVerdict(r.output);
+  return { ...v, agent: r.reporter || "남기훈" };
 }
 
 // 마크다운 초고에서 제목·리드를 뽑는다. 리드는 첫 번째 실문단(제목·이미지·빈 줄 제외).
@@ -144,15 +179,27 @@ export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } 
     }
   }
 
-  // ③ 커버 이미지 — 기자가 디자이너에게 요청한다(NEWSROOM_NO_IMAGE 로 끌 수 있다).
-  // 디자인 채널에서 요청·납품이 오가고, 결과 URL 을 대표 이미지로 붙인다. 실패해도 기사는 진행.
+  // ③ 총괄 편집장 최종 검수 — 승인해야만 형에게 출고 카드가 올라간다. 반려면 그 사유를 채널에 남긴다.
+  const review = await editorReview(draft, { deps, now });
+  draft.editorVerdict = review.approved ? "approve" : "reject";
+  draft.editorNotes = review.reasons;
+  draft.editor = review.agent;
+  if (!review.approved) {
+    draft.status = "editor_rejected";
+    saveDraft(draft);
+    await say(channel, `⛔ 편집장(${review.agent}) 반려 — 형에게 올리지 않음\n사유: ${review.reasons}`, { thread_ts: ts, deps });
+    return { ok: true, draft, approved: false };
+  }
+  await say(channel, `🟢 편집장(${review.agent}) 승인 — 출고대기로 올릴게`, { thread_ts: ts, deps });
+
+  // ④ 커버 이미지 — 승인된 기사에만 붙인다(반려 기사에 이미지 소모 안 함). NEWSROOM_NO_IMAGE 로 끔.
   if (!process.env.NEWSROOM_NO_IMAGE) {
     try {
       const img = await requestImage({ from: r.reporter, desk, title: headline, brief: lead, deps });
       if (img.ok) { draft.image = { url: img.url, mediaId: img.mediaId, source: img.source }; }
     } catch (e) { await say(channel, `⚠️ 커버 이미지 요청 실패(기사는 진행): ${e.message}`, { thread_ts: ts, deps }); }
   }
-  return { ok: true, draft };
+  return { ok: true, draft, approved: true };
 }
 
 // ③ 출고대기 상신 — 카드 게시 + 큐 저장. 승인 대기 상태로 둔다.
@@ -240,9 +287,10 @@ export async function handleAction(payload, { deps = {} } = {}) {
   return { ok: false, error: `모르는 액션: ${action.action_id}` };
 }
 
-// 한 부서에 주제 하나를 통째로 돌린다: 준비 → 상신. CLI/스케줄러가 부르는 진입점.
+// 한 부서에 주제 하나를 통째로 돌린다: 준비 → 편집장 검수 → (승인 시) 상신. CLI/스케줄러 진입점.
 export async function runDesk(desk, topic, { deps = {}, now = new Date() } = {}) {
   const p = await prepareDraft(desk, topic, { deps, now });
   if (!p.ok) return p;
+  if (!p.approved) return { ok: true, approved: false, draft: p.draft }; // 편집장 반려 — 형에게 안 올림
   return submitForApproval(p.draft, { deps });
 }

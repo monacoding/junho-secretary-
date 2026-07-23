@@ -90,7 +90,8 @@ export async function runCycle({ now = new Date(), deps = {}, only = null } = {}
   let prepared = null;
   if (angle && state.prepared < (state.target || DAILY_TARGET)) {
     const p = await prepareDraft(desk, angle, { deps, now });
-    if (p.ok) {
+    // 편집장이 승인한 기사만 출고대기로 올리고 하루 상한에 센다. 반려면 상신 안 함(카운트 X).
+    if (p.ok && p.approved) {
       await submitForApproval(p.draft, { deps });
       state.prepared += 1;
       prepared = { id: p.draft.id, headline: p.draft.headline };
