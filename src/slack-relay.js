@@ -7,11 +7,12 @@
 //   디자인-김하린 → 김하린(design) · 디테일프레스 → 편집장 남기훈(chief)
 import "./config.js";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
 import { runClaudeText, WORKER_MODEL } from "./claude-agent.js";
 import { getReporter, knowledgeForPrompt, DESKS } from "./press-agents.js";
-import { DESK_CHANNELS, PUBLISHED_FEED, postMessage, slackApi } from "./slack.js";
+import { DESK_CHANNELS, PUBLISHED_FEED, postMessage, channelNameById } from "./slack.js";
 import { DESIGNER } from "./designer.js";
 
 const SESS_TTL = Number(process.env.SLACK_RELAY_TTL_MS || 6 * 60 * 60 * 1000);
@@ -38,7 +39,8 @@ function channelSession(channelId, now = new Date()) {
   const all = loadSessions();
   const cur = all[channelId];
   if (cur && now.getTime() - (cur.startedAt || 0) < SESS_TTL) return { resume: cur.id, all };
-  const id = `slack-${channelId}-${now.getTime()}`;
+  // claude CLI 의 --session-id 는 UUID 여야 한다. 채널별로 UUID 를 발급해 다음 턴에 resume 한다.
+  const id = randomUUID();
   all[channelId] = { id, startedAt: now.getTime() };
   return { sessionId: id, all };
 }
@@ -62,22 +64,10 @@ export function shouldHandle(event, botUserId) {
   return true;
 }
 
-// 채널 id → 이름(캐시). conversations.info 한 번.
-const _nameCache = new Map();
-async function channelName(channelId, { deps = {} } = {}) {
-  if (_nameCache.has(channelId)) return _nameCache.get(channelId);
-  try {
-    const r = await slackApi("conversations.info", { channel: channelId }, deps);
-    const n = r.channel?.name || "";
-    _nameCache.set(channelId, n);
-    return n;
-  } catch { return ""; }
-}
-
 // 메시지 하나 처리: 담당 판별 → 클로드(페르소나) → 채널에 답.
 export async function handleSlackMessage(event, { botUserId = null, deps = {}, now = new Date() } = {}) {
   if (!shouldHandle(event, botUserId)) return { ok: false, skip: true };
-  const name = deps.channelName ? deps.channelName(event.channel) : await channelName(event.channel, { deps });
+  const name = deps.channelName ? deps.channelName(event.channel) : await channelNameById(event.channel, { deps });
   const slug = agentForChannel(name);
   if (!slug) return { ok: false, skip: true };  // 릴레이 대상 채널이 아니다
 

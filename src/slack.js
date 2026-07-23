@@ -127,19 +127,28 @@ export async function slackApi(method, params = {}, { token = env.SLACK_BOT_TOKE
 // 채널 이름(#없이) → 채널 ID. Slack 은 이름이 아니라 ID 로 게시하므로 한 번 훑어 캐시한다.
 // 봇이 초대돼 있어야 목록에 뜬다. 못 찾으면 이름을 그대로 반환해(테스트/데모에서 편함) 상위에서 판단.
 const _channelCache = new Map();
+const _idNameCache = new Map();
+async function fillChannelCache({ deps = {} } = {}) {
+  let cursor;
+  for (let i = 0; i < 10; i++) {
+    const r = await slackApi("conversations.list", { limit: 200, types: "public_channel,private_channel", cursor }, deps);
+    for (const c of r.channels || []) { _channelCache.set(c.name, c.id); _idNameCache.set(c.id, c.name); }
+    cursor = r.response_metadata?.next_cursor;
+    if (!cursor) break;
+  }
+}
 export async function resolveChannel(name, { deps = {} } = {}) {
   const clean = String(name).replace(/^#/, "");
   if (_channelCache.has(clean)) return _channelCache.get(clean);
-  try {
-    let cursor;
-    for (let i = 0; i < 10; i++) {
-      const r = await slackApi("conversations.list", { limit: 200, types: "public_channel,private_channel", cursor }, deps);
-      for (const c of r.channels || []) _channelCache.set(c.name, c.id);
-      cursor = r.response_metadata?.next_cursor;
-      if (!cursor) break;
-    }
-  } catch { /* 목록 조회 실패 시 이름 그대로 */ }
+  try { await fillChannelCache({ deps }); } catch { /* 목록 조회 실패 시 이름 그대로 */ }
   return _channelCache.get(clean) || clean;
+}
+// 채널 id → 이름. conversations.info 는 JSON 본문에 invalid_arguments 를 내므로(읽기 메서드),
+// 목록(conversations.list)에서 역으로 찾는다. 릴레이가 이벤트의 channel id 로 담당을 판별할 때 쓴다.
+export async function channelNameById(channelId, { deps = {} } = {}) {
+  if (_idNameCache.has(channelId)) return _idNameCache.get(channelId);
+  try { await fillChannelCache({ deps }); } catch { /* best-effort */ }
+  return _idNameCache.get(channelId) || "";
 }
 
 // 슬랙이 살아 있으면 게시, 아니면 콘솔에 그려 흐름을 눈으로 보게 한다(토큰 없을 때·테스트·데모).
