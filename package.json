@@ -44,7 +44,8 @@
     "shipnews": "node src/shipnews.js",
     "newsroom": "node src/newsroom-cli.js",
     "newsroom:loop": "node src/newsroom-loop.js",
-    "newsroom:brief": "node src/newsroom-brief.js"
+    "newsroom:brief": "node src/newsroom-brief.js",
+    "balance": "node src/balance-cli.js"
   },
   "engines": {
     "node": ">=20"

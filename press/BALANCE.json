@@ -1,0 +1,16 @@
+{
+  "newsDailyTarget": 2,
+  "coupangCooldownMin": 10,
+  "updatedAt": "2026-07-24 10:18",
+  "by": "한준호(초기값)",
+  "reason": "운영 매니저 채용 시점의 기존 설정 그대로 — 조정은 배수현이 판단한다.",
+  "history": [
+    {
+      "at": "2026-07-24 10:18",
+      "by": "한준호(초기값)",
+      "newsDailyTarget": 2,
+      "coupangCooldownMin": 10,
+      "reason": "운영 매니저 채용 시점의 기존 설정 그대로 — 조정은 배수현이 판단한다."
+    }
+  ]
+}

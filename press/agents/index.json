@@ -96,5 +96,19 @@
     "joinedAt": "2026-07-24 06:50",
     "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/finance-avatar.jpg",
     "avatarMediaId": 882
+  },
+  {
+    "slug": "ops",
+    "name": "배수현",
+    "desk": "운영",
+    "beat": "지면 발행 균형·부서별 로드 조절(기사 미작성)",
+    "model": "claude-sonnet-5",
+    "role": "ops",
+    "title": "운영 매니저",
+    "bio": "detail.press 지면 전체의 발행 균형을 봅니다.",
+    "photoPrompt": "Professional press ID headshot photo of a 32-year-old South Korean woman, neat shoulder-length dark brown hair tucked behind one ear, calm analytical composed expression, minimal makeup, wearing a charcoal blazer over a white shirt, plain light gray studio background, soft even lighting, sharp focus, corporate portrait, photorealistic",
+    "joinedAt": "2026-07-24 10:11",
+    "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/ops-avatar.jpg",
+    "avatarMediaId": 908
   }
 ]

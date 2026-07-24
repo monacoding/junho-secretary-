@@ -17,6 +17,7 @@ import { scoutProduct, filterByTopics } from "./coupang-scout.js";
 import { DISCLOSURE, DISCLOSURE_TOP_HTML } from "./coupang-post.js";
 import { stockPhotos } from "./coupang-photos.js";
 import { hasClient, createPost, ensureCategory, uploadMedia } from "./wpapi.js";
+import { loadBalance } from "./newsroom-balance.js";
 import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
@@ -34,7 +35,10 @@ const SHORTS = !process.argv.includes("--no-shorts") && process.env.COUPANG_SHOR
 
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 // 한 편을 다 올리면 이 쿨다운만 쉬고 바로 다음 편으로 이어간다(하루 몇 편 상한 없음).
-const COOLDOWN_MS = Number(process.env.COUPANG_COOLDOWN_MS || 10 * 60 * 1000); // 10분
+// 간격은 운영 매니저(배수현)가 press/BALANCE.json 으로 돌린다 — 이게 제휴 글 하루 발행량을 정한다.
+// 이 봇은 KeepAlive 상주라 한 번 켜지면 몇 날 며칠 안 죽는다. 그래서 시작할 때 한 번 읽고 굳히면
+// 매니저가 조정해도 재시작 전까지 안 먹는다 — 매 편 끝날 때마다 새로 읽는다.
+const cooldownMs = () => loadBalance().coupangCooldownMin * 60 * 1000;
 // 사이클이 실패했을 때 쉬는 시간(연속 실패로 API 를 두들기지 않도록 더 길게).
 const FAIL_BACKOFF_MS = Number(process.env.COUPANG_FAIL_BACKOFF_MS || 30 * 60 * 1000); // 30분
 const LIMIT = Number(process.env.COUPANG_LIMIT || 20);
@@ -526,7 +530,7 @@ async function main() {
   console.log(
     `🤖 쿠팡 자동 수익 루프 시작 — 선정: ${SCOUT ? "웹 트렌드 조사" : "카테고리 로테이션"}` +
       ` / 쇼츠: ${SHORTS ? "대기열 → 서지우" : "끔"} / 글 상태: ${STATUS}` +
-      (ONCE || DRY ? "" : ` / 한 편 끝나면 ${Math.round(COOLDOWN_MS / 60000)}분 뒤 바로 다음 편`)
+      (ONCE || DRY ? "" : ` / 한 편 끝나면 ${loadBalance().coupangCooldownMin}분 뒤 바로 다음 편`)
   );
 
   // 한 편 끝나면 쿨다운만 쉬고 바로 다음 편. 상한 없이 계속 돈다.
@@ -539,7 +543,7 @@ async function main() {
       console.error("사이클 오류:", err.message);
     }
     if (ONCE || DRY) return;
-    const wait = ok ? COOLDOWN_MS : FAIL_BACKOFF_MS;
+    const wait = ok ? cooldownMs() : FAIL_BACKOFF_MS;
     console.log(`⏭️  ${++n}편째 완료(${ok ? "성공" : "실패/건너뜀"}). ${Math.round(wait / 60000)}분 뒤 다음 편.\n`);
     await sleep(wait);
   }

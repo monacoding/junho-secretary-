@@ -16,13 +16,17 @@ import { DESKS, runReporter, knowledgeForPrompt, identityOf } from "./press-agen
 import { prepareDraft, publishDraft } from "./newsroom.js";
 import { deskChannel, say } from "./slack.js";
 import { epochToKst } from "./secretary-store.js";
+import { loadBalance } from "./newsroom-balance.js";
 
 const argv = process.argv.slice(2);
 const flag = (n, d = null) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : d; };
 const has = (n) => argv.includes(`--${n}`);
 
 const DESK_LIST = Object.keys(DESKS);
-const DAILY_TARGET = Number(process.env.NEWSROOM_DAILY_TARGET || 2);
+// 하루 상한은 운영 매니저(배수현)가 press/BALANCE.json 으로 돌린다 — 여기 상수로 굳히면 아무도 못 바꾼다.
+// 매 사이클 새로 읽는 이유: 매니저가 낮에 조정하면 그날 오후 사이클부터 바로 먹어야 한다.
+// (day-*.json 의 target 은 그날 시작 시점의 기록일 뿐, 판단은 항상 지금 값으로 한다.)
+const dailyTarget = () => loadBalance().newsDailyTarget;
 const CYCLE_INTERVAL_MS = Number(process.env.NEWSROOM_CYCLE_MS || 90 * 60 * 1000); // 반복 모드 사이 간격
 const loopDir = () => join(process.env.PRESS_DIR || join(ROOT, "press"), "loop");
 const dayPath = (date) => join(loopDir(), `day-${date}.json`);
@@ -34,7 +38,7 @@ export function loadDay(now = new Date()) {
     const s = JSON.parse(readFileSync(dayPath(date), "utf8"));
     if (s.date === date) return s;
   } catch { /* 없거나 어제 것 */ }
-  return { date, prepared: 0, cursor: 0, notes: 0, target: DAILY_TARGET };
+  return { date, prepared: 0, cursor: 0, notes: 0, target: dailyTarget() };
 }
 export function saveDay(state) {
   mkdirSync(loopDir(), { recursive: true });
@@ -88,7 +92,7 @@ export async function runCycle({ now = new Date(), deps = {}, only = null } = {}
   // ② 기사감이 있고 하루 상한을 안 넘었으면 초고를 준비해 출고 카드로 올린다.
   const angle = parseAngle(note);
   let prepared = null;
-  if (angle && state.prepared < (state.target || DAILY_TARGET)) {
+  if (angle && state.prepared < dailyTarget()) {
     const p = await prepareDraft(desk, angle, { deps, now });
     // 편집장 승인 = 발행. 승인분만 하루 상한에 센다. 반려면 안 나감(카운트 X).
     if (p.ok && p.approved) {
@@ -97,7 +101,7 @@ export async function runCycle({ now = new Date(), deps = {}, only = null } = {}
       prepared = { id: p.draft.id, headline: p.draft.headline, link: pub.link };
     }
   } else if (angle) {
-    await say(channel, `🗓️ 오늘 발행 상한(${state.target || DAILY_TARGET}건) 채웠어 — 이 기사감은 내일 1순위로 쓸게: “${angle}”`, { deps, ...identityOf(slug) });
+    await say(channel, `🗓️ 오늘 발행 상한(${dailyTarget()}건) 채웠어 — 이 기사감은 내일 1순위로 쓸게: “${angle}”`, { deps, ...identityOf(slug) });
   }
 
   state.cursor += 1;
