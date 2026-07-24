@@ -171,7 +171,7 @@ test("publishDraft: 제목이 취재 멘트면 발행을 막는다", async () =>
 });
 
 // ── 총괄 편집장 검수 게이트 (형 요청 2026-07-23) ─────────────────────────────
-import { parseVerdict, runDesk } from "../src/newsroom.js";
+import { parseVerdict, runDesk, editorReview } from "../src/newsroom.js";
 
 test("parseVerdict: 판정 줄에서 승인/반려를 읽는다", () => {
   assert.equal(parseVerdict("판정: 승인\n이상 없음").approved, true);
@@ -180,18 +180,55 @@ test("parseVerdict: 판정 줄에서 승인/반려를 읽는다", () => {
   assert.equal(parseVerdict("그냥 잡담").approved, false);
 });
 
-test("runDesk: 편집장이 반려하면 출고 카드를 형에게 올리지 않는다", async () => {
-  let submitted = false;
+// 반려는 끝이 아니라 "다시 써 와"다 — 끝까지 못 고치면 그때 접는다(형 지시 2026-07-24).
+test("runDesk: 끝내 못 고치면 재고 상한까지 돌고 최종 반려한다", async () => {
+  let reviews = 0, revisions = 0;
   const deps = {
     prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: SAMPLE }),
     factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
-    editorReviewImpl: async () => ({ approved: false, reasons: "편집자 노트가 본문에 남음", agent: "남기훈" }),
+    editorReviewImpl: async () => { reviews++; return { approved: false, reasons: "편집자 노트가 본문에 남음", agent: "남기훈" }; },
+    reviseDraftImpl: async () => { revisions++; return { ok: true, reporter: "최도현", output: SAMPLE }; },
   };
   const r = await runDesk("조선·해양", "양밍 6척", { deps });
   assert.ok(r.ok);
-  assert.equal(r.approved, false, "반려면 approved:false");
+  assert.equal(r.approved, false, "끝내 기준 미달이면 발행하지 않는다");
   assert.equal(r.draft.status, "editor_rejected");
   assert.equal(r.draft.editorNotes, "편집자 노트가 본문에 남음");
+  // 첫 검수 1회 + 재고본 검수 3회. 무한히 돌면 기자가 지어내서 메우고 호출만 태운다.
+  assert.equal(revisions, 3, "상한(3회)까지는 다시 쓰게 한다");
+  assert.equal(reviews, 4, "재고본은 매번 다시 검수받는다");
+  assert.equal(r.draft.revisions, 3);
+});
+
+test("runDesk: 반려돼도 고쳐 오면 발행한다", async () => {
+  let n = 0;
+  const deps = {
+    prepareDraftImpl: async () => ({ ok: true, reporter: "최도현", output: SAMPLE }),
+    factcheckImpl: async () => ({ ok: true, agent: "정만호", output: "이상 없음." }),
+    // 첫 검수만 반려, 재고본은 통과.
+    editorReviewImpl: async () => (++n === 1
+      ? { approved: false, reasons: "제목이 기사 꼴이 아님", agent: "남기훈" }
+      : { approved: true, reasons: "이상 없음", agent: "남기훈" }),
+    reviseDraftImpl: async () => ({ ok: true, reporter: "최도현", output: SAMPLE }),
+    createPostImpl: async ({ title }) => ({ id: 43, link: "https://detail.press/p/43", title }),
+  };
+  const r = await runDesk("조선·해양", "양밍 6척", { deps });
+  assert.ok(r.ok, r.error);
+  assert.equal(r.draft.status, "published", "고쳐 왔으면 나간다");
+  assert.equal(r.draft.revisions, 1, "재고 1차 만에 통과");
+});
+
+// 재고본이라고 봐주면 "이만하면 됐다"로 흐른다 — 회차를 알려주되 기준은 그대로여야 한다.
+test("editorReview: 재고본 검수엔 직전 반려 사유와 '기준 낮추지 마라'가 실린다", async () => {
+  let prompt = "";
+  const draft = { desk: "조선·해양", reporter: "최도현", headline: "제목", body: "본문", editorNotes: "출처 불명" };
+  await editorReview(draft, {
+    round: 2,
+    deps: { runText: async (p) => { prompt = p; return { ok: true, out: "판정: 반려\n그대로다" }; } },
+  });
+  assert.ok(prompt.includes("2차 재고본"), "몇 번째 재고인지 알려야 한다");
+  assert.ok(prompt.includes("출처 불명"), "직전 반려 사유를 다시 물려줘야 확인이 된다");
+  assert.ok(prompt.includes("기준을 낮추지 마라"));
 });
 
 test("runDesk: 편집장이 승인하면 곧바로 발행한다(형 버튼 없음)", async () => {

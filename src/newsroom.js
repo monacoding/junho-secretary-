@@ -37,6 +37,9 @@ export const SUPERVISORS = {
   "금융": "lee-haneul",
 };
 
+// 편집장 반려 후 기자가 다시 써 올 수 있는 최대 횟수. 넘으면 최종 반려로 접는다.
+const MAX_REVISIONS = Number(process.env.NEWSROOM_MAX_REVISIONS || 3);
+
 const nowId = (now = new Date()) =>
   `${now.toISOString().slice(0, 10).replace(/-/g, "")}-${now.getTime().toString(36).slice(-5)}`;
 
@@ -110,16 +113,49 @@ export function parseVerdict(text) {
 }
 
 // 초고를 편집장에게 넘겨 검수받는다. { approved, reasons, agent } 반환. deps 로 주입 가능(테스트).
-export async function editorReview(draft, { deps = {}, now = new Date() } = {}) {
-  if (deps.editorReviewImpl) return deps.editorReviewImpl(draft);
+// round 는 재고 회차다(0=첫 검수). 회차를 알려주되 기준은 한 톨도 낮추지 않게 못박는다 —
+// 안 그러면 "고쳐 왔으니 이만하면 됐다" 로 흐른다(모델은 재제출에 관대해지는 경향이 있다).
+export async function editorReview(draft, { deps = {}, now = new Date(), round = 0 } = {}) {
+  if (deps.editorReviewImpl) return deps.editorReviewImpl(draft, { round });
+  const again = round > 0
+    ? `이건 네가 반려한 초고의 ${round}차 재고본이다. 네가 지적한 곳이 실제로 고쳐졌는지 확인해라.\n`
+      + `고쳐 왔다는 이유로 기준을 낮추지 마라. 지적이 안 고쳐졌거나 고치면서 새 결함이 생겼으면 다시 반려다.\n`
+      + `직전 반려 사유:\n${draft.editorNotes || "(없음)"}\n\n`
+    : "";
   const task =
     `아래는 ${draft.desk}부 ${draft.reporter} 기자의 발행 대기 초고다. 최종 검수해라.\n` +
     `너의 반려 기준(편집자 노트 잔존·미확인 수치 단정·제목 부적격·출처 불명·고지 누락·과장)에 하나라도 걸리면 반려다.\n\n` +
+    again +
     `제목: ${draft.headline}\n\n본문:\n${draft.body}`;
   const r = await runReporter(CHIEF, task, { deps, now, log: false });
   if (!r.ok) return { approved: false, reasons: `검수 실패: ${r.error}`, agent: "남기훈" };
   const v = parseVerdict(r.output);
   return { ...v, agent: r.reporter || "남기훈" };
+}
+
+// 반려된 초고를 기자에게 되돌려 다시 쓰게 한다. 전면 재취재가 아니라 지적된 곳을 고치는 일이다 —
+// 통째로 다시 쓰라고 하면 멀쩡하던 문단까지 바뀌어 편집장이 새 결함을 잡는 도돌이표가 된다(실측 아님, 설계 의도).
+export async function reviseDraft(draft, review, { deps = {}, now = new Date(), round = 1 } = {}) {
+  if (deps.reviseDraftImpl) return deps.reviseDraftImpl(draft, review, { round });
+  const task = [
+    `네가 쓴 기사가 편집장 ${review.agent || "남기훈"} 에게 반려됐다. ${round}차 재고다.`,
+    "",
+    `[반려 사유 — 이걸 전부 해소해야 한다]`,
+    review.reasons || "(사유 없음)",
+    "",
+    draft.factcheck ? `[감수 지적 — ${draft.supervisor || "감수자"}]\n${draft.factcheck}\n` : "",
+    "[지시]",
+    "지적된 곳만 고쳐라. 문제없는 문단까지 새로 쓰지 마라.",
+    "근거를 못 대는 수치·주장은 빼거나 '확인되지 않았다'로 낮춰라. 지어내서 메우지 마라.",
+    "제목이 지적됐으면 기사 꼴의 제목으로 바꿔라.",
+    "",
+    "[출력 형식] 반드시 마크다운 '# 제목' 한 줄로 시작하고 그 아래 기사 본문만 써라.",
+    "'수정했습니다', '반영했습니다' 같은 데스크에게 하는 말은 절대 넣지 마라 — 그 자체가 재반려 사유다.",
+    "",
+    "[반려된 원고]",
+    draft.body,
+  ].filter(Boolean).join("\n");
+  return runReporter(draft.slug, task, { deps, now });
 }
 
 // 마크다운 초고에서 제목·리드를 뽑는다. 리드는 첫 번째 실문단(제목·이미지·빈 줄 제외).
@@ -182,16 +218,50 @@ export async function prepareDraft(desk, topic, { deps = {}, now = new Date() } 
     }
   }
 
-  // ③ 총괄 편집장 최종 검수 — 승인해야만 형에게 출고 카드가 올라간다. 반려면 그 사유를 채널에 남긴다.
-  const review = await editorReview(draft, { deps, now });
+  // ③ 총괄 편집장 최종 검수 — 승인해야만 발행된다.
+  // 반려는 끝이 아니다. 실제 편집국에서 데스크 반려는 "다시 써 와"지 "버려"가 아니다(형 지시 2026-07-24).
+  // 기자가 지적을 받아 고쳐 오고, 편집장은 기준을 낮추지 않은 채 다시 본다. 승인될 때까지 돈다.
+  // 상한을 두는 이유: 같은 지적이 세 번 반복되면 그 원고는 더 돌려도 안 고쳐진다 —
+  // 무한히 돌면 기자가 지어내서 메우기 시작하고, 클로드 호출만 계속 태운다.
+  let review = await editorReview(draft, { deps, now });
+  draft.revisions = 0;
+  for (let round = 1; !review.approved && round <= MAX_REVISIONS; round++) {
+    await say(channel, `⛔ 반려(${round}차) — 다시 써라\n사유: ${review.reasons}`, { thread_ts: ts, deps, ...identityOf(CHIEF) });
+    draft.editorNotes = review.reasons;
+
+    const rw = await reviseDraft(draft, review, { deps, now, round });
+    if (!rw.ok) {
+      await say(channel, `❌ 재고 실패: ${rw.error}`, { thread_ts: ts, deps, ...identityOf(slug) });
+      break;
+    }
+    // 재고본으로 원고를 통째로 갈아끼운다 — 제목·리드·출처도 같이 바뀌었을 수 있다.
+    const rmd = cleanDraftBody(rw.output);
+    const rp = parseDraftBody(rmd);
+    draft.body = rmd;
+    draft.headline = rp.headline;
+    draft.lead = rp.lead;
+    draft.sources = extractSources(rmd);
+    draft.revisions = round;
+    await say(channel, `♻️ 재고 ${round}차 제출 — “${draft.headline}”`, { thread_ts: ts, deps, ...identityOf(slug) });
+
+    review = await editorReview(draft, { deps, now, round });
+  }
+
   draft.editorVerdict = review.approved ? "approve" : "reject";
   draft.editorNotes = review.reasons;
   draft.editor = review.agent;
   if (!review.approved) {
     draft.status = "editor_rejected";
     saveDraft(draft);
-    await say(channel, `⛔ 반려 — 발행하지 않음\n사유: ${review.reasons}`, { thread_ts: ts, deps, ...identityOf(CHIEF) });
+    await say(
+      channel,
+      `⛔ 최종 반려 — 재고 ${draft.revisions}차까지 갔지만 기준 미달이라 발행하지 않는다.\n사유: ${review.reasons}`,
+      { thread_ts: ts, deps, ...identityOf(CHIEF) },
+    );
     return { ok: true, draft, approved: false };
+  }
+  if (draft.revisions) {
+    await say(channel, `✅ 재고 ${draft.revisions}차 만에 통과`, { thread_ts: ts, deps, ...identityOf(CHIEF) });
   }
   // 출고 결정은 편집장이 최종한다(형=회장은 일일이 승인 안 함). 승인 = 발행이다.
   await say(channel, `🟢 승인 → 발행`, { thread_ts: ts, deps, ...identityOf(CHIEF) });
