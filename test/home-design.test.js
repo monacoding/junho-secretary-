@@ -1401,3 +1401,16 @@ test("기사 꼬리 CSS 는 지면 규칙을 따른다", () => {
   assert.ok(!/content:"[^"]*\\\\2/.test(tail), "이스케이프 화살표가 남으면 화면에 글자로 찍힌다");
   assert.ok(tail.includes("grid-template-columns:1fr 1fr"), "이전·다음은 좌우 두 칸이다");
 });
+
+// 구글이 detail.press 를 찾을 때 홈 대신 소개 페이지를 물어 왔다(실측 2026-07-24).
+// 홈은 카드 지면뿐이라 "여기가 뭐 하는 곳인지" 말하는 문장이 한 줄도 없었던 게 원인이다.
+test("푸터에 매체 설명과 소개·연락으로 가는 길이 있다", () => {
+  const f = siteFooterPart(CATS);
+  assert.ok(/취재합니다/.test(f), "매체가 무엇을 하는 곳인지 한 문단은 있어야 한다");
+  const meta = f.match(/<div class="foot-meta">.*?<\/div>/);
+  assert.ok(meta, "소개·전체 기사·연락 줄이 있어야 한다");
+  assert.ok(meta[0].includes("소개") && meta[0].includes("연락"));
+  // 이 줄은 부서 메뉴가 아니다 — 카테고리가 없어도 남아야 하고, foot-nav 로 세지면 안 된다.
+  assert.ok(siteFooterPart([]).includes("foot-meta"), "카테고리가 없어도 안내 줄은 남는다");
+  assert.ok(!meta[0].includes("foot-nav"), "부서 메뉴와 클래스를 섞지 않는다");
+});

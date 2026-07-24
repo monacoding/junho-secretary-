@@ -751,8 +751,20 @@ body.home{overflow-x:clip}
 .olla-foot .foot-nav a + a::before{
   content:"";position:absolute;left:-12px;top:4px;width:1px;height:13px;background:#fff;
 }
+/* 소개·전체 기사·연락 줄은 부서 줄보다 한 급 작다 — 지면으로 가는 길이 먼저고 이건 안내다.
+ * foot-nav 클래스를 같이 주지 않는다: 저건 "부서 메뉴"라는 뜻이고, 카테고리가 하나도 없을 때
+ * 부서 메뉴가 사라지는지를 검사하는 테스트가 이 줄을 부서 메뉴로 오해한다. */
+.olla-foot .foot-meta{margin-bottom:24px;font-size:0}
+.olla-foot .foot-meta a{
+  display:inline-block;font-size:13px;color:#a8a29e;margin:0 10px;
+  letter-spacing:-.02em;border-bottom:1px solid transparent;text-decoration:none;
+}
+.olla-foot .foot-meta a:hover{border-bottom-color:#a8a29e}
 /* 푸터 본문만 자간이 0 이다(원본 #footer p{letter-spacing:0}) — 작은 회색 글씨는 빽빽하면 안 읽힌다. */
 .olla-foot p{font-size:12px;color:#888888;line-height:1.7;letter-spacing:0;margin:0}
+.olla-foot p + p{margin-top:10px}
+/* 매체 설명만 폭을 잡아 준다 — 12px 글씨가 1240px 를 가로지르면 한 줄이 너무 길어 안 읽힌다. */
+.olla-foot .foot-about{max-width:560px;margin-left:auto;margin-right:auto}
 
 /* ── 카테고리 목록 (아카이브) ──────────────────────────────────────────────
  * 여기까지 이 지면은 테마 기본값이었다 — 세리프 40px 제목에 영문 접두사("Category: 조선·해양"),
@@ -1586,7 +1598,15 @@ export function siteFooterPart(cats = [], { year = new Date().getFullYear() } = 
     '<div class="brand"><a href="/">DETAIL</a></div>',
     // 내비바와 같은 이유로 nav 가 아니라 div 다 — WordPress.com 이 nav 를 지운다.
     nav ? `<div class="foot-nav">${nav}</div>` : "",
+    // 소개·연락으로 가는 길 — 매체 사이트의 푸터에 이게 없으면 독자도 검색엔진도 "여기가 뭐 하는 곳인지"를
+    // 물을 데가 없다(실측 2026-07-24: 구글이 detail.press 를 찾을 때 홈 대신 소개 페이지를 물어 왔다.
+    // 홈은 카드 지면뿐이라 매체를 설명하는 문장이 한 줄도 없었기 때문이다).
+    '<div class="foot-meta"><a href="/%ec%86%8c%ea%b0%9c/">소개</a><a href="/blog/">전체 기사</a><a href="/%ec%97%b0%eb%9d%bd/">연락</a></div>',
     `<p>detail.press — ${TAGLINE}</p>`,
+    // 매체가 무엇을 하는 곳인지 한 문단. 모든 지면 아래에 같은 문장이 깔린다.
+    // <br> 로 줄을 끊지 않는다 — 데스크톱 기준으로 끊으면 390px 에서 둘째 줄만 짧게 남아 어긋난다(실측).
+    '<p class="foot-about">조선·해양, 산업, 테크, 부동산, 금융을 취재합니다. '
+      + '수주 한 건, 정책 한 줄, 실거래 한 건이 산업 안에서 무엇을 바꾸는지 숫자와 출처를 확인해 그 맥락까지 씁니다.</p>',
     "<p>이 사이트의 일부 글은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.</p>",
     `<p>© ${year} detail.press</p>`,
     "</div>",
