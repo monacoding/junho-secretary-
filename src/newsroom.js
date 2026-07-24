@@ -67,6 +67,12 @@ export function listDrafts() {
 const META_LINE = /(취재|리서치|자료|사실관계|팩트체크|확인).*(마쳤|했|끝냈|씁니다|쓰겠|작성|정리)|기사(를| ).*(씁니다|쓰겠|작성)|아래(는| )?.*(기사|초고|원고)/;
 // 기사 끝에 붙는 편집자 대상 노트 — 데스크에게 묻거나 진행상황을 보고하는 말투.
 const TRAILING_META = /확인 (못|안) ?한|미확인|지식베이스|knowledge|갱신해|업데이트해 ?뒀|감수(에|로)? ?넘|발행 (전|할지)|더 손볼|검토(가|해| ) ?필요|할까요\??$|드릴까요\??$|넘길까요\??$|겠습니다[.\s]*$|뒀습니다[.\s]*$/;
+// 꼬리 메모 "블록" 마커 — 한 줄이라도 걸리면 그 줄부터 끝까지 통째로 데스크 노트다.
+// 실사고(2026-07-24, post#923): 재고본에 "편집국장용 메모. ①…④"가 붙었는데, 마지막 줄(④ "감수 필요
+// 지점… 부탁드립니다")이 TRAILING_META에 안 걸려 줄 단위 제거가 첫 줄에서 멈췄고 메모 전체가 발행됐다.
+const NOTE_BLOCK = /편집(국장|장)?용? ?메모|편집(국장|장)님?께|데스크 (반려|지적|요청)|반려 사유|확인 (못|안) ?한 (것|부분|점)|감수 (필요|부탁|지점)|재확인 부탁|원문 대조|부탁드립니다[.\s]*$|고쳐서 다시|손대지 않았습니다|^[①-⑮].*(확인|출처|감수|메모|반려)/;
+// 인용문("…부탁드립니다"라고 말했다)은 기사 문장이다 — 발화 동사가 붙어 있으면 메모로 보지 않는다.
+const QUOTED_SPEECH = /라고|말했|밝혔|전했|덧붙였/;
 export function cleanDraftBody(md) {
   let lines = String(md ?? "").split("\n");
   // 1) 맨 앞의 '---' 로 프리앰블을 잘라 놓은 경우 — 첫 구분선 앞이 짧은 메타면 통째로 버린다.
@@ -91,6 +97,16 @@ export function cleanDraftBody(md) {
     if (!l || /^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(l)) { lines.pop(); continue; }
     if (TRAILING_META.test(l)) { lines.pop(); continue; }
     break;
+  }
+  // 3.5) 꼬리 메모 블록 절단 — 줄 단위 제거는 마지막 줄이 안 걸리면 그 위 메모가 통째로 살아남는다.
+  //      마지막 25줄 안에서 데스크 노트 마커가 보이면 그 줄부터 끝까지 버린다(인용문은 제외).
+  for (let i = Math.max(0, lines.length - 25); i < lines.length; i++) {
+    const l = lines[i].trim();
+    if (l && NOTE_BLOCK.test(l) && !QUOTED_SPEECH.test(l)) {
+      lines = lines.slice(0, i);
+      while (lines.length && (!lines[lines.length - 1].trim() || /^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(lines[lines.length - 1]))) lines.pop();
+      break;
+    }
   }
   // 4) '#' 제목이 하나도 없고 첫 줄이 **볼드 제목**이면 진짜 제목으로 승격한다.
   let out = lines.join("\n").trim();

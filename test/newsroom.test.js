@@ -161,6 +161,34 @@ test("cleanDraftBody: 이미 '# 제목'으로 시작하는 정상 원고는 안 
   assert.equal(cleanDraftBody(clean), clean);
 });
 
+// ── 꼬리 데스크 메모 블록이 통째로 발행된 사고 방지 (2026-07-24 실제 사고, post#923) ──
+const TAIL_MEMO = `# LG에너지솔루션, 혼다 JV는 세일앤리스백
+
+혼다 건은 다르다. 회사 측이 밝힌 매각 사유는 유동성 확보뿐이다.
+
+파트너사별 EV 전략 후퇴 폭에 달려 있다는 게 업계 시각이다.
+
+---
+
+지적된 문장 하나만 고쳤습니다 — 다른 문단은 손대지 않았습니다.
+
+편집국장용 메모.
+① 확인된 사실과 출처: 공시일 2025-12-24(뉴스핌).
+② 확인 못 한 것: 장부가액 기준일 — 원문 대조를 한 번 더 부탁드립니다.
+③ 국내 보도 검색 결과: 다수 보도 확인, 단독 요소 없음.
+④ 감수 필요 지점: 전자신문 원문 재확인 부탁드립니다.`;
+
+test("cleanDraftBody: 재고본 회신·편집국장용 메모 블록을 통째로 걷어낸다", () => {
+  const cleaned = cleanDraftBody(TAIL_MEMO);
+  assert.ok(!/편집국장용 메모|확인 못 한|부탁드립니다|손대지 않았습니다/.test(cleaned), `메모가 남았다: ${cleaned.slice(-200)}`);
+  assert.match(cleaned, /업계 시각이다\.$/, "진짜 마지막 문장이 잘려나갔다");
+});
+
+test("cleanDraftBody: 인용문 속 '부탁드립니다'는 기사 문장이라 안 지운다", () => {
+  const quoted = `# 제목\n\n본문이다.\n\n회사 관계자는 "협조를 부탁드립니다"라고 말했다.`;
+  assert.equal(cleanDraftBody(quoted), quoted);
+});
+
 test("publishDraft: 제목이 취재 멘트면 발행을 막는다", async () => {
   const { publishDraft, saveDraft } = await import("../src/newsroom.js");
   // '#' 제목 없이 혼잣말만 있는 초고 — cleanDraftBody 로도 제목이 못 살아나는 최악의 경우.
