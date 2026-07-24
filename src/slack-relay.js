@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
 import { runClaudeText, WORKER_MODEL } from "./claude-agent.js";
-import { getReporter, knowledgeForPrompt, DESKS } from "./press-agents.js";
+import { getReporter, knowledgeForPrompt, stylebook, DESKS } from "./press-agents.js";
 import { DESK_CHANNELS, PUBLISHED_FEED, OPS_CHANNEL, ADSALES_CHANNEL, postMessage, deleteMessage, channelNameById } from "./slack.js";
 import { DESIGNER } from "./designer.js";
 
@@ -53,7 +53,9 @@ function personaFor(slug) {
   if (!rep) return null;
   const know = ["shipbuilding", "industry", "tech", "living"].includes(slug) ? knowledgeForPrompt(slug, { maxChars: 6000 }) : "";
   const relay = `\n\n[슬랙 대화]\n지금 너는 detail.press 편집국 슬랙에서 발행인(사장)과 직접 대화 중이다. 네 페르소나·호칭·말투 그대로 자연스럽게 답하라. 담당 분야 질문엔 아는 대로 답하고, 취재·기사 지시를 받으면 어떻게 하겠다고 답하라. 답은 슬랙 메시지에 맞게 간결하게. 마크다운 문법(**볼드**, ## 제목, 백틱, [링크](url))은 슬랙에서 깨져 보이니 절대 쓰지 말고 평문으로만 쓴다(발행인 지시 2026-07-23).`;
-  return rep.persona + know + relay;
+  // 편집국 준칙을 여기서도 앞에 붙인다 — 슬랙에서 답할 때만 매체 노선을 모르면
+  // 형이 방향을 물었을 때 엉뚱한 소리를 한다.
+  return stylebook() + rep.persona + know + relay;
 }
 
 // 슬랙은 **볼드**·## 제목·백틱을 렌더링하지 못해 그대로 노출된다(발행인 지시로 전면 제거).

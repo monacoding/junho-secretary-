@@ -285,3 +285,22 @@ test("hasAuthorBox: 중복 소급 방지", () => {
   assert.equal(hasAuthorBox('<div class="dp-author">...</div>'), true);
   assert.equal(hasAuthorBox("<p>본문</p>"), false);
 });
+
+// STYLEBOOK.md 는 "모든 기자가 공유하는 규범"이라고 써 놓고 정작 어디서도 안 읽혔다
+// (실측 2026-07-24: src/ 전체에 참조 0건). 매체 노선이 바뀔 때마다 AGENT.md 여덟 개를
+// 고칠 수는 없으므로, 공통 준칙은 한 곳에 두고 모두가 읽어야 한다.
+test("편집국 준칙이 기자 프롬프트에 실제로 실린다", async () => {
+  const { stylebook, runReporter } = await import("../src/press-agents.js");
+  const book = stylebook();
+  assert.ok(book.length > 500, "STYLEBOOK.md 를 읽어와야 한다");
+  assert.ok(book.includes("매체 노선"), "발행인이 확정한 노선이 준칙에 있어야 한다");
+
+  let system = "";
+  await runReporter("shipbuilding", "테스트", {
+    log: false,
+    deps: { runText: async (_p, opts) => { system = opts.appendSystemPrompt || ""; return { ok: true, out: "# 제목\n\n본문" }; } },
+  });
+  assert.ok(system.includes("매체 노선"), "기자 시스템 프롬프트에 준칙이 들어가야 한다");
+  // 순서가 중요하다 — 먼저 매체를 알고 그다음 자기 역할을 안다.
+  assert.ok(system.indexOf("매체 노선") < system.indexOf("최도현"), "준칙이 페르소나보다 앞이다");
+});

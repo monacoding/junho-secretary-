@@ -115,6 +115,18 @@ export function saveReporter({ slug, name, desk = "", beat = "", persona = null,
   return meta;
 }
 
+// 편집국 공통 준칙(press/STYLEBOOK.md) — 매체가 무엇이고 어떤 노선인지, 제목·본문·출처 규범.
+//
+// 여기까지 이 파일은 만들어만 두고 아무 데서도 안 읽혔다(실측 2026-07-24: src/ 전체에 참조 0건).
+// "모든 기자가 공유하는 규범"이라고 써 놓고 정작 기자 프롬프트엔 한 글자도 안 들어갔다는 뜻이다.
+// 매체 노선이 바뀔 때마다 에이전트 여덟 명의 AGENT.md 를 다 고칠 수는 없다 — 공통 준칙은 한 곳에 두고
+// 모두가 읽어야 한다. 페르소나보다 앞에 붙인다: 먼저 매체를 알고 그다음 자기 역할을 아는 순서다.
+export function stylebook() {
+  const p = join(PRESS_DIR, "STYLEBOOK.md");
+  if (!existsSync(p)) return "";
+  try { return `${readFileSync(p, "utf8").trim()}\n\n---\n\n`; } catch { return ""; }
+}
+
 // 기자가 쌓아둔 지식을 프롬프트에 실어준다.
 // 파일이 늘어나도 프롬프트가 터지지 않게 최근 것 위주로 자른다 — 지식은 무한히 쌓이지만 창은 유한하다.
 export function knowledgeForPrompt(slug, { maxChars = 12000 } = {}) {
@@ -154,7 +166,7 @@ export async function runReporter(slug, task, { deps = {}, context = "", log = t
 
   try { notify?.(`📰 ${rep.name} 기자 착수 — ${String(task).slice(0, 80)}`); } catch { /* noop */ }
 
-  const system = rep.persona + knowledgeForPrompt(slug);
+  const system = stylebook() + rep.persona + knowledgeForPrompt(slug);
   // 모델 우선순위: 호출자 지정 > 기자별 설정(index.json 의 model) > 기본(WORKER_MODEL=sonnet).
   // 남기훈(편집장/지휘자)은 fable-5, 기자는 sonnet 으로 index.json 에 박아 둔다.
   const r = await callWithRetry(
