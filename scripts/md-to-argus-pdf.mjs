@@ -72,6 +72,9 @@ body { font-family: "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-
 h1 { font-size: 15pt; color: ${NAVY}; margin: 4px 0 10px; }
 h2 { font-size: 12pt; color: ${NAVY}; border-left: 4px solid ${GOLD}; padding-left: 8px; margin: 18px 0 8px; }
 h3 { font-size: 10.5pt; color: #33425c; margin: 12px 0 6px; }
+/* 제목이 페이지 맨 아래에 혼자 남으면 본문이 푸터 자리까지 흘러 겹친다(실측). 뒤 내용과 붙여 넘긴다. */
+h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+table, tr { break-inside: avoid; }
 p { margin: 6px 0; }
 ul { margin: 6px 0; padding-left: 18px; }
 li { margin: 3px 0; }
@@ -83,12 +86,10 @@ table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9pt; 
 th { background: ${NAVY}; color: #fff; text-align: left; padding: 6px 8px; font-weight: 700; }
 td { border: 1px solid #dfe4ec; padding: 5px 8px; vertical-align: top; }
 tbody tr:nth-child(even) { background: #f6f8fb; }
-.footer { position: fixed; bottom: 6mm; left: 14mm; right: 14mm; font-size: 7.5pt; color: #9aa4b4; display: flex; justify-content: space-between; border-top: 1px solid #dfe4ec; padding-top: 4px; }
 </style></head><body>
 <div class="brandbar">${logo}<div><div class="name">ARGUS</div><div class="tag">RESEARCH &amp; INTELLIGENCE</div></div></div>
 <div class="meta"><span class="doc">${esc(docNo)}</span><span>${esc(title)}</span><span>발행 ${dateStr} · CONFIDENTIAL</span></div>
 ${body}
-<div class="footer"><span>ARGUS · ${esc(docNo)}</span><span>태형 사장님 내부 참고용</span></div>
 </body></html>`;
 
 const htmlPath = pdfPath.replace(/\.pdf$/, "") + ".html";
