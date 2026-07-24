@@ -110,5 +110,19 @@
     "joinedAt": "2026-07-24 10:11",
     "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/ops-avatar.jpg",
     "avatarMediaId": 908
+  },
+  {
+    "slug": "adsales",
+    "name": "강도윤",
+    "desk": "광고·제휴",
+    "beat": "수익화 경로 조사·광고 업체 컨택·계약 조건 협상(기사 미작성)",
+    "model": "claude-sonnet-5",
+    "role": "ops",
+    "title": "광고·제휴 총괄",
+    "bio": "detail.press의 수익화와 광고 계약을 맡습니다.",
+    "photoPrompt": "Professional press ID headshot photo of a 35-year-old South Korean man, short neatly styled black hair, confident and approachable business expression with a faint smile, clean-shaven, wearing a navy suit jacket over a light blue dress shirt with no tie, plain light gray studio background, soft even lighting, sharp focus, corporate portrait, photorealistic",
+    "joinedAt": "2026-07-24 11:04",
+    "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/adsales-avatar.jpg",
+    "avatarMediaId": 919
   }
 ]

@@ -34,6 +34,11 @@ export const PUBLISHED_FEED = env.SLACK_CH_PUBLISHED || "디테일프레스";
 // 기사를 안 쓰는 사람을 끼워 넣으면 배정·감수·발행 경로가 전부 없는 부서를 찾게 된다.
 export const OPS_CHANNEL = env.SLACK_CH_OPS || "운영-배수현";
 
+// 광고·제휴 총괄 강도윤의 방 — 수익화 조사, 광고 업체 컨택 초안, 계약 검토가 여기로 온다.
+// 운영 방과 나누는 이유: 배수현은 지면을 보고 강도윤은 돈을 본다. 한 방에 섞으면
+// "트래픽이 낮으니 제휴 글을 늘리자" 같은 상충 논의가 근거 없이 오간다.
+export const ADSALES_CHANNEL = env.SLACK_CH_ADSALES || "광고제휴-강도윤";
+
 // 부서 → 채널. 모르는 부서거나 방을 아직 안 만들었으면 공용 피드로 떨어진다.
 export function deskChannel(desk) {
   return DESK_CHANNELS[desk] || PUBLISHED_FEED;
