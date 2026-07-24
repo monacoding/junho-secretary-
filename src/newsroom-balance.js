@@ -16,7 +16,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "./config.js";
 import { runReporter, identityOf } from "./press-agents.js";
-import { say, PUBLISHED_FEED } from "./slack.js";
+import { say, OPS_CHANNEL } from "./slack.js";
+import { notifyProgress } from "./progress.js";
 import { epochToKst } from "./secretary-store.js";
 
 export const MANAGER = "ops"; // press/agents/ops = 배수현
@@ -184,7 +185,78 @@ export async function runBalanceCycle({ apply = true, deps = {}, now = new Date(
   const head = saved.changed
     ? `⚖️ 운영 조정 — 뉴스 하루 ${saved.before.newsDailyTarget}→${saved.newsDailyTarget}건 · 제휴 간격 ${saved.before.coupangCooldownMin}→${saved.coupangCooldownMin}분`
     : `⚖️ 운영 점검 — 손잡이 그대로 (뉴스 ${saved.newsDailyTarget}건 · 제휴 ${saved.coupangCooldownMin}분)`;
-  await say(PUBLISHED_FEED, `${head}\n${saved.reason}`, { deps, ...identityOf(MANAGER) });
+  await say(OPS_CHANNEL, `${head}\n${saved.reason}`, { deps, ...identityOf(MANAGER) });
 
   return { ok: true, applied: true, changed: saved.changed, stats, balance: saved, decision };
+}
+
+// ── 아침 홈 현황 보고 ──────────────────────────────────────────────────────
+// 매일 7시, 형이 폰을 열기 전에 지면이 어떤 상태인지 한 장으로 알려준다(형 지시 2026-07-24).
+// 조정 사이클(runBalanceCycle)과 나눈 이유: 저건 손잡이를 돌리는 일이고 이건 보는 일이다.
+// 섞으면 "보고하려고 뭔가 바꾸는" 일이 생긴다 — 볼 때는 안 바꾸고, 바꿀 때는 사유를 남긴다.
+
+// 어제 나간 기사 제목 — 숫자만 보면 "40편 나갔다"로 끝나고 무엇이 나갔는지는 아무도 모른다.
+async function yesterdayPosts({ deps = {}, now = new Date() } = {}) {
+  const wpapi = deps.wpapi || (await import("./wpapi.js"));
+  const d = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const day = epochToKst(d.getTime()).slice(0, 10);
+  const [posts, cats] = await Promise.all([
+    wpapi.wp("GET", `/posts?per_page=100&after=${day}T00:00:00&before=${day}T23:59:59&_fields=title,link,categories`),
+    wpapi.wp("GET", "/categories?per_page=100&_fields=id,name"),
+  ]);
+  const cname = Object.fromEntries(cats.map((c) => [c.id, c.name]));
+  return {
+    day,
+    items: posts.map((p) => ({
+      title: String(p.title?.rendered || "").replace(/&#\d+;|&nbsp;|&amp;/g, (m) => (m === "&amp;" ? "&" : " ")).trim(),
+      desk: (p.categories || []).map((x) => cname[x]).filter(Boolean)[0] || "미분류",
+    })),
+  };
+}
+
+export async function runMorningBrief({ deps = {}, now = new Date(), send = true } = {}) {
+  const stats = await (deps.collectStatsImpl ? deps.collectStatsImpl() : collectStats({ deps }));
+  if (!stats.ok) return stats;
+  const yday = deps.yesterdayPostsImpl
+    ? await deps.yesterdayPostsImpl()
+    : await yesterdayPosts({ deps, now }).catch(() => ({ day: "", items: [] }));
+
+  const bal = loadBalance();
+  // 뉴스 부서 기사는 제목까지 보여준다. 제휴 글은 편수만 — 40편 제목을 나열하면 보고가 목록이 된다.
+  const newsItems = yday.items.filter((i) => i.desk !== "쇼핑");
+  const shopCount = yday.items.length - newsItems.length;
+
+  const task = [
+    "발행인(형)에게 보내는 아침 지면 현황 보고다. 형은 이걸 폰으로 30초 안에 읽는다.",
+    "",
+    formatStats(stats, bal),
+    "",
+    `[어제(${yday.day}) 나간 뉴스 기사 ${newsItems.length}편]`,
+    ...(newsItems.length ? newsItems.map((i) => `  · [${i.desk}] ${i.title}`) : ["  (없음)"]),
+    `[어제 제휴 글] ${shopCount}편`,
+    "",
+    bal.updatedAt ? `[마지막 손잡이 조정] ${bal.updatedAt} · ${bal.by} — ${bal.reason || ""}` : "[손잡이] 아직 조정 이력 없음",
+    "",
+    "[지시]",
+    "아래 네 줄로만 써라. 각 줄은 한 문장. 표·불릿 기호·별표 강조 쓰지 마라.",
+    "1) 어제 지면 한 줄 요약 (숫자 포함)",
+    "2) 지금 지면의 기울기 — 매체로 읽히나, 제휴 블로그로 읽히나",
+    "3) 오늘 눈여겨볼 것 하나 (굶는 부서·과열된 부서 등)",
+    "4) 형이 결정해줘야 할 게 있으면 그것, 없으면 '결정 필요 없음'",
+    "받은 표에 없는 숫자는 절대 쓰지 마라.",
+  ].join("\n");
+
+  const r = deps.reviewImpl ? await deps.reviewImpl(task) : await runReporter(MANAGER, task, { deps, now });
+  if (!r.ok) return { ok: false, error: `보고 작성 실패: ${r.error}` };
+
+  const body = String(r.output).trim();
+  const dateLine = epochToKst(now.getTime()).slice(0, 10);
+  const text = `📊 detail.press 지면 현황 (${dateLine})\n\n${body}\n\n— 운영 매니저 배수현`;
+
+  if (send) {
+    await say(OPS_CHANNEL, text, { deps, ...identityOf(MANAGER) });
+    // 형은 슬랙을 상시로 안 본다 — 아침 보고는 폰으로 간다.
+    await notifyProgress(text).catch(() => {});
+  }
+  return { ok: true, text, stats, yesterday: yday };
 }

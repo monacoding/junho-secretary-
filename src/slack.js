@@ -29,6 +29,11 @@ export const DESK_CHANNELS = {
 // 발행된 글이 부서 상관없이 한눈에 모이는 공용 피드. 부서 방을 안 만든 초기엔 여기(#디테일프레스)로 폴백.
 export const PUBLISHED_FEED = env.SLACK_CH_PUBLISHED || "디테일프레스";
 
+// 운영 매니저 배수현의 방 — 지면 균형 조정과 매일 아침 홈 현황 보고가 여기로 온다.
+// DESK_CHANNELS 에 넣지 않는 이유: 저 표는 "이 부서 기사가 어느 방으로 가나"의 표라서,
+// 기사를 안 쓰는 사람을 끼워 넣으면 배정·감수·발행 경로가 전부 없는 부서를 찾게 된다.
+export const OPS_CHANNEL = env.SLACK_CH_OPS || "운영-배수현";
+
 // 부서 → 채널. 모르는 부서거나 방을 아직 안 만들었으면 공용 피드로 떨어진다.
 export function deskChannel(desk) {
   return DESK_CHANNELS[desk] || PUBLISHED_FEED;

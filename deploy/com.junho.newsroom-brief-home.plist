@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.junho.newsroom-brief-home</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/node</string>
+    <string>/Users/gimtaehyeong/junho/src/balance-cli.js</string>
+    <string>brief</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/gimtaehyeong/junho</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <!-- 배수현의 아침 지면 현황 보고 — 매일 7시, 형이 폰을 열기 전에 도착한다(형 지시 2026-07-24).
+       9시 균형 조정보다 두 시간 앞선다: 형이 먼저 상태를 보고, 결정할 게 있으면
+       조정이 돌기 전에 말할 수 있다. 순서가 반대면 형은 이미 바뀐 뒤에 보고를 받는다. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key><integer>7</integer>
+    <key>Minute</key><integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/newsroom-brief-home.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/newsroom-brief-home.log</string>
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>

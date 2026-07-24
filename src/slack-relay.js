@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { ROOT } from "./config.js";
 import { runClaudeText, WORKER_MODEL } from "./claude-agent.js";
 import { getReporter, knowledgeForPrompt, DESKS } from "./press-agents.js";
-import { DESK_CHANNELS, PUBLISHED_FEED, postMessage, deleteMessage, channelNameById } from "./slack.js";
+import { DESK_CHANNELS, PUBLISHED_FEED, OPS_CHANNEL, postMessage, deleteMessage, channelNameById } from "./slack.js";
 import { DESIGNER } from "./designer.js";
 
 const SESS_TTL = Number(process.env.SLACK_RELAY_TTL_MS || 6 * 60 * 60 * 1000);
@@ -23,6 +23,7 @@ export function agentForChannel(channelName) {
   const name = String(channelName || "");
   for (const [desk, ch] of Object.entries(DESK_CHANNELS)) if (ch === name) return DESKS[desk];
   if (name === DESIGNER.channel) return "design";
+  if (name === OPS_CHANNEL) return "ops";
   if (name === PUBLISHED_FEED) return "chief";
   return null;
 }
