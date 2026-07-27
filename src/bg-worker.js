@@ -8,6 +8,8 @@ import { mkdirSync, writeFileSync, readFileSync, appendFileSync } from "node:fs"
 import { join } from "node:path";
 import { ROOT, config, USER_CALL } from "./config.js";
 import { sendMessage } from "./telegram.js";
+import { hasSlack, say, PUBLISHED_FEED } from "./slack.js";
+import { identityOf } from "./press-agents.js";
 
 const LIMIT = 4000;
 // 자식 작업 최대 실행시간 — 초과 시 강제 종료(무한 매달림 방지). 기본 무제한(0). BG_MAX_MS 로 제한 걸 수 있음.
@@ -53,8 +55,33 @@ export function buildReport({ label, ok, output, error }) {
   return `${USER_CALL}! 백그라운드 작업 ${head} — "${label}"\n\n${body}`;
 }
 
-// 결과를 허용된 모든 채팅에 분할 전송. send/targets 주입 가능(테스트).
+// detail.press 편집국 작업(취재·기사·발행·쿠팡·부서명)인지 판별.
+// 발행인 지시(2026-07-28): 편집국 작업 완료는 형 텔레그램이 아니라 편집장 슬랙으로만 보고한다.
+// 한준호(텔레그램)는 개인 비서·시스템 관리만, 지면 콘텐츠는 편집장 소관.
+export function isPressLabel(label = "") {
+  return /취재|기사|발행|편집|press|newsroom|detail|쿠팡|coupang|조선·?해양|테크·?AI|산업·?글로벌|인사이트|금융|쇼핑/i.test(label);
+}
+
+// 편집장(남기훈) 명의 슬랙 보고문. 형을 부르는 인사("형!")를 붙이지 않는다.
+export function buildPressReport({ label, ok, output, error }) {
+  const head = ok ? "📰 편집국 작업 완료" : "📰 편집국 작업 실패";
+  const body = ok ? tailOf(output) : (error || "알 수 없는 오류") + "\n\n" + tailOf(output, 600);
+  return `${head} — ${label}\n\n${body}`;
+}
+
+// 결과 보고. 편집국 작업이면 편집장 슬랙으로, 그 외에는 형 텔레그램으로. send/targets 주입 가능(테스트).
 export async function report({ label, ok, output, error }, { send = sendMessage, targets = config.telegramAllowedChatIds } = {}) {
+  // 편집국 작업은 텔레그램에 절대 띄우지 않는다 — 편집장 슬랙으로만 간다.
+  if (isPressLabel(label)) {
+    const msg = buildPressReport({ label, ok, output, error });
+    if (hasSlack()) {
+      try {
+        await say(PUBLISHED_FEED, msg, { ...(identityOf("chief") || {}) });
+        return { pushed: true, channel: "slack", msg };
+      } catch { /* 슬랙 실패해도 텔레그램으로 폴백하지 않는다(형 요청) */ }
+    }
+    return { pushed: false, channel: "slack", msg };
+  }
   const msg = buildReport({ label, ok, output, error });
   if (!config.telegramBotToken || !targets.length) return { pushed: false, msg };
   for (const chatId of targets) {
