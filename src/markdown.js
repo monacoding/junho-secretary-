@@ -116,6 +116,31 @@ export function mdToHtml(md) {
   return out.join("\n");
 }
 
+// claude/시스템이 정상 글 대신 뱉는 사용량한도·에러 출력의 시그니처.
+// 이게 본문으로 그대로 발행돼 사고가 났다(weekly-limit 문구 156건). 발행 전 반드시 걸러낸다.
+const NON_ARTICLE_SIGNATURES = [
+  /you'?ve hit your .{0,20}limit/i, // "You've hit your weekly limit"
+  /\b(usage|weekly|rate)\s+limit\b/i,
+  /resets?\b.{0,40}\b(am|pm)\b/i, // "resets Jul 27 at 9pm"
+  /I'?ve exhausted/i, // draft #21 사례
+  /too many requests|\b429\b/i,
+  /API Error|Execution error|Connection closed/i,
+  /please run \/login/i,
+];
+
+// 이 텍스트가 실제로 발행 가능한 '글'인지 검사한다. { ok, reason }.
+// (1) '# 제목' 형식의 마크다운이어야 하고, (2) 사용량한도·시스템 에러 출력이 섞이면 안 된다.
+export function assertPublishableArticle(text) {
+  const t = String(text || "").trim();
+  if (t.length < 200) return { ok: false, reason: `본문이 너무 짧음(${t.length}자)` };
+  if (!/^#\s+\S/m.test(t))
+    return { ok: false, reason: "'# 제목' 형식의 글이 아님(에러/한도 출력일 가능성)" };
+  for (const re of NON_ARTICLE_SIGNATURES) {
+    if (re.test(t)) return { ok: false, reason: `발행 금지 시그니처 감지(${re.source})` };
+  }
+  return { ok: true };
+}
+
 // 첫 '# 제목' 줄을 제목으로 떼어내고 나머지를 본문으로 반환.
 export function splitTitle(md) {
   const lines = String(md).split("\n");

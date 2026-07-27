@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, config } from "./config.js";
 import { createPost, ensureCategory, uploadMedia } from "./wpapi.js";
-import { mdToHtml, splitTitle } from "./markdown.js";
+import { mdToHtml, splitTitle, assertPublishableArticle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
 import { hasImageAgent, generateImage } from "./image-agent.js";
@@ -140,11 +140,12 @@ export async function postFromUrl({ url, hint = "", stream = false, image = null
         `${url} 한일 미니 가습기 2L`,
     };
   }
-  if (article.length < 30) {
+  const gate = assertPublishableArticle(article);
+  if (!gate.ok) {
     const tail = (r.err || r.out || "").trim().slice(-300);
     return {
       ok: false,
-      error: `글 생성 실패(빈 결과). claude 로그인/실행을 확인하세요.${tail ? "\n" + tail : ""}`,
+      error: `발행 차단 — ${gate.reason}. claude 로그인/실행을 확인하세요.${tail ? "\n" + tail : ""}`,
     };
   }
 

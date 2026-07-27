@@ -18,7 +18,7 @@ import { DISCLOSURE, DISCLOSURE_TOP_HTML } from "./coupang-post.js";
 import { stockPhotos } from "./coupang-photos.js";
 import { hasClient, createPost, ensureCategory, uploadMedia } from "./wpapi.js";
 import { loadBalance } from "./newsroom-balance.js";
-import { mdToHtml, splitTitle } from "./markdown.js";
+import { mdToHtml, splitTitle, assertPublishableArticle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
 import { auditRules } from "./audit-rules.js";
@@ -237,8 +237,9 @@ async function cycle() {
   // 2) 본문 확보 (파일 없으면 claude 출력 사용) + 제휴 링크/이미지/고지 부착
   let article = (r.fileExists ? readFileSync(file, "utf8") : r.out || "").trim();
   article = article.replace(/\n?DONE\s*$/i, "").trim();
-  if (!article || article.length < 30) {
-    console.error("❌ 글 생성 실패(빈 결과). claude 로그인/실행을 확인하세요.");
+  const gate = assertPublishableArticle(article);
+  if (!gate.ok) {
+    console.error(`❌ 발행 차단 — ${gate.reason}. claude 출력 앞부분: ${article.slice(0, 120)}`);
     return false;
   }
   const { title, body } = splitTitle(article);
