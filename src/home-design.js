@@ -26,13 +26,37 @@ export const TAGLINE = "모든 정보의 디테일을 한 눈에";
 export const OLLAMA_CSS = `
 /* 토큰은 :root 에 둔다. 예전엔 .olla-home 에만 있었는데, 그러면 홈 본문 밖(마스트헤드·푸터·
  * 카테고리 목록·기사 페이지)에서 var(--navy) 같은 값이 통째로 비어 색이 안 먹는다. */
+/* 리브랜딩(theguru 이탈) — 팔레트를 통째로 교체했다. 더구루 판박이의 정체는 시안 강조색 +
+ * 섹션마다 도는 4색(시안/레드/라일락/틸) + 전역 -0.06em 자간이었다(design/theguru-spec.md 이탈 검토).
+ * FT·Semafor·Axios 는 하나같이 순검정(#000)·순회색(#808080) 없이 웜/쿨 다크 잉크 한 벌만 쓰고,
+ * 강조색도 섹션마다 색상(hue)을 바꾸지 않고 같은 파랑 계열의 톤(명도)만 바꾼다 — "컬러 절제 +
+ * 톤 변주". 그래서 c-red/c-sub/c-green(색상 로테이션) 토큰은 없앴고, 대신 accent 계열 안에서
+ * 밝기만 다른 accent-deep/accent-mute 를 더했다. ink/charcoal/body/mute 는 순회색이 아니라
+ * 전부 쿨톤(파랑기가 도는) 다크 그레이다 — 신문 잉크에 가깝게, 액센트(navy)와 같은 색공간에서
+ * 나오게 해 팔레트 전체가 한 가족처럼 보이게 한다. */
 :root{
-  --ink:#222222;--ink-deep:#000000;--charcoal:#363636;--body:#808080;--mute:#999999;
-  --canvas:#ffffff;--soft:#f6f7f9;--dark:#333740;--navy:#333740;--accent:#2abfe5;
-  --c-red:#a6170c;--c-sub:#bd7acc;--c-green:#03968b;
-  --hairline:#dedede;--hairline-strong:#848484;--line-list:#e0e0e0;--line-thin:#dddddd;
+  --ink:#1a2233;--ink-deep:#0b1420;--charcoal:#2b313d;--body:#6b7280;--mute:#8b93a3;
+  --canvas:#ffffff;--soft:#f4f6f9;--dark:#14213d;--navy:#14213d;
+  --accent:#1d4e89;--accent-deep:#0f2f57;--accent-mute:#6b85a8;
+  --hairline:#e2e5ea;--hairline-strong:#a7adb8;--line-list:#e6e8ec;--line-thin:#dcdfe4;
   --sans:-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif;
 }
+/* 값별 근거 —
+ * ink #1a2233 : 순검정(#222222) 대신 남색 쪽으로 10~15도 튼 잉크. 본문 글자색으로 쓰기엔
+ *   순검정보다 화면에서 눈부심이 덜하고, navy 액센트와 같은 색상환 조각이라 팔레트가 갈라지지 않는다.
+ * ink-deep #0b1420 : 히어로 풀블리드·중형 헤드라인 배경처럼 "거의 검정"이 필요한 자리용.
+ *   순검정(#000000)이 아니라 ink 보다 한 단계 더 짙은 같은 색상이라 사진이 그 위에 있어도 색끼리 안 싸운다.
+ * charcoal #2b313d / body #6b7280 / mute #8b93a3 : 제목·본문·보조텍스트 3단 위계. 순회색(#808080·#999999)
+ *   대신 전부 남색 쪽으로 튼 톤이라 어떤 크기·굵기로 섞여도 "같은 잉크통에서 나온" 느낌이 유지된다.
+ * soft #f4f6f9 : 사진 없는 카드·썸네일 자리표시자의 배경. 흰 캔버스보다 살짝 어둡되 톤은 hairline 과
+ *   같은 계열 — 그 자체가 눈에 띄면 안 되는 자리라 팔레트 안에서 가장 존재감 없는 색을 쓴다.
+ * accent #1d4e89 / accent-deep #0f2f57 / accent-mute #6b85a8 : 강조색 하나(파랑)를 명도만 바꿔 세 단계로
+ *   쓴다 — 옛 시안(#2abfe5)은 채도가 높아 눈에 띄긴 해도 "전문지"보다 "스타트업 랜딩"에 가까웠다.
+ *   navy(#14213d)에 가까운 어두운 파랑은 신뢰감·안정감이 우선인 매체 톤에 맞고, 세 단계 명도만으로
+ *   섹션·1~3위 랭킹 강조 같은 "색상 로테이션이 하던 일"을 대신한다.
+ * hairline 계열(#e2e5ea/#a7adb8/#e6e8ec/#dcdfe4) : 옛 회색 계열(#dedede 등)도 순회색이었다. 넷 다 살짝
+ *   푸른 기를 얹어 ink/accent 와 같은 색공간에 놓이게 하면서, 서로 값 차이는 그대로 남겨 굵은 선/얇은 선/
+ *   목록 구분선/카드 테두리의 위계를 유지한다. */
 /* 서체는 사이트 전체가 한 벌이어야 한다. 여기까지는 홈만 산세리프였고 카테고리 목록·기사 페이지는
  * 테마 기본 세리프(Cardo)라, 같은 사이트의 두 페이지가 다른 매체처럼 보였다.
  * 테마 h1~h6 규칙이 (0,0,1) 이라 body 를 앞에 붙여 (0,0,2) 로 이긴다. */
@@ -41,10 +65,14 @@ body h1,body h2,body h3,body h4,body h5,body h6{font-family:var(--sans);letter-s
 .olla-home{
   font-size:13px;color:var(--charcoal);background:var(--canvas);
 }
-/* 전역 자간 -0.06em — 더구루의 "빽빽함"의 정체다(reset_cache.css:39~47 이 모든 요소에 건다).
- * 자간만 옮겨도 같은 글자 크기에서 한 줄에 들어가는 글자 수가 달라져 인상이 확 바뀐다.
- * 예외는 세 곳뿐 — 섹션 제목(0), 발췌문(-0.03em), 내비(-0.02em). 각 규칙에서 다시 지정한다. */
-.olla-home,.olla-home *{letter-spacing:-.06em}
+/* 전역 자간 -0.01em — 더구루의 전역 -0.06em("빽빽함")을 걷어냈다. 그 값은 같은 글자 크기에서
+ * 한 줄에 들어가는 글자 수를 늘려 지면을 빽빽하게 만드는, theguru 특유의 신호였다.
+ * FT·Axios 류 전문지는 자간을 거의 정상값에 가깝게 두고(관성이 아니라 절제), 화면을 읽기 편하게
+ * 남겨 둔 여백으로 "여유 있는 매체"라는 인상을 만든다. -0.01em 은 시스템 폰트 기본 자간을
+ * 거의 그대로 두면서 살짝만 조인 값이다. 예외는 섹션 제목(0)뿐 — 발췌문·내비는 이제 전역값과
+ * 사실상 같아 따로 지정하지 않는다(과거엔 -0.03em/-0.02em으로 전역보다 "느슨하게" 보이려 했지만,
+ * 전역 자체가 느슨해진 지금은 그 차등이 필요 없다). */
+.olla-home,.olla-home *{letter-spacing:-.01em}
 /* 폭은 테마와 싸우지 않고 워드프레스 정식 경로로 얻는다 — homeBlocks() 가 바깥 그룹에 align:full 을
  * 주면 테마가 알아서 화면 전체 폭을 내주고, 여기서 max-width 로 1240 까지만 쓰고 가운데 정렬한다.
  * 예전엔 left:50% + translateX(-50%) 로 억지 브레이크아웃을 했는데, 테마가 거는 margin-inline:auto
@@ -59,24 +87,24 @@ body h1,body h2,body h3,body h4,body h5,body h6{font-family:var(--sans);letter-s
 /* 기사 페이지 — 테마 기본값은 제목이 세리프(Cardo) 40px 라 블로그처럼 보인다.
  * 뉴스 기사는 제목·본문이 같은 산세리프 계열이어야 신문처럼 읽힌다. 폭도 620 → 700 으로 살짝 넓혔다. */
 body.single .wp-block-post-title{
-  font-size:34px;line-height:1.35;letter-spacing:-.02em;font-weight:800;color:#0f1b2d;
+  font-size:34px;line-height:1.35;letter-spacing:-.02em;font-weight:800;color:var(--ink-deep);
 }
-body.single .wp-block-post-content{font-size:17.5px;line-height:1.85;color:#1f2937}
+body.single .wp-block-post-content{font-size:17.5px;line-height:1.85;color:var(--charcoal)}
 /* 기자 바이라인 — 본문 맨 앞 "최도현 기자". 작성자를 테마 메타에서 뺐으니(계정=회장) 여기가 서명이다. */
 .dp-byline{font-size:14px;font-weight:600;color:var(--accent);margin:0 0 22px;letter-spacing:-.02em}
 /* 기사 하단 기자 소개 박스 — 증명사진 + 이름·직함 + 한 줄 소개. 신문 기명기사의 기자 프로필과 같다. */
 .dp-author{display:flex;gap:16px;align-items:center;margin:40px 0 8px;padding:20px;
-  border:1px solid #e5e7eb;border-radius:10px;background:#fafbfc}
-.dp-author-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:0 0 72px;border:1px solid #e5e7eb}
-.dp-author-name{font-size:16px;font-weight:700;color:#0f1b2d;letter-spacing:-.02em}
+  border:1px solid var(--hairline);border-radius:10px;background:var(--soft)}
+.dp-author-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:0 0 72px;border:1px solid var(--hairline)}
+.dp-author-name{font-size:16px;font-weight:700;color:var(--ink-deep);letter-spacing:-.02em}
 .dp-author-role{font-size:13px;font-weight:500;color:var(--accent);margin-left:2px}
-.dp-author-bio{font-size:13.5px;line-height:1.65;color:#4b5563;margin-top:6px}
+.dp-author-bio{font-size:13.5px;line-height:1.65;color:var(--body);margin-top:6px}
 body.single .wp-block-post-content p{margin:0 0 20px}
 body.single .wp-block-post-content h2{
-  font-size:22px;font-weight:700;color:#0f1b2d;margin:40px 0 14px;
-  padding-bottom:8px;border-bottom:1px solid #e5e7eb;
+  font-size:22px;font-weight:700;color:var(--ink-deep);margin:40px 0 14px;
+  padding-bottom:8px;border-bottom:1px solid var(--hairline);
 }
-body.single .wp-block-post-content h3{font-size:19px;font-weight:700;color:#0f1b2d;margin:32px 0 10px}
+body.single .wp-block-post-content h3{font-size:19px;font-weight:700;color:var(--ink-deep);margin:32px 0 10px}
 /* 폭은 테마가 정한 620px 를 그대로 쓴다. max-width 만 덮어쓰면 테마가 :where() 로 함께 걸어둔
  * margin-inline:auto 가 딸려오지 않아 가운데 정렬이 풀린다 — 실측: 본문만 left 0 / 905px 로 튀어
  * 제목·사진(left 330)과 어긋났다. 넓히려면 margin:0 auto 를 같이 줘야 한다. */
@@ -110,7 +138,7 @@ header.wp-block-template-part,footer.wp-block-template-part{
 .olla-home .wp-block-group,.olla-home .wp-block-query,.olla-home .wp-block-post-template{
   max-width:none;width:auto;margin-left:0;margin-right:0;
 }
-/* 자간은 위 전역 규칙(-0.06em)에 맡긴다 — 여기서 다시 지정하면 특이도가 같아 제목만 헐거워진다.
+/* 자간은 위 전역 규칙(-0.01em)에 맡긴다 — 여기서 다시 지정하면 특이도가 같아 제목만 헐거워진다.
  * font-family:inherit 이 핵심이다. 테마가 h1~h6 에 font-family 로 세리프(Cardo)를
  * 걸어 두는데(특이도 (0,0,1)), 우리 규칙이 font-family 를 아예 안 잡고 있어서 홈의 모든 제목 —
  * 브랜드·섹션 헤더·카드 제목 — 이 세리프로 나왔다(실측: computed fontFamily 가 'Cardo').
@@ -119,9 +147,12 @@ header.wp-block-template-part,footer.wp-block-template-part{
 .olla-home a{color:var(--ink);text-decoration:none}
 .olla-home p{margin:0}
 
-/* ── 상단 내비바 — 더구루 #header 실측(index_cache.css:26~45) ─────────────────
- * 원본은 화면 전체를 덮는 50px 짜리 반투명 네이비 바를 맨 위에 고정하고, 그 위에
- * 왼쪽으로 19도 기운 회색 판 두 장(#b0b0b0 / #909090)에 로고를 얹는다. 라운드는 없다.
+/* ── 상단 내비바 — 플랫 마스트헤드(리브랜딩으로 더구루 사선 판 폐기) ─────────────
+ * 원본(#header, index_cache.css:26~45)은 19도 기운 회색 판 두 장 + GNB 점(●) 구분자다.
+ * 처음 리브랜딩 때 색만 바꿨더니 여전히 더구루 헤더로 바로 읽혔다 — 사선 판과 원형 점은
+ * 색이 아니라 기하학으로 각인된 시그니처라 형태 자체를 걷어내야 한다(검수 지적).
+ * FT·Bloomberg·Axios 류 마스트헤드는 전부 플랫이다 — 판·기울임 없이 바 배경 위에
+ * 워드마크를 직접 얹는다. 바 자체(50px sticky, 좌 로고/우 GNB)는 그대로 두고 스킨만 바꾼다.
  * 지금까지 우리 내비바는 1240 안쪽에 갇힌 라운드 6px 박스였다 — 바로 아래 검정 풀블리드
  * 히어로와 폭이 어긋나 지면 맨 위가 두 겹으로 보였다.
  * 이제 홈 본문이 아니라 header 템플릿 파트에 살아서 모든 페이지 맨 위에 온다.
@@ -130,42 +161,42 @@ header.wp-block-template-part,footer.wp-block-template-part{
  * 클래스를 두 번 써 (0,2,0) 으로 올린 건 테마의 :where() 폭 규칙(0,1,0)을 이기기 위해서다. */
 .olla-hero.olla-hero{
   position:sticky;left:0;top:0;z-index:10000;width:100%;height:50px;box-sizing:border-box;
-  background:rgba(51,55,64,.94);border-radius:0;margin:0;overflow:hidden;max-width:none;
+  background:rgba(20,33,61,.94);border-radius:0;margin:0;overflow:hidden;max-width:none;
   display:flex;align-items:center;gap:0;flex-wrap:nowrap;
   padding:0 max(16px,calc((100vw - 1240px) / 2));
 }
-/* 로고 판은 판째로 19도 기울이고 글자만 다시 되돌린다 — 원본이 h1 b img 로 하는 그대로다.
- * margin-left 음수는 기울어진 판의 왼쪽 아래 모서리를 정렬선에 맞추는 보정이다. */
-.olla-hero h1{
-  height:50px;background:#b0b0b0;transform:skewX(-19deg);margin:0 0 0 -10px;
-  display:flex;align-items:center;padding:0 20px 0 25px;
-}
+/* 워드마크는 판 없이 네이비 바 위에 직접 선다 — 20px 800 흰 글자, 웨이트·크기만으로 무게를
+ * 잡는다(전문지 조사: 웹폰트 없는 매체도 마스트헤드는 굵은 산세리프 워드마크 하나로 끝낸다). */
+.olla-hero h1{height:50px;display:flex;align-items:center;margin:0}
 .olla-hero h1 a{display:block;text-decoration:none}
-.olla-hero h1 b{
-  transform:skewX(19deg);display:block;font-size:22px;font-weight:800;color:var(--navy);letter-spacing:.02em;
-}
+.olla-hero h1 b{display:block;font-size:20px;font-weight:800;color:#fff;letter-spacing:-.01em}
+/* 부제는 판이 아니라 킥커 라벨이다 — 11px 대문자 자간 .08em 반투명 흰색.
+ * 워드마크와는 1px 반투명 세로줄로 구분한다. 점(●) 구분자는 더구루 시그니처라 어디에도 안 쓴다. */
 .olla-hero .sub{
-  height:50px;background:#909090;transform:skewX(-19deg);margin-left:-1px;
-  display:flex;align-items:center;padding:0 10px 0 16px;
+  height:50px;display:flex;align-items:center;margin-left:14px;padding-left:14px;
+  border-left:1px solid rgba(255,255,255,.2);
 }
 .olla-hero .sub b{
-  transform:skewX(19deg);display:block;font-size:12px;font-weight:600;color:#23262d;
-  letter-spacing:.1em;text-transform:uppercase;
+  display:block;font-size:11px;font-weight:600;color:rgba(255,255,255,.55);
+  letter-spacing:.08em;text-transform:uppercase;
 }
 .olla-pills{display:flex;gap:0;flex-wrap:nowrap;align-items:center;margin-left:15px}
-/* GNB 는 더구루도 자간을 -0.02em 만 준다(index_cache.css:44~45) — 메뉴는 빽빽하면 되레 읽기 나쁘다. */
+/* GNB 는 자간을 -0.02em 만 준다 — 메뉴는 빽빽하면 되레 읽기 나쁘다(전역 -0.01em 보다 살짝 더 조인다). */
 .olla-hero a.olla-pill{
   position:relative;color:#fff;font-size:16px;font-weight:500;letter-spacing:-.02em;
   padding:0 14px;line-height:50px;display:inline-block;white-space:nowrap;text-decoration:none;
 }
-/* 항목 사이 구분자는 세로줄이 아니라 3px 원형 점이다 — 원본 #gnb li a:after 그대로. */
+/* 항목 사이 구분자는 1px×12px 반투명 세로줄이다 — 3px 원형 점은 원본 #gnb li a:after
+ * 시그니처라 형태째 교체했다(리브랜딩 1순위 디테일). left:0 이 양쪽 padding 14px 의 경계다. */
 .olla-hero a.olla-pill + a.olla-pill::before{
-  content:"";position:absolute;left:-3px;top:50%;margin-top:-2px;
-  width:3px;height:3px;border-radius:50%;background:var(--line-thin);
+  content:"";position:absolute;left:0;top:50%;margin-top:-6px;
+  width:1px;height:12px;background:rgba(255,255,255,.2);
 }
-.olla-hero a.olla-pill:hover{color:#aaa;background:none}
-/* 현재 보고 있는 부서에 불을 켜 준다 — 카테고리 목록에서 "내가 어디에 있나"가 보여야 한다. */
-.olla-hero a.olla-pill.is-current{color:var(--accent);font-weight:700}
+.olla-hero a.olla-pill:hover{color:var(--mute);background:none}
+/* 현재 보고 있는 부서에 불을 켜 준다 — 컬러 글자(--accent #1d4e89)는 네이비 바 위에서
+ * 명도차가 없어 안 보인다. 흰 700 + 밑면 2px 라이트 네이비로 이중 신호를 준다.
+ * border-bottom 이 아니라 inset shadow 인 건 50px 바(overflow:hidden)에서 border 가 잘려서다. */
+.olla-hero a.olla-pill.is-current{color:#fff;font-weight:700;box-shadow:inset 0 -2px 0 var(--accent-mute)}
 
 /* ── 섹션 헤더 ────────────────────────────────────────
  * 더구루 .bs_tit 실측(index_cache.css:155~167) — 26px 컬러 제목 + 1px 컬러 밑줄,
@@ -177,16 +208,19 @@ header.wp-block-template-part,footer.wp-block-template-part{
   display:flex;justify-content:space-between;align-items:baseline;
   border-bottom:1px solid var(--accent);padding-bottom:11px;margin-bottom:20px;
 }
-.olla-secthead h2{font-size:26px;font-weight:700;color:var(--accent);letter-spacing:-.02em}
+.olla-secthead h2{font-size:26px;font-weight:700;color:var(--accent);letter-spacing:0}
 .olla-secthead a{font-size:13px;color:var(--accent);letter-spacing:0}
 .olla-secthead a:hover{opacity:.75}
-/* 섹션마다 강조색을 돌린다(시안→레드→라일락→틸). 더구루가 지면에 리듬을 주는 방식이다. */
-.olla-secthead.olla-tone-red{border-bottom-color:var(--c-red)}
-.olla-secthead.olla-tone-red h2,.olla-secthead.olla-tone-red a{color:var(--c-red)}
-.olla-secthead.olla-tone-sub{border-bottom-color:var(--c-sub)}
-.olla-secthead.olla-tone-sub h2,.olla-secthead.olla-tone-sub a{color:var(--c-sub)}
-.olla-secthead.olla-tone-green{border-bottom-color:var(--c-green)}
-.olla-secthead.olla-tone-green h2,.olla-secthead.olla-tone-green a{color:var(--c-green)}
+/* 섹션마다 색을 돌리던 자리 — 더구루는 색상(hue)을 돌렸다(시안→레드→라일락→틸).
+ * 리브랜딩 원칙은 "컬러 절제 + 톤 변주" — 색상은 하나(accent, 파랑)만 쓰고 section마다
+ * 밝기(명도)만 바꾼다. 클래스 이름(olla-tone-red 등)은 homeBlocks() 마크업이 그대로
+ * 물고 있어 CSS 훅으로만 재사용한다 — 실제로 칠해지는 색은 더 이상 빨강·라일락·초록이 아니다. */
+.olla-secthead.olla-tone-red{border-bottom-color:var(--ink)}
+.olla-secthead.olla-tone-red h2,.olla-secthead.olla-tone-red a{color:var(--ink)}
+.olla-secthead.olla-tone-sub{border-bottom-color:var(--accent-mute)}
+.olla-secthead.olla-tone-sub h2,.olla-secthead.olla-tone-sub a{color:var(--accent-mute)}
+.olla-secthead.olla-tone-green{border-bottom-color:var(--accent-deep)}
+.olla-secthead.olla-tone-green h2,.olla-secthead.olla-tone-green a{color:var(--accent-deep)}
 
 /* ── 글 그리드 (WP query + 미리보기 공용) ─────────────────────────────────
  * 코어와 정면으로 부딪히는 구간이라 특이도(specificity)를 명시해 둔다.
@@ -363,10 +397,10 @@ body.home{overflow-x:clip}
   content:"";position:absolute;top:0;height:100%;width:21.8%;z-index:2;pointer-events:none;
 }
 .olla-home .olla-hero-post .wp-block-post-featured-image::before{
-  left:-1px;background:linear-gradient(to right,#000000,rgba(0,0,0,0));
+  left:-1px;background:linear-gradient(to right,var(--ink-deep),rgba(0,0,0,0));
 }
 .olla-home .olla-hero-post .wp-block-post-featured-image::after{
-  right:-1px;background:linear-gradient(to left,#000000,rgba(0,0,0,0));
+  right:-1px;background:linear-gradient(to left,var(--ink-deep),rgba(0,0,0,0));
 }
 /* 사진 아랫단 115px 그림자(원본 bg_shadow.png) — 밝은 사진에서도 아래 텍스트가 뜨지 않게. */
 .olla-home .olla-hero-post .wp-block-post::after,.olla-herocard::after{
@@ -393,7 +427,7 @@ body.home{overflow-x:clip}
 /* 원본은 제목 아래 14px #ddd 부제를 두는 자리다(현재 원본에선 주석 처리돼 미노출). 우린 날짜를 넣는다. */
 .olla-home .olla-hero-post .wp-block-post-date,.olla-herocard .date{
   position:absolute;left:2.42%;bottom:180px;z-index:3;margin:0;
-  font-size:14px;line-height:21px;color:#dddddd;text-shadow:0 0 8px rgba(0,0,0,.9);
+  font-size:14px;line-height:21px;color:var(--line-thin);text-shadow:0 0 8px rgba(0,0,0,.9);
 }
 /* 사진 없는 글이 헤드라인에 걸리면 figure 자체가 없어 높이가 0 이 된다 — 검정 판을 직접 세운다. */
 .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail),.olla-herocard.is-text{
@@ -439,7 +473,7 @@ body.home{overflow-x:clip}
 }
 .olla-home .olla-side .olla-secthead h2,
 .olla-home .olla-main .olla-secthead h2,
-.olla-home .olla-tcol .olla-secthead h2{font-size:17px;color:var(--charcoal);letter-spacing:-.06em}
+.olla-home .olla-tcol .olla-secthead h2{font-size:17px;color:var(--charcoal);letter-spacing:-.01em}
 /* 열 헤더의 더보기는 부서로 들어가는 길이다 — 26px 섹션 헤더의 컬러 링크보다 한 단계 낮춘다. */
 .olla-home .olla-tcol .olla-secthead a{font-size:12px;color:var(--mute)}
 /* 사이드바 랭킹 목록 — 더구루 .arl_076 실측(index-cnts.css:140~179).
@@ -613,7 +647,7 @@ body.home{overflow-x:clip}
 .olla-home .olla-trio > *,.olla-home .olla-tcol > *{margin-top:0}
 /* 카드와 리스트 사이 30px 은 원본이 두 블록 사이에 끼우는 skin_margin 값 그대로다(스펙 1-4). */
 .olla-home .olla-tcol .olla-hlist{margin-top:30px}
-/* 3분할 존은 항상 첫 섹션이라 강조색은 기본(시안) 하나뿐이다 — 2:1 존처럼 톤 분기를 두지 않는다. */
+/* 3분할 존은 항상 첫 섹션이라 강조색은 기본(accent 네이비 #1d4e89) 하나뿐이다 — 2:1 존처럼 톤 분기를 두지 않는다. */
 
 /* ── 제목만 리스트 — 더구루 .hdl_003_01 실측(index-cnts.css:248~262) ───────────
  * 3분할 존의 열은 폭이 393px 뿐이라 썸네일 155px 을 빼면 글자 자리가 218px 밖에 없다.
@@ -679,18 +713,18 @@ body.home{overflow-x:clip}
  * 그리드에선 열을 만들지 못하고 오른쪽 열만 24px 아래로 내려앉는다. */
 .olla-home .olla-duo > *{margin-top:0}
 /* 썸네일 왼쪽 5px 바가 섹션 색을 다시 찍는 게 원본의 시그니처다(스펙 4-6).
- * 기본값(시안)은 리스트 규칙이 이미 갖고 있으니 나머지 세 톤만 덮는다. */
-.olla-home .olla-duo.olla-tone-red .olla-list .wp-block-post::after{background:var(--c-red)}
-.olla-home .olla-duo.olla-tone-sub .olla-list .wp-block-post::after{background:var(--c-sub)}
-.olla-home .olla-duo.olla-tone-green .olla-list .wp-block-post::after{background:var(--c-green)}
+ * 기본값(accent 네이비)은 리스트 규칙이 이미 갖고 있으니 나머지 세 톤만 덮는다. */
+.olla-home .olla-duo.olla-tone-red .olla-list .wp-block-post::after{background:var(--ink)}
+.olla-home .olla-duo.olla-tone-sub .olla-list .wp-block-post::after{background:var(--accent-mute)}
+.olla-home .olla-duo.olla-tone-green .olla-list .wp-block-post::after{background:var(--accent-deep)}
 
 /* ── 중형 헤드라인 — 더구루 .hdl_018_02 실측(index-cnts.css:209~227) ────────────
- * 검정(#222) 판 위에 사진을 깔고, 아래 115px 그림자 위에 흰 제목을 얹는다.
+ * 어두운(--ink) 판 위에 사진을 깔고, 아래 115px 그림자 위에 흰 제목을 얹는다.
  * 대형 히어로(40px 제목이 사진 옆 검정 여백에서 시작)와는 배치가 다르다 — 여긴 제목이
  * 사진 위에 직접 올라간다. 제목·부제 모두 원본이 .ofe 로 한 줄 말줄임이다(스펙 4-5) —
  * 두 줄로 흐르면 사진을 가려서 사진과 글자가 서로를 잡아먹는다. */
 .olla-home .olla-mid .wp-block-post{
-  position:relative;display:block;background:#222222;border:0;border-radius:0;padding:0;gap:0;margin:0;
+  position:relative;display:block;background:var(--ink);border:0;border-radius:0;padding:0;gap:0;margin:0;
 }
 /* 카드의 텍스트 박스 padding(17px)이 남으면 제목의 left:20px 위에 얹혀 정렬선이 어긋난다. */
 .olla-home .olla-mid .wp-block-post > *{padding:0}
@@ -716,7 +750,7 @@ body.home{overflow-x:clip}
 .olla-home .olla-mid .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{
   position:absolute;left:20px;right:20px;bottom:14px;z-index:3;margin:0;
   font-size:13px;line-height:20px;height:20px;min-height:0;flex:none;color:#ffffff;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.06em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em;
   text-shadow:0 0 5px rgba(0,0,0,.85);
 }
 .olla-home .olla-mid .wp-block-post-date{display:none}
@@ -726,7 +760,7 @@ body.home{overflow-x:clip}
 }
 
 /* ── 푸터 — 더구루 #footer 실측(index_cache.css:113~127) ──────────────────────
- * 원본 푸터는 화면 전체를 #333740 로 덮고 안쪽을 전부 가운데 정렬한다. 흰 바탕에 얇은 선
+ * 원본 푸터는 화면 전체를 진한 네이비로 덮고 안쪽을 전부 가운데 정렬한다. 흰 바탕에 얇은 선
  * 하나로 끝내는 블로그 푸터와 인상이 다르다 — 지면의 아래쪽 무게를 헤더와 같은 색으로 받는다.
  * 좌표는 로고 위 40px·아래 20px, 메뉴 아래 20px, 바닥 50px.
  * 마스트헤드와 같이 footer 템플릿 파트에 살아서 모든 페이지 맨 아래에 온다 — 그래서 홈 좌우
@@ -740,10 +774,11 @@ body.home{overflow-x:clip}
   font-size:22px;font-weight:800;color:#fff;letter-spacing:.02em;padding-bottom:20px;
 }
 .olla-foot .brand a{color:#fff;text-decoration:none}
-/* 메뉴는 14px #ede6e0, 밑줄은 hover 에서만 나타난다(원본 transition border-color). */
+/* 메뉴는 밑줄은 hover 에서만 나타난다(원본 transition border-color).
+ * 글자색은 line-thin(밝은 쿨그레이) — 예전 웜톤 #ede6e0 는 새 쿨네이비 배경과 색온도가 어긋난다. */
 .olla-foot .foot-nav{margin-bottom:20px;font-size:0}
 .olla-foot .foot-nav a{
-  position:relative;display:inline-block;font-size:14px;color:#ede6e0;margin:0 12px;
+  position:relative;display:inline-block;font-size:14px;color:var(--line-thin);margin:0 12px;
   letter-spacing:-.02em;border-bottom:1px solid transparent;text-decoration:none;
 }
 .olla-foot .foot-nav a:hover{border-bottom-color:#fff}
@@ -756,12 +791,12 @@ body.home{overflow-x:clip}
  * 부서 메뉴가 사라지는지를 검사하는 테스트가 이 줄을 부서 메뉴로 오해한다. */
 .olla-foot .foot-meta{margin-bottom:24px;font-size:0}
 .olla-foot .foot-meta a{
-  display:inline-block;font-size:13px;color:#a8a29e;margin:0 10px;
+  display:inline-block;font-size:13px;color:var(--mute);margin:0 10px;
   letter-spacing:-.02em;border-bottom:1px solid transparent;text-decoration:none;
 }
-.olla-foot .foot-meta a:hover{border-bottom-color:#a8a29e}
+.olla-foot .foot-meta a:hover{border-bottom-color:var(--mute)}
 /* 푸터 본문만 자간이 0 이다(원본 #footer p{letter-spacing:0}) — 작은 회색 글씨는 빽빽하면 안 읽힌다. */
-.olla-foot p{font-size:12px;color:#888888;line-height:1.7;letter-spacing:0;margin:0}
+.olla-foot p{font-size:12px;color:var(--mute);line-height:1.7;letter-spacing:0;margin:0}
 .olla-foot p + p{margin-top:10px}
 /* 매체 설명만 폭을 잡아 준다 — 12px 글씨가 1240px 를 가로지르면 한 줄이 너무 길어 안 읽힌다. */
 .olla-foot .foot-about{max-width:560px;margin-left:auto;margin-right:auto}
@@ -774,7 +809,7 @@ body.home{overflow-x:clip}
 .olla-archive{padding-top:36px}
 /* 제목줄은 홈 섹션 헤더(.olla-secthead)와 같은 형태다 — 26px 컬러 제목 + 1px 컬러 밑줄. */
 .olla-archive .wp-block-query-title{
-  font-size:26px;font-weight:700;color:var(--accent);letter-spacing:-.02em;line-height:1.2;
+  font-size:26px;font-weight:700;color:var(--accent);letter-spacing:0;line-height:1.2;
   border-bottom:1px solid var(--accent);padding:0 0 11px;margin:0 0 20px;
 }
 /* 아카이브 카드는 홈 4열 카드 행과 같은 격자를 쓴다 — 지면 전체가 한 격자여야 포털로 읽힌다. */
@@ -813,11 +848,11 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
 /* 이전/다음 — 두 칸으로 갈라 세운다. 테마 기본은 링크가 파란 밑줄이고 라벨이 영문이라
  * 지면 어디에도 없는 색이 기사 끝에서만 튀었다. 라벨 한국어는 singleTemplate 에서 준다. */
 .olla-postnav{
-  max-width:1240px;margin:56px auto 0;padding:24px 20px 0;border-top:1px solid #e5e7eb;
+  max-width:1240px;margin:56px auto 0;padding:24px 20px 0;border-top:1px solid var(--hairline);
   display:grid;grid-template-columns:1fr 1fr;gap:24px;
 }
 .olla-postnav .wp-block-post-navigation-link{
-  font-size:12px;color:#8a94a3;letter-spacing:-.01em;min-width:0;
+  font-size:12px;color:var(--mute);letter-spacing:-.01em;min-width:0;
 }
 .olla-postnav .post-navigation-link-next{text-align:right}
 .olla-postnav .wp-block-post-navigation-link a{
@@ -827,7 +862,7 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
 .olla-postnav .wp-block-post-navigation-link a:hover{text-decoration:underline}
 /* 라벨은 링크 안에 들어오므로(linkLabel) 제목과 크기가 같아진다 — 라벨만 작은 회색으로 되돌린다. */
 .olla-postnav .post-navigation-link__label{
-  display:block;font-size:12px;font-weight:500;color:#8a94a3;letter-spacing:0;margin-bottom:6px;
+  display:block;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0;margin-bottom:6px;
 }
 /* 화살표 span 은 링크 밖 형제라 그대로 두면 라벨 위·아래로 따로 떨어진다(실측).
  * 방향은 라벨이 이미 말하고 있으니, span 은 접고 화살표를 라벨 줄에 글자로 붙인다. */
@@ -1068,8 +1103,7 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
   .olla-home .olla-cards .wp-block-post-featured-image img,
   .olla-home .olla-list .wp-block-post-featured-image img,
   .olla-home .olla-hlist .wp-block-post-featured-image img{width:100%;height:auto}
-  /* 제목 16px 2줄. 원본은 letter-spacing 을 -1px(px 단위!)로 주는데 16px 에서 -1px 은 -0.0625em
-   * 이라 우리 전역 -0.06em 과 사실상 같다 — 따로 지정하지 않는다. */
+  /* 제목 16px 2줄. 자간은 전역 -0.01em 을 그대로 물려받는다 — 별도 지정 없음. */
   .olla-home .olla-cards .wp-block-post-title,
   .olla-home .olla-list .wp-block-post-title,
   .olla-home .olla-hlist .wp-block-post-title,
@@ -1120,7 +1154,7 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
    * CSS 로는 못 이기지만, 부모 a 를 높이가 정해진 블록으로 만들고 img 에 height:100% 를 주면
    * 폭·높이가 둘 다 확정돼 aspect-ratio 는 무시된다(모바일 히어로와 같은 수법이다). */
   .olla-home .olla-tcol .olla-cards .wp-block-post-featured-image{
-    display:block;margin:0;line-height:0;background:#0e1720;
+    display:block;margin:0;line-height:0;background:var(--ink-deep);
   }
   .olla-home .olla-tcol .olla-cards .wp-block-post-featured-image a{display:block;aspect-ratio:2.15/1}
   .olla-home .olla-tcol .olla-cards .wp-block-post-featured-image img{width:100%;height:100%;object-fit:cover}
@@ -1135,7 +1169,7 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
   .olla-home .olla-tcol .olla-cards .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{
     display:block;margin:0 0 10px;
     font-size:15px;line-height:18px;height:auto;max-height:54px;min-height:0;flex:none;overflow:hidden;
-    color:var(--mute);letter-spacing:-.06em;
+    color:var(--mute);letter-spacing:-.01em;
   }
   .olla-home .olla-tcol .olla-cards .wp-block-post-date{display:block;margin:0;font-size:13px;color:var(--mute)}
   /* 머리 기사와 리스트 사이는 원본 모바일이 블록 사이에 끼우는 skin_margin 5px 그대로다(스펙 1-4).
@@ -1153,14 +1187,12 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
     position:static;height:auto;width:auto;flex-wrap:wrap;overflow:visible;
     margin:0;padding:0 16px 10px;
   }
-  /* 데스크톱의 -10px 보정은 좌우 여백이 넉넉할 때 이야기다 — 390px 에선 판이 화면 밖으로 나간다. */
-  .olla-hero h1{margin-left:0}
   .olla-pills{margin-left:0;flex-wrap:wrap;width:100%}
   .olla-hero a.olla-pill{line-height:2.2;padding:0 10px 0 0;font-size:14px}
-  /* 항목이 줄바꿈되면 줄 첫머리에 점만 덩그러니 남는다 — 좁은 화면에선 구분자를 접는다. */
+  /* 항목이 줄바꿈되면 줄 첫머리에 구분자만 덩그러니 남는다 — 좁은 화면에선 접는다. */
   .olla-hero a.olla-pill + a.olla-pill::before{display:none}
   /* ── 모바일 대형 헤드라인 — 더구루 .m_hdl_003 실측(mobile_main-cnts.css:118~137) ────
-   * 원본 모바일은 히어로를 두 층으로 나눈다 — 위는 #0e1720 판에 얹힌 2.15:1 사진(padding-top 46.471%),
+   * 원본 모바일은 히어로를 두 층으로 나눈다 — 위는 어두운(--ink-deep) 판에 얹힌 2.15:1 사진(padding-top 46.471%),
    * 아래는 흰 바탕에 제목 20px 3줄 + 부제 15px #999 3줄 + 날짜 13px. 글자가 사진 위에 얹히지 않는다.
    * 지금까지 우리 모바일 히어로는 데스크톱과 같은 5:3 사진 위에 24px 흰 제목을 얹고, 밝은 사진에서
    * 글자가 묻히는 걸 그라디언트를 사진 전체에 까는 식으로 계속 덧대 왔다(실측: 커버리지 65% → 100%).
@@ -1176,7 +1208,7 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
   /* 비율은 figure 가 아니라 그 안의 a 에 건다. 코어가 img 에 aspect-ratio:5/3 을 인라인으로 박아
    * CSS 로는 못 이기지만, 부모 a 를 높이가 정해진 블록으로 만들고 img 에 height:100% 를 주면
    * 폭·높이가 둘 다 확정돼 aspect-ratio 는 무시된다(리스트 155x103 과 같은 수법이다). */
-  .olla-home .olla-hero-post .wp-block-post-featured-image{max-width:none;background:#0e1720}
+  .olla-home .olla-hero-post .wp-block-post-featured-image{max-width:none;background:var(--ink-deep)}
   .olla-home .olla-hero-post .wp-block-post-featured-image a{display:block;aspect-ratio:2.15/1}
   .olla-home .olla-hero-post .wp-block-post-featured-image img{height:100%;opacity:1}
   /* 사진 아랫단 그림자는 글자가 사진 위에 있을 때만 필요하다 — 층을 나눴으니 걷어낸다. */
@@ -1195,7 +1227,7 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
   .olla-home .olla-hero-post .wp-block-post:not(.has-post-thumbnail) .wp-block-post-excerpt{
     display:block;position:static;margin:0 0 10px;
     font-size:15px;line-height:18px;height:auto;max-height:54px;min-height:0;flex:none;overflow:hidden;
-    color:var(--mute);letter-spacing:-.06em;
+    color:var(--mute);letter-spacing:-.01em;
   }
   .olla-home .olla-hero-post .wp-block-post-date{
     position:static;margin:0 0 17px;font-size:13px;line-height:1.4;color:var(--mute);text-shadow:none;
@@ -1209,7 +1241,7 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
    * 데스크톱 랭킹(.arl_076)은 [29px 숫자][90x60 썸네일][17px 2줄 제목]으로 한 줄 62px 인데,
    * 좁은 화면에서 원본은 아예 다른 블록을 쓴다 — 썸네일을 버리고 텍스트 한 줄만 남긴다.
    * 90px 썸네일이 390px 화면의 4분의 1을 먹고, 제목까지 2줄이면 열 건이 화면 다섯 장이 된다.
-   * 숫자는 20px 가는 회색(#bdbdbd), 1~3위만 라일락(#bd7acc)이고 제목은 16px normal 한 줄 말줄임이다.
+   * 숫자는 20px 가는 회색(--mute), 1~3위만 accent-mute 로 밝혀 대비를 주고 제목은 16px normal 한 줄 말줄임이다.
    * 데스크톱은 1~3위 제목까지 굵히지만 모바일 원본은 숫자 색 대비 하나로 끝낸다 — 그 굵기도 눌러 없앤다.
    * 좌표는 숫자 열 44px 하나뿐이고, 줄 사이와 블록 아래에 1px #ddd 를 둔다.
    * 선택자에 .olla-side 를 두 번 써 데스크톱 규칙(최대 (0,4,1))보다 무겁게 만든다. */
@@ -1226,9 +1258,9 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
   .olla-home .olla-side.olla-side .wp-block-post::before{display:none}
   /* 숫자는 원본이 Rubik 300 20px 이고 italic 이 아니다 — 데스크톱에서 준 italic 800 을 되돌린다. */
   .olla-home .olla-side.olla-side .wp-block-post::after{
-    font-size:20px;font-weight:300;font-style:normal;color:#bdbdbd;padding-right:0;
+    font-size:20px;font-weight:300;font-style:normal;color:var(--mute);padding-right:0;
   }
-  .olla-home .olla-side.olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:var(--c-sub)}
+  .olla-home .olla-side.olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:var(--accent-mute)}
   /* 제목은 3열에서 2열로 옮긴다(열이 둘뿐인데 3열을 그대로 두면 암시적 세 번째 칸이 생겨 줄이 어긋난다).
    * 16px normal 한 줄, 넘치면 말줄임 — 두 줄로 흐르면 원본의 촘촘한 열 건 리듬이 깨진다. */
   .olla-home .olla-side.olla-side ul.wp-block-post-template > li .wp-block-post-title{
@@ -1288,15 +1320,18 @@ body.archive .wp-block-post-featured-image img{border-radius:0}
 // WordPress.com 의 추가 CSS 처리기(SafeCSS)는 CSS 커스텀 변수 *정의*(`--ink:#111827`)를
 // 제거하면서 `var(--ink)` *참조*는 남겨, 색이 전부 깨진다. 그래서 전역 CSS 로 넣기 전
 // flattenCss() 로 변수를 실제 값으로 풀어 넣는다.
-// 값은 더구루 실측 팔레트(design/theguru-spec.md 3-2)를 그대로 옮긴 것이다.
+// 값은 리브랜딩 팔레트(:root 위 주석 참고 — theguru 이탈, 컬러 절제 + 톤 변주)를 그대로 옮긴 것이다.
+// :root 와 이 객체는 반드시 같은 값을 들고 있어야 한다 — flattenCss() 는 :root 텍스트를 파싱하지
+// 않고 이 표로 var() 를 치환하므로, 둘이 어긋나면 미리보기(:root 를 읽는 브라우저)와 실배포
+// (flattenCss 결과)가 서로 다른 색으로 보인다.
 const TOKENS = {
-  "--ink": "#222222", "--ink-deep": "#000000", "--charcoal": "#363636",
-  "--body": "#808080", "--mute": "#999999", "--canvas": "#ffffff",
-  "--soft": "#f6f7f9", "--dark": "#333740", "--navy": "#333740", "--accent": "#2abfe5",
-  "--c-red": "#a6170c", "--c-sub": "#bd7acc", "--c-green": "#03968b",
-  "--hairline": "#dedede", "--hairline-strong": "#848484", "--line-list": "#e0e0e0",
-  // 모바일 목록 구분선(스펙 3-2 line-thin) — 카드 테두리(#dedede)보다 한 톤 진하다.
-  "--line-thin": "#dddddd",
+  "--ink": "#1a2233", "--ink-deep": "#0b1420", "--charcoal": "#2b313d",
+  "--body": "#6b7280", "--mute": "#8b93a3", "--canvas": "#ffffff",
+  "--soft": "#f4f6f9", "--dark": "#14213d", "--navy": "#14213d",
+  "--accent": "#1d4e89", "--accent-deep": "#0f2f57", "--accent-mute": "#6b85a8",
+  "--hairline": "#e2e5ea", "--hairline-strong": "#a7adb8", "--line-list": "#e6e8ec",
+  // 모바일 목록 구분선(line-thin) — 카드 테두리(hairline)보다 한 톤 진하다.
+  "--line-thin": "#dcdfe4",
   // 서체 스택도 토큰이다 — 마스트헤드·본문·카드가 한 벌을 써야 페이지마다 인상이 안 갈린다.
   "--sans": '-apple-system,system-ui,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",Segoe UI,Roboto,sans-serif',
 };
@@ -1385,7 +1420,7 @@ function grid({ perPage = 6, columns = 3, categoryId = null, categoryIds = null,
 }
 
 // 섹션 강조색 로테이션 — 더구루는 섹션마다 밑줄·제목 색을 바꿔 지면에 리듬을 준다.
-// 첫 섹션은 기본색(시안)이라 클래스가 없다.
+// 첫 섹션은 기본색(accent 네이비)이라 클래스가 없다.
 const SECTION_TONES = ["", "olla-tone-red", "olla-tone-sub", "olla-tone-green"];
 
 // 2:1 존 — 좌 중형 헤드라인 1건 + 우 썸네일 리스트 4건 (더구루 .column.m15.comlay, 스펙 1-3 #11).
@@ -1568,8 +1603,8 @@ export function siteHeaderPart(cats = []) {
   const live = liveCategories(cats).slice(0, MAX_PILLS);
   // 전부 실제 텀이라 링크 없는 죽은 <span> 알약이 나올 수 없다.
   const pills = live.map((c) => `<a class="olla-pill" href="${esc(c.link)}">${esc(c.name)}</a>`).join("");
-  // 로고·보조 로고를 감싸는 b 는 장식이 아니다 — 판을 19도 기울인 뒤 글자만 되돌리려면
-  // 안쪽에 요소가 하나 더 있어야 한다(원본 #header h1 b img 와 같은 구조).
+  // 로고·부제를 감싸는 b 는 워드마크·라벨 글자의 스타일 훅이다 — 사선 판 시절(기울인 판 안에서
+  // 글자만 되돌리기)의 잔재지만, 마크업을 흔들지 않으려 플랫 마스트헤드에서도 그대로 쓴다.
   // 래퍼는 반드시 div 다. WordPress.com 은 wp:html 안의 nav 태그를 지우고 자식만 남긴다
   // (실측: 배포된 홈에 nav 0건, a 만 남아 .olla-pills 규칙이 통째로 죽어 있었다).
   // 로고는 홈으로 가는 길이다 — 마스트헤드가 모든 페이지에 서니 여기가 유일한 귀가 동선이다.

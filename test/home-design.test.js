@@ -191,25 +191,32 @@ test("사진 없는 카드도 흰 바탕 + 1px 테두리 한 벌로 통일한다
   assert.ok(!css.includes("#eef1f5"), "회색 판 hover 색이 남으면 안 된다");
   // 카드 테두리는 사진 유무와 무관하게 한 벌뿐이다.
   const base = css.match(/\.olla-home \.wp-block-post,\.olla-card\{[^}]*\}/);
-  assert.ok(base && base[0].includes("border:1px solid #dedede"), "카드 테두리는 1px #dedede 하나");
+  assert.ok(base && base[0].includes("border:1px solid #e2e5ea"), "카드 테두리는 1px hairline 하나");
   // 회색 판을 취소하려고 곳곳에 깔아 뒀던 background:none / border-left:0 도 같이 사라져야 한다.
   assert.ok(!/:not\(\.has-post-thumbnail\):hover\{background:none/.test(css), "취소용 hover 규칙이 남아 있다");
   assert.ok(!/border-left:0/.test(css), "취소용 border-left:0 이 남아 있다");
 });
 
-// ── 더구루 이식 1단계: 색 + 자간 + 섹션 헤더 (design/theguru-spec.md 8-4) ────
-test("팔레트는 더구루 실측값이다", () => {
+// ── 리브랜딩: theguru 이탈, 컬러 절제 + 톤 변주 (design/theguru-spec.md 이탈 검토) ────
+test("팔레트는 리브랜딩 토큰값이다 (theguru 실측값이 아니다)", () => {
   const css = flattenCss();
-  for (const hex of ["#2abfe5", "#a6170c", "#bd7acc", "#03968b", "#333740", "#363636", "#808080", "#dedede"]) {
-    assert.ok(css.includes(hex), `실측 팔레트 ${hex} 가 빠졌다`);
+  for (const hex of ["#1d4e89", "#0f2f57", "#6b85a8", "#14213d", "#2b313d", "#6b7280", "#e2e5ea"]) {
+    assert.ok(css.includes(hex), `리브랜딩 팔레트 ${hex} 가 빠졌다`);
   }
   assert.ok(!css.includes("#1a6fd4"), "예전 파랑 액센트가 남아 있으면 색이 섞인다");
   assert.ok(!css.includes("#12243d") && !css.includes("#0f1b2d,"), "예전 네이비는 헤더/푸터에서 빠져야 한다");
+  // theguru 시절의 시안 강조·색상 로테이션·순회색이 실제 선언값으로는 하나도 안 남아야 한다.
+  // 주석은 "옛 시안(#2abfe5)은..." 처럼 비교 설명에 옛 값을 인용하므로, 주석을 걷어내고 검사한다.
+  const declOnly = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const hex of ["#2abfe5", "#a6170c", "#bd7acc", "#03968b", "#333740", "#363636", "#808080", "#dedede"]) {
+    assert.ok(!declOnly.includes(hex), `theguru 시절 팔레트 ${hex} 가 선언값에 남아 있다`);
+  }
 });
 
-test("전역 자간 -0.06em 이 걸린다 (더구루 특유의 빽빽함)", () => {
+test("전역 자간은 -0.01em 이다 (더구루의 -0.06em 빽빽함을 걷어냈다)", () => {
   const css = flattenCss();
-  assert.ok(css.includes(".olla-home,.olla-home *{letter-spacing:-.06em}"), "모든 요소에 자간이 걸려야 한다");
+  assert.ok(css.includes(".olla-home,.olla-home *{letter-spacing:-.01em}"), "모든 요소에 절제된 자간이 걸려야 한다");
+  assert.ok(!/\.olla-home,\.olla-home \*\{letter-spacing:-\.06em\}/.test(css), "옛 -0.06em 전역 규칙이 남아 있으면 안 된다");
   assert.ok(!/\.olla-home :where\(h1,h2,h3,h4\)\{[^}]*letter-spacing/.test(css), "제목이 전역 자간을 되돌리면 안 된다");
 });
 
@@ -217,30 +224,38 @@ test("섹션 헤더는 26px 컬러 제목 + 1px 컬러 밑줄이다", () => {
   const css = flattenCss();
   const head = css.match(/\.olla-secthead\s*\{[^}]*\}/);
   assert.ok(head, ".olla-secthead 규칙이 있어야 한다");
-  assert.ok(head[0].includes("border-bottom:1px solid #2abfe5"), "2px 네이비가 아니라 1px 브랜드색 밑줄");
+  assert.ok(head[0].includes("border-bottom:1px solid #1d4e89"), "2px 네이비가 아니라 1px 브랜드색 밑줄");
   assert.ok(css.includes(".olla-secthead h2{font-size:26px"), "섹션 제목 26px");
 });
 
-test("섹션마다 강조색이 로테이션한다 (시안→레드→라일락→틸)", () => {
+// 더구루는 섹션마다 색상(hue) 자체를 바꿨다(시안→레드→라일락→틸). 리브랜딩 원칙은
+// "컬러 절제 + 톤 변주" — 색상은 accent(파랑) 하나뿐이고 섹션마다 밝기만 바뀐다.
+// 클래스 이름(olla-tone-red 등)은 마크업 훅으로 남아 있지만 실제로 칠해지는 색은 전부 파랑 계열이다.
+test("섹션마다 강조 톤이 바뀐다 (색상 로테이션이 아니라 같은 파랑의 명도 변주)", () => {
   const html = homeBlocks(CATS);
   // 뉴스 부서 셋이 3분할 존 한 섹션으로 묶이므로 지면에 서는 섹션은 뉴스 → 인사이트 → 쇼핑이다.
-  // 첫 섹션은 기본색이라 클래스가 없고, 그 다음부터 색을 갈아탄다.
-  assert.ok(html.includes('<div class="olla-secthead"><h2>뉴스</h2>'), "첫 섹션은 기본 시안");
+  // 첫 섹션은 기본 톤이라 클래스가 없고, 그 다음부터 톤을 갈아탄다.
+  assert.ok(html.includes('<div class="olla-secthead"><h2>뉴스</h2>'), "첫 섹션은 기본 accent");
   assert.ok(html.includes('<div class="olla-secthead olla-tone-red"><h2>인사이트</h2>'));
   assert.ok(html.includes('<div class="olla-secthead olla-tone-sub"><h2>쇼핑</h2>'));
 
   const css = flattenCss();
-  assert.ok(css.includes(".olla-secthead.olla-tone-red{border-bottom-color:#a6170c}"));
-  assert.ok(css.includes(".olla-secthead.olla-tone-green h2,.olla-secthead.olla-tone-green a{color:#03968b}"));
+  assert.ok(css.includes(".olla-secthead.olla-tone-red{border-bottom-color:#1a2233}"), "olla-tone-red 는 이제 ink(다크 네이비)다");
+  assert.ok(
+    css.includes(".olla-secthead.olla-tone-green h2,.olla-secthead.olla-tone-green a{color:#0f2f57}"),
+    "olla-tone-green 은 이제 accent-deep 이다",
+  );
+  const declOnly = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.ok(!/#a6170c|#bd7acc|#03968b/.test(declOnly), "옛 레드·라일락·틸 색상은 선언값에서 완전히 빠져야 한다");
 });
 
-// ── 더구루 이식 2단계: 4열 카드 (design/theguru-spec.md 4-3, 8-4) ────────────
-test("카드는 1px #dedede 테두리로 통째로 둘러싸인다 (라운드·그림자 없음)", () => {
+// ── 카드 (design/theguru-spec.md 4-3, 8-4 — 격자·비례는 유지, 색만 리브랜딩) ────
+test("카드는 1px hairline 테두리로 통째로 둘러싸인다 (라운드·그림자 없음)", () => {
   const css = flattenCss();
   const card = css.match(/\.olla-home \.wp-block-post,\.olla-card\{[^}]*\}/);
   assert.ok(card, "카드 기본 규칙이 있어야 한다");
-  assert.ok(card[0].includes("border:1px solid #dedede"), "테두리는 이미지가 아니라 카드 전체에 걸린다");
-  assert.ok(!card[0].includes("border-radius") && !card[0].includes("box-shadow"), "더구루 카드는 라운드도 그림자도 없다");
+  assert.ok(card[0].includes("border:1px solid #e2e5ea"), "테두리는 이미지가 아니라 카드 전체에 걸린다");
+  assert.ok(!card[0].includes("border-radius") && !card[0].includes("box-shadow"), "카드는 라운드도 그림자도 없다");
 });
 
 // 카드 상자만 각져서는 소용없다 — 테마 전역 스타일이 그 안의 사진에 24px 라운드를 걸고 있었다
@@ -276,7 +291,7 @@ test("썸네일은 전부 3:2 다 (CSS 와 블록 속성 양쪽)", () => {
   assert.ok(!html.includes('"aspectRatio":"21/9"'), "21:9 는 더구루에 없는 비율이다");
 });
 
-test("텍스트 박스는 padding 17px, 제목 19px bold 2줄, 발췌 12px #808080 2줄", () => {
+test("텍스트 박스는 padding 17px, 제목 19px bold 2줄, 발췌 12px body 톤 2줄", () => {
   const css = flattenCss();
   assert.ok(
     css.includes('.olla-home .wp-block-post > :not(.wp-block-post-featured-image),\n.olla-card > :not(.thumb){padding-left:17px;padding-right:17px}'),
@@ -290,7 +305,7 @@ test("텍스트 박스는 padding 17px, 제목 19px bold 2줄, 발췌 12px #8080
   }
   const ex = css.match(/\.olla-home \.wp-block-post-excerpt,\.olla-card \.excerpt\{[^}]*\}/);
   assert.ok(ex, "발췌문 규칙이 있어야 한다");
-  assert.ok(ex[0].includes("font-size:12px") && ex[0].includes("color:#808080"), "발췌문은 12px 회색");
+  assert.ok(ex[0].includes("font-size:12px") && ex[0].includes("color:#6b7280"), "발췌문은 12px body 톤");
   assert.ok(ex[0].includes("line-height:19px") && ex[0].includes("height:38px"), "발췌문 2줄(19px×2)");
 });
 
@@ -353,7 +368,7 @@ test("히어로·사이드 목록은 카드 테두리·17px 패딩을 물려받�
   assert.ok(css.includes(".olla-home .olla-hero-post .wp-block-post > *{padding:0}"), "히어로 제목은 절대배치라 패딩이 좌표를 흔든다");
   assert.ok(css.includes(".olla-home .olla-side .wp-block-post > *{padding:0}"), "사이드 목록은 순번 숫자와 제목 시작선이 맞아야 한다");
   const side = css.match(/\.olla-home \.olla-side \.wp-block-post,\.olla-home \.olla-side \.olla-card\{[^}]*\}/);
-  assert.ok(side && side[0].includes("border:0;border-top:1px solid #e0e0e0"), "목록 항목은 위 실선만 남는다");
+  assert.ok(side && side[0].includes("border:0;border-top:1px solid #e6e8ec"), "목록 항목은 위 실선만 남는다");
 });
 
 // ── 대형 헤드라인 (더구루 .hdl_018_01, design/theguru-spec.md 4-4) ──────────
@@ -365,7 +380,7 @@ test("히어로는 검정 풀블리드로 빠지고 안쪽에서 1240 정렬선�
   assert.ok(wrap, "히어로 래퍼 규칙이 있어야 한다");
   // (100% - 100vw)/2 는 .olla-home 의 좌우 padding 이 얼마든 항상 그 음수와 같다.
   assert.ok(wrap[0].includes("calc((100% - 100vw) / 2)"), "홈 좌우 padding 을 음수 마진으로 상쇄해 풀블리드가 된다");
-  assert.ok(wrap[0].includes("background:#000000"), "히어로 판은 검정이다");
+  assert.ok(wrap[0].includes("background:#0b1420"), "히어로 판은 ink-deep(순검정이 아닌 짙은 남색)이다");
   assert.ok(wrap[0].includes("padding:0 calc((100vw - 100%) / 2)"), "정렬선(1240)은 래퍼 padding 이 되찾는다");
   // clip 이어야 한다 — hidden 은 body 를 스크롤 컨테이너로 만들어 sticky 마스트헤드를 죽인다.
   assert.ok(css.includes("body.home{overflow-x:clip}"), "100vw 는 스크롤바를 세므로 가로 넘침을 잘라야 한다");
@@ -391,7 +406,7 @@ test("히어로 사진은 오른쪽 끝 지면의 80.65% 5:3, 좌우엔 21.8% �
   const mask = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image::before,\n[^{]*\{[^}]*\}/);
   assert.ok(mask && mask[0].includes("width:21.8%"), "마스크 폭은 사진 기준 21.8%(1240 지면에서 218px)");
   const left = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image::before\{[^}]*\}/);
-  assert.ok(left && left[0].includes("linear-gradient(to right,#000000"), "왼쪽 마스크가 제목과 겹치는 구간을 검정에 녹인다");
+  assert.ok(left && left[0].includes("linear-gradient(to right,#0b1420"), "왼쪽 마스크가 제목과 겹치는 구간을 ink-deep 에 녹인다");
 });
 
 test("히어로 제목은 지면 폭에 비례하는 흰 글씨(1240 에서 40px·450px)다", () => {
@@ -430,7 +445,7 @@ test("순위 숫자는 ::after, 썸네일 자리표시자는 ::before 다", () =
   assert.ok(rank, "순위 숫자 규칙이 있어야 한다");
   assert.ok(rank[0].includes("content:counter(rank)") && rank[0].includes("grid-column:1"));
   // 원본은 Rubik 700 italic 29px — 웹폰트를 못 쓰니 시스템 산세리프 italic 800 으로 근사한다.
-  for (const v of ["font-size:29px", "font-style:italic", "color:#999999"]) {
+  for (const v of ["font-size:29px", "font-style:italic", "color:#8b93a3"]) {
     assert.ok(rank[0].includes(v), `순위 숫자에 ${v} 가 빠졌다`);
   }
   const ph = css.match(/\.olla-home \.olla-side \.wp-block-post::before,[^{]*\{[^}]*\}/);
@@ -450,11 +465,11 @@ test("사이드 랭킹 썸네일은 90x60 으로 나온다", () => {
   assert.ok(!css.includes(".olla-home .olla-side .wp-block-post-featured-image,"), "썸네일을 더는 숨기지 않는다");
 });
 
-test("랭킹 1~3위만 숫자가 검고 제목이 굵다", () => {
+test("랭킹 1~3위만 숫자가 ink 이고 제목이 굵다", () => {
   const css = flattenCss();
   assert.ok(
-    css.includes(".olla-home .olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:#222222}"),
-    "1~3위 숫자는 #222",
+    css.includes(".olla-home .olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:#1a2233}"),
+    "1~3위 숫자는 ink",
   );
   assert.ok(
     css.includes(
@@ -593,7 +608,7 @@ test("하단 2단 존의 왼쪽 열 헤더도 오른쪽과 같은 위젯 헤더�
     /\.olla-home \.olla-side \.olla-secthead,\n\.olla-home \.olla-main \.olla-secthead,\n\.olla-home \.olla-tcol \.olla-secthead\{[^}]*\}/,
   );
   assert.ok(head, "최신 기사 열 헤더가 위젯 헤더 규칙에 함께 걸려 있어야 한다");
-  assert.ok(head[0].includes("border-top:1px solid #848484"), "위 굵은 선 + 아래 얇은 선");
+  assert.ok(head[0].includes("border-top:1px solid #a7adb8"), "위 굵은 선 + 아래 얇은 선");
   const h2 = css.match(
     /\.olla-home \.olla-side \.olla-secthead h2,\n\.olla-home \.olla-main \.olla-secthead h2,\n\.olla-home \.olla-tcol \.olla-secthead h2\{[^}]*\}/,
   );
@@ -670,7 +685,7 @@ test("중형 헤드라인은 검정 판 위 16:9 사진 + 흰 제목 26px 한 �
   const css = flattenCss();
   const box = css.match(/\.olla-home \.olla-mid \.wp-block-post\{[^}]*\}/);
   assert.ok(box, "중형 헤드라인 규칙이 있어야 한다");
-  assert.ok(box[0].includes("background:#222222"), "원본 .hdl_018_02 배경은 #222");
+  assert.ok(box[0].includes("background:#1a2233"), "어두운 판은 ink 토큰이다(순검정이 아니다)");
   assert.ok(box[0].includes("border:0"), "카드 테두리를 물려받으면 헤드라인이 아니다");
   const title = css.match(/\.olla-home \.olla-mid \.wp-block-post-title\{[^}]*\}/);
   assert.ok(title, "중형 헤드라인 제목 규칙이 있어야 한다");
@@ -690,7 +705,7 @@ test("2:1 존 리스트의 5px 바는 섹션 색을 따라간다", () => {
   const zones = [...html.matchAll(/class="wp-block-group olla-duo([^"]*)"/g)].map((m) => m[1].trim());
   assert.ok(zones.length > 0);
   const css = flattenCss();
-  for (const [cls, hex] of [["olla-tone-red", "#a6170c"], ["olla-tone-sub", "#bd7acc"], ["olla-tone-green", "#03968b"]]) {
+  for (const [cls, hex] of [["olla-tone-red", "#1a2233"], ["olla-tone-sub", "#6b85a8"], ["olla-tone-green", "#0f2f57"]]) {
     assert.ok(
       css.includes(`.olla-home .olla-duo.${cls} .olla-list .wp-block-post::after{background:${hex}}`),
       `${cls} 톤의 컬러 바 규칙이 없다`,
@@ -722,7 +737,7 @@ test("리스트 썸네일은 155x103, 왼쪽에 5px 컬러 바가 붙는다", ()
   assert.ok(img[0].includes("width:155px") && img[0].includes("height:103px"), "155x103 = 3:2");
   const bar = css.match(/\.olla-home \.olla-list \.wp-block-post::after\{[^}]*\}/);
   assert.ok(bar, "컬러 바 규칙이 있어야 한다");
-  assert.ok(bar[0].includes("width:5px") && bar[0].includes("background:#2abfe5"), "원본 시그니처는 5px 컬러 바");
+  assert.ok(bar[0].includes("width:5px") && bar[0].includes("background:#1d4e89"), "원본 시그니처는 5px 컬러 바");
   assert.ok(bar[0].includes("height:103px"), "바 높이가 곧 줄 높이다");
 });
 
@@ -861,7 +876,7 @@ test("3분할 존은 열 사이가 30px 이고 열 수가 부서 수를 따라�
   assert.ok(css.includes(".olla-home .olla-tcol .olla-hlist{margin-top:30px}"), "카드와 리스트 사이 30px");
   // 393px 열에서 26px 컬러 제목을 세 번 세우면 제목이 지면을 잡아먹는다 — 위젯 헤더(17px)로 낮춘다.
   const head = css.match(/\.olla-home \.olla-tcol \.olla-secthead\{[^}]*\}/);
-  assert.ok(head && head[0].includes("border-top:1px solid #848484"), "열 헤더는 .tit_set.ts01 형태다");
+  assert.ok(head && head[0].includes("border-top:1px solid #a7adb8"), "열 헤더는 .tit_set.ts01 형태다");
   // 1024px 구간은 열을 지킨다 — 열 폭 (992-60)/3 = 310px 이 더구루 4열 카드 실폭 그대로다.
   // 여기서 세로로 풀면 머리 카드가 992px 전면 카드가 되어 3:2 사진 하나가 661px 을 먹는다(실측).
   const mid = css.slice(css.indexOf("@media(max-width:1024px)"), css.indexOf("@media(max-width:768px)"));
@@ -931,7 +946,7 @@ test("제목만 리스트는 155x103 썸네일 + 17px bold 4줄이고 발췌가 
   // 항목 사이 15px, 썸네일 왼쪽 5px 컬러 바는 2:1 존 리스트와 같은 시그니처다.
   assert.ok(css.includes(".olla-home .olla-hlist ul.wp-block-post-template{gap:15px}"));
   const bar = css.match(/\.olla-home \.olla-hlist \.wp-block-post::after\{[^}]*\}/);
-  assert.ok(bar && bar[0].includes("width:5px") && bar[0].includes("background:#2abfe5"));
+  assert.ok(bar && bar[0].includes("width:5px") && bar[0].includes("background:#1d4e89"));
 });
 
 // 3분할 존은 열 폭이 393px 뿐이라 155px 자리표시자가 열의 40%를 회색으로 덮는다.
@@ -982,7 +997,7 @@ test("모바일에서 카드·리스트는 [텍스트][썸네일 32.17%] 한 줄
   const row = css.match(/\.olla-home \.olla-cards \.wp-block-post,\n[^{]*\{[^}]*\}/);
   assert.ok(row, "모바일 목록 행 규칙이 있어야 한다");
   assert.ok(row[0].includes("grid-template-columns:minmax(0,1fr) 32.17%"), "원본 lt_mcell 폭이 곧 좌표다");
-  assert.ok(row[0].includes("border:0") && row[0].includes("border-bottom:1px solid #dddddd"), "카드 테두리 대신 구분선 하나");
+  assert.ok(row[0].includes("border:0") && row[0].includes("border-bottom:1px solid #dcdfe4"), "카드 테두리 대신 구분선 하나");
   // 사진이 오른쪽이라는 게 데스크톱과의 결정적 차이다 — DOM 은 figure 가 먼저다.
   const fig = css.match(/\.olla-home \.olla-cards \.wp-block-post-featured-image,\n[^{]*\{[^}]*\}/);
   assert.ok(fig && fig[0].includes("grid-column:2"), "썸네일이 오른쪽 열이어야 m_arl_010 이다");
@@ -1008,7 +1023,7 @@ test("모바일 목록 행에는 제목 16px 2줄과 날짜만 남는다", () =>
     assert.ok(t[0].includes(v), `모바일 제목에 ${v} 가 빠졌다`);
   }
   const d = css.match(/\.olla-home \.olla-cards \.wp-block-post-date,\n[^{]*\{[^}]*\}/);
-  assert.ok(d && d[0].includes("font-size:13px") && d[0].includes("#999999"), "원본 기자명 자리(13px #999)에 날짜를 넣는다");
+  assert.ok(d && d[0].includes("font-size:13px") && d[0].includes("#8b93a3"), "원본 기자명 자리(13px mute)에 날짜를 넣는다");
   // 발췌·리스트 컬러 바는 좁은 화면에서 줄 높이만 잡아먹는다.
   const hidden = css.match(/\.olla-home \.olla-cards \.wp-block-post-excerpt,[^{]*\{display:none\}/);
   assert.ok(hidden, "발췌를 접는 규칙이 있어야 한다");
@@ -1017,14 +1032,14 @@ test("모바일 목록 행에는 제목 16px 2줄과 날짜만 남는다", () =>
   }
 });
 
-test("모바일 섹션 헤더는 18px 검정 bold + 글자 폭만큼의 2px 검정 밑줄이다", () => {
+test("모바일 섹션 헤더는 18px ink bold + 글자 폭만큼의 2px ink 밑줄이다", () => {
   const css = mobileCss();
   const box = css.match(/\.olla-home \.olla-secthead\.olla-secthead\{[^}]*\}/);
   assert.ok(box && box[0].includes("border:0"), "지면을 가로지르는 컬러 밑줄은 모바일에서 접는다");
   const h = css.match(/\.olla-home \.olla-secthead\.olla-secthead h2\{[^}]*\}/);
   assert.ok(h, "모바일 섹션 제목 규칙이 있어야 한다");
-  assert.ok(h[0].includes("font-size:18px") && h[0].includes("color:#222222"));
-  assert.ok(h[0].includes("display:inline-block") && h[0].includes("border-bottom:2px solid #222222"), "밑줄은 글자 폭만큼만");
+  assert.ok(h[0].includes("font-size:18px") && h[0].includes("color:#1a2233"));
+  assert.ok(h[0].includes("display:inline-block") && h[0].includes("border-bottom:2px solid #1a2233"), "밑줄은 글자 폭만큼만");
   // 더보기는 원본대로 우측 절대배치.
   const more = css.match(/\.olla-home \.olla-secthead\.olla-secthead a\{[^}]*\}/);
   assert.ok(more && more[0].includes("position:absolute") && more[0].includes("right:0"));
@@ -1055,7 +1070,7 @@ test("모바일 부서 열 머리 기사는 한 줄로 접히지 않고 사진 �
   const ex = css.match(/\.olla-home \.olla-tcol \.olla-cards \.wp-block-post-excerpt,\n[^{]*\{[^}]*\}/);
   assert.ok(ex, "머리 기사 부제 규칙이 있어야 한다");
   assert.ok(ex[0].includes(":not(.has-post-thumbnail) .wp-block-post-excerpt"), "사진 없는 글의 숨김 규칙도 같이 눌러야 켜진다");
-  for (const v of ["display:block", "font-size:15px", "line-height:18px", "max-height:54px", "color:#999999"]) {
+  for (const v of ["display:block", "font-size:15px", "line-height:18px", "max-height:54px", "color:#8b93a3"]) {
     assert.ok(ex[0].includes(v), `머리 기사 부제에 ${v} 가 빠졌다`);
   }
   assert.ok(ex[0].includes("min-height:0") && ex[0].includes("flex:none"), "카드에서 발췌를 늘리던 규칙을 함께 눌러야 세 줄에서 끊긴다");
@@ -1075,7 +1090,7 @@ test("모바일 랭킹은 썸네일을 버리고 [숫자 44px][제목] 두 열�
   const row = css.match(/\.olla-home \.olla-side\.olla-side \.wp-block-post\{[^}]*\}/);
   assert.ok(row, "모바일 랭킹 행 규칙이 있어야 한다");
   assert.ok(row[0].includes("grid-template-columns:44px minmax(0,1fr)"), "원본 padding-left:44px 가 곧 숫자 열이다");
-  assert.ok(row[0].includes("border-top:1px solid #dddddd"), "줄 사이는 1px #ddd");
+  assert.ok(row[0].includes("border-top:1px solid #dcdfe4"), "줄 사이는 1px line-thin");
   // 90px 썸네일이 390px 화면의 4분의 1을 먹는다 — 사진 칸도 자리표시자도 통째로 접는다.
   const hidden = css.match(
     /\.olla-home \.olla-side\.olla-side \.wp-block-post-featured-image,\n[^{]*\{display:none\}/,
@@ -1083,19 +1098,19 @@ test("모바일 랭킹은 썸네일을 버리고 [숫자 44px][제목] 두 열�
   assert.ok(hidden && hidden[0].includes(".wp-block-post::before"), "썸네일과 자리표시자를 함께 접어야 한다");
 });
 
-test("모바일 랭킹 숫자는 20px 가는 회색, 1~3위만 라일락이다", () => {
+test("모바일 랭킹 숫자는 20px 가는 회색, 1~3위만 accent-mute 다", () => {
   const css = mobileCss();
   const rank = css.match(/\.olla-home \.olla-side\.olla-side \.wp-block-post::after\{[^}]*\}/);
   assert.ok(rank, "모바일 순위 숫자 규칙이 있어야 한다");
   // 원본은 Rubik 300 20px 이고 italic 이 아니다 — 데스크톱의 italic 800 29px 를 되돌린다.
-  for (const v of ["font-size:20px", "font-weight:300", "font-style:normal", "color:#bdbdbd"]) {
+  for (const v of ["font-size:20px", "font-weight:300", "font-style:normal", "color:#8b93a3"]) {
     assert.ok(rank[0].includes(v), `모바일 순위 숫자에 ${v} 가 빠졌다`);
   }
   assert.ok(
     css.includes(
-      ".olla-home .olla-side.olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:#bd7acc}",
+      ".olla-home .olla-side.olla-side ul.wp-block-post-template > li:nth-child(-n+3)::after{color:#6b85a8}",
     ),
-    "모바일 1~3위는 검정이 아니라 라일락",
+    "모바일 1~3위는 ink 가 아니라 accent-mute",
   );
 });
 
@@ -1125,7 +1140,7 @@ test("상단 내비바는 화면 전체를 덮는 50px 네이비 바다", () => 
   const bar = css.match(/(?<![-\w.])\.olla-hero\.olla-hero\{[^}]*\}/);
   assert.ok(bar, "내비바 규칙이 있어야 한다");
   // fixed 가 아니라 sticky 다 — 흐름에서 빠지면 페이지마다 그 50px 을 따로 비워 줘야 한다.
-  for (const v of ["position:sticky", "width:100%", "height:50px", "background:rgba(51,55,64,.94)"]) {
+  for (const v of ["position:sticky", "width:100%", "height:50px", "background:rgba(20,33,61,.94)"]) {
     assert.ok(bar[0].includes(v), `내비바에 ${v} 가 빠졌다`);
   }
   assert.ok(bar[0].includes("border-radius:0"), "더구루 헤더에 라운드는 없다");
@@ -1136,33 +1151,45 @@ test("상단 내비바는 화면 전체를 덮는 50px 네이비 바다", () => 
   assert.ok(home[0].includes("padding-bottom:0"), "푸터가 화면을 덮으므로 아래 흰 띠가 남으면 안 된다");
 });
 
-test("로고는 19도 기운 회색 판이고 글자만 되돌린다", () => {
+test("로고는 사선 판이 아니라 바 위에 직접 선 흰 워드마크다", () => {
   const css = flattenCss();
-  const plate = css.match(/(?<![-\w.])\.olla-hero h1\{[^}]*\}/);
-  assert.ok(plate, "로고 판 규칙이 있어야 한다");
-  assert.ok(plate[0].includes("background:#b0b0b0") && plate[0].includes("transform:skewX(-19deg)"));
+  const logo = css.match(/(?<![-\w.])\.olla-hero h1\{[^}]*\}/);
+  assert.ok(logo, "로고 규칙이 있어야 한다");
+  // 19도 사선 판(skewX+회색 배경)은 색을 바꿔도 더구루 헤더로 바로 읽힌다 —
+  // 리브랜딩은 재도색이 아니라 형태 제거여야 한다(검수 지적으로 확정된 기준).
+  assert.ok(!logo[0].includes("skew") && !logo[0].includes("background"), "판·기울임이 남으면 재도색일 뿐이다");
   const label = css.match(/(?<![-\w.])\.olla-hero h1 b\{[^}]*\}/);
-  assert.ok(label && label[0].includes("transform:skewX(19deg)"), "판만 기울고 글자는 똑바로 서야 읽힌다");
-  // 판을 기울이려면 안쪽에 요소가 하나 더 있어야 한다 — 마크업에도 b 가 나가야 한다.
+  // 20px 800 흰 글자 — 네이비 바 위라 흰색, 웹폰트 없이 웨이트로 무게를 잡는다.
+  assert.ok(label && label[0].includes("color:#fff") && label[0].includes("font-weight:800"), "워드마크는 흰 800 이다");
+  assert.ok(!label[0].includes("skew"), "글자 되돌리기(역기울임)도 판과 함께 사라져야 한다");
+  // b 는 사선 판 시절의 스타일 훅 — 마크업은 흔들지 않고 그대로 쓴다.
   const part = siteHeaderPart(CATS);
-  assert.ok(part.includes("<b>DETAIL</b>"), "b 가 없으면 글자까지 같이 기운다");
+  assert.ok(part.includes("<b>DETAIL</b>"), "워드마크 글자는 b 가 들고 있다");
   assert.ok(part.includes('<span class="sub"><b>Daily Pick</b></span>'));
   // 마스트헤드가 모든 페이지에 서니 로고가 유일한 귀가 동선이다.
   assert.ok(part.includes('<h1><a href="/">'), "로고를 누르면 홈으로 가야 한다");
+  // 부제는 회색 판이 아니라 세로줄로 구분한 킥커 라벨이다 — 판 배경이 남으면 안 된다.
   const sub = css.match(/(?<![-\w.])\.olla-hero \.sub\{[^}]*\}/);
-  assert.ok(sub && sub[0].includes("background:#909090"), "보조 판은 한 톤 어둡다(원본 h2)");
+  assert.ok(sub && sub[0].includes("border-left:1px solid rgba(255,255,255,.2)"), "부제 구분은 1px 세로줄");
+  assert.ok(!sub[0].includes("skew") && !sub[0].includes("background"), "부제 판도 형태째 사라져야 한다");
 });
 
-test("GNB 는 16px 500 흰 글씨, 항목 사이는 3px 원형 점이다", () => {
+test("GNB 는 16px 500 흰 글씨, 항목 사이는 1px 세로줄이다", () => {
   const css = flattenCss();
   const gnb = css.match(/\.olla-hero a\.olla-pill\{[^}]*\}/);
   assert.ok(gnb, "GNB 규칙이 있어야 한다");
   for (const v of ["font-size:16px", "font-weight:500", "color:#fff", "line-height:50px", "letter-spacing:-.02em"]) {
     assert.ok(gnb[0].includes(v), `GNB 에 ${v} 가 빠졌다`);
   }
-  const dot = css.match(/\.olla-hero a\.olla-pill \+ a\.olla-pill::before\{[^}]*\}/);
-  assert.ok(dot, "구분자 규칙이 있어야 한다");
-  assert.ok(dot[0].includes("width:3px") && dot[0].includes("border-radius:50%"), "세로줄이 아니라 원형 점");
+  const sep = css.match(/\.olla-hero a\.olla-pill \+ a\.olla-pill::before\{[^}]*\}/);
+  assert.ok(sep, "구분자 규칙이 있어야 한다");
+  // 3px 원형 점은 더구루 #gnb li a:after 시그니처 — 1px×12px 반투명 세로줄로 형태째 교체.
+  assert.ok(sep[0].includes("width:1px") && sep[0].includes("height:12px"), "구분자는 가는 세로줄이다");
+  assert.ok(!sep[0].includes("border-radius"), "원형 점이 남으면 더구루 헤더 그대로다");
+  // 활성 탭: --accent(#1d4e89)는 네이비 바(#14213d) 위에서 명도차가 없어 글자색만으로는 안 보인다 —
+  // 흰 700 + 밑면 2px(inset shadow, border 는 overflow:hidden 바에서 잘림) 이중 신호.
+  const cur = css.match(/\.olla-hero a\.olla-pill\.is-current\{[^}]*\}/);
+  assert.ok(cur && cur[0].includes("color:#fff") && cur[0].includes("inset 0 -2px 0"), "활성 탭은 흰 글자 + 2px 밑줄");
 });
 
 test("푸터는 화면 전체를 네이비로 덮고 안쪽을 가운데 정렬한다", () => {
@@ -1171,7 +1198,7 @@ test("푸터는 화면 전체를 네이비로 덮고 안쪽을 가운데 정렬�
   assert.ok(foot, "푸터 규칙이 있어야 한다");
   // 홈 본문 밖(footer 템플릿 파트)이라 제 폭이 이미 화면 전체다 — 정렬선만 padding 으로 잡는다.
   assert.ok(foot[0].includes("padding:40px max(16px,calc((100vw - 1240px) / 2)) 50px"));
-  assert.ok(foot[0].includes("background:#333740") && foot[0].includes("text-align:center"));
+  assert.ok(foot[0].includes("background:#14213d") && foot[0].includes("text-align:center"));
   assert.ok(!foot[0].includes("border-top"), "흰 바탕에 선 하나로 끝내던 블로그 푸터를 걷어냈다");
   assert.ok(!css.includes(".olla-home .olla-foot"), "푸터도 홈 전용이 아니다");
 });
@@ -1241,7 +1268,7 @@ test("모바일 히어로는 사진 위 흰 제목이 아니라 사진 아래 �
   const t = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-title\{[^}]*\}/);
   assert.ok(t, "모바일 히어로 제목 규칙이 있어야 한다");
   assert.ok(t[0].includes("position:static"), "절대배치를 풀어야 사진 아래로 내려온다");
-  for (const v of ["font-size:20px", "line-height:26px", "max-height:78px", "color:#222222"]) {
+  for (const v of ["font-size:20px", "line-height:26px", "max-height:78px", "color:#1a2233"]) {
     assert.ok(t[0].includes(v), `모바일 히어로 제목에 ${v} 가 빠졌다`);
   }
   assert.ok(t[0].includes("text-shadow:none"), "사진 위가 아니면 그림자는 글자만 흐린다");
@@ -1266,16 +1293,16 @@ test("모바일 히어로 사진은 2.15:1 이고 부제·날짜가 그 아래 �
   const img = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image img\{[^}]*\}/);
   assert.ok(img && img[0].includes("height:100%"), "높이를 못 박아야 인라인 aspect-ratio 가 무시된다");
   const fig = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-featured-image\{[^}]*\}/);
-  assert.ok(fig && fig[0].includes("background:#0e1720"), "사진 판은 원본 그대로 짙은 남색");
-  // 데스크톱에서 감춰 둔 발췌문이 여기선 원본 부제(15px #999 3줄) 자리를 맡는다.
+  assert.ok(fig && fig[0].includes("background:#0b1420"), "사진 판은 ink-deep(순검정이 아닌 짙은 남색)이다");
+  // 데스크톱에서 감춰 둔 발췌문이 여기선 원본 부제(15px mute 3줄) 자리를 맡는다.
   const ex = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-excerpt,\n[^{]*\{[^}]*\}/);
   assert.ok(ex, "모바일 히어로 부제 규칙이 있어야 한다");
   assert.ok(ex[0].includes(":not(.has-post-thumbnail) .wp-block-post-excerpt"), "사진 없는 글의 숨김 규칙도 같이 눌러야 켜진다");
-  for (const v of ["display:block", "font-size:15px", "line-height:18px", "max-height:54px", "color:#999999"]) {
+  for (const v of ["display:block", "font-size:15px", "line-height:18px", "max-height:54px", "color:#8b93a3"]) {
     assert.ok(ex[0].includes(v), `모바일 히어로 부제에 ${v} 가 빠졌다`);
   }
   const d = css.match(/\.olla-home \.olla-hero-post \.wp-block-post-date\{[^}]*\}/);
-  assert.ok(d && d[0].includes("position:static") && d[0].includes("font-size:13px") && d[0].includes("#999999"));
+  assert.ok(d && d[0].includes("position:static") && d[0].includes("font-size:13px") && d[0].includes("#8b93a3"));
 });
 
 // ── SafeCSS 제약: WordPress.com 이 지우는 것을 애초에 만들지 않는다 ──────────
