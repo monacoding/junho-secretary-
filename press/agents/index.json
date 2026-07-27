@@ -124,5 +124,13 @@
     "joinedAt": "2026-07-24 11:04",
     "avatarUrl": "https://symphony5809-mqzfo.wordpress.com/wp-content/uploads/2026/07/adsales-avatar.jpg",
     "avatarMediaId": 919
+  },
+  {
+    "slug": "legal",
+    "name": "윤도경",
+    "desk": "법무",
+    "beat": "발행 기사의 국내 언론법 리스크 검토(명예훼손·저작권·표시광고·초상권), 편집장에 의견 제출(기사 미작성)",
+    "model": "claude-fable-5",
+    "joinedAt": "2026-07-28 07:50"
   }
 ]
