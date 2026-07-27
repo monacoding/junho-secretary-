@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.junho.legal-review</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/gimtaehyeong/junho/src/legal-review.js</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/gimtaehyeong/junho</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <!-- 매일 아침 6시 — 고문 변호사 윤도경이 발행 기사를 국내 언론법 기준으로 검토하고,
+       리스크(중간·높음)만 편집장 슬랙에 의견서를 올린다. 삭제·발행 판단은 편집장 몫(자동 삭제 없음). -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>6</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/legal-review.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/legal-review.err</string>
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>
