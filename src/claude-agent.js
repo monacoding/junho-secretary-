@@ -3,6 +3,7 @@
 // 외부 의존성 0 — node 내장만.
 import { spawn } from "node:child_process";
 import { ROOT } from "./config.js";
+import { detectUsageLimit, noteUsageLimit } from "./usage-guard.js";
 
 const CLAUDE_BIN = process.env.CLAUDE_BIN || "claude";
 // CLI 동기화: 복잡한 도구 작업도 끝까지(기본 5분). .env 로 조정 가능.
@@ -59,7 +60,13 @@ export function runClaudeText(prompt, { timeoutMs = DEFAULT_TIMEOUT, cwd = ROOT,
     child.stdout.on("data", (d) => { out += d; if (stream) process.stdout.write(d); });
     child.stderr.on("data", (d) => { err += d; if (stream) process.stderr.write(d); });
     child.on("error", (e) => { clearTimeout(timer); resolve({ ok: false, error: e.message, out, err }); });
-    child.on("close", () => { clearTimeout(timer); resolve({ ok: true, out: out.trim(), err }); });
+    child.on("close", () => {
+      clearTimeout(timer);
+      // 클로드 사용량 소진이 감지되면 기록해 이후 발행을 잠근다(발행 진입점이 publishBlock 으로 확인).
+      const d = detectUsageLimit(out, err);
+      if (d.limited) noteUsageLimit(d.resetAt);
+      resolve({ ok: true, out: out.trim(), err });
+    });
   });
 }
 

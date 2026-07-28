@@ -10,6 +10,7 @@ import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
 import { hasImageAgent, generateImage } from "./image-agent.js";
 import { auditRules } from "./audit-rules.js";
+import { guardPublish } from "./usage-guard.js";
 
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 const STATUS = process.env.COUPANG_STATUS || process.env.WORDPRESS_STATUS || "publish";
@@ -117,11 +118,19 @@ function runClaude(url, hint, file, { stream = false } = {}) {
 export async function postFromUrl({ url, hint = "", stream = false, image = null } = {}) {
   if (!url) return { ok: false, error: "링크가 없습니다." };
 
+  // 클로드 토큰(사용량) 소진 상태면 글 작성·발행 자체를 하지 않는다.
+  const preBlock = guardPublish();
+  if (preBlock) return preBlock;
+
   mkdirSync(join(ROOT, "tmp"), { recursive: true });
   const file = join(ROOT, "tmp", `coupang-${Date.now()}.md`);
 
   const r = await runClaude(url, hint, file, { stream });
   if (!r.ok) return { ok: false, error: r.error };
+
+  // 이번 실행 중에 사용량이 소진됐으면 기록하고 발행하지 않는다.
+  const midBlock = guardPublish(r);
+  if (midBlock) return midBlock;
 
   // 파일이 있으면 파일, 없으면 claude 가 화면에 출력한 내용을 글로 사용.
   let article = r.fileExists ? readFileSync(file, "utf8") : r.out || "";

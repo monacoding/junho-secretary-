@@ -11,6 +11,7 @@ import { appendToFeed } from "./store.js";
 import { personaBlock } from "./prompts.js";
 import { hasImageAgent, generateImage } from "./image-agent.js";
 import { reporterForCategory, bylineHtml, authorBoxHtml, reporterRecordForCategory } from "./press-agents.js";
+import { guardPublish } from "./usage-guard.js";
 
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 const STATUS = process.env.REPORTER_STATUS || process.env.WORDPRESS_STATUS || "publish";
@@ -120,6 +121,10 @@ function parseMeta(text) {
 export async function writeArticle({ topic, category = null, makeImage = true, image = null, urls = [], stream = false, inlineImage = true, styleGuide = null, gate = null } = {}) {
   if (!topic && !urls.length) return { ok: false, error: "주제 또는 URL이 없습니다." };
 
+  // 클로드 토큰(사용량) 소진 상태면 기사 작성·발행 자체를 하지 않는다.
+  const preBlock = guardPublish();
+  if (preBlock) return preBlock;
+
   mkdirSync(join(ROOT, "tmp"), { recursive: true });
   const file = join(ROOT, "tmp", `reporter-${Date.now()}.md`);
 
@@ -133,6 +138,10 @@ export async function writeArticle({ topic, category = null, makeImage = true, i
         : ["앞선 원고가 아래 규칙을 어겼다. 그 부분을 고쳐서 처음부터 다시 써라.", ...lastProblems.map((p) => `- ${p}`)].join("\n");
     const r = await runClaude(topic || urls.join(", "), category, file, { stream, urls, styleGuide, retryNote });
     if (!r.ok) return { ok: false, error: r.error };
+
+    // 이번 실행 중에 사용량이 소진됐으면 기록하고 발행하지 않는다.
+    const midBlock = guardPublish(r);
+    if (midBlock) return midBlock;
 
     const raw = (r.fileExists ? readFileSync(file, "utf8") : r.out || "").trim();
     ({ body, category: cat, imagePrompt } = parseMeta(raw));

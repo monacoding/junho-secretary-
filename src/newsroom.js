@@ -21,6 +21,7 @@ import {
   hasSlack, postMessage, draftCardBlocks, renderCardText, deskChannel, PUBLISHED_FEED, say,
 } from "./slack.js";
 import { requestImage } from "./designer.js";
+import { guardPublish } from "./usage-guard.js";
 
 // 큐는 press/ 아래 둔다(편집 데이터). 테스트·격리를 위해 PRESS_DIR 로 갈아끼울 수 있어
 // 함수로 매번 읽는다(모듈 로드 시점에 굳으면 테스트가 env 를 못 바꾼다).
@@ -326,6 +327,9 @@ export async function publishDraft(id, { deps = {}, actor = "형" } = {}) {
   if (!draft) return { ok: false, error: `초고 없음: ${id}` };
   if (draft.status === "published") return { ok: false, error: "이미 발행된 초고" };
   if (!hasClient()) return { ok: false, error: "WordPress 자격증명 없음(.env)" };
+  // 클로드 토큰(사용량) 소진 상태면 초고가 있어도 발행하지 않는다.
+  const usageBlock = guardPublish();
+  if (usageBlock) return usageBlock;
 
   const { title, body } = splitTitle(cleanDraftBody(draft.body));
   // 마지막 방어: 제목이 혼잣말이거나 비었거나(전부 메타라 청소 후 남은 게 없음) 발행을 막는다(사고 재발 방지).
