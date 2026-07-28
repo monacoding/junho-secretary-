@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<!-- 상선제품개발팀 팀 에이전트 프론트엔드(프로토타입). 빌드 불필요 — 브라우저에서 바로 열림. mock 동작, 회사 LLM·DB는 callLLM/retrieve/saveToTeamDB 로 격리. -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>상선제품개발팀 · 팀 에이전트</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { colors: {
+  brand: '#F37321', brandDeep: '#D95A16', brandSoft: '#FFF3EC', ink: '#2B2B2B', navy: '#1F3A5F'
+}, fontFamily: { sans: ['Malgun Gothic','Apple SD Gothic Neo','system-ui','sans-serif'] } } } };
+</script>
+<style>
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:#d5d7db;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+  .fade-in{animation:fi .25s ease}
+  @keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .typing span{animation:blink 1.2s infinite}.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+</style>
+</head>
+<body class="font-sans text-ink">
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ─────────────── 아이콘 (인라인 SVG) ─────────────── */
+const svg = (d, extra='') => (p) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width={p.s||18} height={p.s||18} className={p.className}>{d}{extra}</svg>;
+const Ic = {
+  Chat: svg(<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>),
+  Agent: svg(<><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></>),
+  Plus: svg(<path d="M12 5v14M5 12h14"/>),
+  Send: svg(<path d="m22 2-7 20-4-9-9-4Z"/>),
+  Folder: svg(<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>),
+  User: svg(<><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/></>),
+  Check: svg(<path d="M20 6 9 17l-5-5"/>),
+  Doc: svg(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></>),
+  Spark: svg(<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>),
+  Save: svg(<><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></>),
+  X: svg(<path d="M18 6 6 18M6 6l12 12"/>),
+};
+
+/* ─────────────── mock 데이터 ─────────────── */
+const PERSONAS = [
+  { id:'kim', handle:'@김태형', name:'김태형 책임', role:'배관 책임엔지니어', expertise:'배관·가스선·선급 규격', color:'#F37321',
+    tone:'논리적이고 직설적. 결론부터 말하고 근거(규격·조항)를 댄다.',
+    reply:(t)=>`결론부터 말하면, 확인이 필요합니다.\n\n"${t.slice(0,40)}" 건은 배관 배치·이격거리 관점에서 IMO IGC Code와 선급 규칙을 대조해야 합니다. 근거 조항 없이 단정하긴 이릅니다.\n\n제 판단으론 ① 관련 규격을 먼저 RAG로 끌어와 조항 번호를 확인하고 ② 유사 프로젝트 사례와 비교하는 순서가 맞습니다. 규격 근거는 제가 정리해 드릴 수 있습니다.` },
+  { id:'lead', handle:'@팀장', name:'팀장', role:'상선제품개발팀장', expertise:'의사결정·우선순위·리스크', color:'#1F3A5F',
+    tone:'신중하고 균형적. 리스크와 우선순위를 먼저 본다.',
+    reply:(t)=>`좋은 질문이에요. 다만 "${t.slice(0,30)}"는 팀 리소스와 일정도 같이 봐야 합니다.\n\n먼저 이게 이번 분기 우선순위에 맞는지, 리스크(안전·규격) 대비 효과가 큰지 짚어보죠. 작게 시범부터 해보는 걸 권합니다.` },
+  { id:'new', handle:'@신입', name:'신입 사원', role:'배관 설계 담당(1년차)', expertise:'질문·학습·기초 정리', color:'#65C7A3',
+    tone:'궁금한 걸 되묻고, 배운 걸 정리한다.',
+    reply:(t)=>`제가 아직 배우는 중이라 여쭤봐요 — "${t.slice(0,30)}"는 어떤 규격을 먼저 보면 될까요? 제가 관련 자료를 찾아서 정리해 두겠습니다.` },
+];
+const findPersona = (h) => PERSONAS.find(p=>p.handle===h) || PERSONAS[0];
+
+const TASK_TEMPLATES = [
+  { id:'minutes', title:'회의록 정리', desc:'녹취·메모 → 구조화된 회의록·액션아이템',
+    steps:['입력 자료 수집','화자 분리·정리','핵심 안건 추출','액션아이템 도출','팀 양식 적용'],
+    output:()=>`# 회의록 (자동 생성)\n\n## 개요\n- 일시: 2026-07-28\n- 참석: 상선제품개발팀 4명\n\n## 주요 내용\n1. 암모니아 연료탱크 이격거리 규격 재검토\n2. 파일럿 AI 에이전트 도입 논의\n\n## Action Item\n- [ ] 김태형: 관련 선급 조항 정리 (~금)\n- [ ] 팀장: 파일럿 과제 승인 검토` },
+  { id:'spec', title:'규격 검토', desc:'질문 → 관련 규격 검색(RAG) → 근거 조항 정리',
+    steps:['질문 분석','관련 규격 검색(embedqa)','조항 리랭킹(rerankqa)','리스크 식별','의견서 작성'],
+    output:()=>`# 규격 검토 의견서\n\n## 질의\n암모니아 연료탱크 이격거리 근거\n\n## 근거 조항\n- IGC Code 제3장 3.x — 탱크 배치 이격거리\n- (선급 규칙 대조 필요)\n\n## 의견\n확인된 조항 기준 배치는 적합. 단, 최종 승인 전 선급 사전검토 권장.` },
+  { id:'report', title:'보고서 초안', desc:'요점 → 부서 양식에 맞춘 보고서 초안',
+    steps:['요점 정리','구조 설계','초안 작성','수치·출처 점검'],
+    output:()=>`# 기술 검토 보고서 (초안)\n\n1. 배경\n2. 검토 내용\n3. 결론 및 제언\n\n(요점만 주시면 본문을 채웁니다.)` },
+];
+
+/* ─────────────── mock 백엔드 (나중에 회사 시스템으로 교체) ─────────────── */
+// TODO(회사연결): Cloudera AI GLM-5.2 (OpenAI 호환) 호출로 교체
+function callLLM(persona, text){ return findPersona(persona).reply(text); }
+// TODO(회사연결): SharePoint / 레이크하우스에 저장 (+ Ranger 권한)
+function saveToTeamDB(file){ /* mock: localStorage */ return file; }
+
+/* ─────────────── localStorage 저장소 ─────────────── */
+const KEY='team-agent-v1';
+const load=()=>{ try{return JSON.parse(localStorage.getItem(KEY))||null}catch{return null} };
+const persist=(s)=>localStorage.setItem(KEY, JSON.stringify(s));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const now=()=>new Date().toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+/* ─────────────── 컴포넌트 ─────────────── */
+function Avatar({persona, s=30}){ const p=findPersona(persona);
+  return <div style={{background:p.color, width:s, height:s}} className="rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">{p.name[0]}</div>; }
+
+function Sidebar({sessions, activeId, onSelect, onNew, onFolder}){
+  return (
+    <div className="w-[270px] bg-[#f7f7f5] border-r border-gray-200 flex flex-col h-full">
+      <div className="px-4 py-4 border-b border-gray-200">
+        <div className="flex items-center gap-2">
+          <div className="w-6 h-6 rounded bg-brand flex items-center justify-center text-white text-[11px] font-bold">H</div>
+          <div><div className="text-[13px] font-bold leading-tight">한화오션</div><div className="text-[10px] text-gray-500 leading-tight">상선제품개발팀 에이전트</div></div>
+        </div>
+      </div>
+      <button onClick={onNew} className="mx-3 mt-3 mb-1 flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-gray-200 hover:border-brand text-[13px] font-semibold text-ink transition">
+        <Ic.Plus s={16}/> 새 대화
+      </button>
+      <div className="flex-1 overflow-y-auto px-2 py-1">
+        <div className="text-[10px] font-bold text-gray-400 px-2 py-1 mt-1">대화 히스토리</div>
+        {sessions.length===0 && <div className="text-[11px] text-gray-400 px-2 py-2">아직 대화가 없어요</div>}
+        {sessions.map(s=>(
+          <button key={s.id} onClick={()=>onSelect(s.id)} className={`w-full text-left px-2.5 py-2 rounded-lg mb-0.5 text-[12.5px] truncate transition ${s.id===activeId?'bg-brandSoft text-brandDeep font-semibold':'hover:bg-gray-200/60 text-gray-700'}`}>
+            {s.title||'새 대화'}
+          </button>
+        ))}
+      </div>
+      <button onClick={onFolder} className="m-3 flex items-center gap-2 px-3 py-2.5 rounded-lg border border-gray-200 bg-white hover:border-brand text-[13px] font-semibold transition">
+        <Ic.Folder s={16}/> 팀 공유폴더
+      </button>
+    </div>
+  );
+}
+
+function TopBar({mode, setMode, persona}){
+  const p=findPersona(persona);
+  const Tab=({id,label,icon:I})=> (
+    <button onClick={()=>setMode(id)} className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-[13px] font-semibold transition ${mode===id?'bg-brand text-white':'text-gray-500 hover:bg-gray-100'}`}>
+      <I s={15}/> {label}
+    </button>
+  );
+  return (
+    <div className="h-14 border-b border-gray-200 flex items-center justify-between px-5 shrink-0 bg-white">
+      <div className="flex items-center gap-1.5 bg-gray-50 p-1 rounded-xl border border-gray-100">
+        <Tab id="chat" label="Chat" icon={Ic.Chat}/><Tab id="agent" label="Agent" icon={Ic.Agent}/>
+      </div>
+      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-brandSoft border border-brand/30">
+        <Avatar persona={persona} s={22}/>
+        <div className="leading-tight"><div className="text-[12px] font-bold text-ink">{p.handle}</div><div className="text-[10px] text-gray-500">{p.role}</div></div>
+      </div>
+    </div>
+  );
+}
+
+function Bubble({m}){
+  const isUser=m.role==='user';
+  return (
+    <div className={`flex gap-3 fade-in ${isUser?'flex-row-reverse':''}`}>
+      {isUser ? <div className="w-[30px] h-[30px] rounded-full bg-gray-300 flex items-center justify-center text-white shrink-0"><Ic.User s={16}/></div> : <Avatar persona={m.persona}/>}
+      <div className={`max-w-[78%] ${isUser?'items-end':''} flex flex-col`}>
+        {!isUser && <div className="text-[11px] font-bold text-gray-500 mb-1">{findPersona(m.persona).name}</div>}
+        <div className={`px-4 py-2.5 rounded-2xl text-[13.5px] leading-relaxed whitespace-pre-wrap ${isUser?'bg-brand text-white rounded-tr-sm':'bg-gray-100 text-ink rounded-tl-sm'}`}>{m.content}</div>
+      </div>
+    </div>
+  );
+}
+
+function Composer({onSend, persona, setPersona}){
+  const [val,setVal]=useState(''); const [ment,setMent]=useState(false); const ta=useRef();
+  const onChange=(e)=>{ const v=e.target.value; setVal(v); const m=v.match(/@[^\s]*$/); setMent(!!m); };
+  const pick=(p)=>{ setPersona(p.handle); setVal(v=>v.replace(/@[^\s]*$/, p.handle+' ')); setMent(false); ta.current?.focus(); };
+  const submit=()=>{ if(!val.trim())return; onSend(val.trim()); setVal(''); };
+  return (
+    <div className="px-6 pb-5 pt-2 bg-white border-t border-gray-100 relative">
+      {ment && (
+        <div className="absolute bottom-[76px] left-6 w-72 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden z-10">
+          <div className="text-[10px] font-bold text-gray-400 px-3 pt-2">인원 멘션 — 그 사람 맥락으로 응답</div>
+          {PERSONAS.map(p=>(
+            <button key={p.id} onClick={()=>pick(p)} className="w-full flex items-center gap-2.5 px-3 py-2 hover:bg-brandSoft transition text-left">
+              <Avatar persona={p.handle} s={26}/>
+              <div><div className="text-[12.5px] font-bold">{p.handle} <span className="text-gray-400 font-normal">{p.name}</span></div><div className="text-[10.5px] text-gray-500">{p.expertise}</div></div>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="flex items-end gap-2 border border-gray-200 rounded-2xl px-3 py-2 focus-within:border-brand transition">
+        <textarea ref={ta} value={val} onChange={onChange} rows={1}
+          onKeyDown={(e)=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();} }}
+          placeholder="메시지를 입력… (@ 로 인원 멘션)"
+          className="flex-1 resize-none outline-none text-[13.5px] py-1.5 max-h-32 bg-transparent"/>
+        <button onClick={submit} className="w-9 h-9 rounded-xl bg-brand hover:bg-brandDeep text-white flex items-center justify-center transition shrink-0"><Ic.Send s={17}/></button>
+      </div>
+      <div className="text-[10.5px] text-gray-400 mt-1.5 px-1">현재 응답 인원: <b className="text-brandDeep">{findPersona(persona).handle}</b> · 대화 맥락은 자동 저장됩니다</div>
+    </div>
+  );
+}
+
+function ChatView({session, onSend, persona, setPersona}){
+  const end=useRef(); useEffect(()=>{end.current?.scrollIntoView({behavior:'smooth'})},[session.messages.length, session.typing]);
+  return (
+    <div className="flex-1 flex flex-col min-h-0">
+      <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5">
+        {session.messages.length===0 && (
+          <div className="h-full flex flex-col items-center justify-center text-center text-gray-400">
+            <div className="w-14 h-14 rounded-2xl bg-brandSoft flex items-center justify-center text-brand mb-3"><Ic.Chat s={28}/></div>
+            <div className="text-[15px] font-bold text-gray-600">무엇을 도와드릴까요?</div>
+            <div className="text-[12.5px] mt-1">규격·문서를 묻거나, @인원 을 멘션해 그 사람 맥락으로 물어보세요</div>
+          </div>
+        )}
+        {session.messages.map((m,i)=><Bubble key={i} m={m}/>)}
+        {session.typing && <div className="flex gap-3"><Avatar persona={persona}/><div className="px-4 py-3 rounded-2xl bg-gray-100 typing text-gray-400 text-xl leading-none"><span>·</span><span>·</span><span>·</span></div></div>}
+        <div ref={end}/>
+      </div>
+      <Composer onSend={onSend} persona={persona} setPersona={setPersona}/>
+    </div>
+  );
+}
+
+function AgentView({onSaveFile}){
+  const [active,setActive]=useState(null); const [stepIdx,setStepIdx]=useState(-1); const [done,setDone]=useState(false); const [out,setOut]=useState('');
+  const run=(task)=>{
+    setActive(task); setDone(false); setOut(''); setStepIdx(0);
+    let i=0; const tick=()=>{ i++; if(i<task.steps.length){ setStepIdx(i); setTimeout(tick,650);} else { setStepIdx(task.steps.length); setOut(task.output()); setDone(true);} };
+    setTimeout(tick,650);
+  };
+  const save=()=>{ onSaveFile({ id:uid(), name:active.title+' 산출물', kind:'문서', content:out, savedFromSession:'agent', ts:now() }); setActive(null); setStepIdx(-1); setDone(false); };
+  if(!active) return (
+    <div className="flex-1 overflow-y-auto px-6 py-6">
+      <div className="text-[13px] text-gray-500 mb-4">작업을 실행하면 단계별로 처리하고, 산출물을 <b>팀 공유폴더</b>에 저장합니다. (Claude Code 처럼)</div>
+      <div className="grid grid-cols-1 gap-3 max-w-2xl">
+        {TASK_TEMPLATES.map(t=>(
+          <button key={t.id} onClick={()=>run(t)} className="text-left p-4 rounded-xl border border-gray-200 hover:border-brand hover:bg-brandSoft/40 transition group">
+            <div className="flex items-center gap-2 mb-1"><div className="w-8 h-8 rounded-lg bg-brandSoft text-brand flex items-center justify-center group-hover:bg-brand group-hover:text-white transition"><Ic.Spark s={17}/></div><div className="text-[14px] font-bold">{t.title}</div></div>
+            <div className="text-[12px] text-gray-500 pl-10">{t.desc}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+  return (
+    <div className="flex-1 overflow-y-auto px-6 py-6 max-w-2xl">
+      <div className="flex items-center gap-2 mb-4"><div className="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center"><Ic.Spark s={17}/></div><div className="text-[15px] font-bold">{active.title}</div></div>
+      <div className="space-y-2 mb-5">
+        {active.steps.map((s,i)=>(
+          <div key={i} className={`flex items-center gap-3 text-[13px] ${i<stepIdx?'text-gray-700':i===stepIdx&&!done?'text-brandDeep font-semibold':'text-gray-300'}`}>
+            <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${i<stepIdx?'bg-brand text-white':i===stepIdx&&!done?'border-2 border-brand':'border border-gray-200'}`}>{i<stepIdx?<Ic.Check s={12}/>:i===stepIdx&&!done?<span className="w-1.5 h-1.5 bg-brand rounded-full animate-ping"/>:''}</div>
+            {s}
+          </div>
+        ))}
+      </div>
+      {done && (
+        <div className="fade-in">
+          <div className="border border-gray-200 rounded-xl overflow-hidden mb-3">
+            <div className="bg-gray-50 px-4 py-2 border-b border-gray-100 flex items-center gap-2 text-[12px] font-bold text-gray-600"><Ic.Doc s={14}/> 산출물</div>
+            <pre className="p-4 text-[12px] leading-relaxed whitespace-pre-wrap text-gray-700 max-h-64 overflow-y-auto">{out}</pre>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={save} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand hover:bg-brandDeep text-white text-[13px] font-semibold transition"><Ic.Save s={15}/> 팀 폴더에 저장</button>
+            <button onClick={()=>{setActive(null);setStepIdx(-1);setDone(false);}} className="px-4 py-2 rounded-lg border border-gray-200 text-[13px] font-semibold text-gray-500 hover:bg-gray-50">닫기</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FolderModal({files, onClose}){
+  const [sel,setSel]=useState(null);
+  return (
+    <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-20" onClick={onClose}>
+      <div className="bg-white rounded-2xl w-[640px] max-h-[80vh] overflow-hidden shadow-2xl" onClick={e=>e.stopPropagation()}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+          <div className="flex items-center gap-2 font-bold"><Ic.Folder s={18}/> 팀 공유폴더 <span className="text-[11px] text-gray-400 font-normal">(SharePoint · 레이크하우스 연결 예정)</span></div>
+          <button onClick={onClose} className="text-gray-400 hover:text-ink"><Ic.X s={18}/></button>
+        </div>
+        <div className="flex h-[420px]">
+          <div className="w-1/2 border-r border-gray-100 overflow-y-auto p-2">
+            {files.length===0 && <div className="text-[12px] text-gray-400 p-3">아직 저장된 산출물이 없어요. Agent 탭에서 작업을 실행해 저장해보세요.</div>}
+            {files.map(f=>(
+              <button key={f.id} onClick={()=>setSel(f)} className={`w-full text-left px-3 py-2.5 rounded-lg mb-1 transition ${sel?.id===f.id?'bg-brandSoft':'hover:bg-gray-50'}`}>
+                <div className="flex items-center gap-2 text-[13px] font-semibold"><Ic.Doc s={14}/> {f.name}</div>
+                <div className="text-[10.5px] text-gray-400 pl-5">{f.kind} · {f.ts}</div>
+              </button>
+            ))}
+          </div>
+          <div className="w-1/2 overflow-y-auto p-4">
+            {sel ? <pre className="text-[12px] leading-relaxed whitespace-pre-wrap text-gray-700">{sel.content}</pre> : <div className="text-[12px] text-gray-400">왼쪽에서 파일을 선택하세요</div>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const init=load();
+  const [sessions,setSessions]=useState(init?.sessions||[]);
+  const [activeId,setActiveId]=useState(init?.activeId||null);
+  const [files,setFiles]=useState(init?.files||[]);
+  const [mode,setMode]=useState('chat');
+  const [persona,setPersona]=useState('@김태형');
+  const [folder,setFolder]=useState(false);
+
+  const active=sessions.find(s=>s.id===activeId);
+  useEffect(()=>{ persist({sessions,activeId,files}); },[sessions,activeId,files]);
+  useEffect(()=>{ if(!active){ newSession(); } },[]);
+
+  function newSession(){ const s={id:uid(),title:'',mode:'chat',messages:[],typing:false}; setSessions(p=>[s,...p]); setActiveId(s.id); setMode('chat'); }
+  function update(id, fn){ setSessions(p=>p.map(s=>s.id===id?fn(s):s)); }
+
+  function send(text){
+    if(!active) return;
+    const m=text.match(/@[^\s]+/); const per = m ? findPersona(m[0]).handle : persona;
+    if(m) setPersona(per);
+    update(active.id, s=>({ ...s, title:s.title||text.slice(0,24), messages:[...s.messages,{role:'user',content:text,ts:now()}], typing:true }));
+    // TODO(회사연결): callLLM 을 Cloudera AI 스트리밍 호출로 교체
+    setTimeout(()=>{ const reply=callLLM(per, text);
+      update(active.id, s=>({ ...s, typing:false, messages:[...s.messages,{role:'agent',persona:per,content:reply,ts:now()}] }));
+    }, 900);
+  }
+  function saveFile(f){ saveToTeamDB(f); setFiles(p=>[f,...p]); setFolder(true); }
+
+  return (
+    <div className="h-screen w-screen flex overflow-hidden bg-white">
+      <Sidebar sessions={sessions} activeId={activeId} onSelect={(id)=>{setActiveId(id);setMode('chat');}} onNew={newSession} onFolder={()=>setFolder(true)}/>
+      <div className="flex-1 flex flex-col min-w-0">
+        <TopBar mode={mode} setMode={setMode} persona={persona}/>
+        {mode==='chat'
+          ? (active ? <ChatView session={active} onSend={send} persona={persona} setPersona={setPersona}/> : null)
+          : <AgentView onSaveFile={saveFile}/>}
+      </div>
+      {folder && <FolderModal files={files} onClose={()=>setFolder(false)}/>}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
