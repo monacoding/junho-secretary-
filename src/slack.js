@@ -294,12 +294,23 @@ export async function runSocketMode({ onAction = null, onEvent = null, deps = {}
     ws.addEventListener("close", () => {
       if (closed) return;
       console.warn("⚠️ Slack 소켓 닫힘 — 3초 후 재연결");
-      setTimeout(() => connect().catch((e) => console.warn(`⚠️ 재연결 실패: ${e.message}`)), 3000);
+      setTimeout(() => connectWithRetry(), 3000);
     });
     ws.addEventListener("error", (e) => console.warn(`⚠️ Slack 소켓 오류: ${e?.message || e?.type || e}`));
     return ws;
   }
 
-  await connect();
+  // 연결 실패를 던지면 프로세스가 죽고 launchd 가 10초마다 되살리는 크래시 루프가 된다.
+  // 던지지 말고 백오프로 재시도해서 상주 프로세스를 유지한다.
+  async function connectWithRetry(delayMs = 3000) {
+    if (closed) return;
+    try { await connect(); } catch (e) {
+      const next = Math.min(delayMs * 2, 60000);
+      console.warn(`⚠️ Slack 연결 실패(${e.message}) — ${Math.round(delayMs / 1000)}초 후 재시도`);
+      setTimeout(() => connectWithRetry(next), delayMs);
+    }
+  }
+
+  await connectWithRetry();
   return { close: () => { closed = true; try { ws?.close(); } catch { /* noop */ } } };
 }

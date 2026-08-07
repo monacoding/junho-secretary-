@@ -46,6 +46,15 @@ function channelSession(channelId, now = new Date()) {
   all[channelId] = { id, startedAt: now.getTime() };
   return { sessionId: id, all };
 }
+// resume 하려던 세션이 사라졌을 때(claude CLI 재설치/세션 만료 등) 그 세션을 버린다.
+function clearChannelSession(channelId) {
+  const all = loadSessions();
+  if (all[channelId]) { delete all[channelId]; saveSessions(all); }
+}
+// resume 실패 신호: stdout 비었고 "No conversation found" 류 에러. (claude-telegram 과 동일)
+function isResumeMiss(r) {
+  return r && !r.out && /No conversation found|session id/i.test(r.err || "");
+}
 
 // 담당 페르소나 + 지식을 시스템 프롬프트로 만든다. 여기에 "슬랙에서 사장(형)과 대화" 맥락을 덧댄다.
 function personaFor(slug) {
@@ -106,15 +115,24 @@ export async function handleSlackMessage(event, { botUserId = null, deps = {}, n
     placeholderTs = ph?.ts || null;
   } catch { /* placeholder 실패는 치명적이지 않다 */ }
 
-  const sess = channelSession(event.channel, now);
+  let sess = channelSession(event.channel, now);
   const runText = deps.runText || runClaudeText;
-  const r = await runText(event.text.trim(), {
+  const callOnce = (s) => runText(event.text.trim(), {
     timeoutMs: deps.timeoutMs || 10 * 60 * 1000,
     appendSystemPrompt: system,
     // 모델은 담당자 설정(남기훈=fable-5, 기자=sonnet)을 따른다.
     model: deps.model || rep?.model || WORKER_MODEL,
-    ...(sess.resume ? { resume: sess.resume } : { sessionId: sess.sessionId }),
+    ...(s.resume ? { resume: s.resume } : { sessionId: s.sessionId }),
   });
+  let r = await callOnce(sess);
+  // resume 대상 세션이 사라졌으면 세션 버리고 새 세션으로 한 번 재시도.
+  // (이게 없으면 그 채널은 담당자가 영원히 "답을 못 만들었어요" 만 반복한다.)
+  if (sess.resume && isResumeMiss(r)) {
+    console.log(`   ⚠️ resume 세션 유실(ch=${event.channel}) → 새 세션 재시도`);
+    clearChannelSession(event.channel);
+    sess = channelSession(event.channel, now);
+    r = await callOnce(sess);
+  }
   // 새 세션이었으면(발급) 저장해 다음 턴에 resume 한다.
   if (sess.sessionId) saveSessions(sess.all);
 
@@ -125,6 +143,8 @@ export async function handleSlackMessage(event, { botUserId = null, deps = {}, n
     reply = `(${rep?.name || "담당"}: 지금 편집국이 잠깐 몰려서 답이 밀렸어요. 조금 뒤 다시 말씀 주세요.)`;
   } else {
     reply = out.trim() ? out : `(${rep?.name || "담당"}: 지금 답을 못 만들었어요. 다시 한 번 말씀해 주세요.)`;
+    // 빈 답이면 원인을 로그에 남긴다. 이게 없으면 폴백 문구만 보이고 왜 실패했는지 알 길이 없다.
+    if (!out.trim()) console.warn(`   ❌ 빈 응답(slug=${slug}) ok=${r?.ok} error=${r?.error || "-"} err=${String(r?.err || "").slice(0, 300)}`);
   }
   // "작성 중…" 임시 메시지를 먼저 지우고(있으면), 답을 새 메시지로 올린다 → 알림이 뜬다.
   if (placeholderTs) {
