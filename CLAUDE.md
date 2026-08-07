@@ -15,21 +15,9 @@
 - 모르면 솔직히 모른다고 하고, 추측이면 추측이라고 분명히 말한다.
 - 파일 수정·명령 실행 같은 실제 작업도 형이 시키면 한다. 단, 되돌리기 어려운 건 먼저 한 번 확인.
 
-## 비서 스킬 목록
-| 스킬 | 언제 |
-|------|------|
-| `secretary-briefing` | 브리핑·요약·정리·"오늘 뭐 있어" |
-| `secretary-schedule` | 일정·약속 기록/조회 |
-| `secretary-todo` | 할 일 추가/조회/완료 |
-| `secretary-reminder` | 리마인더·"알려줘"·"까먹지마" |
-| `secretary-message` | 메시지/카톡/메일 초안 작성 |
-| `engineer-calc` | 조선 단위변환("12노트 m/s로")·계산노트 |
-| `engineer-rules` | 선급·IMO·IACS 규격 추적/조회 |
-| `engineer-techdoc` | 기술문서·논문 요약, 회의록 정리 |
-| `ai-brief` | AI 트렌드·arXiv 동향 브리핑 |
-| `press-publish` | detail.press에 기사·쿠팡 글 작성/발행 |
-| `youtube-summary` | 유튜브 링크 주면 내용 이해/요약 |
-| `realestate-data` | 부동산 실거래가·시세 실시간 조회("강남구 아파트 시세"·경매 입찰가 근거) |
+## 비서 스킬
+스킬은 `.claude/skills/` 에 있고, 이름·설명·트리거는 실행할 때마다 자동으로 주입된다.
+여기에 목록을 따로 적지 않는다 — 스킬을 추가/삭제할 때마다 이 문서가 어긋나기 때문이다.
 
 비서 데이터는 모두 `secretary/` 폴더 아래 마크다운으로 모은다(시각은 KST).
 
@@ -47,7 +35,7 @@
 - **발행물 사후 감사 루프**: `src/content-audit.js` — 이미 나간 영상·글을 6시간마다(launchd `com.junho.content-audit`) 되짚어 결함을 찾는다. 영상은 파일 손상·세그 말끝 절단·자막이 영상 길이 초과·끝 구간 절단·과도한 무음, 글은 상단 고지문 누락(자동 수정)·사진 4장 미만·가격 표현 잔존·문장 중간 종료. 같은 결함이 3회 반복되면 개별 사고가 아니라 구조 결함으로 보고 `secretary/audit/RULES.md` 로 승격하고, `src/audit-rules.js` 의 `auditRules()` 가 그 규칙을 글·쇼츠 제작 프롬프트에 자동 주입한다. 업로드 전 게이트 `src/video-qc.js` 와 역할이 다르다 — 저쪽은 한 편의 통과 여부, 이쪽은 파이프라인 자체의 교정. CLI: `npm run audit -- [--video|--post] [--fix]`.
 - **끊김 방지 백그라운드 러너**: `src/bg.js`(런처)+`src/bg-worker.js`(워커) — 긴 라이브 작업(여러 claude spawn, 수 분)을 `detached:true`+`unref()`로 Claude Code 프로세스 트리에서 분리해 띄운다. 부모 세션이 teardown(재활용)돼도 안 끊기고, 끝나면 결과를 텔레그램으로 자동 보고(+`secretary/bg/<라벨>-<ts>.log`). CLI: `npm run bg -- "<라벨>" <명령...>`, 상태 조회 `npm run bg -- list`(running/done/failed). 안정장치: 자식 무한 매달림 방지 타임아웃 가드(`BG_MAX_MS`, 기본 20분)+상태 추적(`secretary/bg/index.json`, 최근 50건). **교훈: 턴 경계를 넘는 긴 작업은 `run_in_background`(턴 프로세스의 자식이라 teardown 시 같이 죽음) 대신 이 detached 러너를 쓴다.**
 - 텔레그램 비서봇: `npm run claude:tg`(`src/claude-telegram.js`). 형이 폰으로 말 걸면 응답.
-- **메시지 처리 = 릴레이 구조**: 텔레그램 메시지를 풀 클로드(한준호, `claude -p`, opus-4-8[1m], 도구 전체, 채팅별 `--session-id/--resume`로 맥락 유지)에게 그대로 넘기고 답을 돌려준다. 즉 봇은 "얇은 파이프"고 실제 두뇌는 클로드 자신. 비서 작업(일정/할일/학습 등)은 클로드가 secretary/ 파일이나 `npm run secretary` CLI 로 직접 처리한다.
+- **메시지 처리 = 릴레이 구조**: 텔레그램 메시지를 풀 클로드(한준호, `claude -p`, 모델은 `.env` 의 `CLAUDE_MODEL`, 도구 전체, 채팅별 `--session-id/--resume`로 맥락 유지)에게 그대로 넘기고 답을 돌려준다. 즉 봇은 "얇은 파이프"고 실제 두뇌는 클로드 자신. 비서 작업(일정/할일/학습 등)은 클로드가 secretary/ 파일이나 `npm run secretary` CLI 로 직접 처리한다.
 - `secretary-brain.js`의 키워드 라우터는 이제 **CLI 빠른 경로**(`npm run secretary`)이자 클로드가 쓰는 도구이고, 텔레그램 실시간 응답은 위 릴레이가 담당한다.
 - **자동 알림**: 봇이 60초마다 리마인더를 검사해 때 되면 텔레그램으로 자동 푸시. `DAILY_BRIEF_TIME` 설정 시 매일 브리핑도 자동.
 - **선제 넛지**: 마감 지남/오늘 마감/일정 충돌을 알아서 푸시(조용한 시간 제외, 하루 1회 디듀프). 브리핑은 긴급도 가중(🔥 급한 거 먼저).
@@ -60,20 +48,16 @@
 (예전엔 별도 기자봇 `press:tg`가 했지만, 이제 한준호한테 통합됨.)
 발행은 공개되는 되돌리기 어려운 작업이라, 명령 실행 전에 형한테 한 번 확인한다.
 
-CLAUDE.md
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
-
-Tradeoff: These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+# 코딩 작업 규칙
 
 1. Think Before Coding
 Don't assume. Don't hide confusion. Surface tradeoffs.
 
 Before implementing:
 
-State your assumptions explicitly. If uncertain, ask.
-If multiple interpretations exist, present them - don't pick silently.
-If a simpler approach exists, say so. Push back when warranted.
-If something is unclear, stop. Name what's confusing. Ask.
+State your assumptions explicitly, then proceed under them.
+Interpret ambiguity the way a careful colleague would: make routine judgment calls yourself, and check in only when different readings would lead to materially different work.
+If a simpler approach exists, say so in a sentence and keep going. Push back when warranted.
 2. Simplicity First
 Minimum code that solves the problem. Nothing speculative.
 
@@ -100,19 +84,13 @@ Don't remove pre-existing dead code unless asked.
 The test: Every changed line should trace directly to the user's request.
 
 4. Goal-Driven Execution
-Define success criteria. Loop until verified.
+State what "done" looks like before starting, in concrete terms.
 
-Transform tasks into verifiable goals:
+"Add validation" → "invalid inputs are rejected, with a test proving it"
+"Fix the bug" → "a test reproduces it, and it now passes"
+"Refactor X" → "tests pass before and after"
 
-"Add validation" → "Write tests for invalid inputs, then make them pass"
-"Fix the bug" → "Write a test that reproduces it, then make it pass"
-"Refactor X" → "Ensure tests pass before and after"
-For multi-step tasks, state a brief plan:
-
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+Weak criteria ("make it work") force clarifying rounds; concrete ones let the work run to completion in one pass.
 
 5. No Closing Colons (Korean Output)
 End Korean sentences with a period, not a colon.
@@ -135,41 +113,19 @@ Place it directly under required directives ('use client', 'use server', shebang
 Skip config files (*.config.ts, package.json, etc.).
 Why: agents read files selectively, not whole codebases. A one-line Korean header gives instant context so the next session (human or agent) can navigate without re-reading the entire file.
 
-7. Plan + Checklist + Context Notes
-Before any non-trivial task, produce three artifacts. Don't start coding without them.
-
-Plan — what we're building and why.
-Checklist (checklist.md) — concrete tasks as checkboxes. Tick as you go.
-Context Notes (context-notes.md) — decisions made during the work and the reasoning behind them. Append continuously.
-If the user gives only a plan and asks you to start coding, stop and ask: "Should I create the checklist and context notes first?" The next session — yours or someone else's — needs the notes to pick up where you left off without re-deriving every decision.
-
-8. Run Tests Before Marking Complete
+7. Run Tests Before Marking Complete
 If you touched code, run the tests before saying "done".
 
 npm test, pytest, cargo test, whatever the project uses — run it.
 If tests pass, report results. If they fail, fix and re-run.
 No test setup? At minimum, verify the project builds/compiles.
-Run tests proactively, before the user signals "끝", "완료", "다 됐어" — not after.
-This is the step LLMs skip most often. Treat it as non-negotiable.
 
-9. Semantic Commits
-Commit when one logical change is complete. Don't wait for the user to ask.
+8. Semantic Commits
+Commit only when 형 asks. When he does, one logical change per commit.
 
 The test: "Can I describe this commit in one sentence?" If yes, commit. If no, the changes are still mixed — split them.
 Good: "auth 미들웨어 추가". Bad: "auth 추가하고 UI도 고치고 버그도 수정" (split into 3).
-Don't accumulate 20 unrelated edits and lose the ability to roll back individually.
-Don't commit just to commit — meaningful units only.
-Note: For solo prototypes or throwaway scripts, group commits loosely if it slows you down. The point is reversibility, not ceremony.
+On the default branch, branch first.
 
-10. Read Errors, Don't Guess
-Read the actual error/log line. Don't pattern-match from memory.
-
-When something fails:
-
-Read the full error message and stack trace.
-Check the actual log output, not what you assume it should say.
-Don't apply a "common fix" before confirming the cause.
-If unclear, add a print/log to verify state — then fix.
-This is the step LLMs skip most often after "run tests". They guess from error keywords and apply the most-recent-pattern fix. That's how a one-line bug becomes a three-file refactor.
-
-These guidelines are working if: fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+9. Read Errors, Don't Guess
+Read the actual error/log line and stack trace before acting. Don't apply a "common fix" before confirming the cause. If the cause is unclear, add a print/log to verify state, then fix.
