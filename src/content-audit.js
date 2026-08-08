@@ -47,8 +47,14 @@ const sh = (cmd, args) => spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64
 
 // 도입부가 "뭘 살지 고민하는 비교 구도"로 열리는지 — 형이 정한 진입 훅 규칙(2026-07-21).
 // 판정은 신호어 기반이라 완벽하진 않다. 그래서 자동 수정은 하지 않고 알려만 준다.
-const HOOK_RE = /\bvs\b|둘 중|둘 다|어느 쪽|어느 걸|뭐가 나을까|뭐가 더|뭐가 다른|뭘 살|살까 말까|살까말까|고민|비교|차이|대신 |사려다|~냐/i;
-const hasCompareHook = (text) => HOOK_RE.test(String(text || ""));
+const HOOK_RE = /\bvs\b|둘 중|둘 다|어느 쪽|어느 걸|뭐가 [가-힣]+까|뭐가 더|뭐가 다른|뭘 살|살까 말까|살까말까|고민|비교|차이|대신 |사려다|~냐/i;
+// "A 쓸까, B로 바꿀까" / "A 챙기냐, B 쓰냐"처럼 어미가 두 번 반복되면 그 자체가 저울질 구도다.
+// "그러니까"의 -니까는 접속사라 제외한다.
+const TWO_CHOICE_RE = /(?<!니)(까|냐)[?,·]?\s*\S[\s\S]{0,60}?(?<!니)(까|냐)/;
+const hasCompareHook = (text) => {
+  const t = String(text || "");
+  return HOOK_RE.test(t) || TWO_CHOICE_RE.test(t);
+};
 
 function ensureDirs() {
   mkdirSync(AUDIT_DIR, { recursive: true });
@@ -175,6 +181,8 @@ export function auditVideos({ limit = 12 } = {}) {
 const stripTags = (html) => String(html || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 // 상단 고지문 판정 — 본문 앞부분(태그 제거 후 200자)에 고지 문구가 있어야 한다.
 const hasTopDisclosure = (html) => stripTags(html).slice(0, 200).includes("쿠팡 파트너스 활동의 일환");
+// 본문 끝 바이라인("최수진 기자")은 문장 종결 판정에서 뺀다 — 정상 마감인데 잘렸다고 오판했다.
+const stripByline = (text) => String(text || "").replace(/\s*[가-힣]{2,4}\s*기자\s*$/, "").trim();
 const PRICE_RE = /\d{1,3}(?:,\d{3})+\s*원|\d+\s*만\s*원|\d+\s*원대|\d+\s*%\s*할인|할인율/;
 
 export function auditPostHtml(post) {
@@ -187,13 +195,14 @@ export function auditPostHtml(post) {
   if (imgs < 4) add("few_images", `사진 ${imgs}장 (기준 4장)`);
   const priceHit = stripTags(html).match(PRICE_RE);
   if (priceHit) add("price_leak", `가격 표현 발견: "${priceHit[0]}"`);
-  const intro = stripTags(html).replace(/이 포스팅은 쿠팡 파트너스[^.]*\./, "").trim().slice(0, 300);
+  // 고지문은 문구가 여러 판("이 포스팅은…"/"이 글에는…")이라 쿠팡 파트너스가 든 문장을 통째로 걷어낸다.
+  const intro = stripTags(html).replace(/[^.]*쿠팡 파트너스[^.]*\./g, "").trim().slice(0, 300);
   if (!hasCompareHook(stripTags(post.title?.rendered || post.title || "")) && !hasCompareHook(intro)) {
     add("weak_hook", `도입부가 비교 구도로 안 열림: "${intro.slice(0, 50)}…"`);
   }
 
-  const text = stripTags(html);
-  if (text && !/[.!?~”"』\]]$|[다요죠음함]$/.test(text.slice(-1) === "" ? text : text.trim())) {
+  const text = stripByline(stripTags(html));
+  if (text && !/[.!?~”"』\]]$|[다요죠음함]$/.test(text.trim())) {
     add("truncated_post", `본문이 문장 중간에서 끝남: "…${text.slice(-40)}"`);
   }
   return defects;
