@@ -1,0 +1,109 @@
+[
+  {
+    "id": "수원-오목천푸르지오",
+    "mcode": "1020240093833001",
+    "caseNo": "2024타경93833",
+    "addr": "수원 권선구 오목천동 푸르지오1단지 105동 1층",
+    "감정": "3.67억",
+    "최저": "2.57억",
+    "유찰": "1회(재매각)",
+    "note": "재매각·1층",
+    "images": [
+      "secretary/book/경매전자책/images/수원-오목천푸르지오/001.jpg",
+      "secretary/book/경매전자책/images/수원-오목천푸르지오/002.jpg",
+      "secretary/book/경매전자책/images/수원-오목천푸르지오/003.jpg",
+      "secretary/book/경매전자책/images/수원-오목천푸르지오/004.jpg",
+      "secretary/book/경매전자책/images/수원-오목천푸르지오/005.jpg",
+      "secretary/book/경매전자책/images/수원-오목천푸르지오/006.jpg",
+      "secretary/book/경매전자책/images/수원-오목천푸르지오/007.jpg",
+      "secretary/book/경매전자책/images/수원-오목천푸르지오/008.jpg"
+    ]
+  },
+  {
+    "id": "수원-정자동그린맨션",
+    "mcode": "1020250055524001",
+    "caseNo": "2025타경55524",
+    "addr": "수원 장안구 정자동 그린맨션 가동 2층",
+    "감정": "4.17억",
+    "최저": "2.92억",
+    "유찰": "1회",
+    "note": "구축 나홀로",
+    "images": [
+      "secretary/book/경매전자책/images/수원-정자동그린맨션/001.jpg",
+      "secretary/book/경매전자책/images/수원-정자동그린맨션/002.jpg",
+      "secretary/book/경매전자책/images/수원-정자동그린맨션/003.jpg"
+    ]
+  },
+  {
+    "id": "수원-송죽동비단마을",
+    "mcode": "1020240058915002",
+    "caseNo": "2024타경58915",
+    "addr": "수원 장안구 송죽동 비단마을현대성우 714동 11층",
+    "감정": "7.55억",
+    "최저": "5.29억",
+    "유찰": "1회",
+    "note": "대단지 로열층",
+    "images": [
+      "secretary/book/경매전자책/images/수원-송죽동비단마을/001.jpg",
+      "secretary/book/경매전자책/images/수원-송죽동비단마을/002.jpg",
+      "secretary/book/경매전자책/images/수원-송죽동비단마을/003.jpg",
+      "secretary/book/경매전자책/images/수원-송죽동비단마을/004.jpg",
+      "secretary/book/경매전자책/images/수원-송죽동비단마을/005.jpg",
+      "secretary/book/경매전자책/images/수원-송죽동비단마을/006.jpg",
+      "secretary/book/경매전자책/images/수원-송죽동비단마을/007.jpg",
+      "secretary/book/경매전자책/images/수원-송죽동비단마을/008.jpg"
+    ]
+  },
+  {
+    "id": "인천-서창퍼스트뷰",
+    "mcode": "0820230536831001",
+    "caseNo": "2023타경536831",
+    "addr": "인천 남동구 서창동 서창퍼스트뷰 719동 1층",
+    "감정": "3.87억",
+    "최저": "2.71억",
+    "유찰": "1회",
+    "note": "택지지구 1층",
+    "images": [
+      "secretary/book/경매전자책/images/인천-서창퍼스트뷰/001.jpg",
+      "secretary/book/경매전자책/images/인천-서창퍼스트뷰/002.jpg",
+      "secretary/book/경매전자책/images/인천-서창퍼스트뷰/003.jpg",
+      "secretary/book/경매전자책/images/인천-서창퍼스트뷰/004.jpg",
+      "secretary/book/경매전자책/images/인천-서창퍼스트뷰/005.jpg",
+      "secretary/book/경매전자책/images/인천-서창퍼스트뷰/006.jpg",
+      "secretary/book/경매전자책/images/인천-서창퍼스트뷰/007.jpg",
+      "secretary/book/경매전자책/images/인천-서창퍼스트뷰/008.jpg"
+    ]
+  },
+  {
+    "id": "인천-옥련동현대",
+    "mcode": "0820240584981001",
+    "caseNo": "2024타경584981",
+    "addr": "인천 연수구 옥련동 현대아파트 409동 3층",
+    "감정": "2.78억",
+    "최저": "0.467억",
+    "유찰": "5회(-83%)",
+    "note": "유찰5회 함정신호",
+    "images": [
+      "secretary/book/경매전자책/images/인천-옥련동현대/001.jpg",
+      "secretary/book/경매전자책/images/인천-옥련동현대/002.jpg",
+      "secretary/book/경매전자책/images/인천-옥련동현대/003.jpg",
+      "secretary/book/경매전자책/images/인천-옥련동현대/004.jpg"
+    ]
+  },
+  {
+    "id": "인천-송도롯데캐슬",
+    "mcode": "0820250500362001",
+    "caseNo": "2025타경500362",
+    "addr": "인천 연수구 송도동 롯데캐슬 104동 3층",
+    "감정": "8.20억",
+    "최저": "4.02억",
+    "유찰": "2회(-51%)",
+    "note": "고가 미납·깊은저감",
+    "images": [
+      "secretary/book/경매전자책/images/인천-송도롯데캐슬/001.jpg",
+      "secretary/book/경매전자책/images/인천-송도롯데캐슬/002.jpg",
+      "secretary/book/경매전자책/images/인천-송도롯데캐슬/003.jpg",
+      "secretary/book/경매전자책/images/인천-송도롯데캐슬/004.jpg"
+    ]
+  }
+]

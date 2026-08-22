@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ARGUS — Two-Phase Pipe Flow Pressure-Drop Correlations · Technical Intelligence Note</title>
+<style>
+  :root{
+    --navy:#0A2540; --navy2:#123a5e; --steel:#1C6FB0; --steelbg:#eef4fa;
+    --brass:#C39A4E; --ink:#1a2229; --mut:#5c6b78; --line:#d7dee5; --soft:#f6f9fc;
+  }
+  @page { size: A4; margin: 20mm 17mm 18mm 17mm; }
+  *{ box-sizing:border-box; }
+  html{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{
+    font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",Helvetica,Arial,sans-serif;
+    color:var(--ink); font-size:10px; line-height:1.6; margin:0;
+  }
+  .page{ page-break-before:always; break-before:page; position:relative; min-height:246mm; padding-bottom:13mm; }
+  .page:first-child{ page-break-before:avoid; break-before:avoid; }
+
+  /* ---- ARGUS symbol (currentColor) ---- */
+  .sym{ display:inline-block; vertical-align:middle; }
+  .phead .sym{ width:13px; height:13px; margin-right:6px; color:var(--navy); }
+
+  /* ---- per-page footer ---- */
+  .pgfoot{
+    position:absolute; bottom:0; left:0; right:0; height:9mm;
+    border-top:1px solid var(--line); color:var(--mut); font-size:7.5px;
+    display:flex; justify-content:space-between; align-items:center; padding-top:4px;
+  }
+  .pgfoot .c{ color:var(--brass); font-weight:700; letter-spacing:.5px; }
+  .pgfoot b{ color:var(--navy); }
+  .pgfoot .pg{ color:var(--navy); font-weight:700; }
+
+  /* ============ COVER ============ */
+  .cover{ min-height:250mm; display:flex; flex-direction:column; }
+  .cover-band{ background:var(--navy); color:#fff; margin:-20mm -17mm 0; padding:26mm 17mm 11mm; position:relative; }
+  .cover-band::after{ content:""; position:absolute; left:17mm; right:17mm; bottom:6mm; height:2px; background:var(--brass); }
+  .brandrow{ display:flex; justify-content:space-between; align-items:center; }
+  .mark{ display:flex; align-items:center; gap:13px; }
+  .mark .sym{ width:50px; height:50px; color:var(--brass); }
+  .mark .nm{ font-size:25px; font-weight:800; letter-spacing:7px; line-height:1; }
+  .mark .tg{ font-size:7px; letter-spacing:3.4px; color:#9fc0dd; margin-top:5px; }
+  .disc{ text-align:right; font-size:7.5px; letter-spacing:2px; color:#9fc0dd; line-height:1.8; }
+
+  .cover-mid{ flex:1; padding:24mm 2mm 0; }
+  .doctype{ color:var(--steel); font-weight:800; letter-spacing:4px; font-size:11px; }
+  .cover h1{ font-size:29px; line-height:1.18; color:var(--navy); margin:8px 0 6px; letter-spacing:-0.5px; font-weight:800; }
+  .cover .sub{ font-size:12.5px; color:var(--mut); font-weight:500; max-width:150mm; }
+  .rule{ height:3px; width:64px; background:var(--brass); margin:16px 0 0; }
+
+  .infobox{ margin-top:18mm; border:1px solid var(--line); border-top:3px solid var(--navy); }
+  .infobox table{ width:100%; border-collapse:collapse; }
+  .infobox td{ padding:6px 12px; font-size:9px; border-bottom:1px solid var(--line); }
+  .infobox tr td:nth-child(odd){ color:var(--mut); width:24%; background:var(--soft); font-weight:600; letter-spacing:.3px; }
+  .infobox tr td:nth-child(even){ color:var(--navy); font-weight:700; }
+  .infobox tr:last-child td{ border-bottom:none; }
+
+  .signbox{ margin-top:8mm; }
+  .signbox table{ width:100%; border-collapse:collapse; font-size:8.5px; }
+  .signbox th{ background:var(--navy); color:#fff; padding:5px 8px; text-align:left; font-weight:600; letter-spacing:.5px; }
+  .signbox td{ border:1px solid var(--line); padding:9px 8px; height:34px; vertical-align:bottom; color:var(--navy); font-weight:600; }
+  .signbox .role{ color:var(--mut); font-weight:600; font-size:8px; }
+  .conf{ margin-top:7mm; font-size:7.5px; color:var(--mut); border-top:1px solid var(--line); padding-top:5px; line-height:1.7; }
+  .conf b{ color:var(--brass); letter-spacing:1px; }
+
+  /* ============ CONTENT ============ */
+  .phead{ display:flex; justify-content:space-between; align-items:center;
+          border-bottom:1.5px solid var(--navy); padding-bottom:5px; margin-bottom:12px; }
+  .phead .l{ font-size:8px; letter-spacing:2px; color:var(--navy); font-weight:800; display:flex; align-items:center; }
+  .phead .r{ font-size:7.5px; color:var(--mut); }
+
+  h2{ font-size:14px; color:var(--navy); margin:16px 0 7px; font-weight:800; letter-spacing:-.2px; }
+  h2 .no{ color:var(--brass); margin-right:8px; }
+  h3{ font-size:10.5px; color:var(--navy2); margin:11px 0 4px; font-weight:700; }
+  h3 .no{ color:var(--steel); margin-right:6px; }
+  p{ margin:5px 0; }
+  .lead{ font-weight:700; color:var(--navy); }
+
+  table.data{ width:100%; border-collapse:collapse; margin:7px 0 11px; font-size:8.3px; }
+  table.data th{ background:var(--navy); color:#fff; padding:5px 6px; text-align:left; font-weight:600; }
+  table.data td{ padding:4px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.data tr:nth-child(even) td{ background:var(--soft); }
+  .c{ text-align:center; }
+  .yes{ color:#137a3c; font-weight:800; } .no{ color:#b1372c; font-weight:700; } .care{ color:#b8791a; font-weight:800; }
+
+  ul,ol{ margin:5px 0 9px; padding-left:18px; } li{ margin:2px 0; }
+  .callout{ background:var(--steelbg); border-left:4px solid var(--steel); border-radius:0 5px 5px 0; padding:9px 13px; margin:9px 0; }
+  .warn{ background:#fdf6ea; border-left:4px solid var(--brass); border-radius:0 5px 5px 0; padding:9px 13px; margin:9px 0; }
+  .warn b{ color:#9a6512; }
+  .eq{ font-family:"SF Mono",ui-monospace,monospace; background:#eef2f5; padding:2px 7px; border-radius:4px; font-size:9px; color:var(--navy); }
+  .kfig{ display:flex; gap:10px; margin:8px 0; }
+  .kfig .k{ flex:1; border:1px solid var(--line); border-top:3px solid var(--steel); border-radius:4px; padding:8px 10px; }
+  .kfig .k .n{ font-size:16px; font-weight:800; color:var(--navy); }
+  .kfig .k .t{ font-size:7.6px; color:var(--mut); letter-spacing:.3px; }
+
+  .toc .row{ display:flex; align-items:baseline; font-size:9.5px; padding:5px 0; border-bottom:1px dotted var(--line); }
+  .toc .row .s{ color:var(--brass); font-weight:800; width:26px; }
+  .toc .row .t{ color:var(--navy); font-weight:600; }
+  .toc .row .d{ flex:1; }
+  .toc .row .p{ color:var(--mut); font-weight:700; }
+
+  table.nom{ width:100%; border-collapse:collapse; font-size:8.6px; }
+  table.nom td{ padding:3.5px 8px; border-bottom:1px solid var(--line); }
+  table.nom td:first-child{ color:var(--navy); font-weight:700; width:22%; font-family:"SF Mono",ui-monospace,monospace; }
+
+  /* NOTICE page */
+  .notice-hd{ display:flex; align-items:center; gap:16px; border-bottom:3px solid var(--navy); padding-bottom:12px; margin-bottom:4px; }
+  .notice-hd .sym{ width:40px; height:40px; color:var(--navy); }
+  .notice-hd .t1{ font-size:22px; font-weight:800; color:var(--navy); letter-spacing:5px; }
+  .notice-hd .t2{ font-size:8px; color:var(--mut); letter-spacing:3px; margin-top:2px; }
+  .ntc{ margin:13px 0; }
+  .ntc h3{ color:var(--navy); font-size:10.5px; margin:0 0 3px; letter-spacing:.3px; }
+  .ntc h3::before{ content:"▪"; color:var(--brass); margin-right:6px; }
+  .ntc p{ margin:0; color:#33414d; font-size:9px; }
+
+  .refs{ font-size:8px; color:var(--mut); } .refs li{ margin:3.5px 0; }
+  .endnote{ margin-top:14px; padding-top:7px; border-top:1px solid var(--line); color:var(--mut); font-size:7.6px; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="page cover">
+  <div class="cover-band">
+    <div class="brandrow">
+      <div class="mark">
+        <svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><circle cx="50" cy="50" r="46"/><line x1="50" y1="3" x2="50" y2="12"/><line x1="50" y1="88" x2="50" y2="97"/><line x1="3" y1="50" x2="12" y2="50"/><line x1="88" y1="50" x2="97" y2="50"/><path d="M12 50 Q50 21 88 50 Q50 79 12 50 Z"/></g><circle cx="50" cy="50" r="12.5" fill="currentColor"/></svg>
+        <div><div class="nm">ARGUS</div><div class="tg">INTELLIGENCE &nbsp;·&nbsp; ANALYSIS &nbsp;·&nbsp; ADVISORY</div></div>
+      </div>
+      <div class="disc">TECHNICAL INTELLIGENCE<br>PROCESS · FLOW ASSURANCE<br>REF. ARG-TN-001</div>
+    </div>
+  </div>
+
+  <div class="cover-mid">
+    <div class="doctype">TECHNICAL INTELLIGENCE NOTE</div>
+    <h1>Two-Phase Pipe Flow<br>Pressure-Drop Correlations</h1>
+    <div class="sub">Aspen HYSYS Pipe Segment (Design ▸ Parameters) 상관식 비교·선정 분석 및 적용 지침</div>
+    <div class="rule"></div>
+
+    <div class="infobox">
+      <table>
+        <tr><td>Document No.</td><td>ARG-TN-001</td><td>Revision</td><td>0</td></tr>
+        <tr><td>Issue Date</td><td>2026-07-03</td><td>Status</td><td>Issued for Information (IFI)</td></tr>
+        <tr><td>Practice</td><td>Technical Intelligence</td><td>Category</td><td>Technical Note</td></tr>
+        <tr><td>Domain</td><td>Process / Flow Assurance</td><td>Classification</td><td>Confidential</td></tr>
+      </table>
+    </div>
+
+    <div class="signbox">
+      <table>
+        <tr><th style="width:34%">Prepared by</th><th style="width:33%">Reviewed by</th><th style="width:33%">Approved by</th></tr>
+        <tr>
+          <td>한준호<div class="role">Analyst · 2026-07-03</div></td>
+          <td>&nbsp;<div class="role">Senior Analyst · &nbsp;</div></td>
+          <td>태형<div class="role">Principal · &nbsp;</div></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="conf">
+      <b>CONFIDENTIAL —</b> 본 문서는 ARGUS의 내부 분석 산출물로서 정보 제공 목적으로 배포된다. 수록된 분석·권고는 참조용이며,
+      실제 적용 전 대상 조건에서의 검증을 전제로 한다. © 2026 ARGUS. All rights reserved. 무단 복제·배포를 금한다.
+    </div>
+  </div>
+</section>
+
+<!-- ============================ DOCUMENT CONTROL ============================ -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · DOCUMENT CONTROL</span><span class="r">ARG-TN-001 · Rev. 0</span></div>
+
+  <h2><span class="no">A.</span>개정 이력 &nbsp;(Revision History)</h2>
+  <table class="data">
+    <thead><tr><th style="width:9%">Rev.</th><th style="width:14%">Date</th><th>Description</th><th style="width:14%">Prep.</th><th style="width:14%">Appr.</th></tr></thead>
+    <tbody>
+      <tr><td class="c">0</td><td>2026-07-03</td><td>최초 발행 (Issued for Information)</td><td>한준호</td><td>태형</td></tr>
+      <tr><td class="c">—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="no">B.</span>배포 &amp; 승인 상태 &nbsp;(Distribution &amp; Status)</h2>
+  <table class="data">
+    <thead><tr><th style="width:30%">Item</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Document Status</td><td>Issued for Information (IFI) — 정보 제공용, 설계 확정 전 참조</td></tr>
+      <tr><td>Basis / Source</td><td>Aspen HYSYS Pipe Segment 도움말 (Design ▸ Parameters ▸ Pipe Flow Correlation)</td></tr>
+      <tr><td>Software Reference</td><td>Aspen HYSYS — Two-Phase (VL) Pressure-Drop Calculation</td></tr>
+      <tr><td>Retention</td><td>ARGUS Intelligence Library</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="no">C.</span>기호 &amp; 약어 &nbsp;(Nomenclature &amp; Abbreviations)</h2>
+  <table class="nom">
+    <tr><td>ΔP</td><td>압력강하 (pressure drop) — 마찰 + 정수두(static head) + 피팅 손실의 합</td></tr>
+    <tr><td>dP/dL</td><td>단위 길이당 압력구배 (pressure gradient)</td></tr>
+    <tr><td>VL</td><td>Vapor–Liquid, 기–액 2상 유동</td></tr>
+    <tr><td>Holdup</td><td>액체 체적분율(liquid holdup); 슬립을 고려한 실제 관내 액상 점유율</td></tr>
+    <tr><td>Flow Map</td><td>유동 양식 지도(flow regime map) — 조건에 따른 레짐 구분도</td></tr>
+    <tr><td>Mechanistic</td><td>물리 기반 모델 — 유동 레짐을 물리적으로 예측</td></tr>
+    <tr><td>GLR</td><td>기–액비 (Gas–Liquid Ratio)</td></tr>
+    <tr><td>Water cut</td><td>액상 중 수분 비율</td></tr>
+    <tr><td>f, ρ, V, D</td><td>마찰계수 · 밀도 · 유속 · 관경</td></tr>
+    <tr><td>IFI</td><td>Issued for Information (정보 제공용 발행)</td></tr>
+  </table>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-001</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">2 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ============================ TOC ============================ -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TABLE OF CONTENTS</span><span class="r">ARG-TN-001 · Rev. 0</span></div>
+  <h2 style="margin-top:2px">목차 &nbsp;(Contents)</h2>
+  <div class="toc">
+    <div class="row"><span class="s">1</span><span class="t">개요 및 적용 범위 &nbsp;(Introduction &amp; Scope)</span><span class="d"></span><span class="p">4</span></div>
+    <div class="row"><span class="s">2</span><span class="t">계산 기준 &nbsp;(Calculation Basis — 단상 &amp; 전체 ΔP)</span><span class="d"></span><span class="p">4</span></div>
+    <div class="row"><span class="s">3</span><span class="t">상관식 특성 매트릭스 &nbsp;(Correlation Characteristics Matrix)</span><span class="d"></span><span class="p">5</span></div>
+    <div class="row"><span class="s">4</span><span class="t">비교 분석 &nbsp;(Comparative Analysis)</span><span class="d"></span><span class="p">6</span></div>
+    <div class="row"><span class="s">5</span><span class="t">선정 지침 &nbsp;(Selection Guidelines)</span><span class="d"></span><span class="p">6</span></div>
+    <div class="row"><span class="s">6</span><span class="t">적용 한계 및 주의사항 &nbsp;(Limitations &amp; Cautions)</span><span class="d"></span><span class="p">7</span></div>
+    <div class="row"><span class="s">7</span><span class="t">결론 및 권고 &nbsp;(Conclusions &amp; Recommendations)</span><span class="d"></span><span class="p">7</span></div>
+    <div class="row"><span class="s">8</span><span class="t">참고문헌 &nbsp;(References)</span><span class="d"></span><span class="p">8</span></div>
+  </div>
+
+  <h2 style="margin-top:20px">요약 &nbsp;(Executive Summary)</h2>
+  <div class="callout">
+    <p style="margin-top:0">Aspen HYSYS Pipe Segment는 수평·수직·경사 각각에 대해 2상(VL) 압력강하 상관식을 개별 지정한다.
+    본 노트는 <b>13종</b> 상관식을 ① 접근법(mechanistic / empirical / homogeneous), ② 세대별 정확도, ③ 지오메트리 커버리지의 세 축으로 분석한다.</p>
+    <p><span class="lead">핵심 결론:</span> 전 각도를 하나로 커버하는 정밀 해석에는 <b>Tulsa Unified</b> 또는 <b>OLGAS</b>(유료)가, 수평·경사 파이프라인 범용 표준으로는 <b>Beggs &amp; Brill (1979)</b>가, 수직 유정에는 <b>Hagedorn &amp; Brown / Orkiszewski</b>가 적합하다.
+    구형 균질(homogeneous) 모델은 점도·슬립을 무시하므로 정밀 해석에는 부적합하다.</p>
+    <p style="margin-bottom:0"><span class="lead">주요 리스크:</span> Duns-Ros(물 함유 유동), Orkiszewski(고수분·고압 과소예측), 하이드로스태틱 회복 미반영 모델, 3상의 pseudo 단일액상 처리에 유의한다.</p>
+  </div>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-001</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">3 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ============================ SECTION 1 & 2 ============================ -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TECHNICAL INTELLIGENCE NOTE</span><span class="r">ARG-TN-001 · Rev. 0</span></div>
+
+  <h2><span class="no">1</span>개요 및 적용 범위</h2>
+  <p>Pipe Segment의 <b>Design ▸ Parameters</b> 페이지에서 Two-Phase(VL) 유동에 대한 압력강하 계산 상관식을 <b>수평(Horizontal)·수직(Vertical)·경사(Inclined)</b> 방향별로 각각 선택한다.
+  일부 상관식은 유동 양식 지도(flow map)를 정의해 레짐별로 다른 상관식을 적용하며, 일부는 액체 홀드업(liquid holdup)을 예측하고, 일부는 균질 혼합(homogeneous)을 가정한다. 본 노트는 각 상관식의 특성·적용성·한계를 비교하고 실무 선정 지침을 제시한다.</p>
+  <div class="kfig">
+    <div class="k"><div class="n">13</div><div class="t">2상 압력강하 상관식</div></div>
+    <div class="k"><div class="n">3</div><div class="t">접근법 계보</div></div>
+    <div class="k"><div class="n">2</div><div class="t">전방향(−90°~+90°) 모델</div></div>
+    <div class="k"><div class="n">4</div><div class="t">Darcy 마찰계수 옵션</div></div>
+  </div>
+
+  <h2><span class="no">2</span>계산 기준 (Calculation Basis)</h2>
+  <p>단상(Single-Phase) 스트림의 압력강하는 상관식이 아니라 <b>Darcy–Weisbach</b> 식으로 계산한다:</p>
+  <div class="callout">
+    <div style="text-align:center;font-size:11px;margin:2px 0 6px"><span class="eq">dP/dL = f · ρ · V² / (2 · D)</span></div>
+    <b>f</b> = Darcy 마찰계수 (Churchill / Chen / Moody / Round 중 선택) &nbsp;·&nbsp; <b>ρ</b> = 유체 밀도 &nbsp;·&nbsp;
+    <b>V</b> = 유속(체적유량 ÷ 단면적) &nbsp;·&nbsp; <b>D</b> = 관경.
+  </div>
+  <p><span class="lead">전체 압력강하</span> = 마찰(friction) + 정수두(static head) + 피팅(fittings). Parameters에서 전체 ΔP를 명시하지 않으면 나머지 입력으로 HYSYS가 역산하며, 반대로 ΔP를 지정하면 <b>길이(length)</b> 또는 <b>유량(flow)</b>을 역산할 수 있다 — 계산 타입은 입력 조합으로 자동 판별된다.</p>
+  <p>중력 위치에너지 변화(Gravitational Energy Change)는 Rating ▸ Sizing 페이지의 세그먼트별 표고차 합으로 산정된다. 총 열손실(Duty)은 추정 열전달계수 또는 Rating ▸ Heat Transfer 지정값으로 계산한다.</p>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-001</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">4 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ============================ SECTION 3 — MATRIX ============================ -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TECHNICAL INTELLIGENCE NOTE</span><span class="r">ARG-TN-001 · Rev. 0</span></div>
+  <h2><span class="no">3</span>상관식 특성 매트릭스</h2>
+  <table class="data">
+    <thead><tr>
+      <th>상관식 (Correlation)</th><th class="c">수평</th><th class="c">수직</th><th class="c">경사</th>
+      <th class="c">Holdup</th><th class="c">Flow&nbsp;Map</th><th>핵심 특징</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>Aziz, Govier &amp; Fogarasi</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c yes">✓</td><td>가스·콘덴세이트 수직정. bubble/slug 원조 상관, transition/mist는 Duns-Ros 차용</td></tr>
+      <tr><td>Baxendell &amp; Thomas</td><td class="c care">주의</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c no">✗</td><td class="c no">✗</td><td>Poettmann-Carpenter의 고유량 확장. 균질·점도 무관, 레짐 무시</td></tr>
+      <tr><td><b>Beggs &amp; Brill (1973/1979)</b></td><td class="c yes">✓</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td>수평·경사 <b>범용 표준</b>. 4레짐(segregated·intermittent·distributed·transition). ’79=거친관 마찰+상하향 홀드업 보정(Payne). 수직 비추</td></tr>
+      <tr><td>Duns &amp; Ros</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c yes">✓</td><td>Shell 대규모 실험·방사성추적자. 3영역(액상연속/교대/기상연속). <span class="no">물 함유 유동 비추</span></td></tr>
+      <tr><td>Gregory, Aziz, Mandhane</td><td class="c yes">✓</td><td class="c care">≤30°</td><td class="c care">≤30°</td><td class="c yes">✓</td><td class="c yes">✓</td><td>신규 수평 플로우맵. 레짐별 Lockhart-Martinelli 변형</td></tr>
+      <tr><td><b>Hagedorn &amp; Brown</b></td><td class="c no">✗</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c no">✗</td><td>레짐 무시 단순화(Moody+2상 Re, void는 Duns-Ros 무차원군). <b>가스정 추천</b>, 광범위 사용. 하향 비추</td></tr>
+      <tr><td>HTFS Homogeneous</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c no">✗</td><td>범용 균질. 레짐 예측 안 함. void=균질 가정</td></tr>
+      <tr><td>HTFS Liquid Slip</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c no">✗</td><td>범용 + 슬립 고려(void는 Whalley-Ward 1981). 수평·상하향 검증</td></tr>
+      <tr><td><b>OLGAS 2P / 3P</b></td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td><b>최신·최정밀 mechanistic</b>(4레짐). SINTEF 데이터, 전 각도 1°단위 검증. <span class="care">유료(Schlumberger/AspenTech)</span></td></tr>
+      <tr><td>Orkiszewski</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c yes">✓</td><td>레짐별 최적 조합(bubble=Griffith, slug=수정 Griffith-Wallis, churn/mist=Duns-Ros). 오일정 신뢰</td></tr>
+      <tr><td>Poettmann &amp; Carpenter</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c no">✗</td><td class="c no">✗</td><td>가장 단순·구형. Dρυ 마찰상관(49개 유정), 점도 무관·가속항 무시</td></tr>
+      <tr><td>Tulsa99</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c no">✗</td><td class="c yes">✓</td><td class="c yes">✓</td><td>수직 상향 mechanistic 5패턴(Ansari/Chokshi 기반). 2,052개 유정 검증</td></tr>
+      <tr><td><b>Tulsa Unified 2P / 3P</b></td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td class="c yes">✓</td><td><b>슬러그 동역학 mechanistic, −90°~+90° 전방향</b>. 3P는 오일·물 분리(에멀전 점도=Brinkman 권장)</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:8px;color:var(--mut)">✓ 적용 · ✗ 미적용 · <span class="care">주의/제한</span>. 홀드업=액체 홀드업 예측 여부, Flow Map=유동 양식 지도 정의 여부.</p>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-001</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">5 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ============================ SECTION 4 & 5 ============================ -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TECHNICAL INTELLIGENCE NOTE</span><span class="r">ARG-TN-001 · Rev. 0</span></div>
+
+  <h2><span class="no">4</span>비교 분석</h2>
+  <h3><span class="no">4.1</span>접근법 3계보</h3>
+  <ul>
+    <li><span class="lead">Mechanistic (물리기반·최신·최정밀):</span> OLGAS · Tulsa Unified · Tulsa99 — 유동 레짐을 물리모델로 예측</li>
+    <li><span class="lead">Empirical + 레짐맵 (2세대):</span> Beggs-Brill · Duns-Ros · Orkiszewski · Aziz-Govier · Gregory-Aziz-Mandhane — 실험 맵 → 레짐별 상관</li>
+    <li><span class="lead">Homogeneous (슬립·점도 무시, 1세대):</span> Poettmann-Carpenter · Baxendell-Thomas · HTFS 균질 — 단순하나 오차 큼</li>
+  </ul>
+  <h3><span class="no">4.2</span>세대 = 정확도 계층</h3>
+  <p>1960s no-slip(Poettmann-Carpenter → Baxendell-Thomas 확장) → 1970s 레짐별 상관(Duns-Ros / Hagedorn-Brown / Orkiszewski / Beggs-Brill) → 2000s 슬러그 동역학 mechanistic(Tulsa99 → Tulsa Unified, OLGAS). <b>구형 모델일수록 가정이 거칠다</b>(특히 점도·슬립 무시).</p>
+  <h3><span class="no">4.3</span>지오메트리 커버리지</h3>
+  <ul>
+    <li><b>전방향(−90°~+90°):</b> Tulsa Unified · OLGAS — 이 둘만 진정한 범용</li>
+    <li><b>수평·경사 전용:</b> Beggs-Brill · Gregory-Aziz-Mandhane (HTFS 계열은 전방향이나 정밀 낮음)</li>
+    <li><b>수직 상향 전용:</b> 나머지 유정 상관식 대부분 → <b>하향류엔 부적합</b></li>
+  </ul>
+
+  <h2><span class="no">5</span>선정 지침</h2>
+  <table class="data">
+    <thead><tr><th style="width:34%">적용 상황</th><th style="width:33%">1순위</th><th>정밀 / 대안</th></tr></thead>
+    <tbody>
+      <tr><td>수평·경사 파이프라인 / 플로우라인</td><td><b>Beggs &amp; Brill (1979)</b></td><td>OLGAS · Tulsa Unified</td></tr>
+      <tr><td>수직 오일정 (oil well)</td><td>Hagedorn &amp; Brown · Orkiszewski</td><td>Duns &amp; Ros (물 적을 때)</td></tr>
+      <tr><td>수직 가스정 (gas well)</td><td>Hagedorn &amp; Brown</td><td>Aziz-Govier (콘덴세이트)</td></tr>
+      <tr><td>3상 (오일 + 물 + 가스)</td><td>Tulsa Unified 3P</td><td>OLGAS 3P</td></tr>
+      <tr><td>전 각도 단일 모델 커버</td><td>Tulsa Unified</td><td>OLGAS (유료)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-001</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">6 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ============================ SECTION 6 & 7 ============================ -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TECHNICAL INTELLIGENCE NOTE</span><span class="r">ARG-TN-001 · Rev. 0</span></div>
+
+  <h2><span class="no">6</span>적용 한계 및 주의사항</h2>
+  <div class="warn">
+    <ul style="margin:0">
+      <li><b>Duns-Ros</b> — air-oil 기반, <b>물 함유 유동에는 비권장</b></li>
+      <li><b>Orkiszewski</b> — 고수분(high water cut)·고 GLR·고압/고유량에서 <b>ΔP 과소예측</b> 경향</li>
+      <li><b>Poettmann-Carpenter / Baxendell-Thomas</b> — 점도 무관 가정 → <b>점성 유체에서 부정확</b></li>
+      <li><b>하이드로스태틱 회복(내리막 압력회복)</b> — <b>Aziz · Beggs-Brill · OLGAS만</b> 반영. Beggs-Brill은 유동변수·관 각도의 함수로 계산, 그 외 모델은 정수두 손실만 고려</li>
+      <li><b>3상의 pseudo 단일액상 처리</b>(HTFS 등, 체적 기반 혼합규칙) — 3상 ΔP·에멀전 해석 시 결과 해석에 주의(HYSYS 공식 경고). 실제 ΔP는 레짐·에멀전 특성에 따라 크게 변동</li>
+      <li><b>수직 상향 전용 모델</b>(Hagedorn-Brown · Orkiszewski · Duns-Ros 등) — <b>하향류에 부적합</b></li>
+    </ul>
+  </div>
+
+  <h2><span class="no">7</span>결론 및 권고</h2>
+  <ol>
+    <li>상관식 선정은 <b>① 관 방향(geometry) → ② 유체 종류/상(phase) → ③ 정밀도 요구</b>의 순서로 결정한다.</li>
+    <li>수평·경사 파이프라인 일반 해석은 <b>Beggs &amp; Brill (1979)</b>를 기본(default) 표준으로 채택한다.</li>
+    <li>전 각도·고정밀 또는 3상 해석이 필요하면 <b>Tulsa Unified</b>(무료 포함) 또는 <b>OLGAS</b>(유료 라이선스)를 적용한다.</li>
+    <li>수직 유정은 유체에 따라 <b>Hagedorn &amp; Brown</b>(가스정) 또는 <b>Orkiszewski</b>(오일정)를 우선한다.</li>
+    <li>1세대 균질 모델(Poettmann-Carpenter, Baxendell-Thomas)은 개략 검토 이외 정밀 설계에는 지양한다.</li>
+    <li>모든 결과는 대상 조건에서의 벤치마크/현장 데이터 대비 검증 후 설계에 반영한다.</li>
+  </ol>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-001</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">7 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ============================ SECTION 8 — REFERENCES ============================ -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TECHNICAL INTELLIGENCE NOTE</span><span class="r">ARG-TN-001 · Rev. 0</span></div>
+  <h2><span class="no">8</span>참고문헌 (References)</h2>
+  <ol class="refs">
+    <li>Beggs, H.D. &amp; Brill, J.P., "A Study of Two-Phase Flow in Inclined Pipes," <i>J. Pet. Tech.</i> (May 1973) 607–617.</li>
+    <li>Payne, G.A., Palmer, C.M., Brill, J.P., Beggs, H.D., "Evaluation of Inclined Pipe, Two-Phase Liquid Holdup and Pressure-Loss Correlations using Experimental Data," <i>JPT</i>, Sep. 1979: 1198–1208 (SPE 6874).</li>
+    <li>Duns, H. Jr. &amp; Ros, N.C.J., "Vertical Flow of Gas and Liquid Mixtures in Wells," <i>6th World Pet. Congress</i>, Frankfurt (1963), Sec. II, Paper 22-PD6.</li>
+    <li>Orkiszewski, J., "Predicting Two-Phase Pressure Drops in Vertical Pipe," <i>JPT</i> (Jun. 1967) 829–838.</li>
+    <li>Aziz, K., Govier, G.W., Fogarasi, M., "Pressure Drop in Wells Producing Oil and Gas," <i>J. Cdn. Pet. Tech.</i> (Jul. 1972) 38–48.</li>
+    <li>Hagedorn, A.R. &amp; Brown, K.E., "Experimental Study of Pressure Gradients Occurring During Continuous Two-Phase Flow in Small Diameter Vertical Conduits," <i>J. Pet. Tech.</i> (Apr. 1965) 475–484.</li>
+    <li>Mandhane, J.M., Gregory, G.A., Aziz, K., "Critical evaluation of friction pressure drop prediction methods for gas-liquid flow in horizontal pipes," <i>J. Pet. Tech.</i> (Oct. 1977) 1348–1358.</li>
+    <li>Zhang, H.Q., Wang, Q., Sarica, C., Brill, J.P., "Unified model for gas-liquid pipe flow via slug dynamics — Part 1: Model development / Part 2: Model validation," <i>Trans. ASME</i>, 25 (2003) 266–273, 274–283.</li>
+    <li>Zhang, H.Q. &amp; Sarica, C., "Unified modeling of gas/oil/water-pipe flow — basic approaches and preliminary validation," <i>SPE Projects, Facilities &amp; Construction</i>, 2 (2006) 1–7.</li>
+    <li>HTFS Design Report 28 (Aspen Knowledge); Claxton et al. (1972); Whalley &amp; Ward (1981); Ansari et al. (1994); Chokshi (1994) — HTFS / Tulsa99 근거 문헌.</li>
+    <li>Aspen Technology, <i>Aspen HYSYS — Pipe Segment, Design ▸ Parameters (Pipe Flow Correlation)</i>, 도움말 문서.</li>
+  </ol>
+
+  <div class="endnote">
+    <b>면책 (Disclaimer)</b> — 본 기술노트는 Aspen HYSYS 도움말 문서에 근거한 ARGUS 참조 분석이다. OLGAS는 Schlumberger/AspenTech의 유료 옵션이며 별도 라이선스가 필요하다.
+    상관식의 실제 정확도는 대상 유체 물성·유동 레짐·관 각도·운전 조건에 따라 달라지므로, 설계 적용 전 해당 조건에서의 검증을 권고한다.
+    <br><br>© 2026 ARGUS · Technical Intelligence &amp; Advisory — End of Document · ARG-TN-001 Rev. 0 —
+  </div>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-001</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">8 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+</body>
+</html>

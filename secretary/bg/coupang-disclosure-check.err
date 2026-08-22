@@ -1,0 +1,209 @@
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0
+node:internal/deps/undici/undici:13502
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:13502:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async wp (file:///Users/gimtaehyeong/junho/src/wpapi.js:93:15)
+    at async file:///Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js:13:17 {
+  [cause]: Error: getaddrinfo ENOTFOUND public-api.wordpress.com
+      at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+    errno: -3008,
+    code: 'ENOTFOUND',
+    syscall: 'getaddrinfo',
+    hostname: 'public-api.wordpress.com'
+  }
+}
+
+Node.js v23.10.0

@@ -4,7 +4,7 @@ node_modules/
 data/*.json
 tmp/
 press/queue/
-secretary/
+# secretary 데이터는 커밋. 대화 원문(JWT 등)은 secretary/.gitignore 로 제외.
 secretary-forge/*
 !secretary-forge/PERSONA.md
 preview-*.png

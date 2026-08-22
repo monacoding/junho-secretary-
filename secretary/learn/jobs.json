@@ -1,0 +1,93 @@
+[
+  {
+    "slug": "조선·해양-산업-동향-(imo·선급-규제,-친환경-선박,-수주)",
+    "topic": "조선·해양 산업 동향 (IMO·선급 규제, 친환경 선박, 수주)",
+    "intervalMin": 180,
+    "createdAt": "2026-06-27",
+    "lastRunAt": 1787356979369,
+    "nextRunAt": 1787367779369,
+    "lastStatus": "error:파싱실패",
+    "totalFacts": 1998,
+    "todayDate": "2026-08-22",
+    "todayCount": 0,
+    "autoSkilled": true
+  },
+  {
+    "slug": "미국·한국-주식-시장-동향-(반도체·ai·조선주-중심)",
+    "topic": "미국·한국 주식 시장 동향 (반도체·AI·조선주 중심)",
+    "intervalMin": 180,
+    "createdAt": "2026-06-27",
+    "lastRunAt": 1787363624816,
+    "nextRunAt": 1787374424816,
+    "lastStatus": "new:22",
+    "totalFacts": 2536,
+    "todayDate": "2026-08-22",
+    "todayCount": 22,
+    "autoSkilled": true
+  },
+  {
+    "slug": "ai-트렌드-(llm·ai-에이전트·신규-모델·주요-논문)",
+    "topic": "AI 트렌드 (LLM·AI 에이전트·신규 모델·주요 논문)",
+    "intervalMin": 180,
+    "createdAt": "2026-06-27",
+    "lastRunAt": 1787363804817,
+    "nextRunAt": 1787374604817,
+    "lastStatus": "new:20",
+    "totalFacts": 2846,
+    "todayDate": "2026-08-22",
+    "todayCount": 20,
+    "autoSkilled": true
+  },
+  {
+    "slug": "차트-분석-하는법-하자",
+    "topic": "차트 분석 하는법 하자",
+    "intervalMin": 180,
+    "createdAt": "2026-06-27",
+    "lastRunAt": 1787355621308,
+    "nextRunAt": 1787366421308,
+    "lastStatus": "error:파싱실패",
+    "totalFacts": 2179,
+    "todayDate": "2026-08-22",
+    "todayCount": 0,
+    "autoSkilled": true
+  },
+  {
+    "slug": "부동산-경매-(권리분석·입찰·명도-실무)",
+    "topic": "부동산 경매 (권리분석·입찰·명도 실무)",
+    "intervalMin": 180,
+    "createdAt": "2026-07-04",
+    "lastRunAt": 1787360699443,
+    "nextRunAt": 1787371499443,
+    "lastStatus": "error:파싱실패",
+    "totalFacts": 1560,
+    "todayDate": "2026-08-22",
+    "todayCount": 0,
+    "autoSkilled": true
+  },
+  {
+    "slug": "부동산-정책-변화-(토지거래허가구역·규제지역·대출규제-스트레스dsr·세제",
+    "topic": "부동산 정책 변화 (토지거래허가구역·규제지역·대출규제 스트레스DSR·세제·공급대책)",
+    "intervalMin": 180,
+    "createdAt": "2026-07-05",
+    "lastRunAt": 1787363984819,
+    "nextRunAt": 1787374784819,
+    "lastStatus": "new:23",
+    "totalFacts": 1548,
+    "todayDate": "2026-08-22",
+    "todayCount": 23,
+    "autoSkilled": true
+  },
+  {
+    "slug": "유튜브-트렌드·전략·제작-스킬-(faceless-시니어건강-니치·알고리즘",
+    "topic": "유튜브 트렌드·전략·제작 스킬 (faceless 시니어건강 니치·알고리즘·제목썸네일·리텐션)",
+    "intervalMin": 1440,
+    "createdAt": "2026-07-07",
+    "lastRunAt": 1787282888532,
+    "nextRunAt": 1787369288532,
+    "lastStatus": "error:파싱실패",
+    "totalFacts": 230,
+    "todayDate": "2026-08-21",
+    "todayCount": 0,
+    "autoSkilled": true
+  }
+]

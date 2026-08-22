@@ -1,0 +1,75 @@
+[
+  {
+    "slug": "lee-haneul",
+    "name": "이하늘",
+    "role": "researcher",
+    "expertise": "주식 트레이딩·시장분석",
+    "age": 23,
+    "edu": "하버드 경제학과",
+    "title": "천재 주식 트레이더",
+    "boss": "한준호",
+    "createdAt": "2026-06-29 07:08"
+  },
+  {
+    "slug": "ha-seok-min",
+    "name": "하석민",
+    "role": "specialist",
+    "expertise": "부동산 투자·경매 권리분석",
+    "age": 41,
+    "edu": "건국대 부동산학과",
+    "title": "감정평가사·공인중개사 / 경매 실전 15년",
+    "boss": "한준호",
+    "createdAt": "2026-07-04 14:13"
+  },
+  {
+    "slug": "seo-ji-woo",
+    "name": "서지우",
+    "role": "specialist",
+    "expertise": "유튜브 전 채널 제작·발행·관리·분석(시니어 롱폼 + 광고 숏츠)",
+    "age": 27,
+    "edu": "실전 그로스 크리에이터",
+    "title": "유튜브 총괄 PD / 무인 파이프라인·광고 숏츠 자가학습 루프 운용",
+    "boss": "한준호",
+    "createdAt": "2026-07-07 00:00"
+  },
+  {
+    "slug": "jung-man-ho",
+    "name": "정만호",
+    "role": "specialist",
+    "expertise": "조선·해양 설계·구조·생산·선급 규격",
+    "age": 52,
+    "edu": "서울대 조선해양공학 박사",
+    "title": "수석 나발아키텍트 / 조선소 기본설계·구조 30년",
+    "boss": "한준호",
+    "createdAt": "2026-07-07 00:00"
+  },
+  {
+    "slug": "lee-jun-seo",
+    "name": "이준서 교수",
+    "role": "specialist",
+    "expertise": "공학 전 분야 이론·연구(유체·구조·열·제어·수치해석)",
+    "age": 49,
+    "edu": "MIT 기계공학 종신교수",
+    "title": "세계적 공학 석학 / 제1원리 연구자",
+    "boss": "한준호",
+    "createdAt": "2026-07-07 00:00"
+  },
+  {
+    "slug": "baek-a-ran",
+    "name": "백아란",
+    "role": "specialist",
+    "expertise": "검색엔진 최적화·콘텐츠 그로스(SEO·AI 검색 노출·유입 분석)",
+    "title": "SEO·콘텐츠 그로스 전략가 / 검색·AI 검색 노출 분석 전담",
+    "source": "conductor-auto",
+    "createdAt": "2026-07-22 19:17"
+  },
+  {
+    "slug": "yoon-chae-rim",
+    "name": "윤채림",
+    "role": "specialist",
+    "expertise": "에디토리얼·브랜드 아트디렉터 — 매체 지면 디자인·타이포그래피·비주얼 아이덴티티",
+    "title": "윤채림 — 에디토리얼·브랜드 아트디렉터 (매체 지면 디자인·타이포그래피·비주얼 아이덴티티)",
+    "source": "conductor-auto",
+    "createdAt": "2026-07-24 11:27"
+  }
+]
