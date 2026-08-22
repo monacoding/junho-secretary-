@@ -1,10 +1,10 @@
-// 기자 에이전트 — 주제를 주면 claude(구독)가 조사·정리해 기사를 쓰고,
+// 기자 에이전트 — 주제를 주면 LLM이 조사·정리해 기사를 쓰고,
 // 이미지 생성 에이전트로 대표 이미지를 붙여 detail.press 에 발행한다.
 // 수동 CLI(reporter.js)와 비서 한준호(claude:tg, press-publish 스킬)가 공유.
-import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, config } from "./config.js";
+import { ROOT } from "./config.js";
+import { runClaudeWrite, WORKER_MODEL } from "./claude-agent.js";
 import { createPost, ensureCategory, uploadMedia } from "./wpapi.js";
 import { mdToHtml, splitTitle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
@@ -16,18 +16,18 @@ import { guardPublish } from "./usage-guard.js";
 const TIMEOUT_MS = Number(process.env.AUTOBOT_TIMEOUT_MS || 300000);
 const STATUS = process.env.REPORTER_STATUS || process.env.WORDPRESS_STATUS || "publish";
 
-// claude 가 본문 + 메타(CATEGORY/IMAGE)를 파일에 쓰게 한다.
+// LLM이 본문 + 메타(CATEGORY/IMAGE)를 파일에 쓰게 한다.
 function runClaude(topic, category, file, { stream = false, urls = [], styleGuide = null, retryNote = null } = {}) {
   const sourceBlock = urls.length
     ? [
         "",
-        "아래 출처(URL)를 WebFetch 로 직접 열어 읽고, 사실을 확인해 정리해:",
+        "아래 출처(URL)를 web_fetch 로 직접 열어 읽고, 사실을 확인해 정리해:",
         ...urls.map((u) => `- ${u}`),
         "원문을 그대로 복사하지 말고 네 말로 재구성·요약·분석해.",
         styleGuide ? "" : "핵심 출처는 본문에 자연스럽게 언급(인용)해.",
         "여러 출처가 상충하면 그 점을 밝혀. 광고/낚시 없이 사실 위주로.",
       ].filter(Boolean)
-    : ["- 필요하면 WebSearch/WebFetch 로 사실을 조사하고, 최신·정확한 내용으로 정리해."];
+    : ["- 필요하면 web_search/web_fetch 로 사실을 조사하고, 최신·정확한 내용으로 정리해."];
   // styleGuide 가 오면 기본 작성 지침을 통째로 대체한다.
   // 기본 지침의 "소제목(##)·목록으로 구조화" 가 신문 기사엔 정확히 반대 방향이라,
   // 두 지침을 함께 주면 규칙을 줘도 불릿이 계속 나온다(실측: 뉴스룸 첫 두 편이 그랬다).
@@ -62,34 +62,7 @@ function runClaude(topic, category, file, { stream = false, urls = [], styleGuid
     .filter(Boolean)
     .join("\n");
 
-  return new Promise((resolve) => {
-    const child = spawn(config.claudeBin, ["-p", prompt, "--dangerously-skip-permissions"], {
-      cwd: ROOT,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let out = "";
-    let err = "";
-    const timer = setTimeout(() => {
-      child.kill("SIGKILL");
-      resolve({ ok: false, error: "시간 초과" });
-    }, TIMEOUT_MS);
-    child.stdout.on("data", (d) => {
-      out += d;
-      if (stream) process.stdout.write(d);
-    });
-    child.stderr.on("data", (d) => {
-      err += d;
-      if (stream) process.stderr.write(d);
-    });
-    child.on("error", (e) => {
-      clearTimeout(timer);
-      resolve({ ok: false, error: e.message });
-    });
-    child.on("close", () => {
-      clearTimeout(timer);
-      resolve({ ok: true, out, err, fileExists: existsSync(file) });
-    });
-  });
+  return runClaudeWrite(prompt, file, { timeoutMs: TIMEOUT_MS, stream, model: WORKER_MODEL });
 }
 
 // 본문에서 마지막 CATEGORY:/IMAGE: 메타줄을 떼어낸다.
@@ -121,7 +94,7 @@ function parseMeta(text) {
 export async function writeArticle({ topic, category = null, makeImage = true, image = null, urls = [], stream = false, inlineImage = true, styleGuide = null, gate = null } = {}) {
   if (!topic && !urls.length) return { ok: false, error: "주제 또는 URL이 없습니다." };
 
-  // 클로드 토큰(사용량) 소진 상태면 기사 작성·발행 자체를 하지 않는다.
+  // LLM 사용량 소진 상태면 기사 작성·발행 자체를 하지 않는다.
   const preBlock = guardPublish();
   if (preBlock) return preBlock;
 
@@ -147,7 +120,7 @@ export async function writeArticle({ topic, category = null, makeImage = true, i
     ({ body, category: cat, imagePrompt } = parseMeta(raw));
     if (!body || !/^#\s+\S/m.test(body)) {
       const tail = (r.err || r.out || "").trim().slice(-300);
-      return { ok: false, error: `기사 생성 실패(형식 불충분). claude 로그인/실행 확인.${tail ? "\n" + tail : ""}` };
+      return { ok: false, error: `기사 생성 실패(형식 불충분). grok 로그인/실행 확인.${tail ? "\n" + tail : ""}` };
     }
     if (!gate) break;
     var lastProblems = gate(body);

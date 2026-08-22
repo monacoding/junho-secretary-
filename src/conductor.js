@@ -4,7 +4,7 @@
 //   ③ 구조화된 결과를 fan-in 해 한 편으로 합성
 //   ④ 되돌리기 어려운/공개 작업은 사람 승인 게이트(approve)를 통과해야 실행
 // 외부 의존성 0 — node 내장 + claude 주입(deps.runJson/runText). learn.js 와 같은 주입 패턴.
-import { runClaudeJson, runClaudeText, WORKER_MODEL, callWithRetry, isTransientFailure } from "./claude-agent.js";
+import { runClaudeJson, runClaudeText, WORKER_MODEL, CLAUDE_MODEL, callWithRetry, isTransientFailure } from "./claude-agent.js";
 import { listAgents, runAgent, authorAgent } from "./agents.js";
 
 // 등록된 부하 에이전트 명단(읽기 실패해도 빈 배열).
@@ -22,7 +22,7 @@ const DEFAULT_CONCURRENCY = Number(process.env.CONDUCTOR_CONCURRENCY || 3);
 const MAX_TASKS = Number(process.env.CONDUCTOR_MAX_TASKS || 8);
 
 // 지휘자(한준호) 자신의 두뇌 — 분해·합성·자기검토용 모델. .env CONDUCTOR_MODEL 로 override.
-const CONDUCTOR_MODEL = process.env.CONDUCTOR_MODEL || "claude-fable-5";
+const CONDUCTOR_MODEL = process.env.CONDUCTOR_MODEL || CLAUDE_MODEL;
 
 // ── 동시성 제한기(p-limit 경량 구현, 외부 의존성 없음) ───────────────
 export function pLimit(n) {

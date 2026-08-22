@@ -1,17 +1,17 @@
 // 쿠팡 파트너스 자동 포스팅 봇 (정기 반복).
-// 흐름: 베스트 상품 1개 선택 → claude(구독)로 소개글 작성 → 제휴링크+수수료 고지 부착
+// 흐름: 베스트 상품 1개 선택 → LLM으로 소개글 작성 → 제휴링크+수수료 고지 부착
 //      → detail.press(WordPress) 자동 발행 → 중복 방지 기록.
 //
-// 전제: 'claude' CLI 설치+구독 로그인, .env 에 COUPANG_* + WordPress 인증.
+// 전제: grok CLI 로그인, .env 에 COUPANG_* + WordPress 인증.
 // 실행:
 //   npm run coupang                정기 반복(기본 8시간 간격)
 //   npm run coupang -- --once      1개만 만들고 종료 (cron/테스트용)
-//   npm run coupang -- --dry-run   상품만 조회해 미리보기 (claude/발행 안 함)
-import { spawn } from "node:child_process";
+//   npm run coupang -- --dry-run   상품만 조회해 미리보기 (글/발행 안 함)
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { ROOT, config } from "./config.js";
+import { ROOT } from "./config.js";
+import { runClaudeWrite, WORKER_MODEL } from "./claude-agent.js";
 import { hasCoupangCreds, bestCategory, search, CATEGORIES } from "./coupang.js";
 import { scoutProduct, filterByTopics } from "./coupang-scout.js";
 import { DISCLOSURE, DISCLOSURE_TOP_HTML } from "./coupang-post.js";
@@ -97,7 +97,7 @@ function saveState(s) {
   writeFileSync(STORE, JSON.stringify(s, null, 2), "utf8");
 }
 
-// claude(구독)로 상품 소개 글 본문을 파일에 쓰게 한다. (게시는 우리가 직접 함)
+// LLM으로 상품 소개 글 본문을 파일에 쓰게 한다. (게시는 우리가 직접 함)
 function runClaude(product, file, brief = {}) {
   const prompt = [
     personaBlock(),
@@ -110,7 +110,7 @@ function runClaude(product, file, brief = {}) {
     brief.angle ? `\n[이 글의 각도] ${brief.angle}` : "",
     brief.reason ? `[이 상품을 고른 이유] ${brief.reason.replace(/\n/g, " ")}` : "",
     "",
-    "먼저 조사부터 해. WebSearch 로 이 상품(또는 같은 유형 제품)의 실제 스펙, 사용자 후기에서 반복되는 장점과 불만,",
+    "먼저 조사부터 해. web_search 로 이 상품(또는 같은 유형 제품)의 실제 스펙, 사용자 후기에서 반복되는 장점과 불만,",
     "고를 때 갈리는 기준을 찾아봐. 조사한 사실만 글에 반영하고, 못 찾은 건 쓰지 마.",
     "",
     "요구사항:",
@@ -140,31 +140,7 @@ function runClaude(product, file, brief = {}) {
     .filter(Boolean)
     .join("\n");
 
-  return new Promise((resolve) => {
-    const child = spawn(config.claudeBin, ["-p", prompt, "--dangerously-skip-permissions"], {
-      cwd: ROOT,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let out = "";
-    const timer = setTimeout(() => {
-      child.kill("SIGKILL");
-      resolve({ ok: false, error: "시간 초과" });
-    }, TIMEOUT_MS);
-    child.stdout.on("data", (d) => (out += d));
-    let err = "";
-    child.stderr.on("data", (d) => {
-      err += d;
-      process.stderr.write(d);
-    });
-    child.on("error", (e) => {
-      clearTimeout(timer);
-      resolve({ ok: false, error: e.message });
-    });
-    child.on("close", () => {
-      clearTimeout(timer);
-      resolve({ ok: true, out, err, fileExists: existsSync(file) });
-    });
-  });
+  return runClaudeWrite(prompt, file, { timeoutMs: TIMEOUT_MS, model: WORKER_MODEL });
 }
 
 // 한 사이클: 상품 선택 → 글 생성 → 발행.
@@ -224,22 +200,22 @@ async function cycle() {
     return true;
   }
 
-  // 1) claude 로 본문 작성
+  // 1) LLM 으로 본문 작성
   mkdirSync(join(ROOT, "tmp"), { recursive: true });
   const file = join(ROOT, "tmp", `coupang-${pick.productId}-${Date.now()}.md`);
-  console.log("✍️  claude 로 소개글 작성 중…");
+  console.log("✍️  소개글 작성 중…");
   const r = await runClaude(pick, file, brief);
   if (!r.ok) {
     console.error(`❌ 글 생성 실패: ${r.error}`);
     return false;
   }
 
-  // 2) 본문 확보 (파일 없으면 claude 출력 사용) + 제휴 링크/이미지/고지 부착
+  // 2) 본문 확보 (파일 없으면 stdout 사용) + 제휴 링크/이미지/고지 부착
   let article = (r.fileExists ? readFileSync(file, "utf8") : r.out || "").trim();
   article = article.replace(/\n?DONE\s*$/i, "").trim();
   const gate = assertPublishableArticle(article);
   if (!gate.ok) {
-    console.error(`❌ 발행 차단 — ${gate.reason}. claude 출력 앞부분: ${article.slice(0, 120)}`);
+    console.error(`❌ 발행 차단 — ${gate.reason}. 출력 앞부분: ${article.slice(0, 120)}`);
     return false;
   }
   const { title, body } = splitTitle(article);

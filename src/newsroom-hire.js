@@ -35,7 +35,7 @@ export async function inspectHire(slug, { deps = {} } = {}) {
     check("직함·소개(title/bio)", !!(rep.title && rep.bio), "index.json 에 title·bio 추가"),
     check("페르소나(AGENT.md)", existsSync(join(PRESS_DIR, "agents", slug, "AGENT.md")),
       `press/agents/${slug}/AGENT.md 작성`),
-    check("모델 지정(model)", !!rep.model, "index.json 에 model: claude-sonnet-5"),
+    check("모델 지정(model)", !!rep.model, "index.json 에 model: grok-4.6"),
     check("증명사진(avatarUrl)", !!rep.avatarUrl,
       "higgsfield 로 photoPrompt 생성 → WP 업로드 → index.json 에 avatarUrl/avatarMediaId"),
   ];

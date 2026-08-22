@@ -30,7 +30,7 @@
 | 출입처(beat) | 아파트·재건축·경매·상권 현장 르포와 주택 정책 |
 | 직함/소개 | 부동산부 기자 / 부동산 시장과 정비사업 현장을 취재합니다. |
 | 감수자 | 하석민(`ha-seok-min`) — 기사를 쓰는 사람과 사실을 아는 사람은 다르다 |
-| 모델 | `claude-sonnet-5` (기자 기본. 편집장만 `claude-fable-5`) |
+| 모델 | `grok-4.6` (기자·편집장 공통) |
 
 ---
 
@@ -51,7 +51,7 @@
   "name": "문지호",
   "desk": "부동산",
   "beat": "아파트·재건축·경매·상권 현장 르포와 주택 정책",
-  "model": "claude-sonnet-5",
+  "model": "grok-4.6",
   "title": "부동산부 기자",
   "bio": "부동산 시장과 정비사업 현장을 취재합니다.",
   "photoPrompt": "Professional press ID headshot photo of a 31-year-old South Korean man, ...",

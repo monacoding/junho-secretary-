@@ -35,8 +35,8 @@
 - **발행물 사후 감사 루프**: `src/content-audit.js` — 이미 나간 영상·글을 6시간마다(launchd `com.junho.content-audit`) 되짚어 결함을 찾는다. 영상은 파일 손상·세그 말끝 절단·자막이 영상 길이 초과·끝 구간 절단·과도한 무음, 글은 상단 고지문 누락(자동 수정)·사진 4장 미만·가격 표현 잔존·문장 중간 종료. 같은 결함이 3회 반복되면 개별 사고가 아니라 구조 결함으로 보고 `secretary/audit/RULES.md` 로 승격하고, `src/audit-rules.js` 의 `auditRules()` 가 그 규칙을 글·쇼츠 제작 프롬프트에 자동 주입한다. 업로드 전 게이트 `src/video-qc.js` 와 역할이 다르다 — 저쪽은 한 편의 통과 여부, 이쪽은 파이프라인 자체의 교정. CLI: `npm run audit -- [--video|--post] [--fix]`.
 - **끊김 방지 백그라운드 러너**: `src/bg.js`(런처)+`src/bg-worker.js`(워커) — 긴 라이브 작업(여러 claude spawn, 수 분)을 `detached:true`+`unref()`로 Claude Code 프로세스 트리에서 분리해 띄운다. 부모 세션이 teardown(재활용)돼도 안 끊기고, 끝나면 결과를 텔레그램으로 자동 보고(+`secretary/bg/<라벨>-<ts>.log`). CLI: `npm run bg -- "<라벨>" <명령...>`, 상태 조회 `npm run bg -- list`(running/done/failed). 안정장치: 자식 무한 매달림 방지 타임아웃 가드(`BG_MAX_MS`, 기본 20분)+상태 추적(`secretary/bg/index.json`, 최근 50건). **교훈: 턴 경계를 넘는 긴 작업은 `run_in_background`(턴 프로세스의 자식이라 teardown 시 같이 죽음) 대신 이 detached 러너를 쓴다.**
 - 텔레그램 비서봇: `npm run claude:tg`(`src/claude-telegram.js`). 형이 폰으로 말 걸면 응답.
-- **메시지 처리 = 릴레이 구조**: 텔레그램 메시지를 풀 클로드(한준호, `claude -p`, 모델은 `.env` 의 `CLAUDE_MODEL`, 도구 전체, 채팅별 `--session-id/--resume`로 맥락 유지)에게 그대로 넘기고 답을 돌려준다. 즉 봇은 "얇은 파이프"고 실제 두뇌는 클로드 자신. 비서 작업(일정/할일/학습 등)은 클로드가 secretary/ 파일이나 `npm run secretary` CLI 로 직접 처리한다.
-- `secretary-brain.js`의 키워드 라우터는 이제 **CLI 빠른 경로**(`npm run secretary`)이자 클로드가 쓰는 도구이고, 텔레그램 실시간 응답은 위 릴레이가 담당한다.
+- **메시지 처리 = 릴레이 구조**: 텔레그램 메시지를 풀 그록(한준호, `grok --prompt-file`, 모델은 `.env` 의 `CLAUDE_MODEL`, 도구 전체, 채팅별 `--session-id/--resume`로 맥락 유지)에게 그대로 넘기고 답을 돌려준다. 즉 봇은 "얇은 파이프"고 실제 두뇌는 그록 자신. 비서 작업(일정/할일/학습 등)은 그록이 secretary/ 파일이나 `npm run secretary` CLI 로 직접 처리한다. `LLM_PROVIDER=claude` 로 되돌릴 수 있다.
+- `secretary-brain.js`의 키워드 라우터는 이제 **CLI 빠른 경로**(`npm run secretary`)이자 그록이 쓰는 도구이고, 텔레그램 실시간 응답은 위 릴레이가 담당한다.
 - **자동 알림**: 봇이 60초마다 리마인더를 검사해 때 되면 텔레그램으로 자동 푸시. `DAILY_BRIEF_TIME` 설정 시 매일 브리핑도 자동.
 - **선제 넛지**: 마감 지남/오늘 마감/일정 충돌을 알아서 푸시(조용한 시간 제외, 하루 1회 디듀프). 브리핑은 긴급도 가중(🔥 급한 거 먼저).
 - **똑똑한 말귀**: 의도가 애매하면 찍지 말고 되묻고(clarify), 다음 답으로 확정. 날짜는 "다음 주 화요일·2주 뒤·매월 25일"까지 해석. "언제 비어?"로 빈 시간 조회.

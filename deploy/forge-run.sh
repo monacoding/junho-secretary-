@@ -25,7 +25,9 @@ export ORG_LEAD="${ORG_LEAD:-한소연}"
 export USER_CALL="${USER_CALL:-오빠}"
 # 봇 자신의 이름을 '한소연'으로 — 페르소나·프롬프트 자기지칭이 '한준호' 대신 '한소연'으로.
 export BOT_NAME="${BOT_NAME:-한소연}"
-# 한소연 본인(릴레이·지휘자 분해/합성)은 fable 5 — 한준호(.env 의 opus)와 분리.
+# 한소연은 아직 클로드. 한준호 텔레그램만 그록으로 먼저 전환한다.
+export LLM_PROVIDER="${LLM_PROVIDER:-claude}"
+# 한소연 본인(릴레이·지휘자 분해/합성)은 fable 5 — 한준호(.env 의 grok)와 분리.
 export CLAUDE_MODEL="${CLAUDE_MODEL:-claude-fable-5}"
 # 부하 에이전트·익명 워커는 sonnet 유지.
 export WORKER_MODEL="${WORKER_MODEL:-claude-sonnet-5}"

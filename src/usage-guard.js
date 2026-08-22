@@ -1,6 +1,6 @@
-// 클로드 구독 사용량(토큰) 소진을 감지하고, 소진 상태면 발행을 막는 공통 가드.
+// LLM 사용량(토큰/크레딧) 소진을 감지하고, 소진 상태면 발행을 막는 공통 가드.
 //   detail.press 발행 진입점(기사·쿠팡·뉴스룸)에서 공유한다.
-//   - detectUsageLimit(...texts): claude CLI 출력에 "사용량 한도" 신호가 있는지 판별
+//   - detectUsageLimit(...texts): CLI 출력에 "사용량 한도" 신호가 있는지 판별
 //   - noteUsageLimit(resetAtMs): 소진 사실을 파일에 기록(재개 시각까지 잠금)
 //   - publishBlock(): 지금 발행이 막혀 있는지 { blocked, until } 로 반환
 import { existsSync, readFileSync, mkdirSync } from "node:fs";
@@ -12,7 +12,7 @@ const LOCK_FILE = join(ROOT, "data", "usage-limit.json");
 // 재개 시각을 못 읽었을 때 기본 잠금 시간(구독 사용량은 보통 5시간 창).
 const DEFAULT_COOLDOWN_MS = Number(process.env.USAGE_LIMIT_COOLDOWN_MS || 5 * 60 * 60 * 1000);
 
-// claude CLI/구독이 사용량 한도에 걸렸을 때 뱉는 문구들. (일시적 429 과부하와는 구분 — 그건 재시도 대상)
+// CLI/구독이 사용량 한도에 걸렸을 때 뱉는 문구들. (일시적 429 과부하와는 구분 — 그건 재시도 대상)
 const LIMIT_PATTERNS = [
   /Claude(?:\s+AI)?\s+usage limit reached/i,
   /usage limit reached/i,
@@ -21,6 +21,10 @@ const LIMIT_PATTERNS = [
   /your limit will reset/i,
   /limit will reset at/i,
   /사용(?:량)?\s*한도(?:에)?\s*(?:도달|초과)/,
+  /insufficient.?quota/i,
+  /credit(?:s)? (?:exhausted|exceeded|depleted)/i,
+  /out of credits/i,
+  /spending limit/i,
 ];
 
 // 여러 텍스트(stdout/stderr/error)를 합쳐 사용량 한도 신호를 찾는다.
@@ -73,6 +77,6 @@ export function guardPublish(claudeResult = null) {
   return {
     ok: false,
     blocked: true,
-    error: `클로드 토큰(사용량) 소진 — 발행 중단. 재개 예정 ${kst}`,
+    error: `LLM 사용량 소진 — 발행 중단. 재개 예정 ${kst}`,
   };
 }

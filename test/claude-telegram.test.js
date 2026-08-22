@@ -135,6 +135,31 @@ test("processMessage: 릴레이 실패 시 안내", async () => {
   assert.match(sent[0].text, /못 만들|막혔/);
 });
 
+test("processMessage: 그록 resume 세션 유실이면 새 세션으로 재시도", async () => {
+  const calls = [];
+  const runText = async (t, o) => {
+    calls.push(o);
+    if (o.resume) return { ok: false, error: "Couldn't start session: not found", err: "Session not found" };
+    return { ok: true, out: "형, 새 세션으로 왔어" };
+  };
+  const now = new Date(store.kstToEpoch("2026-06-25 11:00"));
+  const { send, sent } = collector();
+  await bot.processMessage({ chat: { id: 888 }, text: "안녕" }, { send, now, deps: { runText, apiBackoffsMs: [] } });
+  await bot.processMessage({ chat: { id: 888 }, text: "방금 뭐랬지" }, { send, now, deps: { runText, apiBackoffsMs: [] } });
+  assert.ok(calls[0].sessionId, "첫 메시지는 새 세션");
+  assert.ok(calls[1].resume, "둘째는 resume 시도");
+  assert.ok(calls[2].sessionId, "유실 후 새 session-id 재시도");
+  assert.notEqual(calls[2].sessionId, calls[0].sessionId);
+  assert.match(sent.at(-1).text, /새 세션/);
+});
+
+test("isResumeMiss: 그록 세션 없음·클로드 No conversation found", () => {
+  assert.equal(bot.isResumeMiss({ ok: false, error: "Couldn't start session: not found" }), true);
+  assert.equal(bot.isResumeMiss({ ok: true, out: "", err: "No conversation found" }), true);
+  assert.equal(bot.isResumeMiss({ ok: true, out: "형, 처리했어" }), false);
+  assert.equal(bot.isResumeMiss({ ok: false, error: "시간 초과" }), false);
+});
+
 test("nudgeTick: 조용한 시간엔 0", async () => {
   const now = new Date(store.kstToEpoch("2026-06-25 06:00")); // 08시 전
   const { send } = collector();

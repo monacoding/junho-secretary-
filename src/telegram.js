@@ -9,20 +9,31 @@ const api = (method) =>
 async function call(method, params = {}) {
   // 네트워크 순단(fetch failed)은 일시적 — backoff 로 몇 번 재시도한다.
   // 단, 텔레그램 앱 레벨 오류(json.ok=false, 예: chat not found)는 재시도하지 않고 그대로 던진다.
-  const backoffs = [500, 1500, 3000];
+  // fetch 에 Abort 가 없으면 롱폴링/전송이 영원히 걸려 봇이 답을 안 하게 된다.
+  const isPoll = method === "getUpdates";
+  const timeoutMs = isPoll
+    ? (Number(params.timeout || 30) + 15) * 1000
+    : Number(process.env.TELEGRAM_FETCH_TIMEOUT_MS || 20000);
+  const backoffs = isPoll ? [1000] : [500, 1500, 3000];
   let lastErr;
   for (let attempt = 0; attempt <= backoffs.length; attempt++) {
     let res;
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), timeoutMs);
     try {
       res = await fetch(api(method), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(params),
+        signal: ac.signal,
       });
     } catch (e) {
-      lastErr = e; // 네트워크 실패 → 재시도
+      const msg = e.name === "AbortError" ? "시간 초과" : e.message;
+      lastErr = e;
       if (attempt < backoffs.length) { await sleep(backoffs[attempt]); continue; }
-      throw new Error(`Telegram ${method} 네트워크 오류: ${e.message}`);
+      throw new Error(`Telegram ${method} 네트워크 오류: ${msg}`);
+    } finally {
+      clearTimeout(timer);
     }
     const json = await res.json().catch(() => ({}));
     if (!json.ok) {

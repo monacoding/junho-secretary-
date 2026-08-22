@@ -1,7 +1,7 @@
 // 비서 텔레그램 봇 "한준호" — 메시지를 받아 의도대로 처리하고, 리마인더/브리핑을 자동 푸시.
 // 흐름: getUpdates(롱폴링) → handleMessage(brain) → sendMessage.
 //      + setInterval 틱: dueReminders 푸시 / 정기 브리핑 푸시 (중복 방지).
-// 전제: .env 의 TELEGRAM_BOT_TOKEN. (발행/AI브리핑 등 일부 기능은 claude/WP 인증 필요)
+// 전제: .env 의 TELEGRAM_BOT_TOKEN. (발행/AI브리핑 등 일부 기능은 grok/WP 인증 필요)
 //   npm run claude:tg
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 import { getMe, getUpdates, sendMessage, sendChatAction, getFile, downloadFile } from "./telegram.js";
 import { sleep } from "./util.js";
 import { transcribeAudio, hasSTT, audioFilename } from "./transcribe.js";
-import { runClaudeText } from "./claude-agent.js";
+import { runClaudeText, LLM_PROVIDER, CLAUDE_MODEL } from "./claude-agent.js";
 import * as store from "./secretary-store.js";
 import * as mem from "./secretary-memory.js";
 import * as learn from "./learn.js";
@@ -19,9 +19,11 @@ import * as skills from "./skills-engine.js";
 import { buildBriefing, urgentItems } from "./secretary-brain.js";
 
 const REMINDER_TICK_MS = Number(process.env.REMINDER_TICK_MS || 60000);
+// 텔레그램 한 턴 한도. AUTOBOT_TIMEOUT_MS(발행용 15분)를 쓰면 PPT 한 번에 채팅이 통째로 잠긴다.
+const RELAY_TIMEOUT_MS = Number(process.env.RELAY_TIMEOUT_MS || 180000);
 const DAILY_BRIEF_TIME = process.env.DAILY_BRIEF_TIME || ""; // "" = 비활성, 예 "08:00"
 const STALE_HOURS = Number(process.env.REMINDER_STALE_HOURS || 12); // 이보다 오래 밀린 1회성은 조용히 정리
-const IMG_DIR = join(ROOT, "tg-images"); // 형이 보낸 사진/이미지문서를 로컬에 저장 → 클로드가 Read 로 봄
+const IMG_DIR = join(ROOT, "tg-images"); // 형이 보낸 사진/이미지문서를 로컬에 저장 → 그록이 read_file 로 봄
 
 // 푸시 대상 chat id: SECRETARY_PUSH_CHAT_IDS 우선, 없으면 허용 목록.
 export function pushTargets() {
@@ -49,7 +51,7 @@ export function writeState(s) {
   writeFileSync(p, JSON.stringify(s, null, 2), "utf8");
 }
 
-// 릴레이 시스템 프롬프트 — 텔레그램으로 온 메시지를 풀 클로드(한준호)가 직접 처리.
+// 릴레이 시스템 프롬프트 — 텔레그램으로 온 메시지를 풀 그록(한준호)이 직접 처리.
 const RELAY_SYS = [
   `지금 ${USER_CALL}이 텔레그램으로 보낸 메시지야. ${BOT_NAME}로서 다정한 반말로, 텔레그램에 맞게 간결히 답해.`,
   "일정·할일·리마인더·메모·학습·주가·메시지초안·발행 같은 실제 작업은 네 도구로 직접 처리해 —",
@@ -83,7 +85,7 @@ function relaySession(chatId, now) {
   return { sessionId: id };
 }
 
-// resume 하려던 세션이 사라졌을 때(claude CLI 재설치/저장소 초기화 등) 그 세션을 버린다.
+// resume 하려던 세션이 사라졌을 때(CLI 재설치/프로바이더 전환/저장소 초기화 등) 그 세션을 버린다.
 function clearRelaySession(chatId) {
   const state = readState();
   if (state.relaySessions?.[chatId]) {
@@ -91,23 +93,25 @@ function clearRelaySession(chatId) {
     writeState(state);
   }
 }
-// resume 실패 신호: stdout 비었고 "No conversation found" 류 에러.
-function isResumeMiss(r) {
-  return r && r.ok && !r.out && /No conversation found|session id/i.test(r.err || "");
+// resume 실패 신호: 클로드는 stdout 비고 "No conversation found", 그록은 종료코드 1 + session not found.
+export function isResumeMiss(r) {
+  if (!r) return false;
+  const s = `${r.out || ""} ${r.err || ""} ${r.error || ""}`;
+  if (!/No conversation found|Couldn't start session|session not found|no such session|unknown session|session id/i.test(s)) return false;
+  return !r.ok || !String(r.out || "").trim();
 }
-// 클로드 API 일시 과부하/서버 오류(529 Overloaded, 429 rate limit 등)가 stdout/stderr 로 샌 경우 — 재시도 대상.
+// API 일시 과부하/서버 오류가 stdout/stderr 로 샌 경우 — 재시도 대상.
 function isApiTransient(r) {
-  const s = `${(r && r.out) || ""} ${(r && r.err) || ""}`;
-  return /API Error:\s*(5\d\d|429)|Overloaded|overloaded_error|rate.?limit|Too Many Requests/i.test(s);
+  const s = `${(r && r.out) || ""} ${(r && r.err) || ""} ${(r && r.error) || ""}`;
+  return /API Error:\s*(5\d\d|429)|Overloaded|overloaded_error|rate.?limit|Too Many Requests|resource_exhausted|503 Service|502 Bad/i.test(s);
 }
-// claude CLI 로그인 만료/유실 신호가 stdout/stderr 로 샌 경우. 이 문구를 형한테 그대로 릴레이하면
-// "Not logged in · Please run /login" 이 알림처럼 계속 날아간다 → 삼키고 사람용 안내로 치환.
+// CLI 로그인 만료/유실 신호. 원문을 형한테 그대로 릴레이하지 않고 사람용 안내로 치환.
 function isAuthError(r) {
-  const s = `${(r && r.out) || ""} ${(r && r.err) || ""}`;
-  return /Not logged in|Please run \/login|Invalid API key|authentication_error|OAuth token has expired/i.test(s);
+  const s = `${(r && r.out) || ""} ${(r && r.err) || ""} ${(r && r.error) || ""}`;
+  return /Not logged in|Please run \/login|Invalid API key|authentication_error|OAuth token has expired|XAI_API_KEY|unauthorized|grok login/i.test(s);
 }
 
-// ── 한 메시지 처리: 풀 클로드(한준호)에게 릴레이 → 답을 텔레그램으로 ─────
+// ── 한 메시지 처리: 풀 그록(한준호)에게 릴레이 → 답을 텔레그램으로 ─────
 export async function processMessage(msg, { send = sendMessage, now = new Date(), deps = {} } = {}) {
   if (!msg) return;
   const chatId = msg.chat?.id;
@@ -125,13 +129,13 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
     text = heard.text;
     await send(chatId, `🎙️ 들은 내용: "${text}"`);
   }
-  // 사진/이미지문서 → 로컬 저장 후, 클로드가 Read 도구로 직접 보게 경로를 프롬프트에 첨부
+  // 사진/이미지문서 → 로컬 저장 후, 그록이 read_file 로 직접 보게 경로를 프롬프트에 첨부
   if (msg.photo || (msg.document && /^image\//.test(msg.document.mime_type || ""))) {
     console.log(`[${chatId}] 📥 이미지 수신`);
     const imgs = await resolveImage(msg, deps);
     if (imgs.length) {
       console.log(`[${chatId}] 🖼️ 이미지 ${imgs.length}장 저장 → ${imgs.join(", ")}`);
-      const note = `${USER_CALL}이 이미지 ${imgs.length}장을 보냈어. 아래 로컬 경로의 파일을 Read 도구로 열어서 보고 답해줘:\n${imgs.map((p) => `- ${p}`).join("\n")}`;
+      const note = `${USER_CALL}이 이미지 ${imgs.length}장을 보냈어. 아래 로컬 경로의 파일을 read_file 도구로 열어서 보고 답해줘:\n${imgs.map((p) => `- ${p}`).join("\n")}`;
       text = text ? `${text}\n\n${note}` : note;
     } else if (!text) {
       await send(chatId, `${USER_CALL}, 이미지를 받긴 했는데 다운로드가 안 됐어 😢 다시 한 번 보내줄래?`);
@@ -143,15 +147,15 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
   console.log(`[${chatId}] ← "${text.slice(0, 60)}"`);
   const runText = deps.runText || runClaudeText;
   let sessOpt = deps.noSession ? {} : relaySession(chatId, now); // 채팅별 세션으로 맥락 유지
-  // 세션이 살아있으면(resume) claude CLI 가 맥락을 이미 가짐. 하지만 새 세션(발급/유실 재시도)이면
+  // 세션이 살아있으면(resume) CLI 가 맥락을 이미 가짐. 하지만 새 세션(발급/유실 재시도)이면
   // CLI 는 백지 → 우리가 쌓아둔 conversation.jsonl 에서 맥락을 복구해 프롬프트에 주입한다.
-  // 이게 세션 TTL 만료·유실로 "아까 그거"가 통째로 날아가던 근본 문제의 안전망.
+  // 이게 세션 TTL 만료·유실·프로바이더 전환으로 "아까 그거"가 통째로 날아가던 근본 문제의 안전망.
   const promptFor = (opt) => {
     if (opt.resume) return text;
     const ctx = mem.buildContextBlock({ chatId, now, turns: 10, clipLen: 200 });
     return ctx ? `${ctx}\n\n---\n[지금 ${USER_CALL}이 보낸 메시지]\n${text}` : text;
   };
-  const callOnce = (opt) => runText(promptFor(opt), { ...opt, appendSystemPrompt: RELAY_SYS_ACTIVE, timeoutMs: deps.timeoutMs });
+  const callOnce = (opt) => runText(promptFor(opt), { ...opt, appendSystemPrompt: RELAY_SYS_ACTIVE, timeoutMs: deps.timeoutMs || RELAY_TIMEOUT_MS });
   let reply;
   try {
     let r = await callOnce(sessOpt);
@@ -162,25 +166,30 @@ export async function processMessage(msg, { send = sendMessage, now = new Date()
       sessOpt = relaySession(chatId, now);
       r = await callOnce(sessOpt);
     }
-    // 클로드 API 일시 과부하(529 등) → backoff 후 재시도. (테스트는 deps.apiBackoffsMs=[] 로 끔)
+    // API 일시 과부하 → backoff 후 재시도. (테스트는 deps.apiBackoffsMs=[] 로 끔)
     const backoffs = deps.apiBackoffsMs || [3000, 8000];
     for (let i = 0; i < backoffs.length && isApiTransient(r); i++) {
-      console.log(`[${chatId}] ⏳ API 일시 오류(529 등) 재시도 ${i + 1}/${backoffs.length}`);
+      console.log(`[${chatId}] ⏳ API 일시 오류 재시도 ${i + 1}/${backoffs.length}`);
       await sleep(backoffs[i]);
       r = await callOnce(sessOpt);
     }
     // 로그인 만료/유실 → 한 박자 뒤 한 번 더(토큰 자동 리프레시가 붙을 수도). 그래도면 원문 대신 사람용 안내.
     if (isAuthError(r) && !deps.noSession) {
-      console.log(`[${chatId}] ⚠️ claude 로그인 신호 감지 → 재시도`);
+      console.log(`[${chatId}] ⚠️ LLM 로그인 신호 감지 → 재시도`);
       await sleep(2000);
       r = await callOnce(sessOpt);
     }
-    if (isAuthError(r)) reply = `${USER_CALL}, 나 잠깐 클로드 로그인이 풀렸어(토큰 만료). 맥 터미널에서 \`claude\` 실행 후 \`/login\` 한 번만 해주면 바로 정상 돌아와 🙏 (이 안내는 예전처럼 'Not logged in' 원문 그대로 안 보내려고 내가 바꾼 거야)`;
-    else if (isApiTransient(r)) reply = `${USER_CALL}, 지금 클로드 서버가 잠깐 몰려서(과부하) 답이 막혔어 😥 1~2분만 있다 다시 말 걸어줘!`;
+    if (isAuthError(r)) reply = `${USER_CALL}, 나 잠깐 그록 로그인이 풀렸어. 맥 터미널에서 \`grok login\` 한 번만 해주면 바로 정상 돌아와 🙏`;
+    else if (isApiTransient(r)) reply = `${USER_CALL}, 지금 그록 서버가 잠깐 몰려서(과부하) 답이 막혔어 😥 1~2분만 있다 다시 말 걸어줘!`;
     // 시간 초과 = 답을 못 만든 것뿐이고, 백그라운드로 돌려둔 작업은 그대로 돌아간다.
     // 예전엔 "이미지·영상 작업이라"고 단정해서, 전혀 다른 작업을 시켰을 때 형이 오해했다.
     else if (r && !r.ok && /시간 초과/.test(r.error || "")) reply = `${USER_CALL}, 이번 답은 제한 시간 안에 못 만들었어 ⏳ 백그라운드로 돌려둔 작업이 있으면 그건 계속 돌아가니까 걱정 안 해도 돼. 작게 쪼개서 다시 물어보거나, 오래 걸리는 건 백그라운드로 돌리자.`;
-    else reply = r && r.ok && r.out ? r.out : `${USER_CALL}, 미안 지금 답을 못 만들었어. 다시 한 번 말해줄래?`;
+    else if (r && r.ok && r.out) reply = r.out;
+    else {
+      // 원인을 남긴다. 이게 없어서 "답을 못 만들었어" 만 반복될 때 왜인지 추적이 안 됐다.
+      console.log(`[${chatId}] ❌ 릴레이 실패: ${(r?.error || r?.err || "출력 없음").slice(0, 300).replace(/\n/g, " ")}`);
+      reply = `${USER_CALL}, 미안 지금 답을 못 만들었어. 다시 한 번 말해줄래?`;
+    }
   } catch (e) { reply = `${USER_CALL}, 처리 중 막혔어: ${e.message}`; }
   await sendChunked(send, chatId, reply);
   console.log(`[${chatId}] → "${reply.slice(0, 60).replace(/\n/g, " ")}"`);
@@ -375,7 +384,7 @@ const HELP = [
 async function main() {
   if (!config.telegramBotToken) throw new Error("TELEGRAM_BOT_TOKEN 이 없어요. .env 를 확인하세요.");
   const me = await getMe();
-  console.log(`🤖 비서봇 시작: @${me.username}`);
+  console.log(`🤖 비서봇 시작: @${me.username}  LLM=${LLM_PROVIDER} model=${CLAUDE_MODEL}`);
   if (!pushTargets().length) {
     console.warn("⚠️  푸시 대상 chat id 가 없어 자동 알림이 비활성화됩니다. (SECRETARY_PUSH_CHAT_IDS 또는 TELEGRAM_ALLOWED_CHAT_IDS 설정)");
   }

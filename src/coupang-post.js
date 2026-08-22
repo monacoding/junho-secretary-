@@ -1,9 +1,9 @@
-// 쿠팡 제휴 링크 1개 → claude 소개글 작성 → 제휴링크+수수료 고지 부착 → WordPress 발행.
+// 쿠팡 제휴 링크 1개 → LLM 소개글 작성 → 제휴링크+수수료 고지 부착 → WordPress 발행.
 // 수동 CLI(coupang-manual.js)와 텔레그램 봇(coupang-telegram.js)이 공유하는 핵심 로직.
-import { spawn } from "node:child_process";
-import { mkdirSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, config } from "./config.js";
+import { ROOT } from "./config.js";
+import { runClaudeWrite, WORKER_MODEL } from "./claude-agent.js";
 import { createPost, ensureCategory, uploadMedia } from "./wpapi.js";
 import { mdToHtml, splitTitle, assertPublishableArticle } from "./markdown.js";
 import { appendToFeed } from "./store.js";
@@ -23,7 +23,7 @@ export const DISCLOSURE =
 export const DISCLOSURE_TOP_HTML =
   `<p style="font-size:1.15em;font-weight:700;color:#d32f2f;">${DISCLOSURE}</p>`;
 
-// claude 출력 정리: 끝의 DONE, 전체를 감싼 코드펜스 제거.
+// LLM 출력 정리: 끝의 DONE, 전체를 감싼 코드펜스 제거.
 function cleanArticle(s) {
   let t = String(s || "").trim();
   t = t.replace(/\n?DONE\s*$/i, "").trim();
@@ -46,7 +46,7 @@ export function extractUrls(text = "") {
   return all.filter((u) => !/(?:link\.coupang\.com|coupang\.com)/i.test(u));
 }
 
-// claude(구독)로 상품 소개 본문을 파일에 쓰게 한다. (게시는 우리가 직접 함)
+// LLM으로 상품 소개 본문을 파일에 쓰게 한다. (게시는 우리가 직접 함)
 function runClaude(url, hint, file, { stream = false } = {}) {
   const prompt = [
     personaBlock(),
@@ -56,7 +56,7 @@ function runClaude(url, hint, file, { stream = false } = {}) {
     `상품 링크: ${url}`,
     `상품명 힌트: ${hint || "(없음 — 링크를 열어 직접 파악)"}`,
     "",
-    "먼저 WebFetch 로 위 링크(리다이렉트된 상품 페이지)를 열어 어떤 상품인지 파악해.",
+    "먼저 web_fetch 로 위 링크(리다이렉트된 상품 페이지)를 열어 어떤 상품인지 파악해.",
     "",
     "‼️ 만약 상품 페이지가 차단(403 등)되어 어떤 상품인지 전혀 알 수 없고,",
     "   상품명 힌트도 '(없음)' 이라면 — 절대 지어내지 말고, 글도 쓰지 말고,",
@@ -83,42 +83,14 @@ function runClaude(url, hint, file, { stream = false } = {}) {
     .filter(Boolean)
     .join("\n");
 
-  return new Promise((resolve) => {
-    const child = spawn(config.claudeBin, ["-p", prompt, "--dangerously-skip-permissions"], {
-      cwd: ROOT,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let out = "";
-    const timer = setTimeout(() => {
-      child.kill("SIGKILL");
-      resolve({ ok: false, error: "시간 초과" });
-    }, TIMEOUT_MS);
-    child.stdout.on("data", (d) => {
-      out += d;
-      if (stream) process.stdout.write(d);
-    });
-    let err = "";
-    child.stderr.on("data", (d) => {
-      err += d;
-      if (stream) process.stderr.write(d);
-    });
-    child.on("error", (e) => {
-      clearTimeout(timer);
-      resolve({ ok: false, error: e.message });
-    });
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      // 파일이 있으면 파일을, 없으면 stdout(=claude 가 그냥 출력한 경우)을 사용.
-      resolve({ ok: true, out, err, code, fileExists: existsSync(file) });
-    });
-  });
+  return runClaudeWrite(prompt, file, { timeoutMs: TIMEOUT_MS, stream, model: WORKER_MODEL });
 }
 
 // 쿠팡 링크로 글을 생성·발행한다. 반환: { ok, title, link, status, error }
 export async function postFromUrl({ url, hint = "", stream = false, image = null } = {}) {
   if (!url) return { ok: false, error: "링크가 없습니다." };
 
-  // 클로드 토큰(사용량) 소진 상태면 글 작성·발행 자체를 하지 않는다.
+  // LLM 사용량 소진 상태면 글 작성·발행 자체를 하지 않는다.
   const preBlock = guardPublish();
   if (preBlock) return preBlock;
 
@@ -132,11 +104,11 @@ export async function postFromUrl({ url, hint = "", stream = false, image = null
   const midBlock = guardPublish(r);
   if (midBlock) return midBlock;
 
-  // 파일이 있으면 파일, 없으면 claude 가 화면에 출력한 내용을 글로 사용.
+  // 파일이 있으면 파일, 없으면 화면에 출력한 내용을 글로 사용.
   let article = r.fileExists ? readFileSync(file, "utf8") : r.out || "";
   article = cleanArticle(article);
 
-  // 상품 파악 실패: claude 가 NEEDINFO 를 냈거나, 제대로 된 글(# 제목)이 아니면 발행 금지.
+  // 상품 파악 실패: NEEDINFO 이거나 제대로 된 글(# 제목)이 아니면 발행 금지.
   const needInfo =
     /(^|\b)NEEDINFO(\b|$)/i.test(article) || !/^#\s+\S/m.test(article);
   if (needInfo) {
@@ -154,7 +126,7 @@ export async function postFromUrl({ url, hint = "", stream = false, image = null
     const tail = (r.err || r.out || "").trim().slice(-300);
     return {
       ok: false,
-      error: `발행 차단 — ${gate.reason}. claude 로그인/실행을 확인하세요.${tail ? "\n" + tail : ""}`,
+      error: `발행 차단 — ${gate.reason}. grok 로그인/실행을 확인하세요.${tail ? "\n" + tail : ""}`,
     };
   }
 
