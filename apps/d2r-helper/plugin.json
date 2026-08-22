@@ -1,0 +1,11 @@
+{
+  "name": "D2R Helper",
+  "author": "monacoding",
+  "flags": ["debug", "_root"],
+  "api_version": 1,
+  "publish": {
+    "tags": ["diablo2", "d2r", "reference", "database"],
+    "description": "Diablo II: Resurrected 룬워드/큐브 레시피/크래프팅/브레이크포인트 참고용 Steam Deck 퀵 액세스 플러그인.",
+    "image": "PLACEHOLDER_ICON_URL"
+  }
+}

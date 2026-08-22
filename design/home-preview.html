@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>detail.press — 홈 시안 (남색 다크)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root{
+    --bg:#080b16;          /* 가장 어두운 남색 배경 */
+    --bg-soft:#0e1424;     /* 섹션 구분용 */
+    --card:#131a2e;        /* 카드 */
+    --card-hover:#18203a;
+    --line:#23304f;        /* 보더 */
+    --text:#eef1f8;        /* 본문 */
+    --muted:#8b96b3;       /* 보조 텍스트 */
+    --accent:#5b7cfa;      /* 포인트(인디고 블루) */
+    --accent-soft:#9db3ff;
+    --radius:14px;
+    --maxw:1180px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .accent{color:var(--accent-soft)}
+
+  /* ── 헤더 ── */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(8,11,22,.78);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.5px}
+  .logo b{color:var(--accent-soft)}
+  .menu{display:flex;gap:28px;font-size:15px;color:var(--muted)}
+  .menu a:hover{color:var(--text)}
+  .nav-cta{display:flex;gap:12px;align-items:center}
+  .btn{
+    background:var(--accent);color:#fff;border:none;
+    padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;
+    transition:.2s;
+  }
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+
+  /* ── 히어로 ── */
+  .hero{position:relative;padding:96px 0 80px;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(620px 320px at 18% 0%, rgba(91,124,250,.22), transparent 70%),
+      radial-gradient(520px 320px at 92% 30%, rgba(60,90,200,.18), transparent 70%);
+    pointer-events:none;
+  }
+  .hero-in{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+  .eyebrow{
+    display:inline-block;font-size:13px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--accent-soft);border:1px solid var(--line);
+    padding:6px 14px;border-radius:999px;margin-bottom:22px;
+  }
+  .hero h1{font-size:54px;line-height:1.12;letter-spacing:-1.5px;font-weight:800}
+  .hero h1 span{
+    background:linear-gradient(120deg,var(--accent-soft),#c3d0ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.sub{margin-top:20px;font-size:18px;color:var(--muted);max-width:520px}
+  .hero-actions{margin-top:32px;display:flex;gap:14px}
+  .hero-visual{
+    aspect-ratio:4/5;border-radius:20px;border:1px solid var(--line);
+    background:
+      linear-gradient(160deg,rgba(91,124,250,.25),rgba(19,26,46,.6)),
+      radial-gradient(circle at 70% 20%, rgba(157,179,255,.3), transparent 55%);
+    position:relative;overflow:hidden;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.8);
+  }
+  .hero-visual .tag{
+    position:absolute;left:20px;bottom:20px;background:rgba(8,11,22,.7);
+    backdrop-filter:blur(8px);border:1px solid var(--line);
+    padding:10px 16px;border-radius:12px;font-size:14px;
+  }
+  .hero-visual .tag b{color:var(--accent-soft)}
+
+  /* ── 섹션 공통 ── */
+  section.block{padding:64px 0}
+  section.block.soft{background:var(--bg-soft)}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:30px}
+  .sec-head h2{font-size:28px;letter-spacing:-.6px;font-weight:800}
+  .sec-head a.more{font-size:14px;color:var(--muted)}
+  .sec-head a.more:hover{color:var(--accent-soft)}
+
+  /* ── 카드 그리드 ── */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;transition:.22s;display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translateY(-4px);background:var(--card-hover);border-color:#33457a}
+  .thumb{aspect-ratio:16/10;background:linear-gradient(135deg,#1b2440,#0f1730);position:relative}
+  .thumb.c1{background:linear-gradient(135deg,#26345e,#101a36)}
+  .thumb.c2{background:linear-gradient(135deg,#203a5e,#0f1d33)}
+  .thumb.c3{background:linear-gradient(135deg,#2a2c5e,#141436)}
+  .card-body{padding:18px 20px 22px}
+  .cat{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-soft);font-weight:600}
+  .card h3{margin-top:10px;font-size:18px;line-height:1.4;letter-spacing:-.3px}
+  .card .excerpt{margin-top:8px;font-size:14px;color:var(--muted)}
+  .card .date{margin-top:14px;font-size:13px;color:#5f6b88}
+
+  /* ── 카테고리 띠 ── */
+  .cats{display:flex;gap:14px;flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line);background:var(--card);
+    padding:10px 20px;border-radius:999px;font-size:15px;color:var(--muted);transition:.2s;
+  }
+  .chip:hover{color:var(--text);border-color:var(--accent);background:var(--card-hover)}
+
+  /* ── 뉴스레터 ── */
+  .news{
+    background:linear-gradient(135deg,#141d3a,#0c1224);
+    border:1px solid var(--line);border-radius:22px;
+    padding:48px;text-align:center;position:relative;overflow:hidden;
+  }
+  .news::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(400px 200px at 50% 0%,rgba(91,124,250,.25),transparent 70%)}
+  .news *{position:relative}
+  .news h2{font-size:30px;letter-spacing:-.6px}
+  .news p{color:var(--muted);margin-top:12px}
+  .news-form{margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .news-form input{
+    background:var(--bg);border:1px solid var(--line);color:var(--text);
+    padding:13px 18px;border-radius:999px;width:300px;font-size:15px;outline:none;
+  }
+  .news-form input:focus{border-color:var(--accent)}
+
+  /* ── 푸터 ── */
+  footer{border-top:1px solid var(--line);padding:48px 0;color:var(--muted);font-size:14px}
+  .foot-in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px}
+  .foot-social{display:flex;gap:18px}
+  .foot-social a:hover{color:var(--accent-soft)}
+
+  @media(max-width:880px){
+    .hero-in{grid-template-columns:1fr}.hero-visual{order:-1;aspect-ratio:16/10}
+    .hero h1{font-size:38px}.grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:560px){.grid{grid-template-columns:1fr}.menu{display:none}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="logo">detail<b>.press</b></div>
+    <nav class="menu">
+      <a href="#">에세이</a><a href="#">리뷰</a><a href="#">뉴스</a><a href="#">쇼핑</a><a href="#">매거진</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="btn ghost">구독</button>
+      <button class="btn">로그인</button>
+    </div>
+  </div>
+</header>
+
+<!-- 히어로 -->
+<section class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <span class="eyebrow">DETAIL · PRESS</span>
+      <h1>작은 디테일에서<br>발견하는 <span>이야기들</span></h1>
+      <p class="sub">에세이·리뷰·쇼핑. 빠르게 소비되는 정보 말고, 오래 들여다볼 가치가 있는 것들만 천천히 정리합니다.</p>
+      <div class="hero-actions">
+        <button class="btn">최신 글 보기</button>
+        <button class="btn ghost">뉴스레터 구독</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="tag"><b>오늘의 픽</b> · 깊이 있게 읽는 한 편</div>
+    </div>
+  </div>
+</section>
+
+<!-- 최신 글 -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><h2>최신 글</h2><a class="more" href="#">전체 보기 →</a></div>
+    <div class="grid">
+      <article class="card"><div class="thumb c1"></div><div class="card-body">
+        <span class="cat">에세이</span><h3>매일 쓰는 물건일수록, 고를 때 디테일을 본다</h3>
+        <p class="excerpt">손에 닿는 감각, 오래 쓰는 내구성. 사소해 보이는 기준들이 결국 만족을 가른다.</p>
+        <div class="date">2026. 6. 25.</div></div></article>
+      <article class="card"><div class="thumb c2"></div><div class="card-body">
+        <span class="cat">리뷰</span><h3>가성비 무선 가습기, 3주 써보고 남기는 솔직 후기</h3>
+        <p class="excerpt">소음, 분무량, 청소 편의성까지. 광고 말고 실제 사용 기준으로 점검했다.</p>
+        <div class="date">2026. 6. 24.</div></div></article>
+      <article class="card"><div class="thumb c3"></div><div class="card-body">
+        <span class="cat">뉴스</span><h3>전기차 보조금 2026, 바뀐 기준 한눈에 정리</h3>
+        <p class="excerpt">구간·차종별 변경점과 신청 절차를 사실 위주로 묶었다.</p>
+        <div class="date">2026. 6. 23.</div></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 카테고리 -->
+<section class="block soft">
+  <div class="wrap">
+    <div class="sec-head"><h2>카테고리</h2></div>
+    <div class="cats">
+      <a class="chip" href="#"># 에세이</a><a class="chip" href="#"># 리뷰</a>
+      <a class="chip" href="#"># 뉴스</a><a class="chip" href="#"># 쇼핑추천</a>
+      <a class="chip" href="#"># 노트</a><a class="chip" href="#"># 매거진</a>
+    </div>
+  </div>
+</section>
+
+<!-- 추천 띠 -->
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><h2>에디터 추천</h2><a class="more" href="#">더보기 →</a></div>
+    <div class="grid">
+      <article class="card"><div class="thumb c2"></div><div class="card-body">
+        <span class="cat">쇼핑</span><h3>여름 캠핑 입문, 처음 살 장비 5가지</h3>
+        <p class="excerpt">예산을 아끼면서도 후회 안 할 우선순위만 추렸다.</p>
+        <div class="date">2026. 6. 22.</div></div></article>
+      <article class="card"><div class="thumb c3"></div><div class="card-body">
+        <span class="cat">리뷰</span><h3>저사양 노트북으로 영상 편집, 어디까지 되나</h3>
+        <p class="excerpt">현실적인 한계와, 그 안에서 쓸만한 설정값을 정리했다.</p>
+        <div class="date">2026. 6. 21.</div></div></article>
+      <article class="card"><div class="thumb c1"></div><div class="card-body">
+        <span class="cat">에세이</span><h3>좋은 글은 결국, 오래 들여다본 사람이 쓴다</h3>
+        <p class="excerpt">속도의 시대에 천천히 쓰는 일의 가치에 대하여.</p>
+        <div class="date">2026. 6. 20.</div></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 뉴스레터 -->
+<section class="block">
+  <div class="wrap">
+    <div class="news">
+      <h2>주 1회, 깊이 있는 한 편</h2>
+      <p>흘러가는 정보 말고, 오래 남는 글만 골라 메일함으로 보내드려요.</p>
+      <form class="news-form" onsubmit="return false">
+        <input type="email" placeholder="이메일 주소" />
+        <button class="btn" type="submit">구독하기</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- 푸터 -->
+<footer>
+  <div class="wrap foot-in">
+    <div>© 2026 detail.press · 작은 디테일에서 발견하는 이야기들</div>
+    <div class="foot-social">
+      <a href="#">Threads</a><a href="#">Instagram</a><a href="#">YouTube</a><a href="#">RSS</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

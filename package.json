@@ -6,21 +6,58 @@
   "main": "src/claude-telegram.js",
   "scripts": {
     "claude:tg": "node src/claude-telegram.js",
+    "forge:tg": "bash deploy/forge-run.sh",
     "secretary": "node src/secretary.js",
     "ai:brief": "node src/ai-brief.js",
+    "brief:morning": "node src/morning-brief.js",
+    "research": "node src/research.js",
     "reporter": "node src/reporter.js",
     "wordpress": "node src/wordpress.js",
     "setup:site": "node src/setup-site.js",
     "wp:tool": "node src/wp-tool.js",
     "wp:fix": "node src/wp-fix.js",
+    "press": "node src/press-cli.js",
+    "home:preview": "node src/home-preview.js",
+    "wp:popular": "node src/popular-update.js",
     "coupang": "node src/coupang-bot.js",
+    "coupang:shorts": "node src/coupang-shorts-worker.js",
     "coupang:manual": "node src/coupang-manual.js",
     "coupang:tg": "node src/coupang-telegram.js",
     "service:install": "bash deploy/mac-install.sh",
     "service:uninstall": "bash deploy/mac-uninstall.sh",
-    "test": "node --test"
+    "test": "USER_CALL=형 BOT_NAME=한준호 ORG_LEAD=한준호 node --test 'test/*.test.js'",
+    "conductor": "node src/conductor-cli.js",
+    "agent": "node src/agent-cli.js",
+    "brief:stock": "node src/stock-brief.js",
+    "report:daily": "node src/daily-stock-report.js",
+    "study:auction": "node src/auction-study.js",
+    "realestate": "node src/realestate.js",
+    "reb": "node src/reb-stats.js",
+    "transit": "node src/transit.js",
+    "bg": "node src/bg.js",
+    "analyze:senior": "node src/senior-analytics.js",
+    "analyze:shorts": "node src/shorts-analytics.js",
+    "qc:video": "node src/video-qc.js",
+    "audit": "node src/content-audit.js",
+    "org": "node src/org-cli.js",
+    "webhook": "node src/webhook.js",
+    "shipnews": "node src/shipnews.js",
+    "newsroom": "node src/newsroom-cli.js",
+    "newsroom:loop": "node src/newsroom-loop.js",
+    "newsroom:brief": "node src/newsroom-brief.js",
+    "legal:review": "node src/legal-review.js",
+    "balance": "node src/balance-cli.js"
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "googleapis": "^173.0.0",
+    "katex": "^0.18.1",
+    "pptxgenjs": "^4.0.1",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
   }
 }

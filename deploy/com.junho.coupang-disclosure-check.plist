@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.junho.coupang-disclosure-check</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/gimtaehyeong/junho/scripts/fix-coupang-disclosure.js</string>
+    <string>--apply</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/gimtaehyeong/junho</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <!-- 매일 KST 07:00 — 제휴 글 상단 대가성 고지문 누락분을 쓸어담아 보정.
+       코드가 이미 상단에 넣지만, 쿠팡 파트너스 반려(2026-07) 재발을 막는 안전망. -->
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StandardOutPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/coupang-disclosure-check.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/coupang-disclosure-check.err</string>
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>

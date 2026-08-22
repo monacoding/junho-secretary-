@@ -1,0 +1,7354 @@
+[
+  {
+    "id": "the-gnasher",
+    "nameKo": "더 내셔",
+    "nameEn": "The Gnasher",
+    "base": "핸드액스",
+    "qlvl": 7,
+    "levelReq": 5,
+    "category": "axes",
+    "mods": [
+      "힘 +8",
+      "오픈 운즈 확률 +50%",
+      "크러싱 블로우 확률 +20%",
+      "데미지 +60~70%"
+    ]
+  },
+  {
+    "id": "deathspade",
+    "nameKo": "데쓰스페이드",
+    "nameEn": "Deathspade",
+    "base": "액스",
+    "qlvl": 12,
+    "levelReq": 9,
+    "category": "axes",
+    "mods": [
+      "피격 시 대상 혼란 +1",
+      "최소 데미지 +8",
+      "공격 등급 +15%",
+      "처치 시 마나 +4 회복",
+      "데미지 +60~70%"
+    ]
+  },
+  {
+    "id": "bladebone",
+    "nameKo": "블레이드본",
+    "nameEn": "Bladebone",
+    "base": "더블액스",
+    "qlvl": 20,
+    "levelReq": 15,
+    "category": "axes",
+    "mods": [
+      "언데드 상대 데미지 +100%",
+      "언데드 상대 공격 등급 +40",
+      "공격 속도 +20%",
+      "방어력 +20",
+      "최소 화염 데미지 +8",
+      "최대 화염 데미지 +12",
+      "데미지 +30~50%"
+    ]
+  },
+  {
+    "id": "mindrend",
+    "nameKo": "스컬 스플리터",
+    "nameEn": "Mindrend",
+    "base": "밀리터리픽",
+    "qlvl": 28,
+    "levelReq": 21,
+    "category": "axes",
+    "mods": [
+      "피격 시 대상 혼란 +2",
+      "마나 회복 속도 +20%",
+      "최소 번개 데미지 +1",
+      "최대 번개 데미지 +12~15",
+      "공격 등급 +50~100",
+      "데미지 +60~100%",
+      "오픈 운즈 확률 +15%"
+    ]
+  },
+  {
+    "id": "rakescar",
+    "nameKo": "레이크스카",
+    "nameEn": "Rakescar",
+    "base": "워액스",
+    "qlvl": 36,
+    "levelReq": 27,
+    "category": "axes",
+    "mods": [
+      "최소 독 데미지 +128",
+      "최대 독 데미지 +128",
+      "독 지속시간 +75프레임",
+      "공격 등급 +50",
+      "독 저항 +50%",
+      "데미지 +75~150%",
+      "공격 속도 +30%"
+    ]
+  },
+  {
+    "id": "fechmars-axe",
+    "nameKo": "액스 오브 페크마",
+    "nameEn": "Fechmars Axe",
+    "base": "라지액스",
+    "qlvl": 11,
+    "levelReq": 8,
+    "category": "axes",
+    "mods": [
+      "데미지 +70~90%",
+      "프리즈 대상 +3",
+      "냉기 저항 +50%",
+      "시야 범위 +2"
+    ]
+  },
+  {
+    "id": "goreshovel",
+    "nameKo": "고어셔벌",
+    "nameEn": "Goreshovel",
+    "base": "브로드액스",
+    "qlvl": 19,
+    "levelReq": 14,
+    "category": "axes",
+    "mods": [
+      "공격 속도 +30%",
+      "힘 +25",
+      "오픈 운즈 확률 +60%",
+      "데미지 +40~50%",
+      "최대 데미지 +9"
+    ]
+  },
+  {
+    "id": "the-chieftan",
+    "nameKo": "더 치프턴",
+    "nameEn": "The Chieftan",
+    "base": "배틀액스",
+    "qlvl": 26,
+    "levelReq": 19,
+    "category": "axes",
+    "mods": [
+      "데미지 +100%",
+      "모든 속성 저항 +10~20%",
+      "처치 시 마나 +6 회복",
+      "공격 속도 +20%",
+      "번개 데미지 1~40 추가"
+    ]
+  },
+  {
+    "id": "brainhew",
+    "nameKo": "브레인휴",
+    "nameEn": "Brainhew",
+    "base": "그레이트액스",
+    "qlvl": 34,
+    "levelReq": 25,
+    "category": "axes",
+    "mods": [
+      "최소 데미지 +14",
+      "최대 마나 +25",
+      "시야 범위 +4",
+      "마나 흡수 +10~13%",
+      "데미지 +50~80%",
+      "화염 데미지 15~35 추가"
+    ]
+  },
+  {
+    "id": "the-humongous",
+    "nameKo": "휴멍거스",
+    "nameEn": "The Humongous",
+    "base": "자이언트액스",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "axes",
+    "mods": [
+      "힘 +20~30",
+      "최소 데미지 +8",
+      "최대 데미지 +15~25",
+      "크러싱 블로우 확률 +33%",
+      "착용 요구치 -20%",
+      "데미지 +80~120%"
+    ]
+  },
+  {
+    "id": "iros-torch",
+    "nameKo": "토치 오브 이로",
+    "nameEn": "Iros Torch",
+    "base": "원드",
+    "qlvl": 7,
+    "levelReq": 5,
+    "category": "wands",
+    "mods": [
+      "네크로맨서 전용 스킬 레벨 +1",
+      "생명력 흡수 +6%",
+      "화염 데미지 5~9 추가",
+      "시야 범위 +3",
+      "에너지 +10",
+      "마나 회복 속도 +5%"
+    ]
+  },
+  {
+    "id": "maelstromwrath",
+    "nameKo": "메일스트럼",
+    "nameEn": "Maelstromwrath",
+    "base": "유원드",
+    "qlvl": 19,
+    "levelReq": 14,
+    "category": "wands",
+    "mods": [
+      "최소 번개 데미지 +1",
+      "최대 번개 데미지 +9",
+      "번개 저항 +40%",
+      "최대 마나 +13",
+      "캐스팅 속도 +30%",
+      "커프스 익스플로젼 스킬 레벨 +1~3",
+      "테러 스킬 레벨 +1~3",
+      "앰플리파이 데미지 스킬 레벨 +1~3",
+      "아이언 메이든 스킬 레벨 +1~3"
+    ]
+  },
+  {
+    "id": "gravenspine",
+    "nameKo": "그레이븐스파인",
+    "nameEn": "Gravenspine",
+    "base": "본원드",
+    "qlvl": 27,
+    "levelReq": 20,
+    "category": "wands",
+    "mods": [
+      "힘 +10",
+      "민첩 +10",
+      "최소 냉기 데미지 +4",
+      "최대 냉기 데미지 +8",
+      "냉기 지속시간 +75프레임",
+      "마나 흡수 +5%",
+      "네크로맨서 전용 스킬 레벨 +2",
+      "최대 마나 +25~50"
+    ]
+  },
+  {
+    "id": "umes-lament",
+    "nameKo": "우메즈 러먼트",
+    "nameEn": "Umes Lament",
+    "base": "그림원드",
+    "qlvl": 38,
+    "levelReq": 28,
+    "category": "wands",
+    "mods": [
+      "네크로맨서 전용 스킬 레벨 +2",
+      "최대 마나 +40",
+      "캐스팅 속도 +20%",
+      "공격 시 대상 도주 확률 +64%",
+      "테러 스킬 레벨 +3",
+      "디크리피파이 스킬 레벨 +2"
+    ]
+  },
+  {
+    "id": "felloak",
+    "nameKo": "펠오크",
+    "nameEn": "Felloak",
+    "base": "클럽",
+    "qlvl": 4,
+    "levelReq": 3,
+    "category": "maces",
+    "mods": [
+      "번개 저항 +60%",
+      "화염 저항 +20%",
+      "넉백",
+      "최소 화염 데미지 +6",
+      "최대 화염 데미지 +8",
+      "데미지 +70~80%"
+    ]
+  },
+  {
+    "id": "knell-striker",
+    "nameKo": "넬 스트라이커",
+    "nameEn": "Knell Striker",
+    "base": "셉터",
+    "qlvl": 7,
+    "levelReq": 5,
+    "category": "scept",
+    "mods": [
+      "크러싱 블로우 확률 +25%",
+      "화염 저항 +20%",
+      "독 저항 +20%",
+      "최대 마나 +15",
+      "공격 등급 +35",
+      "데미지 +70~80%"
+    ]
+  },
+  {
+    "id": "rusthandle",
+    "nameKo": "러스트 핸들",
+    "nameEn": "Rusthandle",
+    "base": "그랜드셉터",
+    "qlvl": 23,
+    "levelReq": 17,
+    "category": "scept",
+    "mods": [
+      "팔라딘 전용 스킬 레벨 +1",
+      "물리 데미지 3~7 추가",
+      "받는 마법 데미지 -1",
+      "생명력 흡수 +8%",
+      "데미지 +50~60%",
+      "언데드 상대 데미지 +50~60%",
+      "벤젠스 스킬 레벨 +1~3",
+      "쏜즈 스킬 레벨 +3"
+    ]
+  },
+  {
+    "id": "stormeye",
+    "nameKo": "스톰아이",
+    "nameEn": "Stormeye",
+    "base": "워셉터",
+    "qlvl": 31,
+    "levelReq": 23,
+    "category": "scept",
+    "mods": [
+      "번개 데미지 1~6 추가",
+      "냉기 데미지 3~5 추가",
+      "생명력 재생 +10",
+      "데미지 +80~120%",
+      "레지스트 라이트닝 스킬 레벨 +3~5",
+      "홀리 쇼크 스킬 레벨 +3",
+      "피스트 오브 더 헤븐 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "stoutnail",
+    "nameKo": "스타우트네일",
+    "nameEn": "Stoutnail",
+    "base": "스파이크클럽",
+    "qlvl": 7,
+    "levelReq": 5,
+    "category": "maces",
+    "mods": [
+      "공격자 받는 데미지 +3~10",
+      "데미지 +100%",
+      "활력 +7",
+      "받는 마법 데미지 -2"
+    ]
+  },
+  {
+    "id": "crushflange",
+    "nameKo": "크러쉬플랜지",
+    "nameEn": "Crushflange",
+    "base": "메이스",
+    "qlvl": 12,
+    "levelReq": 9,
+    "category": "maces",
+    "mods": [
+      "힘 +15",
+      "넉백",
+      "시야 범위 +2",
+      "화염 저항 +50%",
+      "데미지 +50~60%",
+      "크러싱 블로우 확률 +33%"
+    ]
+  },
+  {
+    "id": "bloodrise",
+    "nameKo": "블러드라이즈",
+    "nameEn": "Bloodrise",
+    "base": "모닝스타",
+    "qlvl": 20,
+    "levelReq": 15,
+    "category": "maces",
+    "mods": [
+      "데미지 +120%",
+      "공격 등급 +50%",
+      "오픈 운즈 확률 +25%",
+      "시야 범위 +2",
+      "공격 속도 +10%",
+      "세크리파이스 스킬 레벨 +3",
+      "생명력 흡수 +5%"
+    ]
+  },
+  {
+    "id": "the-generals-tan-do-li-ga",
+    "nameKo": "치우천왕의 철퇴",
+    "nameEn": "The Generals Tan Do Li Ga",
+    "base": "프레일",
+    "qlvl": 28,
+    "levelReq": 21,
+    "category": "maces",
+    "mods": [
+      "최소 데미지 +1",
+      "최대 데미지 +20",
+      "대상 이동/공격 속도 -50%",
+      "방어력 +25",
+      "마나 흡수 +5%",
+      "데미지 +50~60%",
+      "공격 속도 +20%"
+    ]
+  },
+  {
+    "id": "ironstone",
+    "nameKo": "아이언스톤",
+    "nameEn": "Ironstone",
+    "base": "워해머",
+    "qlvl": 36,
+    "levelReq": 27,
+    "category": "maces",
+    "mods": [
+      "공격 등급 +100~150",
+      "데미지 +100~150%",
+      "최소 번개 데미지 +1",
+      "최대 번개 데미지 +10",
+      "힘 +10",
+      "에너지 +-5"
+    ]
+  },
+  {
+    "id": "bonesob",
+    "nameKo": "본스냅",
+    "nameEn": "Bonesob",
+    "base": "마울",
+    "qlvl": 32,
+    "levelReq": 24,
+    "category": "maces",
+    "mods": [
+      "데미지 +200~300%",
+      "크러싱 블로우 확률 +40%",
+      "화염 저항 +30%",
+      "냉기 저항 +30%",
+      "언데드 상대 데미지 +50%"
+    ]
+  },
+  {
+    "id": "steeldriver",
+    "nameKo": "스틸드라이버",
+    "nameEn": "Steeldriver",
+    "base": "그레이트마울",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "maces",
+    "mods": [
+      "착용 요구치 --50%",
+      "공격 속도 +40%",
+      "스태미나 회복 속도 +25%",
+      "데미지 +150~250%"
+    ]
+  },
+  {
+    "id": "rixots-keen",
+    "nameKo": "릭잣즈 킨",
+    "nameEn": "Rixots Keen",
+    "base": "숏소드",
+    "qlvl": 3,
+    "levelReq": 2,
+    "category": "sword",
+    "mods": [
+      "최소 데미지 +5",
+      "공격 등급 +20%",
+      "시야 범위 +2",
+      "크러싱 블로우 확률 +25%",
+      "방어력 +25",
+      "데미지 +100%"
+    ]
+  },
+  {
+    "id": "blood-crescent",
+    "nameKo": "블러드 크레센트",
+    "nameEn": "Blood Crescent",
+    "base": "시미터",
+    "qlvl": 10,
+    "levelReq": 7,
+    "category": "sword",
+    "mods": [
+      "모든 속성 저항 +15%",
+      "데미지 +60~80%",
+      "최대 생명력 +15",
+      "시야 범위 +4",
+      "오픈 운즈 확률 +33%",
+      "공격 속도 +15%",
+      "생명력 흡수 +15%"
+    ]
+  },
+  {
+    "id": "krintizs-skewer",
+    "nameKo": "스큐어 오브 크린티즈",
+    "nameEn": "Krintizs Skewer",
+    "base": "세이버",
+    "qlvl": 14,
+    "levelReq": 10,
+    "category": "sword",
+    "mods": [
+      "대상 방어력 무시",
+      "힘 +10",
+      "민첩 +10",
+      "마나 흡수 +7%",
+      "데미지 +50%",
+      "물리 데미지 3~7 추가"
+    ]
+  },
+  {
+    "id": "gleamscythe",
+    "nameKo": "글림싸이드",
+    "nameEn": "Gleamscythe",
+    "base": "펄션",
+    "qlvl": 18,
+    "levelReq": 13,
+    "category": "sword",
+    "mods": [
+      "시야 범위 +3",
+      "최대 마나 +30",
+      "방어력 +20",
+      "공격 속도 +20%",
+      "데미지 +60~100%",
+      "냉기 데미지 3~5 추가"
+    ]
+  },
+  {
+    "id": "azurewrath",
+    "nameKo": "에이져래쓰",
+    "nameEn": "Azurewrath",
+    "base": "크리스탈소드",
+    "qlvl": 18,
+    "levelReq": 13,
+    "category": "sword",
+    "mods": [
+      "디들리 스트라이크 확률 +50%",
+      "마법 아이템 발견 확률 +10%",
+      "냉기 데미지 3~6 추가",
+      "데미지 +100%",
+      "최대 내구도 +25",
+      "마법 데미지 5~10 추가"
+    ]
+  },
+  {
+    "id": "griswolds-edge",
+    "nameKo": "그리스월즈엣지",
+    "nameEn": "Griswolds Edge",
+    "base": "브로드소드",
+    "qlvl": 23,
+    "levelReq": 17,
+    "category": "sword",
+    "mods": [
+      "최소 화염 데미지 +10~12",
+      "최대 화염 데미지 +15~25",
+      "공격 등급 +100",
+      "공격 속도 +10%",
+      "넉백",
+      "데미지 +80~120%",
+      "힘 +12"
+    ]
+  },
+  {
+    "id": "hellplague",
+    "nameKo": "헬플레이그",
+    "nameEn": "Hellplague",
+    "base": "롱소드",
+    "qlvl": 30,
+    "levelReq": 22,
+    "category": "sword",
+    "mods": [
+      "마나 흡수 +5%",
+      "생명력 흡수 +5%",
+      "최소 독 데미지 +48",
+      "최대 독 데미지 +96",
+      "독 지속시간 +150프레임",
+      "데미지 +70~80%",
+      "화염 데미지 25~75 추가",
+      "화염 스킬 레벨 +2"
+    ]
+  },
+  {
+    "id": "culwens-point",
+    "nameKo": "컬웬즈 포인트",
+    "nameEn": "Culwens Point",
+    "base": "워소드",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "sword",
+    "mods": [
+      "모든 스킬 레벨 +1",
+      "독 지속시간 -50%",
+      "적중 회복 속도 +20%",
+      "공격 속도 +20%",
+      "공격 등급 +60",
+      "데미지 +70~80%"
+    ]
+  },
+  {
+    "id": "shadowfang",
+    "nameKo": "쉐도우팽",
+    "nameEn": "Shadowfang",
+    "base": "투핸드소드",
+    "qlvl": 16,
+    "levelReq": 12,
+    "category": "sword",
+    "mods": [
+      "마나 흡수 +9%",
+      "냉기 저항 +20%",
+      "시야 범위 +-2",
+      "냉기 데미지 10~30 추가",
+      "데미지 +100%",
+      "생명력 흡수 +9%"
+    ]
+  },
+  {
+    "id": "soulflay",
+    "nameKo": "소울플레이",
+    "nameEn": "Soulflay",
+    "base": "클레이모어",
+    "qlvl": 26,
+    "levelReq": 19,
+    "category": "sword",
+    "mods": [
+      "마나 흡수 +4~10%",
+      "생명력 흡수 +4%",
+      "데미지 +70~100%",
+      "모든 속성 저항 +5%",
+      "공격 속도 +10%"
+    ]
+  },
+  {
+    "id": "kinemils-awl",
+    "nameKo": "키네밀즈 얼",
+    "nameEn": "Kinemils Awl",
+    "base": "자이언트소드",
+    "qlvl": 31,
+    "levelReq": 23,
+    "category": "sword",
+    "mods": [
+      "공격 등급 +100~150",
+      "최대 마나 +20",
+      "최소 화염 데미지 +6",
+      "최대 화염 데미지 +20~40",
+      "데미지 +80~100%",
+      "홀리 파이어 스킬 레벨 +6"
+    ]
+  },
+  {
+    "id": "blacktongue",
+    "nameKo": "블랙텅",
+    "nameEn": "Blacktongue",
+    "base": "배스터드소드",
+    "qlvl": 35,
+    "levelReq": 26,
+    "category": "sword",
+    "mods": [
+      "독 데미지 192 추가(지속)",
+      "대상 체력 회복 불가",
+      "공격 등급 +50",
+      "독 저항 +50%",
+      "데미지 +50~60%",
+      "최대 생명력 +-10"
+    ]
+  },
+  {
+    "id": "ripsaw",
+    "nameKo": "립서어",
+    "nameEn": "Ripsaw",
+    "base": "플람베르쥬",
+    "qlvl": 35,
+    "levelReq": 26,
+    "category": "sword",
+    "mods": [
+      "오픈 운즈 확률 +80%",
+      "최대 데미지 +15",
+      "마나 흡수 +6%",
+      "데미지 +80~100%"
+    ]
+  },
+  {
+    "id": "the-patriarch",
+    "nameKo": "더 페이트리악",
+    "nameEn": "The Patriarch",
+    "base": "그레이트소드",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "sword",
+    "mods": [
+      "받는 데미지 -3",
+      "받는 마법 데미지 -3",
+      "피격 시 대상 혼란 +1",
+      "골드 획득량 +100%",
+      "데미지 +100~120%",
+      "힘 +10"
+    ]
+  },
+  {
+    "id": "gull",
+    "nameKo": "걸",
+    "nameEn": "Gull",
+    "base": "대거",
+    "qlvl": 6,
+    "levelReq": 4,
+    "category": "daggs",
+    "mods": [
+      "최소 데미지 +1",
+      "최대 데미지 +15",
+      "마법 아이템 발견 확률 +100%",
+      "최대 마나 +-5"
+    ]
+  },
+  {
+    "id": "the-diggler",
+    "nameKo": "더 디글러",
+    "nameEn": "The Diggler",
+    "base": "더크",
+    "qlvl": 15,
+    "levelReq": 11,
+    "category": "daggs",
+    "mods": [
+      "민첩 +10",
+      "데미지 +50%",
+      "공격 속도 +30%",
+      "냉기 저항 +25%",
+      "화염 저항 +25%",
+      "대상 방어력 무시"
+    ]
+  },
+  {
+    "id": "the-jade-tan-do",
+    "nameKo": "아사달의 단도",
+    "nameEn": "The Jade Tan Do",
+    "base": "크리스",
+    "qlvl": 26,
+    "levelReq": 19,
+    "category": "daggs",
+    "mods": [
+      "공격 등급 +100~150",
+      "프리즈 면역",
+      "독 데미지 460 추가(지속)",
+      "독 저항 +95%",
+      "최대 독 저항 +20%"
+    ]
+  },
+  {
+    "id": "irices-shard",
+    "nameKo": "스펙트럴 샤드",
+    "nameEn": "Irices Shard",
+    "base": "블레이드",
+    "qlvl": 34,
+    "levelReq": 25,
+    "category": "daggs",
+    "mods": [
+      "캐스팅 속도 +50%",
+      "최대 마나 +50",
+      "공격 등급 +55",
+      "모든 속성 저항 +10%"
+    ]
+  },
+  {
+    "id": "the-dragon-chang",
+    "nameKo": "운사의 용봉창",
+    "nameEn": "The Dragon Chang",
+    "base": "스피어",
+    "qlvl": 11,
+    "levelReq": 8,
+    "category": "spear",
+    "mods": [
+      "공격 등급 +35",
+      "최소 데미지 +10",
+      "시야 범위 +2",
+      "언데드 상대 데미지 +100%",
+      "화염 데미지 3~6 추가"
+    ]
+  },
+  {
+    "id": "razortine",
+    "nameKo": "레이저타인",
+    "nameEn": "Razortine",
+    "base": "트라이던트",
+    "qlvl": 16,
+    "levelReq": 12,
+    "category": "spear",
+    "mods": [
+      "대상 이동/공격 속도 -25%",
+      "대상 방어력 -50%",
+      "힘 +15",
+      "민첩 +8",
+      "공격 속도 +30%",
+      "데미지 +30~50%"
+    ]
+  },
+  {
+    "id": "bloodthief",
+    "nameKo": "블러드씨프",
+    "nameEn": "Bloodthief",
+    "base": "브랜디스탁",
+    "qlvl": 23,
+    "levelReq": 17,
+    "category": "spear",
+    "mods": [
+      "오픈 운즈 확률 +35%",
+      "힘 +10",
+      "생명력 흡수 +8~12%",
+      "최대 생명력 +26",
+      "데미지 +50~70%"
+    ]
+  },
+  {
+    "id": "lance-of-yaggai",
+    "nameKo": "랜스 오브 야가이",
+    "nameEn": "Lance of Yaggai",
+    "base": "스페텀",
+    "qlvl": 30,
+    "levelReq": 22,
+    "category": "spear",
+    "mods": [
+      "공격자 받는 데미지 +8",
+      "최소 번개 데미지 +1",
+      "최대 번개 데미지 +60",
+      "모든 속성 저항 +15%",
+      "공격 속도 +40%"
+    ]
+  },
+  {
+    "id": "the-tannr-gorerod",
+    "nameKo": "더 탄르 고어라드",
+    "nameEn": "The Tannr Gorerod",
+    "base": "파이크",
+    "qlvl": 36,
+    "levelReq": 27,
+    "category": "spear",
+    "mods": [
+      "최소 화염 데미지 +23",
+      "최대 화염 데미지 +54",
+      "최대 화염 저항 +15%",
+      "최대 생명력 +30",
+      "공격 등급 +60",
+      "시야 범위 +3",
+      "화염 저항 +15%",
+      "데미지 +80~100%"
+    ]
+  },
+  {
+    "id": "dimoaks-hew",
+    "nameKo": "디모악스 휴",
+    "nameEn": "Dimoaks Hew",
+    "base": "바디쉬",
+    "qlvl": 11,
+    "levelReq": 8,
+    "category": "poles",
+    "mods": [
+      "민첩 +15",
+      "데미지 +100%",
+      "공격 속도 +20%",
+      "방어력 +-8"
+    ]
+  },
+  {
+    "id": "steelgoad",
+    "nameKo": "스틸고드",
+    "nameEn": "Steelgoad",
+    "base": "불즈",
+    "qlvl": 19,
+    "levelReq": 14,
+    "category": "poles",
+    "mods": [
+      "공격 시 대상 도주 확률 +96%",
+      "디들리 스트라이크 확률 +30%",
+      "공격 등급 +30",
+      "모든 속성 저항 +5%",
+      "데미지 +60~80%",
+      "최대 내구도 +20~40"
+    ]
+  },
+  {
+    "id": "soul-harvest",
+    "nameKo": "소울 하베스트",
+    "nameEn": "Soul Harvest",
+    "base": "싸이드",
+    "qlvl": 26,
+    "levelReq": 19,
+    "category": "poles",
+    "mods": [
+      "오픈 운즈 확률 +30%",
+      "공격 등급 +45",
+      "모든 속성 저항 +20%",
+      "데미지 +50~90%",
+      "마나 흡수 +10%",
+      "에너지 +5"
+    ]
+  },
+  {
+    "id": "the-battlebranch",
+    "nameKo": "더 배틀브랜치",
+    "nameEn": "The Battlebranch",
+    "base": "폴액스",
+    "qlvl": 34,
+    "levelReq": 25,
+    "category": "poles",
+    "mods": [
+      "공격 속도 +30%",
+      "민첩 +10",
+      "데미지 +50~70%",
+      "공격 등급 +50~100",
+      "생명력 흡수 +7%"
+    ]
+  },
+  {
+    "id": "woestave",
+    "nameKo": "워스테이브",
+    "nameEn": "Woestave",
+    "base": "헬버드",
+    "qlvl": 38,
+    "levelReq": 28,
+    "category": "poles",
+    "mods": [
+      "대상 이동/공격 속도 -50%",
+      "오픈 운즈 확률 +50%",
+      "피격 시 대상 혼란 +3",
+      "공격 시 대상 방어력 --50",
+      "프리즈 대상 +1",
+      "시야 범위 +-3",
+      "대상 체력 회복 불가",
+      "데미지 +20~40%"
+    ]
+  },
+  {
+    "id": "the-grim-reaper",
+    "nameKo": "더 그림 리퍼",
+    "nameEn": "The Grim Reaper",
+    "base": "워싸이드",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "poles",
+    "mods": [
+      "디들리 스트라이크 확률 +100%",
+      "대상 체력 회복 불가",
+      "마나 흡수 +5%",
+      "데미지 +20%",
+      "최소 데미지 +15",
+      "최대 생명력 +-20"
+    ]
+  },
+  {
+    "id": "bane-ash",
+    "nameKo": "베인 애쉬",
+    "nameEn": "Bane Ash",
+    "base": "숏스태프",
+    "qlvl": 7,
+    "levelReq": 5,
+    "category": "stave",
+    "mods": [
+      "최소 화염 데미지 +4",
+      "최대 화염 데미지 +6",
+      "화염 저항 +50%",
+      "최대 마나 +30",
+      "공격 속도 +20%",
+      "데미지 +50~60%",
+      "파이어 볼트 스킬 레벨 +5",
+      "웜쓰 스킬 레벨 +2"
+    ]
+  },
+  {
+    "id": "serpent-lord",
+    "nameKo": "서펀트 로드",
+    "nameEn": "Serpent Lord",
+    "base": "롱스태프",
+    "qlvl": 12,
+    "levelReq": 9,
+    "category": "stave",
+    "mods": [
+      "독 데미지 40 추가(지속)",
+      "독 저항 +50%",
+      "시야 범위 +-1",
+      "최대 마나 +10",
+      "데미지 +30~40%",
+      "마나 흡수 +100%",
+      "대상 방어력 -50%"
+    ]
+  },
+  {
+    "id": "lazarus-spire",
+    "nameKo": "스파이어 오브 라자루스",
+    "nameEn": "Lazarus Spire",
+    "base": "나알드스태프",
+    "qlvl": 24,
+    "levelReq": 18,
+    "category": "stave",
+    "mods": [
+      "번개 저항 +75%",
+      "받는 데미지 -5",
+      "에너지 +15",
+      "체인 라이트닝 스킬 레벨 +1",
+      "라이트닝 스킬 레벨 +2",
+      "스태틱 필드 스킬 레벨 +3",
+      "마나 회복 속도 +43%",
+      "번개 데미지 1~28 추가",
+      "소서리스 전용 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "the-salamander",
+    "nameKo": "더 샐러맨더",
+    "nameEn": "The Salamander",
+    "base": "배틀스태프",
+    "qlvl": 28,
+    "levelReq": 21,
+    "category": "stave",
+    "mods": [
+      "화염 데미지 15~32 추가",
+      "화염 저항 +30%",
+      "파이어 월 스킬 레벨 +1",
+      "파이어 볼 스킬 레벨 +2",
+      "웜쓰 스킬 레벨 +3",
+      "화염 스킬 레벨 +2"
+    ]
+  },
+  {
+    "id": "the-iron-jang-bong",
+    "nameKo": "풍사의 철장봉",
+    "nameEn": "The Iron Jang Bong",
+    "base": "워스태프",
+    "qlvl": 38,
+    "levelReq": 28,
+    "category": "stave",
+    "mods": [
+      "방어력 +30",
+      "캐스팅 속도 +20%",
+      "데미지 +100%",
+      "공격 등급 +50%",
+      "노바 스킬 레벨 +2",
+      "블레이즈 스킬 레벨 +2",
+      "프로스트 노바 스킬 레벨 +3",
+      "소서리스 전용 스킬 레벨 +2"
+    ]
+  },
+  {
+    "id": "pluckeye",
+    "nameKo": "플럭아이",
+    "nameEn": "Pluckeye",
+    "base": "숏보우",
+    "qlvl": 10,
+    "levelReq": 7,
+    "category": "bows",
+    "mods": [
+      "공격 등급 +28",
+      "데미지 +100%",
+      "최대 생명력 +10",
+      "시야 범위 +2",
+      "마나 흡수 +3%",
+      "처치 시 마나 +2 회복"
+    ]
+  },
+  {
+    "id": "witherstring",
+    "nameKo": "위더스트링",
+    "nameEn": "Witherstring",
+    "base": "헌터보우",
+    "qlvl": 18,
+    "levelReq": 13,
+    "category": "bows",
+    "mods": [
+      "공격 속도 +30%",
+      "최소 데미지 +1",
+      "최대 데미지 +3",
+      "공격 등급 +50",
+      "매직 애로우 발사",
+      "데미지 +40~50%"
+    ]
+  },
+  {
+    "id": "rimeraven",
+    "nameKo": "레이븐 클러",
+    "nameEn": "Rimeraven",
+    "base": "롱보우",
+    "qlvl": 20,
+    "levelReq": 15,
+    "category": "bows",
+    "mods": [
+      "공격 등급 +50%",
+      "민첩 +3",
+      "익스플로전 애로우/볼트 발사",
+      "힘 +3",
+      "데미지 +60~70%"
+    ]
+  },
+  {
+    "id": "piercerib",
+    "nameKo": "로그스 보우",
+    "nameEn": "Piercerib",
+    "base": "컴퍼지트보우",
+    "qlvl": 27,
+    "levelReq": 20,
+    "category": "bows",
+    "mods": [
+      "모든 속성 저항 +10%",
+      "디들리 스트라이크 확률 +30%",
+      "공격 등급 +60",
+      "언데드 상대 데미지 +100%",
+      "데미지 +40~60%",
+      "공격 속도 +50%"
+    ]
+  },
+  {
+    "id": "pullspite",
+    "nameKo": "스톰스트라이크",
+    "nameEn": "Pullspite",
+    "base": "숏배틀보우",
+    "qlvl": 34,
+    "levelReq": 25,
+    "category": "bows",
+    "mods": [
+      "번개 데미지 1~30 추가",
+      "힘 +8",
+      "공격 등급 +28",
+      "관통 공격 +25%",
+      "번개 저항 +25%",
+      "데미지 +70~90%"
+    ]
+  },
+  {
+    "id": "wizendraw",
+    "nameKo": "위즌드로우",
+    "nameEn": "Wizendraw",
+    "base": "롱배틀보우",
+    "qlvl": 35,
+    "levelReq": 26,
+    "category": "bows",
+    "mods": [
+      "매직 애로우 발사",
+      "최대 마나 +30",
+      "공격 속도 +20%",
+      "냉기 저항 +26%",
+      "공격 등급 +50~100",
+      "데미지 +70~80%",
+      "에너지 +15",
+      "대상 냉기 저항 -20~35%"
+    ]
+  },
+  {
+    "id": "hellclap",
+    "nameKo": "헬캡",
+    "nameEn": "Hellclap",
+    "base": "숏워보우",
+    "qlvl": 36,
+    "levelReq": 27,
+    "category": "bows",
+    "mods": [
+      "공격 속도 +10%",
+      "최소 화염 데미지 +15",
+      "최대 화염 데미지 +30~50",
+      "공격 등급 +50~75",
+      "화염 저항 +40%",
+      "민첩 +12",
+      "데미지 +70~90%",
+      "화염 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "blastbark",
+    "nameKo": "블래스트바크",
+    "nameEn": "Blastbark",
+    "base": "롱워보우",
+    "qlvl": 38,
+    "levelReq": 28,
+    "category": "bows",
+    "mods": [
+      "데미지 +70~130%",
+      "힘 +5",
+      "아마존 전용 스킬 레벨 +1",
+      "마나 흡수 +3%",
+      "익스플로딩 애로우 스킬 레벨 +2"
+    ]
+  },
+  {
+    "id": "leadcrow",
+    "nameKo": "리드크로우",
+    "nameEn": "Leadcrow",
+    "base": "라이트크로스보우",
+    "qlvl": 12,
+    "levelReq": 9,
+    "category": "xbows",
+    "mods": [
+      "민첩 +10",
+      "최대 생명력 +10",
+      "데미지 +70%",
+      "독 저항 +30%",
+      "디들리 스트라이크 확률 +25%",
+      "공격 등급 +40"
+    ]
+  },
+  {
+    "id": "ichorsting",
+    "nameKo": "아이커스팅",
+    "nameEn": "Ichorsting",
+    "base": "크로스보우",
+    "qlvl": 24,
+    "levelReq": 18,
+    "category": "xbows",
+    "mods": [
+      "독 데미지 102 추가(지속)",
+      "민첩 +20",
+      "관통 공격 +50%",
+      "공격 등급 +50",
+      "데미지 +50%",
+      "공격 속도 +20%"
+    ]
+  },
+  {
+    "id": "hellcast",
+    "nameKo": "헬캐스트",
+    "nameEn": "Hellcast",
+    "base": "헤비크로스보우",
+    "qlvl": 36,
+    "levelReq": 27,
+    "category": "xbows",
+    "mods": [
+      "익스플로전 애로우/볼트 발사",
+      "최대 화염 저항 +15%",
+      "화염 저항 +15%",
+      "공격 등급 +70",
+      "공격 속도 +20%",
+      "데미지 +70~80%",
+      "화염 데미지 15~35 추가"
+    ]
+  },
+  {
+    "id": "doomspittle",
+    "nameKo": "둠슬링어",
+    "nameEn": "Doomspittle",
+    "base": "리피팅크로스보우",
+    "qlvl": 38,
+    "levelReq": 28,
+    "category": "xbows",
+    "mods": [
+      "아마존 전용 스킬 레벨 +1",
+      "관통 공격 +35%",
+      "공격 속도 +30%",
+      "최대 생명력 +15",
+      "데미지 +60~100%"
+    ]
+  },
+  {
+    "id": "war-bonnet",
+    "nameKo": "비긴즈 보넷",
+    "nameEn": "War Bonnet",
+    "base": "캡",
+    "qlvl": 4,
+    "levelReq": 3,
+    "category": "helms",
+    "mods": [
+      "최대 생명력 +15",
+      "공격 등급 +30",
+      "데미지 +30%",
+      "최대 마나 +15",
+      "방어력 +14"
+    ]
+  },
+  {
+    "id": "tarnhelm",
+    "nameKo": "탄헬름",
+    "nameEn": "Tarnhelm",
+    "base": "스컬캡",
+    "qlvl": 20,
+    "levelReq": 15,
+    "category": "helms",
+    "mods": [
+      "골드 획득량 +75%",
+      "마법 아이템 발견 확률 +25~50%",
+      "모든 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "coif-of-glory",
+    "nameKo": "커이프 오브 글로리",
+    "nameEn": "Coif of Glory",
+    "base": "헬름",
+    "qlvl": 19,
+    "levelReq": 14,
+    "category": "helms",
+    "mods": [
+      "공격자 받는 번개 데미지 +7",
+      "피격 시 대상 혼란 +1",
+      "번개 저항 +15%",
+      "발사 무기 상대 방어력 +100",
+      "방어력 +10"
+    ]
+  },
+  {
+    "id": "duskdeep",
+    "nameKo": "더스크디프",
+    "nameEn": "Duskdeep",
+    "base": "풀헬름",
+    "qlvl": 23,
+    "levelReq": 17,
+    "category": "helms",
+    "mods": [
+      "시야 범위 +-2",
+      "모든 속성 저항 +15%",
+      "받는 데미지 -7",
+      "최대 데미지 +8",
+      "방어력 +10~20",
+      "방어력 +30~50%"
+    ]
+  },
+  {
+    "id": "wormskull",
+    "nameKo": "웜스컬",
+    "nameEn": "Wormskull",
+    "base": "본헬름",
+    "qlvl": 28,
+    "levelReq": 21,
+    "category": "helms",
+    "mods": [
+      "네크로맨서 전용 스킬 레벨 +1",
+      "생명력 흡수 +5%",
+      "최대 마나 +10",
+      "독 저항 +25%",
+      "독 데미지 102 추가(지속)"
+    ]
+  },
+  {
+    "id": "howltusk",
+    "nameKo": "하울터스크",
+    "nameEn": "Howltusk",
+    "base": "그레이트헬름",
+    "qlvl": 34,
+    "levelReq": 25,
+    "category": "helms",
+    "mods": [
+      "받는 마법 데미지 -2",
+      "공격자 받는 데미지 +3",
+      "방어력 +80%",
+      "받는 피해의 35%가 마나로 전환",
+      "넉백",
+      "공격 시 대상 도주 확률 +33%"
+    ]
+  },
+  {
+    "id": "undead-crown",
+    "nameKo": "언데드 크라운",
+    "nameEn": "Undead Crown",
+    "base": "크라운",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "helms",
+    "mods": [
+      "생명력 흡수 +5%",
+      "방어력 +40",
+      "독 저항 +50%",
+      "프리즈 지속시간 절반",
+      "방어력 +30~60%",
+      "언데드 상대 데미지 +50%",
+      "언데드 상대 공격 등급 +50~100",
+      "스켈레톤 마스터리 스킬 레벨 +3"
+    ]
+  },
+  {
+    "id": "the-face-of-horror",
+    "nameKo": "더 페이스 오브 호러",
+    "nameEn": "The Face of Horror",
+    "base": "마스크",
+    "qlvl": 27,
+    "levelReq": 20,
+    "category": "helms",
+    "mods": [
+      "공격 시 대상 도주 확률 +64%",
+      "힘 +20",
+      "모든 속성 저항 +10%",
+      "언데드 상대 데미지 +50%",
+      "방어력 +25"
+    ]
+  },
+  {
+    "id": "greyform",
+    "nameKo": "글레이폼",
+    "nameEn": "Greyform",
+    "base": "퀼티드아머",
+    "qlvl": 10,
+    "levelReq": 7,
+    "category": "armor",
+    "mods": [
+      "받는 마법 데미지 -3",
+      "냉기 저항 +20%",
+      "화염 저항 +20%",
+      "민첩 +10",
+      "생명력 흡수 +5%",
+      "방어력 +20"
+    ]
+  },
+  {
+    "id": "blinkbats-form",
+    "nameKo": "블링크뱃스 폼",
+    "nameEn": "Blinkbats Form",
+    "base": "레더아머",
+    "qlvl": 16,
+    "levelReq": 12,
+    "category": "armor",
+    "mods": [
+      "발사 무기 상대 방어력 +50",
+      "이동 속도 +10%",
+      "방어력 +25",
+      "최소 화염 데미지 +3",
+      "최대 화염 데미지 +6",
+      "적중 회복 속도 +40%"
+    ]
+  },
+  {
+    "id": "the-centurion",
+    "nameKo": "더 센츄리언",
+    "nameEn": "The Centurion",
+    "base": "하드레더아머",
+    "qlvl": 19,
+    "levelReq": 14,
+    "category": "armor",
+    "mods": [
+      "방어력 +30",
+      "공격 등급 +50",
+      "받는 데미지 -2",
+      "최대 생명력 +15",
+      "최대 마나 +15",
+      "최대 스태미나 +15",
+      "생명력 재생 +5",
+      "스태미나 소모 속도 -25%"
+    ]
+  },
+  {
+    "id": "twitchthroe",
+    "nameKo": "트윗치쓰로",
+    "nameEn": "Twitchthroe",
+    "base": "스터디드레더",
+    "qlvl": 22,
+    "levelReq": 16,
+    "category": "armor",
+    "mods": [
+      "공격 속도 +20%",
+      "민첩 +10",
+      "블록 확률 +25%",
+      "방어력 +25",
+      "힘 +10",
+      "적중 회복 속도 +20%"
+    ]
+  },
+  {
+    "id": "darkglow",
+    "nameKo": "다크글로우",
+    "nameEn": "Darkglow",
+    "base": "링메일",
+    "qlvl": 19,
+    "levelReq": 14,
+    "category": "armor",
+    "mods": [
+      "공격 등급 +20",
+      "최대 모든 속성 저항 +5%",
+      "시야 범위 +3",
+      "근접 공격 상대 방어력 +50",
+      "모든 속성 저항 +10%",
+      "방어력 +70~100%"
+    ]
+  },
+  {
+    "id": "hawkmail",
+    "nameKo": "호크메일",
+    "nameEn": "Hawkmail",
+    "base": "스케일메일",
+    "qlvl": 20,
+    "levelReq": 15,
+    "category": "armor",
+    "mods": [
+      "방어력 +80~100%",
+      "최대 냉기 저항 +15%",
+      "냉기 저항 +15%",
+      "프리즈 면역",
+      "이동 속도 +10%"
+    ]
+  },
+  {
+    "id": "sparking-mail",
+    "nameKo": "스파킹 메일",
+    "nameEn": "Sparking Mail",
+    "base": "체인메일",
+    "qlvl": 23,
+    "levelReq": 17,
+    "category": "armor",
+    "mods": [
+      "방어력 +75~85%",
+      "번개 데미지 1~20 추가",
+      "공격자 받는 번개 데미지 +10~14",
+      "번개 저항 +30%"
+    ]
+  },
+  {
+    "id": "venomsward",
+    "nameKo": "베넘 워드",
+    "nameEn": "Venomsward",
+    "base": "브레스트플레이트",
+    "qlvl": 27,
+    "levelReq": 20,
+    "category": "armor",
+    "mods": [
+      "최대 독 저항 +15%",
+      "독 지속시간 -50%",
+      "독 저항 +90%",
+      "시야 범위 +2",
+      "방어력 +60~100%"
+    ]
+  },
+  {
+    "id": "iceblink",
+    "nameKo": "아이스블링크",
+    "nameEn": "Iceblink",
+    "base": "스플린트메일",
+    "qlvl": 30,
+    "levelReq": 22,
+    "category": "armor",
+    "mods": [
+      "프리즈 대상 +1",
+      "냉기 저항 +30%",
+      "시야 범위 +4",
+      "받는 마법 데미지 -1",
+      "방어력 +70~80%"
+    ]
+  },
+  {
+    "id": "boneflesh",
+    "nameKo": "본플레쉬",
+    "nameEn": "Boneflesh",
+    "base": "플레이트메일",
+    "qlvl": 35,
+    "levelReq": 26,
+    "category": "armor",
+    "mods": [
+      "생명력 흡수 +5%",
+      "방어력 +100~120%",
+      "공격 등급 +35",
+      "오픈 운즈 확률 +25%"
+    ]
+  },
+  {
+    "id": "rockfleece",
+    "nameKo": "락플리스",
+    "nameEn": "Rockfleece",
+    "base": "필드플레이트",
+    "qlvl": 38,
+    "levelReq": 28,
+    "category": "armor",
+    "mods": [
+      "착용 요구치 --10%",
+      "방어력 +100~130%",
+      "받는 데미지 -10%",
+      "받는 데미지 -5",
+      "힘 +5"
+    ]
+  },
+  {
+    "id": "rattlecage",
+    "nameKo": "래틀케이지",
+    "nameEn": "Rattlecage",
+    "base": "고딕플레이트",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "armor",
+    "mods": [
+      "공격 시 대상 도주 확률 +52%",
+      "공격 등급 +45",
+      "크러싱 블로우 확률 +25%",
+      "방어력 +200"
+    ]
+  },
+  {
+    "id": "goldskin",
+    "nameKo": "골드스킨",
+    "nameEn": "Goldskin",
+    "base": "풀플레이트메일",
+    "qlvl": 38,
+    "levelReq": 28,
+    "category": "armor",
+    "mods": [
+      "방어력 +120~150%",
+      "모든 속성 저항 +35%",
+      "공격자 받는 데미지 +10",
+      "시야 범위 +2",
+      "골드 획득량 +100%"
+    ]
+  },
+  {
+    "id": "victors-silk",
+    "nameKo": "실크 오브 빅터",
+    "nameEn": "Victors Silk",
+    "base": "에인션트아머",
+    "qlvl": 38,
+    "levelReq": 28,
+    "category": "armor",
+    "mods": [
+      "마나 흡수 +5%",
+      "모든 스킬 레벨 +1",
+      "시야 범위 +2",
+      "방어력 +100~120%"
+    ]
+  },
+  {
+    "id": "heavenly-garb",
+    "nameKo": "헤븐리 가브",
+    "nameEn": "Heavenly Garb",
+    "base": "라이트플레이트",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "armor",
+    "mods": [
+      "방어력 +100%",
+      "모든 속성 저항 +10%",
+      "마나 회복 속도 +25%",
+      "에너지 +15",
+      "언데드 상대 데미지 +50%",
+      "언데드 상대 공격 등급 +100"
+    ]
+  },
+  {
+    "id": "pelta-lunata",
+    "nameKo": "펠타 루나타",
+    "nameEn": "Pelta Lunata",
+    "base": "버클러",
+    "qlvl": 3,
+    "levelReq": 2,
+    "category": "shlds",
+    "mods": [
+      "방어력 +30",
+      "활력 +10",
+      "힘 +2",
+      "에너지 +10",
+      "방어력 +30~40%",
+      "블록 확률 +20%",
+      "블록 속도 +40%",
+      "최대 내구도 +8~12"
+    ]
+  },
+  {
+    "id": "umbral-disk",
+    "nameKo": "엄브럴 디스크",
+    "nameEn": "Umbral Disk",
+    "base": "스몰쉴드",
+    "qlvl": 12,
+    "levelReq": 9,
+    "category": "shlds",
+    "mods": [
+      "피격 시 대상 혼란 +1",
+      "민첩 +10",
+      "방어력 +30",
+      "최대 생명력 +20",
+      "시야 범위 +-2",
+      "방어력 +40~50%",
+      "블록 확률 +30%",
+      "최대 내구도 +10~15"
+    ]
+  },
+  {
+    "id": "stormguild",
+    "nameKo": "스톰길드",
+    "nameEn": "Stormguild",
+    "base": "라지쉴드",
+    "qlvl": 18,
+    "levelReq": 13,
+    "category": "shlds",
+    "mods": [
+      "받는 마법 데미지 -1",
+      "번개 저항 +25%",
+      "방어력 +30",
+      "번개 데미지 1~6 추가",
+      "방어력 +50~60%",
+      "블록 확률 +30%",
+      "공격자 받는 번개 데미지 +3",
+      "최대 내구도 +10~15"
+    ]
+  },
+  {
+    "id": "wall-of-the-eyeless",
+    "nameKo": "월 오브 디 아이리스",
+    "nameEn": "Wall of the Eyeless",
+    "base": "본쉴드",
+    "qlvl": 27,
+    "levelReq": 20,
+    "category": "shlds",
+    "mods": [
+      "처치 시 마나 +5 회복",
+      "마나 흡수 +3%",
+      "캐스팅 속도 +20%",
+      "독 저항 +20%",
+      "방어력 +30~40%",
+      "방어력 +10"
+    ]
+  },
+  {
+    "id": "swordback-hold",
+    "nameKo": "소드백 홀드",
+    "nameEn": "Swordback Hold",
+    "base": "스파이크쉴드",
+    "qlvl": 20,
+    "levelReq": 15,
+    "category": "shlds",
+    "mods": [
+      "공격자 받는 데미지 +5",
+      "블록 확률 +20%",
+      "오픈 운즈 확률 +50%",
+      "피 이펙트 강화(시각 효과)",
+      "방어력 +30~60%",
+      "공격자 받는 데미지 +5",
+      "방어력 +10"
+    ]
+  },
+  {
+    "id": "steelclash",
+    "nameKo": "스틸클래쉬",
+    "nameEn": "Steelclash",
+    "base": "카이트쉴드",
+    "qlvl": 23,
+    "levelReq": 17,
+    "category": "shlds",
+    "mods": [
+      "블록 확률 +25%",
+      "팔라딘 전용 스킬 레벨 +1",
+      "받는 데미지 -3",
+      "시야 범위 +3",
+      "방어력 +60~100%",
+      "블록 속도 +20%",
+      "모든 속성 저항 +15%",
+      "방어력 +20",
+      "최대 내구도 +15~20"
+    ]
+  },
+  {
+    "id": "bverrit-keep",
+    "nameKo": "브베리트 킵",
+    "nameEn": "Bverrit Keep",
+    "base": "타워쉴드",
+    "qlvl": 26,
+    "levelReq": 19,
+    "category": "shlds",
+    "mods": [
+      "방어력 +30",
+      "화염 저항 +75%",
+      "힘 +5",
+      "받는 마법 데미지 -5",
+      "방어력 +80~120%",
+      "블록 확률 +10%",
+      "최대 내구도 +80~100"
+    ]
+  },
+  {
+    "id": "the-ward",
+    "nameKo": "더 워드",
+    "nameEn": "The Ward",
+    "base": "고딕쉴드",
+    "qlvl": 35,
+    "levelReq": 26,
+    "category": "shlds",
+    "mods": [
+      "방어력 +40",
+      "받는 마법 데미지 -2",
+      "힘 +10",
+      "블록 확률 +10%",
+      "방어력 +100%",
+      "모든 속성 저항 +30~50%"
+    ]
+  },
+  {
+    "id": "the-hand-of-broc",
+    "nameKo": "더 헨드 오브 브록",
+    "nameEn": "The Hand of Broc",
+    "base": "레더글러브",
+    "qlvl": 7,
+    "levelReq": 5,
+    "category": "glove",
+    "mods": [
+      "마나 흡수 +3%",
+      "생명력 흡수 +3%",
+      "독 저항 +10%",
+      "최대 마나 +20",
+      "방어력 +10",
+      "방어력 +10~20%"
+    ]
+  },
+  {
+    "id": "bloodfist",
+    "nameKo": "블러드피스트",
+    "nameEn": "Bloodfist",
+    "base": "헤비글러브",
+    "qlvl": 12,
+    "levelReq": 9,
+    "category": "glove",
+    "mods": [
+      "최소 데미지 +5",
+      "최대 생명력 +40",
+      "적중 회복 속도 +30%",
+      "방어력 +10",
+      "방어력 +10~20%",
+      "공격 속도 +10%"
+    ]
+  },
+  {
+    "id": "chance-guards",
+    "nameKo": "챈스 가드",
+    "nameEn": "Chance Guards",
+    "base": "체인글러브",
+    "qlvl": 20,
+    "levelReq": 15,
+    "category": "glove",
+    "mods": [
+      "골드 획득량 +200%",
+      "마법 아이템 발견 확률 +25~40%",
+      "공격 등급 +25",
+      "방어력 +15",
+      "시야 범위 +2",
+      "방어력 +20~30%"
+    ]
+  },
+  {
+    "id": "magefist",
+    "nameKo": "메이지피스트",
+    "nameEn": "Magefist",
+    "base": "라이트건틀릿",
+    "qlvl": 31,
+    "levelReq": 23,
+    "category": "glove",
+    "mods": [
+      "캐스팅 속도 +20%",
+      "마나 회복 속도 +25%",
+      "화염 스킬 레벨 +1",
+      "화염 데미지 1~6 추가",
+      "방어력 +10",
+      "방어력 +20~30%"
+    ]
+  },
+  {
+    "id": "frostburn",
+    "nameKo": "프로스트번",
+    "nameEn": "Frostburn",
+    "base": "건틀릿",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "glove",
+    "mods": [
+      "방어력 +30",
+      "데미지 +5%",
+      "최대 마나 +40%",
+      "냉기 데미지 1~6 추가",
+      "방어력 +10~20%"
+    ]
+  },
+  {
+    "id": "hotspur",
+    "nameKo": "핫스퍼",
+    "nameEn": "Hotspur",
+    "base": "부츠",
+    "qlvl": 7,
+    "levelReq": 5,
+    "category": "boots",
+    "mods": [
+      "최대 화염 저항 +15%",
+      "최대 생명력 +15",
+      "화염 데미지 3~6 추가",
+      "방어력 +6",
+      "화염 저항 +45%",
+      "방어력 +10~20%"
+    ]
+  },
+  {
+    "id": "gorefoot",
+    "nameKo": "고어풋",
+    "nameEn": "Gorefoot",
+    "base": "헤비부츠",
+    "qlvl": 12,
+    "levelReq": 9,
+    "category": "boots",
+    "mods": [
+      "피 이펙트 강화(시각 효과)",
+      "이동 속도 +20%",
+      "마나 흡수 +2%",
+      "공격자 받는 데미지 +2",
+      "방어력 +12",
+      "방어력 +20~30%",
+      "리프 스킬 레벨 +2"
+    ]
+  },
+  {
+    "id": "treads-of-cthon",
+    "nameKo": "트레츠 오브 크던",
+    "nameEn": "Treads of Cthon",
+    "base": "체인부츠",
+    "qlvl": 20,
+    "levelReq": 15,
+    "category": "boots",
+    "mods": [
+      "이동 속도 +30%",
+      "발사 무기 상대 방어력 +50",
+      "스태미나 소모 속도 -50%",
+      "최대 생명력 +10",
+      "방어력 +12",
+      "방어력 +30~40%"
+    ]
+  },
+  {
+    "id": "goblin-toe",
+    "nameKo": "고블린 토우",
+    "nameEn": "Goblin Toe",
+    "base": "라이트플레이트부츠",
+    "qlvl": 30,
+    "levelReq": 22,
+    "category": "boots",
+    "mods": [
+      "크러싱 블로우 확률 +25%",
+      "받는 데미지 -1",
+      "받는 마법 데미지 -1",
+      "방어력 +15",
+      "시야 범위 +-1",
+      "방어력 +50~60%"
+    ]
+  },
+  {
+    "id": "tearhaunch",
+    "nameKo": "티어헌치",
+    "nameEn": "Tearhaunch",
+    "base": "그리브",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "boots",
+    "mods": [
+      "방어력 +35",
+      "힘 +5",
+      "민첩 +5",
+      "이동 속도 +20%",
+      "모든 속성 저항 +10%",
+      "방어력 +60~80%",
+      "비거 스킬 레벨 +2"
+    ]
+  },
+  {
+    "id": "lenyms-cord",
+    "nameKo": "레니모",
+    "nameEn": "Lenyms Cord",
+    "base": "섀시",
+    "qlvl": 10,
+    "levelReq": 7,
+    "category": "belts",
+    "mods": [
+      "최대 마나 +15",
+      "마나 회복 속도 +30%",
+      "모든 속성 저항 +5%",
+      "시야 범위 +1"
+    ]
+  },
+  {
+    "id": "snakecord",
+    "nameKo": "스네이크코드",
+    "nameEn": "Snakecord",
+    "base": "라이트벨트",
+    "qlvl": 16,
+    "levelReq": 12,
+    "category": "belts",
+    "mods": [
+      "독 데미지 40 추가(지속)",
+      "독 저항 +25%",
+      "방어력 +10",
+      "방어력 +20~30%",
+      "생명력 재생 +5",
+      "독 지속시간 -50%"
+    ]
+  },
+  {
+    "id": "nightsmoke",
+    "nameKo": "나이트스모크",
+    "nameEn": "Nightsmoke",
+    "base": "벨트",
+    "qlvl": 27,
+    "levelReq": 20,
+    "category": "belts",
+    "mods": [
+      "모든 속성 저항 +10%",
+      "받는 피해의 50%가 마나로 전환",
+      "최대 마나 +20",
+      "받는 데미지 -2",
+      "방어력 +15",
+      "방어력 +30~50%"
+    ]
+  },
+  {
+    "id": "goldwrap",
+    "nameKo": "골드랩",
+    "nameEn": "Goldwrap",
+    "base": "헤비벨트",
+    "qlvl": 36,
+    "levelReq": 27,
+    "category": "belts",
+    "mods": [
+      "마법 아이템 발견 확률 +30%",
+      "시야 범위 +2",
+      "방어력 +25",
+      "공격 속도 +10%",
+      "방어력 +40~60%",
+      "골드 획득량 +50~80%"
+    ]
+  },
+  {
+    "id": "bladebuckle",
+    "nameKo": "브레이드버클",
+    "nameEn": "Bladebuckle",
+    "base": "플레이트벨트",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "belts",
+    "mods": [
+      "공격자 받는 데미지 +8",
+      "방어력 +30",
+      "받는 데미지 -3",
+      "힘 +5",
+      "민첩 +10",
+      "방어력 +80~100%",
+      "적중 회복 속도 +30%"
+    ]
+  },
+  {
+    "id": "nokozan-relic",
+    "nameKo": "노코잔 렐릭",
+    "nameEn": "Nokozan Relic",
+    "base": "아뮬렛",
+    "qlvl": 14,
+    "levelReq": 10,
+    "category": "amule",
+    "mods": [
+      "화염 데미지 3~6 추가",
+      "최대 화염 저항 +10%",
+      "화염 저항 +50%",
+      "시야 범위 +3",
+      "적중 회복 속도 +20%"
+    ]
+  },
+  {
+    "id": "the-eye-of-etlich",
+    "nameKo": "더 아이 오브 에틀릭",
+    "nameEn": "The Eye of Etlich",
+    "base": "아뮬렛",
+    "qlvl": 20,
+    "levelReq": 15,
+    "category": "amule",
+    "mods": [
+      "발사 무기 상대 방어력 +10~40",
+      "시야 범위 +1~5",
+      "모든 스킬 레벨 +1",
+      "생명력 흡수 +3~7%",
+      "최소 냉기 데미지 +1~2",
+      "최대 냉기 데미지 +3~5",
+      "냉기 지속시간 +50~250프레임"
+    ]
+  },
+  {
+    "id": "the-mahim-oak-curio",
+    "nameKo": "더 마힘 오크 큐리오우",
+    "nameEn": "The Mahim-Oak Curio",
+    "base": "아뮬렛",
+    "qlvl": 34,
+    "levelReq": 25,
+    "category": "amule",
+    "mods": [
+      "민첩 +10",
+      "힘 +10",
+      "에너지 +10",
+      "활력 +10",
+      "방어력 +10",
+      "공격 등급 +10%",
+      "모든 속성 저항 +10%",
+      "방어력 +10%"
+    ]
+  },
+  {
+    "id": "nagelring",
+    "nameKo": "나겔링",
+    "nameEn": "Nagelring",
+    "base": "링",
+    "qlvl": 10,
+    "levelReq": 7,
+    "category": "rings",
+    "mods": [
+      "받는 마법 데미지 -3",
+      "공격자 받는 데미지 +3",
+      "공격 등급 +50~75",
+      "마법 아이템 발견 확률 +15~30%"
+    ]
+  },
+  {
+    "id": "manald-heal",
+    "nameKo": "머날드 힐",
+    "nameEn": "Manald Heal",
+    "base": "링",
+    "qlvl": 20,
+    "levelReq": 15,
+    "category": "rings",
+    "mods": [
+      "마나 흡수 +4~7%",
+      "생명력 재생 +5~8",
+      "최대 생명력 +20",
+      "마나 회복 속도 +20%"
+    ]
+  },
+  {
+    "id": "the-stone-of-jordan",
+    "nameKo": "더 스톤 오브 조던",
+    "nameEn": "The Stone of Jordan",
+    "base": "링",
+    "qlvl": 39,
+    "levelReq": 29,
+    "category": "rings",
+    "mods": [
+      "최대 마나 +20",
+      "최대 마나 +25%",
+      "최소 번개 데미지 +1",
+      "모든 스킬 레벨 +1",
+      "최대 번개 데미지 +12"
+    ]
+  },
+  {
+    "id": "amulet-of-the-viper",
+    "nameKo": "아뮬렛 오브 더 바이퍼",
+    "nameEn": "Amulet of the Viper",
+    "base": "호라드릭 스태프의 머리장식",
+    "qlvl": 0,
+    "levelReq": 0,
+    "category": "amule",
+    "mods": [
+      "최대 마나 +10",
+      "독 저항 +25%",
+      "최대 생명력 +10"
+    ]
+  },
+  {
+    "id": "staff-of-kings",
+    "nameKo": "스태프 오브 킹스",
+    "nameEn": "Staff of Kings",
+    "base": "호라드릭 스태프의 손잡이",
+    "qlvl": 0,
+    "levelReq": 0,
+    "category": "stave",
+    "mods": [
+      "모든 속성 저항 +10%",
+      "공격 속도 +50%"
+    ]
+  },
+  {
+    "id": "horadric-staff",
+    "nameKo": "호라드릭 스태프",
+    "nameEn": "Horadric Staff",
+    "base": "호라드릭 스태프",
+    "qlvl": 0,
+    "levelReq": 0,
+    "category": "stave",
+    "mods": [
+      "최대 마나 +10",
+      "독 저항 +25%",
+      "최대 생명력 +10",
+      "모든 속성 저항 +10%",
+      "공격 속도 +50%"
+    ]
+  },
+  {
+    "id": "hell-forge-hammer",
+    "nameKo": "헬 포지 해머",
+    "nameEn": "Hell Forge Hammer",
+    "base": "헬포지해머",
+    "qlvl": 0,
+    "levelReq": 0,
+    "category": "maces",
+    "mods": [
+      "최소 화염 데미지 +5",
+      "최대 화염 데미지 +20",
+      "화염 저항 +40%",
+      "방어력 +35"
+    ]
+  },
+  {
+    "id": "khalimflail",
+    "nameKo": "칼림스 프레일",
+    "nameEn": "KhalimFlail",
+    "base": "칼림스 프레일",
+    "qlvl": 0,
+    "levelReq": 0,
+    "category": "maces",
+    "mods": [
+      "최소 번개 데미지 +1",
+      "최대 번개 데미지 +20",
+      "공격 속도 +50%",
+      "공격 등급 +40"
+    ]
+  },
+  {
+    "id": "superkhalimflail",
+    "nameKo": "칼림스 윌",
+    "nameEn": "SuperKhalimFlail",
+    "base": "칼림스 윌",
+    "qlvl": 0,
+    "levelReq": 0,
+    "category": "maces",
+    "mods": [
+      "최소 번개 데미지 +1",
+      "최대 번개 데미지 +40",
+      "공격 속도 +50%",
+      "공격 등급 +40",
+      "마나 흡수 +6%",
+      "생명력 흡수 +6%"
+    ]
+  },
+  {
+    "id": "coldkill",
+    "nameKo": "콜드킬",
+    "nameEn": "Coldkill",
+    "base": "헤칫",
+    "qlvl": 44,
+    "levelReq": 36,
+    "category": "axes",
+    "mods": [
+      "냉기 데미지 40 추가",
+      "냉기 저항 +15%",
+      "최대 냉기 저항 +15%",
+      "공격 속도 +30%",
+      "공격 적중 시 10% 확률로 레벨 10 아이스 블래스트 시전",
+      "피격 시 10% 확률로 레벨 5 프로스트 노바 시전",
+      "데미지 +150~190%"
+    ]
+  },
+  {
+    "id": "butchers-pupil",
+    "nameKo": "부쳐의 퓨필",
+    "nameEn": "Butcher's Pupil",
+    "base": "클레버",
+    "qlvl": 47,
+    "levelReq": 39,
+    "category": "axes",
+    "mods": [
+      "디들리 스트라이크 확률 +35%",
+      "오픈 운즈 확률 +25%",
+      "데미지 +150~200%",
+      "파괴되지 않음(내구도 무한)",
+      "공격 속도 +30%",
+      "물리 데미지 30~50 추가"
+    ]
+  },
+  {
+    "id": "islestrike",
+    "nameKo": "아일스트라이크",
+    "nameEn": "Islestrike",
+    "base": "트윈액스",
+    "qlvl": 51,
+    "levelReq": 43,
+    "category": "axes",
+    "mods": [
+      "드루이드 전용 스킬 레벨 +2",
+      "힘 +10",
+      "민첩 +10",
+      "활력 +10",
+      "에너지 +10",
+      "발사 무기 상대 방어력 +50",
+      "크러싱 블로우 확률 +25%",
+      "데미지 +170~190%",
+      "마울 스킬 레벨 +1",
+      "퓨리 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "pompes-wrath",
+    "nameKo": "폼페이의 래쓰",
+    "nameEn": "Pompe's Wrath",
+    "base": "크로우빌",
+    "qlvl": 53,
+    "levelReq": 45,
+    "category": "axes",
+    "mods": [
+      "공격 적중 시 4% 확률로 레벨 8 볼케이노 시전",
+      "대상 이동/공격 속도 -50%",
+      "화염 데미지 35~150 추가",
+      "넉백",
+      "데미지 +140~170%"
+    ]
+  },
+  {
+    "id": "guardian-naga",
+    "nameKo": "가디안 나가",
+    "nameEn": "Guardian Naga",
+    "base": "네가",
+    "qlvl": 56,
+    "levelReq": 48,
+    "category": "axes",
+    "mods": [
+      "공격 적중 시 5% 확률로 레벨 8 포이즌 노바 시전",
+      "공격자 받는 데미지 +15",
+      "독 저항 +30%",
+      "데미지 +150~180%",
+      "독 데미지 256 추가(지속)",
+      "최대 데미지 +20"
+    ]
+  },
+  {
+    "id": "warlords-trust",
+    "nameKo": "워로드의 트러스트",
+    "nameEn": "Warlord's Trust",
+    "base": "밀리터리액스",
+    "qlvl": 43,
+    "levelReq": 35,
+    "category": "axes",
+    "mods": [
+      "방어력 +75",
+      "생명력 재생 +20",
+      "캐릭터 레벨당 활력 +4",
+      "모든 속성 저항 +10%",
+      "내구도 자동 회복(초당 25)",
+      "데미지 +175%"
+    ]
+  },
+  {
+    "id": "spellsteel",
+    "nameKo": "스펠스틸",
+    "nameEn": "Spellsteel",
+    "base": "비어디드액스",
+    "qlvl": 47,
+    "levelReq": 39,
+    "category": "axes",
+    "mods": [
+      "착용 요구치 --60%",
+      "최대 마나 +100",
+      "받는 마법 데미지 -12~15",
+      "캐스팅 속도 +10%",
+      "데미지 +165%",
+      "마나 회복 속도 +25%",
+      "레벨 1 텔레포트 스킬 충전 20회",
+      "레벨 3 디크리피파이 스킬 충전 30회",
+      "레벨 10 홀리 볼트 스킬 충전 100회",
+      "레벨 12 파이어스톰 스킬 충전 60회"
+    ]
+  },
+  {
+    "id": "stormrider",
+    "nameKo": "스톰라이더",
+    "nameEn": "Stormrider",
+    "base": "타바",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "axes",
+    "mods": [
+      "공격 적중 시 5% 확률로 레벨 10 체인 라이트닝 시전",
+      "공격 적중 시 10% 확률로 레벨 0 차지드 볼트 시전",
+      "번개 데미지 1~200 추가",
+      "물리 데미지 35~75 추가",
+      "데미지 +100%",
+      "최대 내구도 +50",
+      "공격자 받는 번개 데미지 +15",
+      "피격 시 15% 확률로 레벨 5 차지드 볼트 시전"
+    ]
+  },
+  {
+    "id": "boneslayer-blade",
+    "nameKo": "본슬레이어 블레이드",
+    "nameEn": "Boneslayer Blade",
+    "base": "고딕액스",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "axes",
+    "mods": [
+      "캐릭터 레벨당 언데드 상대 공격 등급 +10",
+      "캐릭터 레벨당 언데드 상대 데미지 +20%",
+      "힘 +8",
+      "공격 속도 +20%",
+      "공격 등급 +35%",
+      "데미지 +180~220%",
+      "레벨 20 홀리 볼트 스킬 충전 200회",
+      "피격 시 50% 확률로 레벨 0 홀리 볼트 시전"
+    ]
+  },
+  {
+    "id": "the-minataur",
+    "nameKo": "미노타우로스",
+    "nameEn": "The Minataur",
+    "base": "에인션트액스",
+    "qlvl": 53,
+    "levelReq": 45,
+    "category": "axes",
+    "mods": [
+      "피격 시 대상 혼란 +2",
+      "프리즈 지속시간 절반",
+      "힘 +15~20",
+      "대상 이동/공격 속도 -50%",
+      "크러싱 블로우 확률 +30%",
+      "물리 데미지 20~30 추가",
+      "데미지 +140~200%"
+    ]
+  },
+  {
+    "id": "suicide-branch",
+    "nameKo": "수어사이드 브랜치",
+    "nameEn": "Suicide Branch",
+    "base": "번트원드",
+    "qlvl": 41,
+    "levelReq": 33,
+    "category": "wands",
+    "mods": [
+      "공격자 받는 데미지 +25",
+      "캐스팅 속도 +50%",
+      "모든 속성 저항 +10%",
+      "최대 마나 +10%",
+      "최대 생명력 +40",
+      "모든 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "carin-shard",
+    "nameKo": "캐린 샤드",
+    "nameEn": "Carin Shard",
+    "base": "페트러파이드원드",
+    "qlvl": 43,
+    "levelReq": 35,
+    "category": "wands",
+    "mods": [
+      "캐릭터 레벨당 생명력 +10",
+      "캐스팅 속도 +10%",
+      "캐릭터 레벨당 마나 +10",
+      "적중 회복 속도 +30%",
+      "생명력 재생 +5",
+      "네크로맨서 전용 스킬 레벨 +1",
+      "네크로맨서 저주 레벨 +2"
+    ]
+  },
+  {
+    "id": "arm-of-king-leoric",
+    "nameKo": "암 오브 킹 로릭",
+    "nameEn": "Arm of King Leoric",
+    "base": "툼원드",
+    "qlvl": 44,
+    "levelReq": 36,
+    "category": "wands",
+    "mods": [
+      "네크로맨서 저주 레벨 +2",
+      "피격 시 5% 확률로 레벨 10 본 스피리트 시전",
+      "캐릭터 레벨당 마나 +10",
+      "피격 시 10% 확률로 레벨 2 본 프리즌 시전",
+      "캐스팅 속도 +10%",
+      "네크로맨서 독과 뼈 마법 레벨 +2",
+      "테러 스킬 레벨 +2",
+      "레이즈 스켈레톤 메이지 스킬 레벨 +2",
+      "스켈레톤 마스터리 스킬 레벨 +3",
+      "레이즈 스켈레톤 스킬 레벨 +3"
+    ]
+  },
+  {
+    "id": "blackhand-key",
+    "nameKo": "블랙핸드 키",
+    "nameEn": "Blackhand Key",
+    "base": "그레이브원드",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "wands",
+    "mods": [
+      "네크로맨서 소환 마법 레벨 +1",
+      "받는 피해의 20%가 마나로 전환",
+      "최대 생명력 +50",
+      "시야 범위 +-2",
+      "캐스팅 속도 +30%",
+      "화염 저항 +37%",
+      "네크로맨서 전용 스킬 레벨 +2",
+      "레벨 13 그림 워드 스킬 충전 30회"
+    ]
+  },
+  {
+    "id": "dark-clan-crusher",
+    "nameKo": "다크 클랜 크러셔",
+    "nameEn": "Dark Clan Crusher",
+    "base": "커절",
+    "qlvl": 42,
+    "levelReq": 34,
+    "category": "maces",
+    "mods": [
+      "드루이드 전용 스킬 레벨 +2",
+      "악마 상대 데미지 +200%",
+      "악마 상대 공격 등급 +200",
+      "데미지 +195%",
+      "공격 등급 +20~25%",
+      "악마 처치 시 체력 +15 회복"
+    ]
+  },
+  {
+    "id": "zakarums-hand",
+    "nameKo": "자카럼의 핸드",
+    "nameEn": "Zakarum's Hand",
+    "base": "룬셉터",
+    "qlvl": 45,
+    "levelReq": 37,
+    "category": "scept",
+    "mods": [
+      "마나 흡수 +8%",
+      "대상 방어력 무시",
+      "마나 회복 속도 +10%",
+      "스태미나 회복 속도 +15%",
+      "공격 적중 시 6% 확률로 레벨 5 블리자드 시전",
+      "데미지 +180~220%",
+      "공격 속도 +30%",
+      "홀리 프리즈 스킬 레벨 +2",
+      "홀리 쇼크 스킬 레벨 +2"
+    ]
+  },
+  {
+    "id": "the-fetid-sprinkler",
+    "nameKo": "페티드 스프링클러",
+    "nameEn": "The Fetid Sprinkler",
+    "base": "홀리워터스프린클러",
+    "qlvl": 46,
+    "levelReq": 38,
+    "category": "scept",
+    "mods": [
+      "팔라딘 전용 스킬 레벨 +2",
+      "공격 적중 시 5% 확률로 레벨 1 디크리피파이 시전",
+      "공격 적중 시 10% 확률로 레벨 1 컨퓨즈 시전",
+      "독 데미지 409 추가(지속)",
+      "데미지 +160~190%",
+      "공격 등급 +150~200",
+      "물리 데미지 15~25 추가"
+    ]
+  },
+  {
+    "id": "hand-of-blessed-light",
+    "nameKo": "핸드 오브 블레스드 라이트",
+    "nameEn": "Hand of Blessed Light",
+    "base": "디바인셉터",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "scept",
+    "mods": [
+      "팔라딘 전용 스킬 레벨 +2",
+      "데미지 +130~160%",
+      "공격 등급 +100%",
+      "방어력 +50",
+      "마나 회복 속도 +15%",
+      "시야 범위 +4",
+      "물리 데미지 20~45 추가",
+      "홀리 볼트 스킬 레벨 +4",
+      "피스트 오브 더 헤븐 스킬 레벨 +2",
+      "공격 적중 시 5% 확률로 레벨 4 피스트 오브 더 헤븐 시전"
+    ]
+  },
+  {
+    "id": "fleshrender",
+    "nameKo": "플레쉬렌더",
+    "nameEn": "Fleshrender",
+    "base": "바브드클럽",
+    "qlvl": 46,
+    "levelReq": 38,
+    "category": "maces",
+    "mods": [
+      "오픈 운즈 확률 +25%",
+      "대상 체력 회복 불가",
+      "크러싱 블로우 확률 +20%",
+      "디들리 스트라이크 확률 +20%",
+      "물리 데미지 35~50 추가",
+      "데미지 +130~200%",
+      "드루이드 전용 스킬 레벨 +1",
+      "드루이드 변신 스킬 레벨 +2",
+      "최대 내구도 +20"
+    ]
+  },
+  {
+    "id": "sureshrill-frost",
+    "nameKo": "수어쉬릴 프로스트",
+    "nameEn": "Sureshrill Frost",
+    "base": "플랜지드메이스",
+    "qlvl": 47,
+    "levelReq": 39,
+    "category": "maces",
+    "mods": [
+      "냉기 데미지 63~112 추가",
+      "프리즈 면역",
+      "데미지 +150~180%",
+      "물리 데미지 5~10 추가",
+      "프리즈 대상 +3",
+      "레벨 9 프로즌 오브 스킬 충전 50회"
+    ]
+  },
+  {
+    "id": "moonfall",
+    "nameKo": "문폴",
+    "nameEn": "Moonfall",
+    "base": "재기드스타",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "maces",
+    "mods": [
+      "공격 적중 시 5% 확률로 레벨 6 메테오 시전",
+      "화염 데미지 55~115 추가",
+      "받는 마법 데미지 -9~12",
+      "데미지 +120~150%",
+      "시야 범위 +2",
+      "레벨 11 메테오 스킬 충전 60회",
+      "물리 데미지 10~15 추가"
+    ]
+  },
+  {
+    "id": "baezils-vortex",
+    "nameKo": "배질의 보어텍스",
+    "nameEn": "Baezil's Vortex",
+    "base": "나우트",
+    "qlvl": 53,
+    "levelReq": 45,
+    "category": "maces",
+    "mods": [
+      "공격 적중 시 5% 확률로 레벨 8 노바 시전",
+      "번개 데미지 1~150 추가",
+      "최대 마나 +100",
+      "번개 저항 +25%",
+      "데미지 +160~200%",
+      "공격 속도 +20%",
+      "레벨 15 노바 스킬 충전 80회"
+    ]
+  },
+  {
+    "id": "earthshaker",
+    "nameKo": "어스쉐이커",
+    "nameEn": "Earthshaker",
+    "base": "배틀해머",
+    "qlvl": 51,
+    "levelReq": 43,
+    "category": "maces",
+    "mods": [
+      "공격 적중 시 5% 확률로 레벨 7 이럽션 시전",
+      "넉백",
+      "공격 속도 +30%",
+      "데미지 +180%",
+      "피격 시 대상 혼란 +1",
+      "드루이드 정령 마법 레벨 +3",
+      "최대 내구도 +50"
+    ]
+  },
+  {
+    "id": "bloodtree-stump",
+    "nameKo": "블러드트리 스텀프",
+    "nameEn": "Bloodtree Stump",
+    "base": "워클럽",
+    "qlvl": 56,
+    "levelReq": 48,
+    "category": "maces",
+    "mods": [
+      "크러싱 블로우 확률 +50%",
+      "데미지 +180~220%",
+      "모든 속성 저항 +20%",
+      "힘 +25",
+      "바바리안 숙련 레벨 +2",
+      "메이스 마스터리 스킬 레벨 +3",
+      "최대 내구도 +40"
+    ]
+  },
+  {
+    "id": "the-gavel-of-pain",
+    "nameKo": "게벌 오브 페인",
+    "nameEn": "The Gavel of Pain",
+    "base": "마르텔 드페르",
+    "qlvl": 53,
+    "levelReq": 45,
+    "category": "maces",
+    "mods": [
+      "공격 적중 시 5% 확률로 레벨 1 앰플리파이 데미지 시전",
+      "피격 시 5% 확률로 레벨 1 아이언 메이든 시전",
+      "공격자 받는 데미지 +26",
+      "파괴되지 않음(내구도 무한)",
+      "물리 데미지 12~30 추가",
+      "데미지 +130~160%",
+      "레벨 8 앰플리파이 데미지 스킬 충전 3회"
+    ]
+  },
+  {
+    "id": "bloodletter",
+    "nameKo": "블러드레터",
+    "nameEn": "Bloodletter",
+    "base": "글래디우스",
+    "qlvl": 38,
+    "levelReq": 30,
+    "category": "sword",
+    "mods": [
+      "물리 데미지 12~45 추가",
+      "공격 등급 +90",
+      "생명력 흡수 +8%",
+      "스태미나 소모 속도 -10%",
+      "공격 속도 +20%",
+      "데미지 +140%",
+      "소드 마스터리 스킬 레벨 +2~4",
+      "훨윈드 스킬 레벨 +1~3",
+      "최대 내구도 +30"
+    ]
+  },
+  {
+    "id": "coldsteel-eye",
+    "nameKo": "콜드스틸 아이",
+    "nameEn": "Coldsteel Eye",
+    "base": "커틀러스",
+    "qlvl": 39,
+    "levelReq": 31,
+    "category": "sword",
+    "mods": [
+      "피격 시 대상 혼란 +1",
+      "대상 이동/공격 속도 -30%",
+      "디들리 스트라이크 확률 +50%",
+      "최대 내구도 +50",
+      "데미지 +200~250%",
+      "공격 속도 +20%",
+      "마나 흡수 +6%"
+    ]
+  },
+  {
+    "id": "hexfire",
+    "nameKo": "헥스파이어",
+    "nameEn": "Hexfire",
+    "base": "샴쉬르",
+    "qlvl": 41,
+    "levelReq": 33,
+    "category": "sword",
+    "mods": [
+      "레벨 6 하이드라 스킬 충전 36회",
+      "대상 방어력 무시",
+      "화염 저항 +25%",
+      "최대 화염 저항 +10%",
+      "물리 데미지 35~40 추가",
+      "데미지 +140~160%",
+      "화염 스킬 레벨 +3"
+    ]
+  },
+  {
+    "id": "blade-of-ali-baba",
+    "nameKo": "블레이드 오브 알리바바",
+    "nameEn": "Blade of Ali Baba",
+    "base": "털워",
+    "qlvl": 43,
+    "levelReq": 35,
+    "category": "sword",
+    "mods": [
+      "소켓 +3",
+      "캐릭터 레벨당 골드 획득량 +20%",
+      "캐릭터 레벨당 마법 아이템 발견 확률 +8%",
+      "최대 마나 +15",
+      "데미지 +60~120%",
+      "민첩 +5~15"
+    ]
+  },
+  {
+    "id": "ginthers-rift",
+    "nameKo": "진저스 리프트",
+    "nameEn": "Ginther's Rift",
+    "base": "디멘셔널블레이드",
+    "qlvl": 45,
+    "levelReq": 37,
+    "category": "sword",
+    "mods": [
+      "받는 마법 데미지 -7~12",
+      "공격 속도 +30%",
+      "내구도 자동 회복(초당 20)",
+      "최대 내구도 +40",
+      "마법 데미지 50~120 추가",
+      "데미지 +100~150%"
+    ]
+  },
+  {
+    "id": "headstriker",
+    "nameKo": "헤드스트라이커",
+    "nameEn": "Headstriker",
+    "base": "배틀소드",
+    "qlvl": 47,
+    "levelReq": 39,
+    "category": "sword",
+    "mods": [
+      "대상 체력 회복 불가",
+      "힘 +15",
+      "캐릭터 8레벨당 디들리 스트라이크 확률 +12%",
+      "캐릭터 레벨당 최대 데미지 +8",
+      "데미지 +150%"
+    ]
+  },
+  {
+    "id": "plague-bearer",
+    "nameKo": "플레이그 베어러",
+    "nameEn": "Plague Bearer",
+    "base": "룬소드",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "sword",
+    "mods": [
+      "공격 적중 시 5% 확률로 레벨 4 포이즌 노바 시전",
+      "독 데미지 384 추가(지속)",
+      "물리 데미지 10~45 추가",
+      "데미지 +150%",
+      "독 저항 +45%",
+      "레이비즈 스킬 레벨 +5"
+    ]
+  },
+  {
+    "id": "the-atlantian",
+    "nameKo": "애틀랜티언",
+    "nameEn": "The Atlantian",
+    "base": "에인션트소드",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "sword",
+    "mods": [
+      "최대 내구도 +100",
+      "방어력 +75",
+      "힘 +16",
+      "민첩 +12",
+      "활력 +8",
+      "데미지 +200~250%",
+      "팔라딘 전용 스킬 레벨 +2",
+      "공격 등급 +50%"
+    ]
+  },
+  {
+    "id": "crainte-vomir",
+    "nameKo": "크래인트 보미르",
+    "nameEn": "Crainte Vomir",
+    "base": "에스팬돈",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "sword",
+    "mods": [
+      "대상 이동/공격 속도 -35%",
+      "공격 시 대상 방어력 --70",
+      "이동 속도 +20%",
+      "받는 데미지 -10%",
+      "데미지 +160~200%",
+      "공격 속도 +50%"
+    ]
+  },
+  {
+    "id": "bing-sz-wang",
+    "nameKo": "빙 쯔 왕",
+    "nameEn": "Bing Sz Wang",
+    "base": "다키안파르크스",
+    "qlvl": 51,
+    "levelReq": 43,
+    "category": "sword",
+    "mods": [
+      "착용 요구치 --30%",
+      "냉기 데미지 50~140 추가",
+      "힘 +20",
+      "프리즈 대상 +2",
+      "공격 적중 시 5% 확률로 레벨 3 프로즌 오브 시전",
+      "데미지 +130~160%"
+    ]
+  },
+  {
+    "id": "the-vile-husk",
+    "nameKo": "바일 하스크",
+    "nameEn": "The Vile Husk",
+    "base": "터스크소드",
+    "qlvl": 52,
+    "levelReq": 44,
+    "category": "sword",
+    "mods": [
+      "공격 적중 시 6% 확률로 레벨 1 앰플리파이 데미지 시전",
+      "캐릭터 레벨당 언데드 상대 데미지 +60%",
+      "독 저항 +50%",
+      "독 데미지 426 추가(지속)",
+      "데미지 +150~200%",
+      "캐릭터 레벨당 언데드 상대 공격 등급 +20"
+    ]
+  },
+  {
+    "id": "cloudcrack",
+    "nameKo": "클라우드크랙",
+    "nameEn": "Cloudcrack",
+    "base": "고딕소드",
+    "qlvl": 53,
+    "levelReq": 45,
+    "category": "sword",
+    "mods": [
+      "공격 적중 시 6% 확률로 레벨 7 피스트 오브 더 헤븐 시전",
+      "번개 데미지 1~240 추가",
+      "방어력 +30",
+      "시야 범위 +2",
+      "최대 번개 저항 +10%",
+      "데미지 +150~200%",
+      "공격자 받는 번개 데미지 +15",
+      "팔라딘 공격 오라 레벨 +2",
+      "팔라딘 방어 오라 레벨 +2"
+    ]
+  },
+  {
+    "id": "todesfaelle-flamme",
+    "nameKo": "토즈팰러 플렘",
+    "nameEn": "Todesfaelle Flamme",
+    "base": "즈바이핸더",
+    "qlvl": 54,
+    "levelReq": 46,
+    "category": "sword",
+    "mods": [
+      "화염 데미지 50~200 추가",
+      "화염 저항 +40%",
+      "화염 피해 흡수 +10%",
+      "공격 시 10% 확률로 레벨 6 파이어 볼 시전",
+      "데미지 +120~160%",
+      "레벨 10 인첸트 스킬 충전 45회",
+      "레벨 10 파이어 월 스킬 충전 20회"
+    ]
+  },
+  {
+    "id": "swordguard",
+    "nameKo": "소드가드",
+    "nameEn": "Swordguard",
+    "base": "엑시큐셔너소드",
+    "qlvl": 55,
+    "levelReq": 48,
+    "category": "sword",
+    "mods": [
+      "착용 요구치 --50%",
+      "캐릭터 레벨당 방어력 +40",
+      "모든 속성 저항 +10~20%",
+      "발사 무기 상대 방어력 +100",
+      "받는 피해의 30%가 마나로 전환",
+      "데미지 +170~180%",
+      "근접 공격 상대 방어력 +200",
+      "적중 회복 속도 +20%",
+      "블록 확률 +20%"
+    ]
+  },
+  {
+    "id": "spineripper",
+    "nameKo": "스파인리퍼",
+    "nameEn": "Spineripper",
+    "base": "포이나드",
+    "qlvl": 40,
+    "levelReq": 32,
+    "category": "daggs",
+    "mods": [
+      "대상 방어력 무시",
+      "생명력 흡수 +8%",
+      "대상 체력 회복 불가",
+      "공격 속도 +15%",
+      "민첩 +10",
+      "데미지 +200~240%",
+      "물리 데미지 15~27 추가",
+      "네크로맨서 전용 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "heart-carver",
+    "nameKo": "하트 카버",
+    "nameEn": "Heart Carver",
+    "base": "런들",
+    "qlvl": 44,
+    "levelReq": 36,
+    "category": "daggs",
+    "mods": [
+      "디들리 스트라이크 확률 +35%",
+      "대상 방어력 무시",
+      "물리 데미지 15~35 추가",
+      "데미지 +190~240%",
+      "파인드 포션 스킬 레벨 +4",
+      "파인드 아이템 스킬 레벨 +4",
+      "그림 워드 스킬 레벨 +4"
+    ]
+  },
+  {
+    "id": "blackbogs-sharp",
+    "nameKo": "블랙보그의 샤프",
+    "nameEn": "Blackbog's Sharp",
+    "base": "싱쿠디아",
+    "qlvl": 46,
+    "levelReq": 38,
+    "category": "daggs",
+    "mods": [
+      "대상 이동/공격 속도 -50%",
+      "방어력 +50",
+      "물리 데미지 15~45 추가",
+      "공격 속도 +30%",
+      "독 데미지 500 추가(지속)",
+      "포이즌 데거 스킬 레벨 +5",
+      "포이즌 익스플로젼 스킬 레벨 +4",
+      "포이즌 노바 스킬 레벨 +4"
+    ]
+  },
+  {
+    "id": "stormspike",
+    "nameKo": "스톰스파이크",
+    "nameEn": "Stormspike",
+    "base": "스틸레또",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "daggs",
+    "mods": [
+      "번개 데미지 1~120 추가",
+      "공격자 받는 번개 데미지 +20",
+      "피격 시 25% 확률로 레벨 3 차지드 볼트 시전",
+      "데미지 +150%",
+      "캐릭터 레벨당 번개 저항 +8%"
+    ]
+  },
+  {
+    "id": "the-impaler",
+    "nameKo": "임페일러",
+    "nameEn": "The Impaler",
+    "base": "워스피어",
+    "qlvl": 39,
+    "levelReq": 31,
+    "category": "spear",
+    "mods": [
+      "대상 방어력 무시",
+      "공격 등급 +150",
+      "공격 속도 +20%",
+      "오픈 운즈 확률 +40%",
+      "대상 체력 회복 불가",
+      "데미지 +140~170%",
+      "임페일 스킬 레벨 +5",
+      "파워 스트라이크 스킬 레벨 +3"
+    ]
+  },
+  {
+    "id": "kelpie-snare",
+    "nameKo": "켈피 스네어",
+    "nameEn": "Kelpie Snare",
+    "base": "푸스키나",
+    "qlvl": 41,
+    "levelReq": 33,
+    "category": "spear",
+    "mods": [
+      "대상 이동/공격 속도 -75%",
+      "화염 저항 +50%",
+      "캐릭터 레벨당 생명력 +10",
+      "물리 데미지 30~50 추가",
+      "힘 +10",
+      "데미지 +140~180%"
+    ]
+  },
+  {
+    "id": "soulfeast-tine",
+    "nameKo": "소울피스트 타인",
+    "nameEn": "Soulfeast Tine",
+    "base": "워포크",
+    "qlvl": 43,
+    "levelReq": 35,
+    "category": "spear",
+    "mods": [
+      "착용 요구치 --20%",
+      "생명력 흡수 +7%",
+      "마나 흡수 +7%",
+      "스태미나 소모 속도 -20%",
+      "데미지 +150~190%",
+      "공격 등급 +150~250",
+      "최대 내구도 +15"
+    ]
+  },
+  {
+    "id": "hone-sundan",
+    "nameKo": "혼 선단",
+    "nameEn": "Hone Sundan",
+    "base": "야리",
+    "qlvl": 45,
+    "levelReq": 37,
+    "category": "spear",
+    "mods": [
+      "소켓 +3",
+      "물리 데미지 20~40 추가",
+      "크러싱 블로우 확률 +45%",
+      "내구도 자동 회복(초당 10)",
+      "데미지 +160~200%"
+    ]
+  },
+  {
+    "id": "spire-of-honor",
+    "nameKo": "스파이어 오브 아너",
+    "nameEn": "Spire of Honor",
+    "base": "랜스",
+    "qlvl": 47,
+    "levelReq": 39,
+    "category": "spear",
+    "mods": [
+      "공격 등급 +25%",
+      "시야 범위 +3",
+      "생명력 재생 +20",
+      "적중 회복 속도 +20%",
+      "물리 데미지 20~40 추가",
+      "[미변환:dmg-dem/lvl 12]",
+      "데미지 +150~200%",
+      "팔라딘 전투 스킬 레벨 +3",
+      "방어력 +25%"
+    ]
+  },
+  {
+    "id": "the-meat-scraper",
+    "nameKo": "미트 스크레이퍼",
+    "nameEn": "The Meat Scraper",
+    "base": "로카버액스",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "poles",
+    "mods": [
+      "데미지 +150~200%",
+      "공격 속도 +30%",
+      "생명력 흡수 +10%",
+      "오픈 운즈 확률 +50%",
+      "마법 아이템 발견 확률 +25%",
+      "바바리안 숙련 레벨 +3"
+    ]
+  },
+  {
+    "id": "blackleach-blade",
+    "nameKo": "블랙리취 블레이드",
+    "nameEn": "Blackleach Blade",
+    "base": "빌",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "poles",
+    "mods": [
+      "착용 요구치 --25%",
+      "공격 적중 시 5% 확률로 레벨 5 위큰 시전",
+      "시야 범위 +-2",
+      "생명력 흡수 +8%",
+      "캐릭터 레벨당 최대 데미지 +10",
+      "데미지 +100~140%"
+    ]
+  },
+  {
+    "id": "athenas-wrath",
+    "nameKo": "아테네의 래쓰",
+    "nameEn": "Athena's Wrath",
+    "base": "배틀싸이드",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "poles",
+    "mods": [
+      "드루이드 전용 스킬 레벨 +1~3",
+      "민첩 +15",
+      "공격 속도 +30%",
+      "캐릭터 레벨당 생명력 +8",
+      "캐릭터 레벨당 최대 데미지 +8",
+      "데미지 +150~180%"
+    ]
+  },
+  {
+    "id": "pierre-tombale-couant",
+    "nameKo": "피에르 톰 콘",
+    "nameEn": "Pierre Tombale Couant",
+    "base": "파르티잔",
+    "qlvl": 51,
+    "levelReq": 43,
+    "category": "poles",
+    "mods": [
+      "디들리 스트라이크 확률 +55%",
+      "바바리안 전용 스킬 레벨 +3",
+      "적중 회복 속도 +30%",
+      "마나 흡수 +6%",
+      "물리 데미지 12~20 추가",
+      "데미지 +160~220%",
+      "공격 등급 +100~200"
+    ]
+  },
+  {
+    "id": "husoldal-evo",
+    "nameKo": "휴솔달 에보",
+    "nameEn": "Husoldal Evo",
+    "base": "벡드코방",
+    "qlvl": 52,
+    "levelReq": 44,
+    "category": "poles",
+    "mods": [
+      "생명력 재생 +20",
+      "공격 등급 +200~250",
+      "대상 체력 회복 불가",
+      "물리 데미지 20~32 추가",
+      "데미지 +160~200%",
+      "공격 속도 +20%"
+    ]
+  },
+  {
+    "id": "grims-burning-dead",
+    "nameKo": "그림의 버닝 데드",
+    "nameEn": "Grim's Burning Dead",
+    "base": "그림싸이드",
+    "qlvl": 52,
+    "levelReq": 45,
+    "category": "poles",
+    "mods": [
+      "화염 데미지 131~232 추가",
+      "화염 저항 +45%",
+      "데미지 +140~180%",
+      "공격자 받는 데미지 +8",
+      "착용 요구치 --50%",
+      "네크로맨서 전용 스킬 레벨 +3",
+      "대상 방어력 -50%",
+      "방어력 +20%",
+      "공격 등급 +200~250"
+    ]
+  },
+  {
+    "id": "razorswitch",
+    "nameKo": "레이저스위치",
+    "nameEn": "Razorswitch",
+    "base": "죠스태프",
+    "qlvl": 36,
+    "levelReq": 28,
+    "category": "stave",
+    "mods": [
+      "캐스팅 속도 +30%",
+      "공격자 받는 데미지 +15",
+      "최대 마나 +175",
+      "최대 생명력 +80",
+      "받는 마법 데미지 -15",
+      "모든 속성 저항 +50%",
+      "모든 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "ribcracker",
+    "nameKo": "립크래커",
+    "nameEn": "Ribcracker",
+    "base": "쿼터스태프",
+    "qlvl": 39,
+    "levelReq": 31,
+    "category": "stave",
+    "mods": [
+      "물리 데미지 30~65 추가",
+      "데미지 +200~300%",
+      "크러싱 블로우 확률 +50%",
+      "민첩 +15",
+      "방어력 +100",
+      "방어력 +100%",
+      "적중 회복 속도 +50%",
+      "공격 속도 +50%",
+      "최대 내구도 +100"
+    ]
+  },
+  {
+    "id": "chromatic-ire",
+    "nameKo": "크로마틱 아이어",
+    "nameEn": "Chromatic Ire",
+    "base": "시더스태프",
+    "qlvl": 43,
+    "levelReq": 35,
+    "category": "stave",
+    "mods": [
+      "소서리스 전용 스킬 레벨 +3",
+      "모든 속성 저항 +20~40%",
+      "캐스팅 속도 +20%",
+      "공격자 받는 번개 데미지 +20",
+      "최대 생명력 +20~25%",
+      "화염 숙련 스킬 레벨 +1",
+      "라이트닝 마스터리 스킬 레벨 +1",
+      "콜드 마스터리 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "warpspear",
+    "nameKo": "워프스피어",
+    "nameEn": "Warpspear",
+    "base": "고딕스태프",
+    "qlvl": 47,
+    "levelReq": 39,
+    "category": "stave",
+    "mods": [
+      "소서리스 전용 스킬 레벨 +3",
+      "대상 방어력 무시",
+      "텔레포트 스킬 레벨 +3",
+      "텔레키네시스 스킬 레벨 +3",
+      "에너지 쉴드 스킬 레벨 +3",
+      "발사 무기 상대 방어력 +250"
+    ]
+  },
+  {
+    "id": "skullcollector",
+    "nameKo": "스컬 콜렉터",
+    "nameEn": "Skullcollector",
+    "base": "룬스태프",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "stave",
+    "mods": [
+      "최대 마나 +20%",
+      "처치 시 마나 +20 회복",
+      "모든 스킬 레벨 +2",
+      "캐릭터 레벨당 마법 아이템 발견 확률 +8%"
+    ]
+  },
+  {
+    "id": "skystrike",
+    "nameKo": "스카이스트라이크",
+    "nameEn": "Skystrike",
+    "base": "엣지보우",
+    "qlvl": 36,
+    "levelReq": 28,
+    "category": "bows",
+    "mods": [
+      "번개 데미지 1~250 추가",
+      "공격 등급 +100",
+      "에너지 +10",
+      "공격 속도 +30%",
+      "데미지 +150~200%",
+      "공격 적중 시 2% 확률로 레벨 6 메테오 시전",
+      "아마존 전용 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "riphook",
+    "nameKo": "립후크",
+    "nameEn": "Riphook",
+    "base": "레이저보우",
+    "qlvl": 39,
+    "levelReq": 31,
+    "category": "bows",
+    "mods": [
+      "오픈 운즈 확률 +30%",
+      "데미지 +180~220%",
+      "대상 이동/공격 속도 -30%",
+      "최대 마나 +35",
+      "공격 속도 +30%",
+      "생명력 흡수 +7~10%"
+    ]
+  },
+  {
+    "id": "kuko-shakaku",
+    "nameKo": "쿠코 샤카쿠",
+    "nameEn": "Kuko Shakaku",
+    "base": "시더보우",
+    "qlvl": 41,
+    "levelReq": 33,
+    "category": "bows",
+    "mods": [
+      "이몰레이션 애로우 스킬 레벨 +3",
+      "익스플로전 애로우/볼트 발사",
+      "데미지 +150~180%",
+      "관통 공격 +50%",
+      "화염 데미지 40~180 추가",
+      "아마존 활과 석궁 스킬 레벨 +3"
+    ]
+  },
+  {
+    "id": "endlesshail",
+    "nameKo": "앤드리스해일",
+    "nameEn": "Endlesshail",
+    "base": "더블보우",
+    "qlvl": 44,
+    "levelReq": 36,
+    "category": "bows",
+    "mods": [
+      "냉기 저항 +35%",
+      "최대 마나 +40",
+      "발사 무기 상대 방어력 +50",
+      "스트레이프 스킬 레벨 +3~5",
+      "데미지 +180~220%",
+      "냉기 데미지 15~30 추가"
+    ]
+  },
+  {
+    "id": "whichwild-string",
+    "nameKo": "윗치와일드 스트링",
+    "nameEn": "Whichwild String",
+    "base": "숏시즈보우",
+    "qlvl": 47,
+    "levelReq": 39,
+    "category": "bows",
+    "mods": [
+      "공격 적중 시 2% 확률로 레벨 5 앰플리파이 데미지 시전",
+      "모든 속성 저항 +40%",
+      "캐릭터 8레벨당 디들리 스트라이크 확률 +8%",
+      "데미지 +150~170%",
+      "매직 애로우 발사",
+      "소켓 +2"
+    ]
+  },
+  {
+    "id": "cliffkiller",
+    "nameKo": "클리프킬러",
+    "nameEn": "Cliffkiller",
+    "base": "라지시즈보우",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "bows",
+    "mods": [
+      "아마존 전용 스킬 레벨 +2",
+      "데미지 +190~230%",
+      "발사 무기 상대 방어력 +80",
+      "넉백",
+      "최대 생명력 +50",
+      "최소 데미지 +5~10",
+      "최대 데미지 +20~30"
+    ]
+  },
+  {
+    "id": "magewrath",
+    "nameKo": "메이지래쓰",
+    "nameEn": "Magewrath",
+    "base": "룬보우",
+    "qlvl": 51,
+    "levelReq": 43,
+    "category": "bows",
+    "mods": [
+      "마나 흡수 +15%",
+      "받는 마법 데미지 -9~13",
+      "가이드 애로우 스킬 레벨 +3",
+      "공격 등급 +200~250",
+      "민첩 +10",
+      "피격 시 대상 혼란 +1",
+      "물리 데미지 25~50 추가",
+      "데미지 +120~150%",
+      "아마존 전용 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "godstrike-arch",
+    "nameKo": "골드스트라이크 아치",
+    "nameEn": "Godstrike Arch",
+    "base": "고딕보우",
+    "qlvl": 54,
+    "levelReq": 46,
+    "category": "bows",
+    "mods": [
+      "데미지 +200~250%",
+      "공격 등급 +100~150%",
+      "언데드 상대 데미지 +100~200%",
+      "악마 상대 데미지 +100~200%",
+      "공격 적중 시 5% 확률로 레벨 7 피스트 오브 더 헤븐 시전",
+      "공격 속도 +50%",
+      "생명력 재생 +12"
+    ]
+  },
+  {
+    "id": "langer-briser",
+    "nameKo": "랭거 브리저",
+    "nameEn": "Langer Briser",
+    "base": "아발리스트",
+    "qlvl": 40,
+    "levelReq": 32,
+    "category": "xbows",
+    "mods": [
+      "넉백",
+      "데미지 +170~200%",
+      "마법 아이템 발견 확률 +30~60%",
+      "최대 생명력 +30",
+      "최대 데미지 +10~30",
+      "오픈 운즈 확률 +33%",
+      "번개 데미지 1~212 추가"
+    ]
+  },
+  {
+    "id": "pus-spiter",
+    "nameKo": "퍼스 스피터",
+    "nameEn": "Pus Spiter",
+    "base": "시즈크로스보우",
+    "qlvl": 44,
+    "levelReq": 36,
+    "category": "xbows",
+    "mods": [
+      "독 데미지 192 추가(지속)",
+      "공격 적중 시 4% 확률로 레벨 1 로우어 레지스트 시전",
+      "네크로맨서 전용 스킬 레벨 +2",
+      "착용 요구치 --60%",
+      "피격 시 9% 확률로 레벨 6 포이즌 노바 시전",
+      "공격 속도 +10%",
+      "데미지 +150~220%",
+      "캐릭터 레벨당 공격 등급 +10"
+    ]
+  },
+  {
+    "id": "buriza-do-kyanon",
+    "nameKo": "부리자-도 캬논",
+    "nameEn": "Buriza-Do Kyanon",
+    "base": "벌리스터",
+    "qlvl": 59,
+    "levelReq": 41,
+    "category": "xbows",
+    "mods": [
+      "관통 공격 +100%",
+      "민첩 +35",
+      "방어력 +75~150",
+      "캐릭터 레벨당 최대 데미지 +20",
+      "공격 속도 +80%",
+      "데미지 +150~200%",
+      "프리즈 대상 +3",
+      "냉기 데미지 32~196 추가"
+    ]
+  },
+  {
+    "id": "demon-machine",
+    "nameKo": "데몬 머신",
+    "nameEn": "Demon Machine",
+    "base": "초코누",
+    "qlvl": 57,
+    "levelReq": 49,
+    "category": "xbows",
+    "mods": [
+      "방어력 +321",
+      "최대 마나 +36",
+      "관통 공격 +66%",
+      "익스플로전 애로우/볼트 발사",
+      "최대 데미지 +66",
+      "데미지 +123%",
+      "공격 등급 +632"
+    ]
+  },
+  {
+    "id": "peasent-crown",
+    "nameKo": "페전트 크라운",
+    "nameEn": "Peasent Crown",
+    "base": "워햇",
+    "qlvl": 36,
+    "levelReq": 28,
+    "category": "helms",
+    "mods": [
+      "에너지 +20",
+      "활력 +20",
+      "모든 스킬 레벨 +1",
+      "이동 속도 +15%",
+      "생명력 재생 +6~12",
+      "방어력 +100%"
+    ]
+  },
+  {
+    "id": "rockstopper",
+    "nameKo": "록스토퍼",
+    "nameEn": "Rockstopper",
+    "base": "샐릿",
+    "qlvl": 39,
+    "levelReq": 31,
+    "category": "helms",
+    "mods": [
+      "번개 저항 +20~40%",
+      "받는 데미지 -10%",
+      "적중 회복 속도 +30%",
+      "방어력 +160~220%",
+      "화염 저항 +20~50%",
+      "냉기 저항 +20~40%",
+      "활력 +15"
+    ]
+  },
+  {
+    "id": "stealskull",
+    "nameKo": "스틸스컬",
+    "nameEn": "Stealskull",
+    "base": "캐스크",
+    "qlvl": 43,
+    "levelReq": 35,
+    "category": "helms",
+    "mods": [
+      "마나 흡수 +5%",
+      "생명력 흡수 +5%",
+      "적중 회복 속도 +10%",
+      "공격 속도 +10%",
+      "방어력 +200~240%",
+      "마법 아이템 발견 확률 +30~50%"
+    ]
+  },
+  {
+    "id": "darksight-helm",
+    "nameKo": "다크사이트 헬름",
+    "nameEn": "Darksight Helm",
+    "base": "배서넷",
+    "qlvl": 46,
+    "levelReq": 38,
+    "category": "helms",
+    "mods": [
+      "시야 범위 +-4",
+      "캐릭터 레벨당 방어력 +16",
+      "프리즈 면역",
+      "마나 흡수 +5%",
+      "피격 시 6% 확률로 레벨 3 딤 비젼 시전",
+      "레벨 5 클록 오브 섀도우 스킬 충전 30회",
+      "화염 저항 +20~40%"
+    ]
+  },
+  {
+    "id": "valkiry-wing",
+    "nameKo": "발키리 윙",
+    "nameEn": "Valkiry Wing",
+    "base": "윙드 헬름",
+    "qlvl": 52,
+    "levelReq": 44,
+    "category": "helms",
+    "mods": [
+      "방어력 +150~200%",
+      "이동 속도 +20%",
+      "적중 회복 속도 +20%",
+      "아마존 전용 스킬 레벨 +1~2",
+      "처치 시 마나 +2~4 회복"
+    ]
+  },
+  {
+    "id": "crown-of-thieves",
+    "nameKo": "크라운 오브 디브스",
+    "nameEn": "Crown of Thieves",
+    "base": "그랜드크라운",
+    "qlvl": 57,
+    "levelReq": 49,
+    "category": "helms",
+    "mods": [
+      "민첩 +25",
+      "생명력 흡수 +9~12%",
+      "최대 생명력 +50",
+      "최대 마나 +35",
+      "화염 저항 +33%",
+      "방어력 +160~200%",
+      "골드 획득량 +80~100%"
+    ]
+  },
+  {
+    "id": "blackhorns-face",
+    "nameKo": "블랙혼의 페이스",
+    "nameEn": "Blackhorn's Face",
+    "base": "데스마스크",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "helms",
+    "mods": [
+      "공격자 받는 번개 데미지 +25",
+      "대상 이동/공격 속도 -20%",
+      "대상 체력 회복 불가",
+      "번개 피해 흡수 +20%",
+      "번개 저항 +15%",
+      "방어력 +180~220%"
+    ]
+  },
+  {
+    "id": "vampiregaze",
+    "nameKo": "뱀파이어 게이즈",
+    "nameEn": "Vampiregaze",
+    "base": "그림헬름",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "helms",
+    "mods": [
+      "마나 흡수 +6~8%",
+      "생명력 흡수 +6~8%",
+      "스태미나 소모 속도 -15%",
+      "받는 데미지 -15~20%",
+      "받는 마법 데미지 -10~15",
+      "방어력 +100%",
+      "냉기 데미지 6~22 추가"
+    ]
+  },
+  {
+    "id": "the-spirit-shroud",
+    "nameKo": "스피리트 슈라우드",
+    "nameEn": "The Spirit Shroud",
+    "base": "고스트아머",
+    "qlvl": 36,
+    "levelReq": 28,
+    "category": "armor",
+    "mods": [
+      "프리즈 면역",
+      "모든 스킬 레벨 +1",
+      "받는 마법 데미지 -7~11",
+      "생명력 재생 +10",
+      "방어력 +150%"
+    ]
+  },
+  {
+    "id": "skin-of-the-vipermagi",
+    "nameKo": "스킨 오브 바이퍼마이자이",
+    "nameEn": "Skin of the Vipermagi",
+    "base": "서펀트스킨아머",
+    "qlvl": 37,
+    "levelReq": 29,
+    "category": "armor",
+    "mods": [
+      "방어력 +120%",
+      "모든 속성 저항 +20~35%",
+      "캐스팅 속도 +30%",
+      "받는 마법 데미지 -9~13",
+      "모든 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "skin-of-the-flayerd-one",
+    "nameKo": "스킨 오브 플라이드 원",
+    "nameEn": "Skin of the Flayerd One",
+    "base": "데몬하이드아머",
+    "qlvl": 39,
+    "levelReq": 31,
+    "category": "armor",
+    "mods": [
+      "내구도 자동 회복(초당 10)",
+      "생명력 재생 +15~25",
+      "최대 내구도 +30",
+      "생명력 흡수 +5~7%",
+      "방어력 +150~190%",
+      "공격자 받는 데미지 +15"
+    ]
+  },
+  {
+    "id": "ironpelt",
+    "nameKo": "아이언 펠트",
+    "nameEn": "Ironpelt",
+    "base": "트렐리스드아머",
+    "qlvl": 41,
+    "levelReq": 33,
+    "category": "armor",
+    "mods": [
+      "최대 내구도 +125",
+      "최대 생명력 +25",
+      "받는 마법 데미지 -10~16",
+      "받는 데미지 -15~20",
+      "캐릭터 레벨당 방어력 +24",
+      "방어력 +50~100%"
+    ]
+  },
+  {
+    "id": "spiritforge",
+    "nameKo": "스피리트 포지",
+    "nameEn": "Spiritforge",
+    "base": "링키드메일",
+    "qlvl": 43,
+    "levelReq": 35,
+    "category": "armor",
+    "mods": [
+      "시야 범위 +4",
+      "캐릭터 레벨당 생명력 +10",
+      "화염 데미지 20~65 추가",
+      "화염 저항 +5%",
+      "방어력 +120~160%",
+      "힘 +15",
+      "소켓 +2"
+    ]
+  },
+  {
+    "id": "crow-caw",
+    "nameKo": "크로우 코우",
+    "nameEn": "Crow Caw",
+    "base": "티귤레이티드아머",
+    "qlvl": 45,
+    "levelReq": 37,
+    "category": "armor",
+    "mods": [
+      "오픈 운즈 확률 +35%",
+      "방어력 +150~180%",
+      "민첩 +15",
+      "적중 회복 속도 +15%",
+      "공격 속도 +15%",
+      "레벨 5 레이븐 스킬 충전 3회"
+    ]
+  },
+  {
+    "id": "shaftstop",
+    "nameKo": "샤프트스톱",
+    "nameEn": "Shaftstop",
+    "base": "메쉬아머",
+    "qlvl": 46,
+    "levelReq": 38,
+    "category": "armor",
+    "mods": [
+      "발사 무기 상대 방어력 +250",
+      "받는 데미지 -30%",
+      "최대 생명력 +60",
+      "방어력 +180~220%"
+    ]
+  },
+  {
+    "id": "duriels-shell",
+    "nameKo": "듀리엘의 쉘",
+    "nameEn": "Duriel's Shell",
+    "base": "퀴래스",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "armor",
+    "mods": [
+      "힘 +15",
+      "캐릭터 레벨당 방어력 +10",
+      "캐릭터 레벨당 생명력 +8",
+      "방어력 +160~200%",
+      "화염 저항 +20%",
+      "번개 저항 +20%",
+      "독 저항 +20%",
+      "냉기 저항 +50%",
+      "프리즈 면역",
+      "최대 내구도 +100"
+    ]
+  },
+  {
+    "id": "skullders-ire",
+    "nameKo": "스컬더의 아이어",
+    "nameEn": "Skullder's Ire",
+    "base": "러셋아머",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "armor",
+    "mods": [
+      "모든 스킬 레벨 +1",
+      "캐릭터 레벨당 마법 아이템 발견 확률 +10%",
+      "방어력 +160~200%",
+      "최대 내구도 +60",
+      "받는 마법 데미지 -10",
+      "내구도 자동 회복(초당 20)"
+    ]
+  },
+  {
+    "id": "guardian-angel",
+    "nameKo": "가디안 엔젤",
+    "nameEn": "Guardian Angel",
+    "base": "템플라코트",
+    "qlvl": 53,
+    "levelReq": 45,
+    "category": "armor",
+    "mods": [
+      "시야 범위 +4",
+      "팔라딘 전용 스킬 레벨 +1",
+      "방어력 +180~200%",
+      "블록 속도 +30%",
+      "최대 모든 속성 저항 +15%",
+      "[미변환:att-dem/lvl 5]",
+      "블록 확률 +20%"
+    ]
+  },
+  {
+    "id": "toothrow",
+    "nameKo": "투쓰로",
+    "nameEn": "Toothrow",
+    "base": "샤크투스아머",
+    "qlvl": 56,
+    "levelReq": 48,
+    "category": "armor",
+    "mods": [
+      "공격자 받는 데미지 +20~40",
+      "방어력 +40~60",
+      "힘 +10",
+      "오픈 운즈 확률 +40%",
+      "화염 저항 +15%",
+      "방어력 +160~220%",
+      "최대 내구도 +15"
+    ]
+  },
+  {
+    "id": "atmas-wail",
+    "nameKo": "아트마의 와일",
+    "nameEn": "Atma's Wail",
+    "base": "임바스트플레이트",
+    "qlvl": 59,
+    "levelReq": 51,
+    "category": "armor",
+    "mods": [
+      "민첩 +15",
+      "생명력 재생 +10",
+      "최대 마나 +15%",
+      "적중 회복 속도 +30%",
+      "캐릭터 레벨당 방어력 +16",
+      "최대 내구도 +50",
+      "방어력 +120~160%",
+      "마법 아이템 발견 확률 +20%"
+    ]
+  },
+  {
+    "id": "black-hades",
+    "nameKo": "블랙 하이드스",
+    "nameEn": "Black Hades",
+    "base": "카오스아머",
+    "qlvl": 61,
+    "levelReq": 53,
+    "category": "armor",
+    "mods": [
+      "시야 범위 +-2",
+      "악마 상대 공격 등급 +200~250",
+      "프리즈 지속시간 절반",
+      "소켓 +3",
+      "방어력 +140~200%",
+      "악마 상대 데미지 +30~60%"
+    ]
+  },
+  {
+    "id": "corpsemourn",
+    "nameKo": "커프스모온",
+    "nameEn": "Corpsemourn",
+    "base": "어네이트플레이트",
+    "qlvl": 63,
+    "levelReq": 55,
+    "category": "armor",
+    "mods": [
+      "힘 +8",
+      "활력 +10",
+      "냉기 저항 +35%",
+      "피격 시 6% 확률로 레벨 2 아이언 메이든 시전",
+      "방어력 +150~180%",
+      "화염 데미지 12~36 추가",
+      "레벨 5 커프스 익스플로젼 스킬 충전 40회"
+    ]
+  },
+  {
+    "id": "que-hegans-wisdon",
+    "nameKo": "퀘-히간의 위즈덤",
+    "nameEn": "Que-Hegan's Wisdon",
+    "base": "메이지플레이트",
+    "qlvl": 59,
+    "levelReq": 51,
+    "category": "armor",
+    "mods": [
+      "캐스팅 속도 +20%",
+      "처치 시 마나 +3 회복",
+      "받는 마법 데미지 -6~10",
+      "에너지 +15",
+      "적중 회복 속도 +20%",
+      "방어력 +140~160%",
+      "모든 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "visceratuant",
+    "nameKo": "비서러턴트",
+    "nameEn": "Visceratuant",
+    "base": "디펜더",
+    "qlvl": 36,
+    "levelReq": 28,
+    "category": "shlds",
+    "mods": [
+      "소서리스 전용 스킬 레벨 +1",
+      "블록 속도 +30%",
+      "블록 확률 +30%",
+      "방어력 +100~150%",
+      "공격자 받는 번개 데미지 +10"
+    ]
+  },
+  {
+    "id": "mosers-blessed-circle",
+    "nameKo": "모세의 블레스드 서클",
+    "nameEn": "Mosers Blessed Circle",
+    "base": "라운드쉴드",
+    "qlvl": 39,
+    "levelReq": 31,
+    "category": "shlds",
+    "mods": [
+      "모든 속성 저항 +25%",
+      "블록 확률 +25%",
+      "소켓 +2",
+      "방어력 +180~220%",
+      "블록 속도 +30%"
+    ]
+  },
+  {
+    "id": "stormchaser",
+    "nameKo": "스톰체이서",
+    "nameEn": "Stormchaser",
+    "base": "스큐텀",
+    "qlvl": 43,
+    "levelReq": 35,
+    "category": "shlds",
+    "mods": [
+      "번개 데미지 1~60 추가",
+      "블록 확률 +20%",
+      "프리즈 지속시간 절반",
+      "번개 저항 +50%",
+      "공격 등급 +150",
+      "방어력 +160~220%",
+      "블록 속도 +10%",
+      "피격 시 4% 확률로 레벨 6 블리자드 시전",
+      "피격 시 4% 확률로 레벨 5 토네이도 시전"
+    ]
+  },
+  {
+    "id": "tiamats-rebuke",
+    "nameKo": "티아마트의 리뷰크",
+    "nameEn": "Tiamat's Rebuke",
+    "base": "드래곤쉴드",
+    "qlvl": 46,
+    "levelReq": 38,
+    "category": "shlds",
+    "mods": [
+      "냉기 데미지 27~53 추가",
+      "화염 데미지 35~95 추가",
+      "번개 데미지 1~120 추가",
+      "모든 속성 저항 +25~35%",
+      "방어력 +140~200%",
+      "피격 시 5% 확률로 레벨 9 프로스트 노바 시전",
+      "피격 시 5% 확률로 레벨 7 노바 시전",
+      "피격 시 3% 확률로 레벨 6 하이드라 시전",
+      "최대 내구도 +40"
+    ]
+  },
+  {
+    "id": "kerkes-sanctuary",
+    "nameKo": "게르크의 생츄어리",
+    "nameEn": "Kerke's Sanctuary",
+    "base": "퍼비스",
+    "qlvl": 52,
+    "levelReq": 44,
+    "category": "shlds",
+    "mods": [
+      "받는 데미지 -11~16",
+      "받는 마법 데미지 -14~18",
+      "생명력 재생 +15",
+      "방어력 +180~240%",
+      "최대 내구도 +100",
+      "블록 확률 +30%",
+      "모든 속성 저항 +20~30%"
+    ]
+  },
+  {
+    "id": "radimants-sphere",
+    "nameKo": "라다만트의 스피어",
+    "nameEn": "Radimant's Sphere",
+    "base": "에인션트쉴드",
+    "qlvl": 58,
+    "levelReq": 50,
+    "category": "shlds",
+    "mods": [
+      "독 데미지 204 추가(지속)",
+      "피격 시 5% 확률로 레벨 5 포이즌 노바 시전",
+      "독 저항 +75%",
+      "방어력 +160~200%",
+      "블록 확률 +20%",
+      "블록 속도 +20%",
+      "레벨 6 포이즌 익스플로젼 스킬 충전 40회",
+      "최대 내구도 +20"
+    ]
+  },
+  {
+    "id": "lidless-wall",
+    "nameKo": "리드리스 월",
+    "nameEn": "Lidless Wall",
+    "base": "그림쉴드",
+    "qlvl": 49,
+    "levelReq": 41,
+    "category": "shlds",
+    "mods": [
+      "시야 범위 +1",
+      "모든 스킬 레벨 +1",
+      "캐스팅 속도 +20%",
+      "처치 시 마나 +3~5 회복",
+      "방어력 +80~130%",
+      "에너지 +10",
+      "최대 마나 +10%"
+    ]
+  },
+  {
+    "id": "lance-guard",
+    "nameKo": "랜스 가드",
+    "nameEn": "Lance Guard",
+    "base": "바브드쉴드",
+    "qlvl": 43,
+    "levelReq": 35,
+    "category": "shlds",
+    "mods": [
+      "최대 생명력 +50",
+      "적중 회복 속도 +30%",
+      "받는 피해의 15%가 마나로 전환",
+      "공격자 받는 데미지 +47",
+      "방어력 +70~120%",
+      "디들리 스트라이크 확률 +20%"
+    ]
+  },
+  {
+    "id": "venom-grip",
+    "nameKo": "베넘 그립",
+    "nameEn": "Venom Grip",
+    "base": "데몬하이드글러브",
+    "qlvl": 37,
+    "levelReq": 29,
+    "category": "glove",
+    "mods": [
+      "독 저항 +30%",
+      "최대 독 저항 +5%",
+      "독 데미지 153 추가(지속)",
+      "크러싱 블로우 확률 +5%",
+      "생명력 흡수 +5%",
+      "방어력 +15~25",
+      "방어력 +130~160%"
+    ]
+  },
+  {
+    "id": "gravepalm",
+    "nameKo": "그레이브팜",
+    "nameEn": "Gravepalm",
+    "base": "샤크스킨글러브",
+    "qlvl": 39,
+    "levelReq": 32,
+    "category": "glove",
+    "mods": [
+      "에너지 +10",
+      "힘 +10",
+      "언데드 상대 데미지 +100~200%",
+      "언데드 상대 공격 등급 +100~200",
+      "방어력 +140~180%"
+    ]
+  },
+  {
+    "id": "ghoulhide",
+    "nameKo": "구울하이드",
+    "nameEn": "Ghoulhide",
+    "base": "헤비브레이서",
+    "qlvl": 44,
+    "levelReq": 36,
+    "category": "glove",
+    "mods": [
+      "캐릭터 레벨당 언데드 상대 공격 등급 +16",
+      "캐릭터 레벨당 언데드 상대 데미지 +16%",
+      "마나 흡수 +4~5%",
+      "최대 생명력 +20",
+      "방어력 +150~190%"
+    ]
+  },
+  {
+    "id": "lavagout",
+    "nameKo": "라바 가우트",
+    "nameEn": "Lavagout",
+    "base": "배틀건틀릿",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "glove",
+    "mods": [
+      "화염 저항 +24%",
+      "프리즈 지속시간 절반",
+      "공격 적중 시 2% 확률로 레벨 10 인첸트 시전",
+      "공격 속도 +20%",
+      "방어력 +150~200%",
+      "화염 데미지 13~46 추가",
+      "최대 내구도 +20"
+    ]
+  },
+  {
+    "id": "hellmouth",
+    "nameKo": "헬마우쓰",
+    "nameEn": "Hellmouth",
+    "base": "워건틀릿",
+    "qlvl": 55,
+    "levelReq": 47,
+    "category": "glove",
+    "mods": [
+      "화염 데미지 15~72 추가",
+      "화염 피해 흡수 +15%",
+      "방어력 +150~200%",
+      "최대 내구도 +15",
+      "공격 적중 시 2% 확률로 레벨 4 메테오 시전",
+      "공격 적중 시 4% 확률로 레벨 12 파이어스톰 시전"
+    ]
+  },
+  {
+    "id": "infernostride",
+    "nameKo": "인페르노스트라이드",
+    "nameEn": "Infernostride",
+    "base": "데몬하이드부츠",
+    "qlvl": 37,
+    "levelReq": 29,
+    "category": "boots",
+    "mods": [
+      "화염 데미지 12~33 추가",
+      "이동 속도 +20%",
+      "최대 화염 저항 +10%",
+      "화염 저항 +30%",
+      "시야 범위 +2",
+      "방어력 +120~150%",
+      "골드 획득량 +40~70%",
+      "방어력 +15",
+      "피격 시 5% 확률로 레벨 8 블레이즈 시전"
+    ]
+  },
+  {
+    "id": "waterwalk",
+    "nameKo": "워터워크",
+    "nameEn": "Waterwalk",
+    "base": "샤크스킨부츠",
+    "qlvl": 40,
+    "levelReq": 32,
+    "category": "boots",
+    "mods": [
+      "발사 무기 상대 방어력 +100",
+      "이동 속도 +20%",
+      "민첩 +15",
+      "방어력 +180~210%",
+      "최대 생명력 +45~65",
+      "최대 스태미나 +40",
+      "최대 화염 저항 +5%",
+      "스태미나 회복 속도 +50%"
+    ]
+  },
+  {
+    "id": "silkweave",
+    "nameKo": "실크위버",
+    "nameEn": "Silkweave",
+    "base": "메쉬부츠",
+    "qlvl": 44,
+    "levelReq": 36,
+    "category": "boots",
+    "mods": [
+      "방어력 +150~190%",
+      "처치 시 마나 +5 회복",
+      "발사 무기 상대 방어력 +200",
+      "최대 마나 +10%",
+      "이동 속도 +30%"
+    ]
+  },
+  {
+    "id": "wartraveler",
+    "nameKo": "워 트래블러",
+    "nameEn": "Wartraveler",
+    "base": "배틀부츠",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "boots",
+    "mods": [
+      "활력 +10",
+      "힘 +10",
+      "마법 아이템 발견 확률 +30~50%",
+      "최대 내구도 +30",
+      "이동 속도 +25%",
+      "방어력 +150~190%",
+      "물리 데미지 15~25 추가",
+      "공격자 받는 데미지 +5~10",
+      "스태미나 소모 속도 -40%"
+    ]
+  },
+  {
+    "id": "gorerider",
+    "nameKo": "고어 라이더",
+    "nameEn": "Gorerider",
+    "base": "워부츠",
+    "qlvl": 55,
+    "levelReq": 47,
+    "category": "boots",
+    "mods": [
+      "착용 요구치 --25%",
+      "디들리 스트라이크 확률 +15%",
+      "이동 속도 +30%",
+      "크러싱 블로우 확률 +15%",
+      "오픈 운즈 확률 +10%",
+      "방어력 +160~200%",
+      "최대 내구도 +10",
+      "최대 스태미나 +20"
+    ]
+  },
+  {
+    "id": "string-of-ears",
+    "nameKo": "스트링 오브 이어스",
+    "nameEn": "String of Ears",
+    "base": "데몬하이드섀시",
+    "qlvl": 37,
+    "levelReq": 29,
+    "category": "belts",
+    "mods": [
+      "받는 마법 데미지 -10~15",
+      "받는 데미지 -10~15%",
+      "생명력 흡수 +6~8%",
+      "방어력 +150~180%",
+      "방어력 +15",
+      "최대 내구도 +10"
+    ]
+  },
+  {
+    "id": "razortail",
+    "nameKo": "레이저테일",
+    "nameEn": "Razortail",
+    "base": "샤크스킨벨트",
+    "qlvl": 39,
+    "levelReq": 32,
+    "category": "belts",
+    "mods": [
+      "캐릭터 레벨당 공격자 받는 데미지 +8",
+      "민첩 +15",
+      "관통 공격 +33%",
+      "방어력 +15",
+      "방어력 +120~150%",
+      "최대 데미지 +10"
+    ]
+  },
+  {
+    "id": "gloomstrap",
+    "nameKo": "글룸스 트랩",
+    "nameEn": "Gloomstrap",
+    "base": "메쉬벨트",
+    "qlvl": 45,
+    "levelReq": 36,
+    "category": "belts",
+    "mods": [
+      "시야 범위 +-3",
+      "최대 마나 +15%",
+      "마나 흡수 +5%",
+      "방어력 +120~150%",
+      "활력 +15",
+      "마나 회복 속도 +15%"
+    ]
+  },
+  {
+    "id": "snowclash",
+    "nameKo": "스노우클래쉬",
+    "nameEn": "Snowclash",
+    "base": "배틀벨트",
+    "qlvl": 49,
+    "levelReq": 42,
+    "category": "belts",
+    "mods": [
+      "피격 시 5% 확률로 레벨 0 블리자드 시전",
+      "냉기 피해 흡수 +15%",
+      "최대 냉기 저항 +15%",
+      "냉기 데미지 13~21 추가",
+      "방어력 +130~170%",
+      "블리자드 스킬 레벨 +2",
+      "글래셜 스파이크 스킬 레벨 +3",
+      "칠링 아머 스킬 레벨 +2"
+    ]
+  },
+  {
+    "id": "thudergods-vigor",
+    "nameKo": "선더갓의 비거",
+    "nameEn": "Thudergod's Vigor",
+    "base": "워벨트",
+    "qlvl": 55,
+    "levelReq": 47,
+    "category": "belts",
+    "mods": [
+      "피격 시 5% 확률로 레벨 7 피스트 오브 더 헤븐 시전",
+      "번개 데미지 1~50 추가",
+      "최대 번개 저항 +10%",
+      "번개 피해 흡수 +20%",
+      "방어력 +160~200%",
+      "활력 +20",
+      "힘 +20",
+      "라이트닝 스트라이크 스킬 레벨 +3",
+      "라이트닝 퓨리 스킬 레벨 +3"
+    ]
+  },
+  {
+    "id": "harlequin-crest",
+    "nameKo": "할리퀸 크레스트",
+    "nameEn": "Harlequin Crest",
+    "base": "샤코",
+    "qlvl": 69,
+    "levelReq": 62,
+    "category": "helms",
+    "mods": [
+      "모든 스킬 레벨 +2",
+      "캐릭터 레벨당 생명력 +12",
+      "캐릭터 레벨당 마나 +12",
+      "마법 아이템 발견 확률 +50%",
+      "받는 데미지 -10%",
+      "힘 +2",
+      "민첩 +2",
+      "활력 +2",
+      "에너지 +2"
+    ]
+  },
+  {
+    "id": "veil-of-steel",
+    "nameKo": "베일 오브 스틸",
+    "nameEn": "Veil of Steel",
+    "base": "스파이어드 헬름",
+    "qlvl": 77,
+    "levelReq": 73,
+    "category": "helms",
+    "mods": [
+      "모든 속성 저항 +50%",
+      "방어력 +60%",
+      "힘 +15",
+      "활력 +15",
+      "시야 범위 +-4",
+      "최대 내구도 +20",
+      "방어력 +140"
+    ]
+  },
+  {
+    "id": "the-gladiators-bane",
+    "nameKo": "글래디에이터의 베인",
+    "nameEn": "The Gladiator's Bane",
+    "base": "와이어 플리스",
+    "qlvl": 85,
+    "levelReq": 85,
+    "category": "armor",
+    "mods": [
+      "방어력 +150~200%",
+      "받는 마법 데미지 -15~20",
+      "받는 데미지 -15~20",
+      "공격자 받는 데미지 +20",
+      "독 지속시간 -50%",
+      "최대 내구도 +103",
+      "적중 회복 속도 +30%",
+      "방어력 +50",
+      "프리즈 면역"
+    ]
+  },
+  {
+    "id": "arkaines-valor",
+    "nameKo": "아케인의 발러",
+    "nameEn": "Arkaine's Valor",
+    "base": "발록 스킨",
+    "qlvl": 85,
+    "levelReq": 85,
+    "category": "armor",
+    "mods": [
+      "방어력 +150~180%",
+      "적중 회복 속도 +30%",
+      "모든 스킬 레벨 +1~2",
+      "받는 데미지 -10~15",
+      "캐릭터 레벨당 활력 +4"
+    ]
+  },
+  {
+    "id": "blackoak-shield",
+    "nameKo": "블랙오크 쉴드",
+    "nameEn": "Blackoak Shield",
+    "base": "루나",
+    "qlvl": 67,
+    "levelReq": 61,
+    "category": "shlds",
+    "mods": [
+      "캐릭터 레벨당 민첩 +4",
+      "방어력 +160~200%",
+      "[미변환:abs-cold/lvl 5]",
+      "피격 시 4% 확률로 레벨 5 위큰 시전",
+      "최대 내구도 +45",
+      "캐릭터 레벨당 생명력 +10",
+      "블록 속도 +50%",
+      "프리즈 지속시간 절반"
+    ]
+  },
+  {
+    "id": "stormshield",
+    "nameKo": "스톰쉴드",
+    "nameEn": "Stormshield",
+    "base": "모너크",
+    "qlvl": 77,
+    "levelReq": 73,
+    "category": "shlds",
+    "mods": [
+      "캐릭터 레벨당 방어력 +30",
+      "받는 데미지 -35%",
+      "힘 +30",
+      "파괴되지 않음(내구도 무한)",
+      "블록 속도 +35%",
+      "번개 저항 +25%",
+      "블록 확률 +25%",
+      "냉기 저항 +60%",
+      "공격자 받는 번개 데미지 +10"
+    ]
+  },
+  {
+    "id": "hellslayer",
+    "nameKo": "헬슬레이어",
+    "nameEn": "Hellslayer",
+    "base": "디캐피테이터",
+    "qlvl": 71,
+    "levelReq": 66,
+    "category": "axes",
+    "mods": [
+      "캐릭터 레벨당 힘 +4",
+      "캐릭터 레벨당 활력 +4",
+      "캐릭터 레벨당 최대 데미지 +24%",
+      "화염 데미지 150~250 추가",
+      "최대 생명력 +25",
+      "데미지 +100%",
+      "공격 시 10% 확률로 레벨 0 파이어 볼 시전"
+    ]
+  },
+  {
+    "id": "messerschmidts-reaver",
+    "nameKo": "메서슈미트의 리버",
+    "nameEn": "Messerschmidt's Reaver",
+    "base": "챔피언 액스",
+    "qlvl": 75,
+    "levelReq": 70,
+    "category": "axes",
+    "mods": [
+      "캐릭터 레벨당 최대 데미지 +20%",
+      "데미지 +200%",
+      "힘 +15",
+      "민첩 +15",
+      "활력 +15",
+      "에너지 +15",
+      "화염 데미지 20~240 추가",
+      "최대 내구도 +25",
+      "공격 등급 +100%"
+    ]
+  },
+  {
+    "id": "baranars-star",
+    "nameKo": "바라나의 별",
+    "nameEn": "Baranar's Star",
+    "base": "데빌 스타",
+    "qlvl": 70,
+    "levelReq": 65,
+    "category": "maces",
+    "mods": [
+      "공격 등급 +200%",
+      "데미지 +200%",
+      "민첩 +15",
+      "힘 +15",
+      "공격 속도 +50%",
+      "최대 내구도 +100",
+      "번개 데미지 1~200 추가",
+      "화염 데미지 1~200 추가",
+      "냉기 데미지 1~200 추가"
+    ]
+  },
+  {
+    "id": "schaefers-hammer",
+    "nameKo": "쉐퍼의 해머",
+    "nameEn": "Schaefer's Hammer",
+    "base": "레진드리 멜릿",
+    "qlvl": 83,
+    "levelReq": 79,
+    "category": "maces",
+    "mods": [
+      "공격 적중 시 20% 확률로 레벨 10 스태틱 필드 시전",
+      "최대 생명력 +50",
+      "캐릭터 레벨당 공격 등급 +16",
+      "번개 저항 +75%",
+      "공격 속도 +20%",
+      "캐릭터 레벨당 최대 데미지 +16",
+      "파괴되지 않음(내구도 무한)",
+      "데미지 +100~130%",
+      "시야 범위 +1",
+      "번개 데미지 50~200 추가"
+    ]
+  },
+  {
+    "id": "the-cranium-basher",
+    "nameKo": "크레이니엄 배셔",
+    "nameEn": "The Cranium Basher",
+    "base": "선더 마울",
+    "qlvl": 85,
+    "levelReq": 87,
+    "category": "maces",
+    "mods": [
+      "공격 속도 +20%",
+      "파괴되지 않음(내구도 무한)",
+      "힘 +25",
+      "모든 속성 저항 +25%",
+      "크러싱 블로우 확률 +75%",
+      "물리 데미지 20 추가",
+      "데미지 +200~240%",
+      "공격 적중 시 4% 확률로 레벨 1 앰플리파이 데미지 시전"
+    ]
+  },
+  {
+    "id": "lightsabre",
+    "nameKo": "라이트세이버",
+    "nameEn": "Lightsabre",
+    "base": "패이즈 블레이드",
+    "qlvl": 66,
+    "levelReq": 58,
+    "category": "sword",
+    "mods": [
+      "시야 범위 +7",
+      "공격 시 5% 확률로 레벨 0 체인 라이트닝 시전",
+      "대상 방어력 무시",
+      "번개 피해 흡수 +25",
+      "공격 속도 +20%",
+      "마법 데미지 60~120 추가",
+      "번개 데미지 1~200 추가",
+      "마나 흡수 +5~7%",
+      "데미지 +150~200%",
+      "물리 데미지 10~30 추가"
+    ]
+  },
+  {
+    "id": "doombringer",
+    "nameKo": "둠브링거",
+    "nameEn": "Doombringer",
+    "base": "챔피언 소드",
+    "qlvl": 75,
+    "levelReq": 69,
+    "category": "sword",
+    "mods": [
+      "최대 생명력 +20%",
+      "데미지 +180~250%",
+      "공격 등급 +40%",
+      "파괴되지 않음(내구도 무한)",
+      "물리 데미지 30~100 추가",
+      "공격 적중 시 8% 확률로 레벨 3 위큰 시전",
+      "생명력 흡수 +5~7%"
+    ]
+  },
+  {
+    "id": "the-grandfather",
+    "nameKo": "그랜드파더",
+    "nameEn": "The Grandfather",
+    "base": "콜로서스 블레이드",
+    "qlvl": 85,
+    "levelReq": 81,
+    "category": "sword",
+    "mods": [
+      "힘 +20",
+      "민첩 +20",
+      "활력 +20",
+      "에너지 +20",
+      "공격 등급 +50%",
+      "최대 생명력 +80",
+      "캐릭터 레벨당 최대 데미지 +20",
+      "파괴되지 않음(내구도 무한)",
+      "데미지 +150~250%"
+    ]
+  },
+  {
+    "id": "wizardspike",
+    "nameKo": "위저드스파이크",
+    "nameEn": "Wizardspike",
+    "base": "본 나이프",
+    "qlvl": 69,
+    "levelReq": 61,
+    "category": "daggs",
+    "mods": [
+      "캐릭터 레벨당 마나 +16",
+      "마나 회복 속도 +15%",
+      "최대 마나 +15%",
+      "모든 속성 저항 +75%",
+      "파괴되지 않음(내구도 무한)",
+      "캐스팅 속도 +50%"
+    ]
+  },
+  {
+    "id": "constricting-ring",
+    "nameKo": "컨스트릭팅 링",
+    "nameEn": "Constricting Ring",
+    "base": "링",
+    "qlvl": 95,
+    "levelReq": 95,
+    "category": "rings",
+    "mods": [
+      "모든 속성 저항 +100%",
+      "생명력 재생 +-30",
+      "마법 아이템 발견 확률 +100%",
+      "최대 모든 속성 저항 +15%"
+    ]
+  },
+  {
+    "id": "stormspire",
+    "nameKo": "스톰스파이어",
+    "nameEn": "Stormspire",
+    "base": "자이언트 쓰레셔",
+    "qlvl": 78,
+    "levelReq": 70,
+    "category": "poles",
+    "mods": [
+      "번개 저항 +50%",
+      "피격 시 5% 확률로 레벨 5 체인 라이트닝 시전",
+      "데미지 +150~250%",
+      "힘 +10",
+      "피격 시 2% 확률로 레벨 0 차지드 볼트 시전",
+      "공격 속도 +30%",
+      "파괴되지 않음(내구도 무한)",
+      "번개 데미지 1~237 추가",
+      "공격자 받는 번개 데미지 +27"
+    ]
+  },
+  {
+    "id": "eaglehorn",
+    "nameKo": "이글혼",
+    "nameEn": "Eaglehorn",
+    "base": "크루세이더 보우",
+    "qlvl": 77,
+    "levelReq": 69,
+    "category": "bows",
+    "mods": [
+      "대상 방어력 무시",
+      "캐릭터 레벨당 공격 등급 +12",
+      "캐릭터 레벨당 최대 데미지 +16%",
+      "데미지 +200%",
+      "아마존 전용 스킬 레벨 +1",
+      "민첩 +25"
+    ]
+  },
+  {
+    "id": "windforce",
+    "nameKo": "윈드포스",
+    "nameEn": "Windforce",
+    "base": "하이드라 보우",
+    "qlvl": 80,
+    "levelReq": 73,
+    "category": "bows",
+    "mods": [
+      "민첩 +5",
+      "캐릭터 레벨당 최대 데미지 +25",
+      "스태미나 회복 속도 +30%",
+      "마나 흡수 +6~8%",
+      "넉백",
+      "데미지 +250%",
+      "공격 속도 +20%",
+      "힘 +10"
+    ]
+  },
+  {
+    "id": "bul-kathos-wedding-band",
+    "nameKo": "발카서스의 웨딩 밴드",
+    "nameEn": "Bul Katho's Wedding Band",
+    "base": "링",
+    "qlvl": 66,
+    "levelReq": 58,
+    "category": "rings",
+    "mods": [
+      "캐릭터 레벨당 생명력 +4",
+      "모든 스킬 레벨 +1",
+      "생명력 흡수 +3~5%",
+      "최대 스태미나 +50"
+    ]
+  },
+  {
+    "id": "the-cats-eye",
+    "nameKo": "캐츠 아이",
+    "nameEn": "The Cat's Eye",
+    "base": "아뮬렛",
+    "qlvl": 58,
+    "levelReq": 50,
+    "category": "amule",
+    "mods": [
+      "이동 속도 +30%",
+      "공격 속도 +20%",
+      "방어력 +100",
+      "발사 무기 상대 방어력 +100",
+      "민첩 +25"
+    ]
+  },
+  {
+    "id": "the-rising-sun",
+    "nameKo": "라이징 선",
+    "nameEn": "The Rising Sun",
+    "base": "아뮬렛",
+    "qlvl": 73,
+    "levelReq": 65,
+    "category": "amule",
+    "mods": [
+      "[미변환:abs-fire/lvl 6]",
+      "시야 범위 +4",
+      "피격 시 2% 확률로 레벨 0 메테오 시전",
+      "화염 데미지 24~48 추가",
+      "화염 스킬 레벨 +2",
+      "생명력 재생 +10"
+    ]
+  },
+  {
+    "id": "crescent-moon",
+    "nameKo": "초승달",
+    "nameEn": "Crescent Moon",
+    "base": "아뮬렛",
+    "qlvl": 58,
+    "levelReq": 50,
+    "category": "amule",
+    "mods": [
+      "마나 흡수 +11~15%",
+      "받는 마법 데미지 -10",
+      "받는 피해의 10%가 마나로 전환",
+      "시야 범위 +-2",
+      "최대 마나 +45",
+      "생명력 흡수 +3~6%"
+    ]
+  },
+  {
+    "id": "maras-kaleidoscope",
+    "nameKo": "마라의 컬라이더스코프",
+    "nameEn": "Mara's Kaleidoscope",
+    "base": "아뮬렛",
+    "qlvl": 80,
+    "levelReq": 67,
+    "category": "amule",
+    "mods": [
+      "모든 스킬 레벨 +2",
+      "모든 속성 저항 +20~30%",
+      "힘 +5",
+      "민첩 +5",
+      "활력 +5",
+      "에너지 +5"
+    ]
+  },
+  {
+    "id": "atmas-scarab",
+    "nameKo": "아트마의 스캐럽",
+    "nameEn": "Atma's Scarab",
+    "base": "아뮬렛",
+    "qlvl": 60,
+    "levelReq": 60,
+    "category": "amule",
+    "mods": [
+      "독 데미지 102 추가(지속)",
+      "독 저항 +75%",
+      "시야 범위 +3",
+      "공격자 받는 데미지 +5",
+      "공격 적중 시 5% 확률로 레벨 2 앰플리파이 데미지 시전",
+      "공격 등급 +20%"
+    ]
+  },
+  {
+    "id": "dwarf-star",
+    "nameKo": "드와프 스타",
+    "nameEn": "Dwarf Star",
+    "base": "링",
+    "qlvl": 53,
+    "levelReq": 45,
+    "category": "rings",
+    "mods": [
+      "골드 획득량 +100%",
+      "최대 스태미나 +40",
+      "스태미나 회복 속도 +15%",
+      "최대 생명력 +40",
+      "받는 마법 데미지 -12~15",
+      "화염 피해 흡수 +15"
+    ]
+  },
+  {
+    "id": "raven-frost",
+    "nameKo": "레이븐 프로스트",
+    "nameEn": "Raven Frost",
+    "base": "링",
+    "qlvl": 53,
+    "levelReq": 45,
+    "category": "rings",
+    "mods": [
+      "프리즈 면역",
+      "냉기 데미지 15~45 추가",
+      "냉기 피해 흡수 +20",
+      "최대 마나 +40",
+      "민첩 +15~20",
+      "공격 등급 +150~250"
+    ]
+  },
+  {
+    "id": "highlords-wrath",
+    "nameKo": "하이로드의 래쓰",
+    "nameEn": "Highlord's Wrath",
+    "base": "아뮬렛",
+    "qlvl": 73,
+    "levelReq": 65,
+    "category": "amule",
+    "mods": [
+      "번개 저항 +35%",
+      "번개 데미지 1~30 추가",
+      "공격 속도 +20%",
+      "모든 스킬 레벨 +1",
+      "캐릭터 8레벨당 디들리 스트라이크 확률 +3%",
+      "공격자 받는 번개 데미지 +15"
+    ]
+  },
+  {
+    "id": "saracens-chance",
+    "nameKo": "사라센의 찬스",
+    "nameEn": "Saracen's Chance",
+    "base": "아뮬렛",
+    "qlvl": 55,
+    "levelReq": 47,
+    "category": "amule",
+    "mods": [
+      "모든 속성 저항 +15~25%",
+      "피격 시 10% 확률로 레벨 2 아이언 메이든 시전",
+      "힘 +12",
+      "민첩 +12",
+      "에너지 +12",
+      "활력 +12"
+    ]
+  },
+  {
+    "id": "arreats-face",
+    "nameKo": "아리앗의 페이스",
+    "nameEn": "Arreat's Face",
+    "base": "슬레이어 가드",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "barbh",
+    "mods": [
+      "바바리안 전용 스킬 레벨 +2",
+      "바바리안 전투 스킬 레벨 +2",
+      "방어력 +150~200%",
+      "적중 회복 속도 +30%",
+      "공격 등급 +20%",
+      "힘 +20",
+      "민첩 +20",
+      "생명력 흡수 +3~6%",
+      "모든 속성 저항 +30%"
+    ]
+  },
+  {
+    "id": "homunculus",
+    "nameKo": "호우먼컬러스",
+    "nameEn": "Homunculus",
+    "base": "하이어러팬트 트로피",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "necro",
+    "mods": [
+      "네크로맨서 전용 스킬 레벨 +2",
+      "네크로맨서 소환 마법 레벨 +2",
+      "방어력 +150~200%",
+      "블록 속도 +30%",
+      "블록 확률 +40%",
+      "에너지 +20",
+      "마나 회복 속도 +33%",
+      "처치 시 마나 +5 회복",
+      "모든 속성 저항 +40%"
+    ]
+  },
+  {
+    "id": "titans-revenge",
+    "nameKo": "타이탄의 리벤지",
+    "nameEn": "Titan's Revenge",
+    "base": "세러모니얼 재벌린",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "amazo",
+    "mods": [
+      "아마존 전용 스킬 레벨 +2",
+      "아마존 창과 투창 스킬 레벨 +2",
+      "데미지 +150~200%",
+      "이동 속도 +30%",
+      "수량 자동 회복(초당 30)",
+      "힘 +20",
+      "민첩 +20",
+      "생명력 흡수 +5~9%",
+      "물리 데미지 25~50 추가",
+      "최대 중첩 수량 +60"
+    ]
+  },
+  {
+    "id": "lycanders-aim",
+    "nameKo": "라이캔더의 에임",
+    "nameEn": "Lycander's Aim",
+    "base": "세러모니얼 보우",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "amazo",
+    "mods": [
+      "아마존 전용 스킬 레벨 +2",
+      "아마존 활과 석궁 스킬 레벨 +2",
+      "데미지 +150~200%",
+      "공격 속도 +20%",
+      "방어력 +20%",
+      "민첩 +20",
+      "에너지 +20",
+      "마나 흡수 +5~8%",
+      "물리 데미지 25~50 추가"
+    ]
+  },
+  {
+    "id": "lycanders-flank",
+    "nameKo": "라이캔더스 플랭크",
+    "nameEn": "Lycander's Flank",
+    "base": "세러모니얼 파이크",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "amazo",
+    "mods": [
+      "아마존 전용 스킬 레벨 +2",
+      "아마존 창과 투창 스킬 레벨 +2",
+      "데미지 +150~200%",
+      "공격 속도 +30%",
+      "방어력 +20%",
+      "힘 +20",
+      "활력 +20",
+      "생명력 흡수 +5~9%",
+      "물리 데미지 25~50 추가"
+    ]
+  },
+  {
+    "id": "the-oculus",
+    "nameKo": "오큘러스",
+    "nameEn": "The Oculus",
+    "base": "스월링 크리스탈",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "sorce",
+    "mods": [
+      "소서리스 전용 스킬 레벨 +3",
+      "피격 시 25% 확률로 레벨 1 텔레포트 시전",
+      "모든 속성 저항 +20%",
+      "캐스팅 속도 +30%",
+      "방어력 +20%",
+      "활력 +20",
+      "에너지 +20",
+      "처치 시 마나 +5 회복",
+      "마법 아이템 발견 확률 +50%"
+    ]
+  },
+  {
+    "id": "herald-of-zakarum",
+    "nameKo": "헤럴드 오브 자카럼",
+    "nameEn": "Herald of Zakarum",
+    "base": "길디드 쉴드",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "palad",
+    "mods": [
+      "팔라딘 전용 스킬 레벨 +2",
+      "팔라딘 전투 스킬 레벨 +2",
+      "방어력 +150~200%",
+      "블록 속도 +30%",
+      "블록 확률 +30%",
+      "힘 +20",
+      "활력 +20",
+      "공격 등급 +20%",
+      "모든 속성 저항 +50%"
+    ]
+  },
+  {
+    "id": "cutthroat1",
+    "nameKo": "바르턱스의 촙촙",
+    "nameEn": "Cutthroat1",
+    "base": "그레이터 탤런",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "assas",
+    "mods": [
+      "어쌔신 전용 스킬 레벨 +2",
+      "어쌔신 무술 레벨 +1",
+      "데미지 +150~200%",
+      "적중 회복 속도 +30%",
+      "공격 등급 +20%",
+      "힘 +20",
+      "민첩 +20",
+      "생명력 흡수 +5~9%",
+      "물리 데미지 25~50 추가"
+    ]
+  },
+  {
+    "id": "jalals-mane",
+    "nameKo": "잘알의 메인",
+    "nameEn": "Jalal's Mane",
+    "base": "토테믹 마스크",
+    "qlvl": 50,
+    "levelReq": 42,
+    "category": "druid",
+    "mods": [
+      "드루이드 전용 스킬 레벨 +2",
+      "드루이드 변신 스킬 레벨 +2",
+      "방어력 +150~200%",
+      "적중 회복 속도 +30%",
+      "공격 등급 +20%",
+      "힘 +20",
+      "에너지 +20",
+      "처치 시 마나 +5 회복",
+      "모든 속성 저항 +30%"
+    ]
+  },
+  {
+    "id": "the-scalper",
+    "nameKo": "스캘퍼",
+    "nameEn": "The Scalper",
+    "base": "프랜시스카",
+    "qlvl": 65,
+    "levelReq": 57,
+    "category": "throw",
+    "mods": [
+      "수량 자동 회복(초당 30)",
+      "데미지 +150~200%",
+      "공격 등급 +25%",
+      "공격 속도 +20%",
+      "오픈 운즈 확률 +33%",
+      "생명력 흡수 +4~6%",
+      "처치 시 마나 +4 회복"
+    ]
+  },
+  {
+    "id": "bloodmoon",
+    "nameKo": "블러드문",
+    "nameEn": "Bloodmoon",
+    "base": "엘리건트 블레이드",
+    "qlvl": 69,
+    "levelReq": 61,
+    "category": "sword",
+    "mods": [
+      "데미지 +210~260%",
+      "생명력 흡수 +10~15%",
+      "레벨 15 블러드 골렘 스킬 충전 9회",
+      "처치 시 체력 +7~13 회복",
+      "오픈 운즈 확률 +50%"
+    ]
+  },
+  {
+    "id": "djinnslayer",
+    "nameKo": "진 슬레이어",
+    "nameEn": "Djinnslayer",
+    "base": "아타그한",
+    "qlvl": 73,
+    "levelReq": 65,
+    "category": "sword",
+    "mods": [
+      "데미지 +190~240%",
+      "화염 데미지 250~500 추가",
+      "악마 상대 데미지 +100~150%",
+      "악마 상대 공격 등급 +200~300",
+      "번개 피해 흡수 +3~7%",
+      "마나 흡수 +3~6%",
+      "소켓 +1~2"
+    ]
+  },
+  {
+    "id": "deathbit",
+    "nameKo": "데쓰비트",
+    "nameEn": "Deathbit",
+    "base": "배틀다트",
+    "qlvl": 52,
+    "levelReq": 44,
+    "category": "throw",
+    "mods": [
+      "디들리 스트라이크 확률 +40%",
+      "데미지 +130~180%",
+      "공격 등급 +200~450",
+      "생명력 흡수 +7~9%",
+      "마나 흡수 +4~6%",
+      "수량 자동 회복(초당 25)"
+    ]
+  },
+  {
+    "id": "warshrike",
+    "nameKo": "워슈라이크",
+    "nameEn": "Warshrike",
+    "base": "윙드 나이프",
+    "qlvl": 83,
+    "levelReq": 75,
+    "category": "throw",
+    "mods": [
+      "데미지 +200~250%",
+      "관통 공격 +50%",
+      "공격 속도 +30%",
+      "디들리 스트라이크 확률 +50%",
+      "수량 자동 회복(초당 30)",
+      "공격 적중 시 25% 확률로 레벨 9 노바 시전"
+    ]
+  },
+  {
+    "id": "gutsiphon",
+    "nameKo": "구트 쉬폰",
+    "nameEn": "Gutsiphon",
+    "base": "데몬 크로스보우",
+    "qlvl": 79,
+    "levelReq": 71,
+    "category": "xbows",
+    "mods": [
+      "데미지 +160~220%",
+      "관통 공격 +33%",
+      "생명력 흡수 +12~18%",
+      "대상 이동/공격 속도 -25%",
+      "오픈 운즈 확률 +33%"
+    ]
+  },
+  {
+    "id": "razoredge",
+    "nameKo": "레이저스 엣지",
+    "nameEn": "Razoredge",
+    "base": "토마호크",
+    "qlvl": 75,
+    "levelReq": 67,
+    "category": "axes",
+    "mods": [
+      "데미지 +175~225%",
+      "공격 속도 +40%",
+      "대상 방어력 -33%",
+      "디들리 스트라이크 확률 +50%",
+      "오픈 운즈 확률 +50%"
+    ]
+  },
+  {
+    "id": "demonlimb",
+    "nameKo": "데몬 림",
+    "nameEn": "Demonlimb",
+    "base": "타이런트 클럽",
+    "qlvl": 71,
+    "levelReq": 63,
+    "category": "maces",
+    "mods": [
+      "데미지 +180~230%",
+      "화염 데미지 222~333 추가",
+      "생명력 흡수 +7~13%",
+      "레벨 23 인첸트 스킬 충전 20회",
+      "내구도 자동 회복(초당 5)",
+      "악마 상대 데미지 +123%",
+      "화염 저항 +15~20%"
+    ]
+  },
+  {
+    "id": "steelshade",
+    "nameKo": "스틸 쉐이드",
+    "nameEn": "Steelshade",
+    "base": "아메트",
+    "qlvl": 70,
+    "levelReq": 62,
+    "category": "helms",
+    "mods": [
+      "방어력 +100~130%",
+      "화염 피해 흡수 +5~11%",
+      "마나 흡수 +4~8%",
+      "생명력 재생 +10~18"
+    ]
+  },
+  {
+    "id": "tomb-reaver",
+    "nameKo": "툼 리버",
+    "nameEn": "Tomb Reaver",
+    "base": "크립틱 액스",
+    "qlvl": 86,
+    "levelReq": 84,
+    "category": "poles",
+    "mods": [
+      "공격 속도 +60%",
+      "시야 범위 +4",
+      "데미지 +200~280%",
+      "언데드 상대 데미지 +150~230%",
+      "마법 아이템 발견 확률 +50~80%",
+      "모든 속성 저항 +30~50%",
+      "언데드 상대 공격 등급 +250~350",
+      "[미변환:reanimate 10]",
+      "처치 시 체력 +10~14 회복",
+      "소켓 +1~3"
+    ]
+  },
+  {
+    "id": "deathss-web",
+    "nameKo": "데쓰 웹",
+    "nameEn": "Deaths's Web",
+    "base": "언어스드 원드",
+    "qlvl": 74,
+    "levelReq": 66,
+    "category": "wands",
+    "mods": [
+      "모든 스킬 레벨 +2",
+      "대상 독 저항 -40~50%",
+      "처치 시 체력 +7~12 회복",
+      "처치 시 마나 +7~12 회복",
+      "네크로맨서 독과 뼈 마법 레벨 +1~2"
+    ]
+  },
+  {
+    "id": "natures-peace",
+    "nameKo": "네이춰스 피스",
+    "nameEn": "Nature's Peace",
+    "base": "링",
+    "qlvl": 77,
+    "levelReq": 69,
+    "category": "rings",
+    "mods": [
+      "대상 체력 회복 불가",
+      "처치한 몬스터 부활 불가",
+      "받는 데미지 -7~11",
+      "독 저항 +20~30%",
+      "레벨 5 오크 세이지 스킬 충전 27회"
+    ]
+  },
+  {
+    "id": "azurewrath-2",
+    "nameKo": "에이져래쓰",
+    "nameEn": "Azurewrath",
+    "base": "패이즈 블레이드",
+    "qlvl": 87,
+    "levelReq": 85,
+    "category": "sword",
+    "mods": [
+      "마법 데미지 250~500 추가",
+      "데미지 +230~270%",
+      "생츄어리 오라 레벨 +10~13",
+      "냉기 데미지 250~500 추가",
+      "공격 속도 +30%",
+      "모든 스탯 +5~10",
+      "시야 범위 +3",
+      "모든 스킬 레벨 +1"
+    ]
+  },
+  {
+    "id": "seraphs-hymn",
+    "nameKo": "세라프의 힘",
+    "nameEn": "Seraph's Hymn",
+    "base": "아뮬렛",
+    "qlvl": 73,
+    "levelReq": 65,
+    "category": "amule",
+    "mods": [
+      "모든 스킬 레벨 +2",
+      "팔라딘 방어 오라 레벨 +1~2",
+      "악마 상대 데미지 +25~50%",
+      "언데드 상대 데미지 +25~50%",
+      "악마 상대 공격 등급 +150~250",
+      "언데드 상대 공격 등급 +150~250",
+      "시야 범위 +2"
+    ]
+  },
+  {
+    "id": "fleshripper",
+    "nameKo": "플레쉬리퍼",
+    "nameEn": "Fleshripper",
+    "base": "팽드 나이프",
+    "qlvl": 76,
+    "levelReq": 68,
+    "category": "daggs",
+    "mods": [
+      "데미지 +200~300%",
+      "대상 방어력 -50%",
+      "대상 체력 회복 불가",
+      "크러싱 블로우 확률 +25%",
+      "오픈 운즈 확률 +50%",
+      "디들리 스트라이크 확률 +33%",
+      "대상 이동/공격 속도 -20%"
+    ]
+  },
+  {
+    "id": "horizons-tornado",
+    "nameKo": "호라즌의 토네이도",
+    "nameEn": "Horizon's Tornado",
+    "base": "스컬지",
+    "qlvl": 72,
+    "levelReq": 64,
+    "category": "maces",
+    "mods": [
+      "데미지 +230~280%",
+      "공격 속도 +50%",
+      "대상 이동/공격 속도 -20%",
+      "공격 적중 시 20% 확률로 레벨 15 토네이도 시전",
+      "착용 요구치 --20%"
+    ]
+  },
+  {
+    "id": "stone-crusher",
+    "nameKo": "스톤 크러셔",
+    "nameEn": "Stone Crusher",
+    "base": "레진드리 멜릿",
+    "qlvl": 76,
+    "levelReq": 68,
+    "category": "maces",
+    "mods": [
+      "데미지 +280~320%",
+      "힘 +20~30",
+      "크러싱 블로우 확률 +40%",
+      "대상 방어력 -25%",
+      "공격 시 대상 방어력 --100",
+      "데미지 +10~30"
+    ]
+  },
+  {
+    "id": "jadetalon",
+    "nameKo": "제이드 탈런",
+    "nameEn": "Jadetalon",
+    "base": "리스트 소드",
+    "qlvl": 74,
+    "levelReq": 66,
+    "category": "assas",
+    "mods": [
+      "데미지 +190~240%",
+      "마나 흡수 +10~15%",
+      "모든 속성 저항 +40~50%",
+      "적중 회복 속도 +30%",
+      "어쌔신 그림자 기술 레벨 +1~2",
+      "어쌔신 무술 레벨 +1~2"
+    ]
+  },
+  {
+    "id": "shadowdancer",
+    "nameKo": "쉐도우 댄서",
+    "nameEn": "Shadowdancer",
+    "base": "뮈르미돈 그리브즈",
+    "qlvl": 79,
+    "levelReq": 71,
+    "category": "boots",
+    "mods": [
+      "방어력 +70~100%",
+      "이동 속도 +30%",
+      "적중 회복 속도 +30%",
+      "민첩 +15~25",
+      "어쌔신 그림자 기술 레벨 +1~2",
+      "착용 요구치 --20%"
+    ]
+  },
+  {
+    "id": "cerebus",
+    "nameKo": "케레버스 바이트",
+    "nameEn": "Cerebus",
+    "base": "블러드 스피리트",
+    "qlvl": 71,
+    "levelReq": 63,
+    "category": "druid",
+    "mods": [
+      "방어력 +130~140%",
+      "드루이드 변신 스킬 레벨 +2~4",
+      "생명력 흡수 +7~10%",
+      "공격 등급 +60~120%",
+      "오픈 운즈 확률 +33%",
+      "페럴 레이지 스킬 레벨 +1~2"
+    ]
+  },
+  {
+    "id": "tyraels-might",
+    "nameKo": "티리얼의 마이트",
+    "nameEn": "Tyrael's Might",
+    "base": "세이크리드 아머",
+    "qlvl": 87,
+    "levelReq": 84,
+    "category": "armor",
+    "mods": [
+      "착용 요구치 --100%",
+      "파괴되지 않음(내구도 무한)",
+      "방어력 +120~150%",
+      "처치한 몬스터 부활 불가",
+      "악마 상대 데미지 +50~100%",
+      "프리즈 면역",
+      "이동 속도 +20%",
+      "모든 속성 저항 +20~30%",
+      "힘 +20~30"
+    ]
+  },
+  {
+    "id": "souldrain",
+    "nameKo": "소울 드레이너",
+    "nameEn": "Souldrain",
+    "base": "뱀브레이스",
+    "qlvl": 82,
+    "levelReq": 74,
+    "category": "glove",
+    "mods": [
+      "방어력 +90~120%",
+      "마나 흡수 +4~7%",
+      "생명력 흡수 +4~7%",
+      "공격 적중 시 8% 확률로 레벨 3 위큰 시전",
+      "공격 시 대상 방어력 --50"
+    ]
+  },
+  {
+    "id": "runemaster",
+    "nameKo": "룬 마스터",
+    "nameEn": "Runemaster",
+    "base": "에틴 액스",
+    "qlvl": 80,
+    "levelReq": 72,
+    "category": "axes",
+    "mods": [
+      "데미지 +220~270%",
+      "소켓 +3~5",
+      "최대 냉기 저항 +5%",
+      "프리즈 면역"
+    ]
+  },
+  {
+    "id": "deathcleaver",
+    "nameKo": "데쓰 클리버",
+    "nameEn": "Deathcleaver",
+    "base": "버서커 액스",
+    "qlvl": 78,
+    "levelReq": 70,
+    "category": "axes",
+    "mods": [
+      "데미지 +230~280%",
+      "디들리 스트라이크 확률 +66%",
+      "대상 방어력 -33%",
+      "공격 속도 +40%",
+      "처치 시 체력 +6~9 회복"
+    ]
+  },
+  {
+    "id": "executioners-justice",
+    "nameKo": "엑시큐셔너의 저스티스",
+    "nameEn": "Executioner's Justice",
+    "base": "글로리어스 액스",
+    "qlvl": 83,
+    "levelReq": 75,
+    "category": "axes",
+    "mods": [
+      "데미지 +240~290%",
+      "크러싱 블로우 확률 +25%",
+      "대상 방어력 -33%",
+      "처치 시 50% 확률로 레벨 6 디크리피파이 시전",
+      "공격 속도 +30%"
+    ]
+  },
+  {
+    "id": "stoneraven",
+    "nameKo": "스톤레이븐",
+    "nameEn": "Stoneraven",
+    "base": "메이트리어춸 스피어",
+    "qlvl": 72,
+    "levelReq": 64,
+    "category": "amazo",
+    "mods": [
+      "데미지 +230~280%",
+      "마법 데미지 101~187 추가",
+      "모든 속성 저항 +30~50%",
+      "방어력 +400~600",
+      "아마존 창과 투창 스킬 레벨 +1~3"
+    ]
+  },
+  {
+    "id": "leviathan",
+    "nameKo": "레비아탄",
+    "nameEn": "Leviathan",
+    "base": "크라컨 쉘",
+    "qlvl": 73,
+    "levelReq": 65,
+    "category": "armor",
+    "mods": [
+      "방어력 +170~200%",
+      "방어력 +100~150",
+      "받는 데미지 -15~25%",
+      "힘 +40~50",
+      "파괴되지 않음(내구도 무한)"
+    ]
+  },
+  {
+    "id": "wisp",
+    "nameKo": "위스프 프로젝터",
+    "nameEn": "Wisp",
+    "base": "링",
+    "qlvl": 84,
+    "levelReq": 76,
+    "category": "rings",
+    "mods": [
+      "번개 피해 흡수 +10~20",
+      "공격 적중 시 10% 확률로 레벨 16 라이트닝 시전",
+      "마법 아이템 발견 확률 +10~20%",
+      "레벨 2 오크 세이지 스킬 충전 15회",
+      "레벨 5 하트 오브 울버린 스킬 충전 13회",
+      "레벨 7 스피릿 오브 바브스 스킬 충전 11회"
+    ]
+  },
+  {
+    "id": "gargoyles-bite",
+    "nameKo": "가고일 바이트",
+    "nameEn": "Gargoyle's Bite",
+    "base": "윙드 하푼",
+    "qlvl": 78,
+    "levelReq": 70,
+    "category": "javel",
+    "mods": [
+      "데미지 +180~230%",
+      "수량 자동 회복(초당 30)",
+      "독 데미지 300 추가(지속)",
+      "생명력 흡수 +9~15%",
+      "레벨 11 플레이그 재벌린 스킬 충전 60회"
+    ]
+  },
+  {
+    "id": "lacerator",
+    "nameKo": "래서레이트",
+    "nameEn": "Lacerator",
+    "base": "윙드 액스",
+    "qlvl": 76,
+    "levelReq": 68,
+    "category": "throw",
+    "mods": [
+      "데미지 +150~210%",
+      "수량 자동 회복(초당 25)",
+      "공격 속도 +30%",
+      "대상 체력 회복 불가",
+      "오픈 운즈 확률 +33%",
+      "공격 시 대상 도주 확률 +64%",
+      "공격 적중 시 33% 확률로 레벨 3 앰플리파이 데미지 시전"
+    ]
+  },
+  {
+    "id": "mang-songs-lesson",
+    "nameKo": "망 송의 레슨",
+    "nameEn": "Mang Song's Lesson",
+    "base": "아콘 스태프",
+    "qlvl": 86,
+    "levelReq": 82,
+    "category": "stave",
+    "mods": [
+      "모든 스킬 레벨 +5",
+      "대상 화염 저항 -7~15%",
+      "대상 번개 저항 -7~15%",
+      "대상 냉기 저항 -7~15%",
+      "마나 회복 속도 +10%",
+      "캐스팅 속도 +30%"
+    ]
+  },
+  {
+    "id": "viperfork",
+    "nameKo": "바이퍼포크",
+    "nameEn": "Viperfork",
+    "base": "맨캐쳐",
+    "qlvl": 79,
+    "levelReq": 71,
+    "category": "spear",
+    "mods": [
+      "데미지 +190~240%",
+      "독 데미지 333 추가(지속)",
+      "공격 속도 +50%",
+      "공격 등급 +200~250",
+      "공격 적중 시 15% 확률로 레벨 9 포이즌 익스플로젼 시전",
+      "독 저항 +30~50%"
+    ]
+  },
+  {
+    "id": "ethereal-edge",
+    "nameKo": "에테리얼 엣지",
+    "nameEn": "Ethereal Edge",
+    "base": "실버 엣지드 액스",
+    "qlvl": 82,
+    "levelReq": 74,
+    "category": "axes",
+    "mods": [
+      "데미지 +150~180%",
+      "공격 속도 +25%",
+      "화염 피해 흡수 +10~12%",
+      "악마 상대 데미지 +150~200%",
+      "악마 처치 시 체력 +5~10 회복",
+      "공격 등급 +270~350",
+      "에테리얼",
+      "파괴되지 않음(내구도 무한)"
+    ]
+  },
+  {
+    "id": "demonhorns-edge",
+    "nameKo": "데몬혼스 엣지",
+    "nameEn": "Demonhorn's Edge",
+    "base": "디스트로이어 헬름",
+    "qlvl": 69,
+    "levelReq": 61,
+    "category": "barbh",
+    "mods": [
+      "방어력 +120~160%",
+      "공격 속도 +10%",
+      "생명력 흡수 +3~6%",
+      "공격자 받는 데미지 +55~77",
+      "바바리안 전투 스킬 레벨 +1~3",
+      "바바리안 숙련 레벨 +1~3",
+      "바바리안 전쟁의 함성 레벨 +1~3"
+    ]
+  },
+  {
+    "id": "the-reapers-toll",
+    "nameKo": "리퍼스 톨",
+    "nameEn": "The Reaper's Toll",
+    "base": "쓰레셔",
+    "qlvl": 83,
+    "levelReq": 75,
+    "category": "poles",
+    "mods": [
+      "데미지 +190~240%",
+      "공격 적중 시 33% 확률로 레벨 1 디크리피파이 시전",
+      "대상 방어력 무시",
+      "생명력 흡수 +11~15%",
+      "착용 요구치 --25%",
+      "디들리 스트라이크 확률 +33%",
+      "냉기 데미지 4~44 추가"
+    ]
+  },
+  {
+    "id": "spiritkeeper",
+    "nameKo": "스피리트 키퍼",
+    "nameEn": "Spiritkeeper",
+    "base": "어스 스피리트",
+    "qlvl": 75,
+    "levelReq": 67,
+    "category": "druid",
+    "mods": [
+      "방어력 +170~190%",
+      "적중 회복 속도 +20%",
+      "번개 피해 흡수 +9~14%",
+      "화염 저항 +30~40%",
+      "냉기 피해 흡수 +15~25",
+      "최대 독 저항 +10%",
+      "드루이드 전용 스킬 레벨 +1~2"
+    ]
+  },
+  {
+    "id": "hellrack",
+    "nameKo": "헬랙",
+    "nameEn": "Hellrack",
+    "base": "콜로서스 크로스보우",
+    "qlvl": 84,
+    "levelReq": 76,
+    "category": "xbows",
+    "mods": [
+      "데미지 +180~230%",
+      "[미변환:dmg-elem 63~324]",
+      "공격 속도 +20%",
+      "공격 등급 +100~150%",
+      "소켓 +2",
+      "레벨 18 이몰레이션 애로우 스킬 충전 150회"
+    ]
+  },
+  {
+    "id": "alma-negra",
+    "nameKo": "알마 네그라",
+    "nameEn": "Alma Negra",
+    "base": "세이크리드 론다쉬",
+    "qlvl": 85,
+    "levelReq": 77,
+    "category": "palad",
+    "mods": [
+      "방어력 +180~210%",
+      "블록 속도 +30%",
+      "팔라딘 전용 스킬 레벨 +1~2",
+      "블록 확률 +20%",
+      "받는 마법 데미지 -5~9",
+      "공격 등급 +40~75%",
+      "데미지 +40~75%"
+    ]
+  },
+  {
+    "id": "darkforge-spawn",
+    "nameKo": "타크포스 스폰",
+    "nameEn": "Darkforge Spawn",
+    "base": "블러드로드 스컬",
+    "qlvl": 72,
+    "levelReq": 64,
+    "category": "necro",
+    "mods": [
+      "방어력 +140~180%",
+      "캐스팅 속도 +30%",
+      "최대 마나 +10%",
+      "네크로맨서 소환 마법 레벨 +1~3",
+      "네크로맨서 독과 뼈 마법 레벨 +1~3",
+      "네크로맨서 저주 레벨 +1~3"
+    ]
+  },
+  {
+    "id": "widowmaker",
+    "nameKo": "위도우메이커",
+    "nameEn": "Widowmaker",
+    "base": "워드 보우",
+    "qlvl": 73,
+    "levelReq": 65,
+    "category": "bows",
+    "mods": [
+      "데미지 +150~200%",
+      "디들리 스트라이크 확률 +33%",
+      "대상 방어력 무시",
+      "매직 애로우 발사",
+      "가이드 애로우 스킬 레벨 +3~5"
+    ]
+  },
+  {
+    "id": "bloodravens-charge",
+    "nameKo": "블러드 레이븐의 차지",
+    "nameEn": "Bloodraven's Charge",
+    "base": "메이트리어춸 보우",
+    "qlvl": 79,
+    "levelReq": 71,
+    "category": "amazo",
+    "mods": [
+      "데미지 +180~230%",
+      "공격 등급 +200~300%",
+      "익스플로전 애로우/볼트 발사",
+      "아마존 활과 석궁 스킬 레벨 +2~4",
+      "레벨 5 리바이브 스킬 충전 30회"
+    ]
+  },
+  {
+    "id": "ghostflame",
+    "nameKo": "고스트플레임",
+    "nameEn": "Ghostflame",
+    "base": "레전드 스파이크",
+    "qlvl": 70,
+    "levelReq": 62,
+    "category": "daggs",
+    "mods": [
+      "데미지 +190~240%",
+      "대상 방어력 무시",
+      "마법 데미지 108 추가",
+      "마나 흡수 +10~15%",
+      "에테리얼",
+      "파괴되지 않음(내구도 무한)",
+      "시야 범위 +2"
+    ]
+  },
+  {
+    "id": "shadowkiller",
+    "nameKo": "쉐도우 킬러",
+    "nameEn": "Shadowkiller",
+    "base": "배틀 새스터스",
+    "qlvl": 85,
+    "levelReq": 78,
+    "category": "assas",
+    "mods": [
+      "데미지 +170~220%",
+      "대상 방어력 -25%",
+      "프리즈 대상 +2",
+      "처치 시 마나 +10~15 회복",
+      "공격 적중 시 33% 확률로 레벨 8 프로스트 노바 시전",
+      "에테리얼",
+      "파괴되지 않음(내구도 무한)"
+    ]
+  },
+  {
+    "id": "gimmershred",
+    "nameKo": "김머쉬레드",
+    "nameEn": "Gimmershred",
+    "base": "플라잉 액스",
+    "qlvl": 78,
+    "levelReq": 70,
+    "category": "throw",
+    "mods": [
+      "데미지 +160~210%",
+      "화염 데미지 218~483 추가",
+      "냉기 데미지 176~397 추가",
+      "번개 데미지 29~501 추가",
+      "최대 중첩 수량 +60",
+      "공격 속도 +30%"
+    ]
+  },
+  {
+    "id": "griffons-eye",
+    "nameKo": "그리폰의 아이",
+    "nameEn": "Griffon's Eye",
+    "base": "다이어뎀",
+    "qlvl": 84,
+    "levelReq": 76,
+    "category": "circl",
+    "mods": [
+      "방어력 +100~200",
+      "캐스팅 속도 +25%",
+      "모든 스킬 레벨 +1",
+      "번개 스킬 데미지 +10~15%",
+      "대상 번개 저항 -15~20%"
+    ]
+  },
+  {
+    "id": "windhammer",
+    "nameKo": "윈드해머",
+    "nameEn": "Windhammer",
+    "base": "오우거 마울",
+    "qlvl": 76,
+    "levelReq": 68,
+    "category": "maces",
+    "mods": [
+      "데미지 +180~230%",
+      "크러싱 블로우 확률 +50%",
+      "공격 속도 +60%",
+      "공격 적중 시 33% 확률로 레벨 22 트위스터 시전"
+    ]
+  },
+  {
+    "id": "thunderstroke",
+    "nameKo": "선더스트로크",
+    "nameEn": "Thunderstroke",
+    "base": "메이트리어춸 재벌린",
+    "qlvl": 77,
+    "levelReq": 69,
+    "category": "amazo",
+    "mods": [
+      "데미지 +150~200%",
+      "번개 데미지 1~511 추가",
+      "공격 적중 시 20% 확률로 레벨 14 라이트닝 시전",
+      "공격 속도 +15%",
+      "대상 번개 저항 -15%",
+      "라이트닝 볼트 스킬 레벨 +3",
+      "아마존 창과 투창 스킬 레벨 +2~4"
+    ]
+  },
+  {
+    "id": "demons-arch",
+    "nameKo": "데몬스 아치",
+    "nameEn": "Demon's Arch",
+    "base": "발록 스피어",
+    "qlvl": 76,
+    "levelReq": 68,
+    "category": "javel",
+    "mods": [
+      "데미지 +160~210%",
+      "화염 데미지 232~323 추가",
+      "생명력 흡수 +6~12%",
+      "수량 자동 회복(초당 30)",
+      "공격 속도 +30%",
+      "번개 데미지 23~333 추가"
+    ]
+  },
+  {
+    "id": "boneflame",
+    "nameKo": "본플레임",
+    "nameEn": "Boneflame",
+    "base": "써큐버스 스컬",
+    "qlvl": 80,
+    "levelReq": 72,
+    "category": "necro",
+    "mods": [
+      "방어력 +120~150%",
+      "이동 속도 +20%",
+      "피격 시 15% 확률로 레벨 3 테러 시전",
+      "네크로맨서 전용 스킬 레벨 +2~3",
+      "모든 속성 저항 +20~30%"
+    ]
+  },
+  {
+    "id": "steelpillar",
+    "nameKo": "스틸 필라",
+    "nameEn": "Steelpillar",
+    "base": "워 파이크",
+    "qlvl": 77,
+    "levelReq": 69,
+    "category": "spear",
+    "mods": [
+      "데미지 +210~260%",
+      "공격 속도 +25%",
+      "대상 방어력 -20%",
+      "방어력 +50~80%",
+      "파괴되지 않음(내구도 무한)",
+      "크러싱 블로우 확률 +25%"
+    ]
+  },
+  {
+    "id": "nightwings-veil",
+    "nameKo": "나이트윙의 베일",
+    "nameEn": "Nightwing's Veil",
+    "base": "스파이어드 헬름",
+    "qlvl": 75,
+    "levelReq": 67,
+    "category": "helms",
+    "mods": [
+      "방어력 +90~120%",
+      "모든 스킬 레벨 +2",
+      "민첩 +10~20",
+      "냉기 피해 흡수 +5~9%",
+      "프리즈 지속시간 절반",
+      "냉기 스킬 데미지 +8~15%",
+      "착용 요구치 --50%"
+    ]
+  },
+  {
+    "id": "crown-of-ages",
+    "nameKo": "크라운 오브 에이지스",
+    "nameEn": "Crown of Ages",
+    "base": "코로나",
+    "qlvl": 86,
+    "levelReq": 82,
+    "category": "helms",
+    "mods": [
+      "적중 회복 속도 +30%",
+      "모든 속성 저항 +20~30%",
+      "모든 스킬 레벨 +1",
+      "방어력 +100~150",
+      "파괴되지 않음(내구도 무한)",
+      "받는 데미지 -10~15%",
+      "방어력 +50%",
+      "소켓 +1~2"
+    ]
+  },
+  {
+    "id": "andariels-visage",
+    "nameKo": "안다리엘의 비지스",
+    "nameEn": "Andariel's Visage",
+    "base": "데몬헤드",
+    "qlvl": 85,
+    "levelReq": 83,
+    "category": "helms",
+    "mods": [
+      "방어력 +100~150%",
+      "독 저항 +70%",
+      "모든 스킬 레벨 +2",
+      "최대 독 저항 +10%",
+      "공격 속도 +20%",
+      "힘 +25~30",
+      "피격 시 15% 확률로 레벨 15 포이즌 노바 시전",
+      "레벨 3 베놈 스킬 충전 20회",
+      "생명력 흡수 +8~10%",
+      "화염 저항 +-30%"
+    ]
+  },
+  {
+    "id": "darkfear",
+    "nameKo": "다크피어",
+    "nameEn": "Darkfear",
+    "base": "아메트",
+    "qlvl": 0,
+    "levelReq": 0,
+    "category": "helms",
+    "mods": []
+  },
+  {
+    "id": "dragonscale",
+    "nameKo": "드래곤스케일",
+    "nameEn": "Dragonscale",
+    "base": "자카럼 쉴드",
+    "qlvl": 84,
+    "levelReq": 80,
+    "category": "palad",
+    "mods": [
+      "방어력 +170~200%",
+      "화염 피해 흡수 +10~20",
+      "최대 화염 저항 +5%",
+      "힘 +15~25",
+      "화염 데미지 211~371 추가",
+      "하이드라 스킬 레벨 +10",
+      "화염 스킬 데미지 +15%"
+    ]
+  },
+  {
+    "id": "steel-carapice",
+    "nameKo": "스틸 캐러패이스",
+    "nameEn": "Steel Carapice",
+    "base": "쉐도우 플레이트",
+    "qlvl": 74,
+    "levelReq": 66,
+    "category": "armor",
+    "mods": [
+      "방어력 +190~220%",
+      "적중 회복 속도 +20%",
+      "받는 데미지 -9~14",
+      "냉기 저항 +40~60%",
+      "마나 회복 속도 +10~15%",
+      "내구도 자동 회복(초당 5)",
+      "피격 시 8% 확률로 레벨 6 아이언 메이든 시전"
+    ]
+  },
+  {
+    "id": "medusas-gaze",
+    "nameKo": "메두사의 게이즈",
+    "nameEn": "Medusa's Gaze",
+    "base": "이지스",
+    "qlvl": 84,
+    "levelReq": 76,
+    "category": "shlds",
+    "mods": [
+      "방어력 +150~180%",
+      "대상 이동/공격 속도 -20%",
+      "피격 시 10% 확률로 레벨 7 로우어 레지스트 시전",
+      "생명력 흡수 +5~9%",
+      "사망 시 100% 확률로 레벨 44 노바 시전",
+      "냉기 저항 +40~80%"
+    ]
+  },
+  {
+    "id": "ravenlore",
+    "nameKo": "레이븐로어",
+    "nameEn": "Ravenlore",
+    "base": "스카이 스피리트",
+    "qlvl": 82,
+    "levelReq": 74,
+    "category": "druid",
+    "mods": [
+      "방어력 +120~150%",
+      "모든 속성 저항 +15~25%",
+      "드루이드 정령 마법 레벨 +3",
+      "에너지 +20~30",
+      "대상 화염 저항 -10~20%",
+      "레이븐 스킬 레벨 +7"
+    ]
+  },
+  {
+    "id": "boneshade",
+    "nameKo": "본쉐이드",
+    "nameEn": "Boneshade",
+    "base": "리치 원드",
+    "qlvl": 84,
+    "levelReq": 79,
+    "category": "wands",
+    "mods": [
+      "네크로맨서 전용 스킬 레벨 +2",
+      "캐스팅 속도 +25%",
+      "티스 스킬 레벨 +4~5",
+      "본 아머 스킬 레벨 +4~5",
+      "본 스피어 스킬 레벨 +2~3",
+      "본 스피리트 스킬 레벨 +1~2",
+      "본 월 스킬 레벨 +2~3"
+    ]
+  },
+  {
+    "id": "flamebellow",
+    "nameKo": "플레임벨로우",
+    "nameEn": "Flamebellow",
+    "base": "발록 블레이드",
+    "qlvl": 79,
+    "levelReq": 71,
+    "category": "sword",
+    "mods": [
+      "데미지 +170~240%",
+      "화염 데미지 233~482 추가",
+      "화염 스킬 레벨 +3",
+      "화염 피해 흡수 +20~30",
+      "공격 적중 시 12% 확률로 레벨 16 파이어스톰 시전",
+      "힘 +10~20",
+      "활력 +5~10",
+      "인페르노 스킬 레벨 +12~18"
+    ]
+  },
+  {
+    "id": "fathom",
+    "nameKo": "데쓰 패썸",
+    "nameEn": "Fathom",
+    "base": "디멘셔널 샤드",
+    "qlvl": 81,
+    "levelReq": 73,
+    "category": "sorce",
+    "mods": [
+      "소서리스 전용 스킬 레벨 +3",
+      "냉기 스킬 데미지 +15~30%",
+      "캐스팅 속도 +20%",
+      "화염 저항 +25~40%",
+      "번개 저항 +25~40%"
+    ]
+  },
+  {
+    "id": "wolfhowl",
+    "nameKo": "울프하울",
+    "nameEn": "Wolfhowl",
+    "base": "퓨리 바이저",
+    "qlvl": 85,
+    "levelReq": 79,
+    "category": "barbh",
+    "mods": [
+      "방어력 +120~150%",
+      "바바리안 전쟁의 함성 레벨 +2~3",
+      "힘 +8~15",
+      "민첩 +8~15",
+      "활력 +8~15",
+      "웨어울프 스킬 레벨 +3~6",
+      "레벨 15 서몬 펜리스 스킬 충전 18회",
+      "쉐이프 시프팅 스킬 레벨 +3~6",
+      "페럴 레이지 스킬 레벨 +3~6"
+    ]
+  },
+  {
+    "id": "spirit-ward",
+    "nameKo": "스피리트 워드",
+    "nameEn": "Spirit Ward",
+    "base": "워드",
+    "qlvl": 76,
+    "levelReq": 68,
+    "category": "shlds",
+    "mods": [
+      "방어력 +130~180%",
+      "냉기 피해 흡수 +6~11%",
+      "모든 속성 저항 +30~40%",
+      "블록 확률 +20~30%",
+      "블록 속도 +25%",
+      "피격 시 5% 확률로 레벨 8 페이드 시전"
+    ]
+  },
+  {
+    "id": "kiras-guardian",
+    "nameKo": "기라의 가디안",
+    "nameEn": "Kira's Guardian",
+    "base": "티아라",
+    "qlvl": 85,
+    "levelReq": 77,
+    "category": "circl",
+    "mods": [
+      "방어력 +50~120",
+      "모든 속성 저항 +50~70%",
+      "프리즈 면역",
+      "적중 회복 속도 +20%"
+    ]
+  },
+  {
+    "id": "ormus-robes",
+    "nameKo": "오르무스 로브",
+    "nameEn": "Ormus' Robes",
+    "base": "더스크 슈라우드",
+    "qlvl": 83,
+    "levelReq": 75,
+    "category": "armor",
+    "mods": [
+      "방어력 +10~20",
+      "캐스팅 속도 +20%",
+      "화염 스킬 데미지 +10~15%",
+      "냉기 스킬 데미지 +10~15%",
+      "번개 스킬 데미지 +10~15%",
+      "마나 회복 속도 +10~15%",
+      "[미변환:skill-rand 36~60]"
+    ]
+  },
+  {
+    "id": "gheeds-fortune",
+    "nameKo": "기드의 포츈",
+    "nameEn": "Gheed's Fortune",
+    "base": "그랜드 차암",
+    "qlvl": 70,
+    "levelReq": 62,
+    "category": "charm",
+    "mods": [
+      "마법 아이템 발견 확률 +20~40%",
+      "골드 획득량 +80~160%",
+      "[미변환:cheap 10~15]"
+    ]
+  },
+  {
+    "id": "stormlash",
+    "nameKo": "스톰래쉬",
+    "nameEn": "Stormlash",
+    "base": "스컬지",
+    "qlvl": 86,
+    "levelReq": 82,
+    "category": "maces",
+    "mods": [
+      "데미지 +240~300%",
+      "공격 속도 +30%",
+      "공격 적중 시 15% 확률로 레벨 10 스태틱 필드 시전",
+      "공격 적중 시 20% 확률로 레벨 18 토네이도 시전",
+      "번개 데미지 1~473 추가",
+      "공격자 받는 번개 데미지 +30",
+      "크러싱 블로우 확률 +33%",
+      "번개 피해 흡수 +3~9%"
+    ]
+  },
+  {
+    "id": "halaberds-reign",
+    "nameKo": "할라버드의 레인",
+    "nameEn": "Halaberd's Reign",
+    "base": "컨커러 크라운",
+    "qlvl": 85,
+    "levelReq": 77,
+    "category": "barbh",
+    "mods": [
+      "방어력 +140~170%",
+      "바바리안 숙련 레벨 +1",
+      "바바리안 전용 스킬 레벨 +2",
+      "적중 회복 속도 +20%",
+      "생명력 재생 +15~23",
+      "배틀 오더스 스킬 레벨 +1~2",
+      "배틀 커멘드 스킬 레벨 +1~2"
+    ]
+  },
+  {
+    "id": "spike-thorn",
+    "nameKo": "스파이크 쏜",
+    "nameEn": "Spike Thorn",
+    "base": "블레이드 배리어",
+    "qlvl": 78,
+    "levelReq": 70,
+    "category": "shlds",
+    "mods": [
+      "방어력 +120~150%",
+      "캐릭터 레벨당 공격자 받는 데미지 +11",
+      "최대 내구도 +250",
+      "적중 회복 속도 +30%",
+      "받는 데미지 -15~20%",
+      "소켓 +1"
+    ]
+  },
+  {
+    "id": "draculs-grasp",
+    "nameKo": "드라큘의 그래스프",
+    "nameEn": "Dracul's Grasp",
+    "base": "뱀파이어본 글러브",
+    "qlvl": 84,
+    "levelReq": 76,
+    "category": "glove",
+    "mods": [
+      "방어력 +90~120%",
+      "생명력 흡수 +7~10%",
+      "오픈 운즈 확률 +25%",
+      "공격 적중 시 5% 확률로 레벨 10 라이프 탭 시전",
+      "처치 시 체력 +5~10 회복",
+      "힘 +10~15"
+    ]
+  },
+  {
+    "id": "frostwind",
+    "nameKo": "프로스트윈드",
+    "nameEn": "Frostwind",
+    "base": "크립틱 소드",
+    "qlvl": 78,
+    "levelReq": 70,
+    "category": "sword",
+    "mods": [
+      "데미지 +180~230%",
+      "프리즈 대상 +4",
+      "프리즈 지속시간 절반",
+      "냉기 데미지 237~486 추가",
+      "공격 속도 +25%",
+      "냉기 피해 흡수 +7~15",
+      "아크틱 블래스트 스킬 레벨 +7~14"
+    ]
+  },
+  {
+    "id": "templars-might",
+    "nameKo": "템플러의 마이트",
+    "nameEn": "Templar's Might",
+    "base": "세이크리드 아머",
+    "qlvl": 82,
+    "levelReq": 74,
+    "category": "armor",
+    "mods": [
+      "방어력 +170~220%",
+      "적중 회복 속도 +20%",
+      "발사 무기 상대 방어력 +250~300",
+      "최대 스태미나 +40~50",
+      "힘 +10~15",
+      "활력 +10~15",
+      "팔라딘 공격 오라 레벨 +1~2"
+    ]
+  },
+  {
+    "id": "eschutas-temper",
+    "nameKo": "에슈타스 템퍼",
+    "nameEn": "Eschuta's temper",
+    "base": "엘드리치오브",
+    "qlvl": 80,
+    "levelReq": 72,
+    "category": "sorce",
+    "mods": [
+      "소서리스 전용 스킬 레벨 +1~3",
+      "캐스팅 속도 +40%",
+      "화염 스킬 데미지 +10~20%",
+      "번개 스킬 데미지 +10~20%",
+      "에너지 +20~30"
+    ]
+  },
+  {
+    "id": "firelizards-talons",
+    "nameKo": "파이어리저드의 탤런스",
+    "nameEn": "Firelizard's Talons",
+    "base": "피어럴 클러",
+    "qlvl": 75,
+    "levelReq": 67,
+    "category": "assas",
+    "mods": [
+      "데미지 +200~270%",
+      "공격 속도 +15%",
+      "어쌔신 무술 레벨 +1~3",
+      "화염 데미지 236~480 추가",
+      "화염 저항 +40~70%",
+      "웨이크 오브 파이어 센트리 스킬 레벨 +1~2",
+      "인페르노 센트리 스킬 레벨 +1~2"
+    ]
+  },
+  {
+    "id": "sandstorm-trek",
+    "nameKo": "샌드스톰 트랙",
+    "nameEn": "Sandstorm Trek",
+    "base": "스캐럽쉘 부츠",
+    "qlvl": 72,
+    "levelReq": 64,
+    "category": "boots",
+    "mods": [
+      "방어력 +140~170%",
+      "이동 속도 +20%",
+      "적중 회복 속도 +20%",
+      "[미변환:stam/lvl 8]",
+      "스태미나 소모 속도 -50%",
+      "독 저항 +40~70%",
+      "내구도 자동 회복(초당 5)",
+      "힘 +10~15",
+      "활력 +10~15"
+    ]
+  },
+  {
+    "id": "marrowwalk",
+    "nameKo": "메로우워커",
+    "nameEn": "Marrowwalk",
+    "base": "본위브 부츠",
+    "qlvl": 74,
+    "levelReq": 66,
+    "category": "boots",
+    "mods": [
+      "방어력 +170~200%",
+      "이동 속도 +20%",
+      "레벨 33 본 프리즌 스킬 충전 13회",
+      "레벨 12 라이프 탭 스킬 충전 10회",
+      "스태미나 회복 속도 +10%",
+      "마나 회복 속도 +10%",
+      "프리즈 지속시간 절반",
+      "힘 +10~20",
+      "민첩 +17",
+      "스켈레톤 마스터리 스킬 레벨 +1~2"
+    ]
+  },
+  {
+    "id": "heavens-light",
+    "nameKo": "헤븐의 라이트",
+    "nameEn": "Heaven's Light",
+    "base": "마이티 샙터",
+    "qlvl": 69,
+    "levelReq": 61,
+    "category": "scept",
+    "mods": [
+      "데미지 +250~300%",
+      "공격 속도 +20%",
+      "대상 방어력 -33%",
+      "시야 범위 +3",
+      "악마 처치 시 체력 +15~20 회복",
+      "크러싱 블로우 확률 +33%",
+      "소켓 +1~3",
+      "팔라딘 전용 스킬 레벨 +2~3"
+    ]
+  },
+  {
+    "id": "arachnid-mesh",
+    "nameKo": "아라크니드 메쉬",
+    "nameEn": "Arachnid Mesh",
+    "base": "스파이더웹 새시",
+    "qlvl": 87,
+    "levelReq": 80,
+    "category": "belts",
+    "mods": [
+      "방어력 +90~120%",
+      "캐스팅 속도 +20%",
+      "레벨 3 베놈 스킬 충전 11회",
+      "모든 스킬 레벨 +1",
+      "대상 이동/공격 속도 -10%",
+      "최대 마나 +5%"
+    ]
+  },
+  {
+    "id": "nosferatus-coil",
+    "nameKo": "노스페라투의 코일",
+    "nameEn": "Nosferatu's Coil",
+    "base": "뱀파이어팽 벨트",
+    "qlvl": 68,
+    "levelReq": 51,
+    "category": "belts",
+    "mods": [
+      "힘 +15",
+      "처치 시 마나 +2 회복",
+      "대상 이동/공격 속도 -10%",
+      "생명력 흡수 +5~7%",
+      "공격 속도 +10%",
+      "시야 범위 +-3"
+    ]
+  },
+  {
+    "id": "metalgrid",
+    "nameKo": "메탈그리드",
+    "nameEn": "Metalgrid",
+    "base": "아뮬렛",
+    "qlvl": 85,
+    "levelReq": 81,
+    "category": "amule",
+    "mods": [
+      "방어력 +300~350",
+      "모든 속성 저항 +25~35%",
+      "공격 등급 +400~450",
+      "레벨 22 아이언 골렘 스킬 충전 11회",
+      "레벨 12 아이언 메이든 스킬 충전 20회"
+    ]
+  },
+  {
+    "id": "verdugos-hearty-cord",
+    "nameKo": "베르던고의 하티 코드",
+    "nameEn": "Verdugo's Hearty Cord",
+    "base": "미스릴 코일",
+    "qlvl": 71,
+    "levelReq": 63,
+    "category": "belts",
+    "mods": [
+      "방어력 +90~140%",
+      "활력 +30~40",
+      "최대 스태미나 +100~120",
+      "적중 회복 속도 +10%",
+      "받는 데미지 -10~15%",
+      "생명력 재생 +10~13"
+    ]
+  },
+  {
+    "id": "carrion-wind",
+    "nameKo": "캐리언 윈드",
+    "nameEn": "Carrion Wind",
+    "base": "링",
+    "qlvl": 68,
+    "levelReq": 60,
+    "category": "rings",
+    "mods": [
+      "발사 무기 상대 방어력 +100~160",
+      "생명력 흡수 +6~9%",
+      "독 저항 +55%",
+      "피격 시 10% 확률로 레벨 10 포이즌 노바 시전",
+      "레벨 21 플레이그 포피 스킬 충전 15회",
+      "공격 적중 시 8% 확률로 레벨 13 트위스터 시전",
+      "받는 피해의 10%가 마나로 전환"
+    ]
+  },
+  {
+    "id": "giantskull",
+    "nameKo": "자이언트 스컬",
+    "nameEn": "Giantskull",
+    "base": "본 비지즈",
+    "qlvl": 73,
+    "levelReq": 65,
+    "category": "helms",
+    "mods": [
+      "방어력 +250~320",
+      "힘 +25~35",
+      "크러싱 블로우 확률 +10%",
+      "소켓 +1~2",
+      "넉백"
+    ]
+  },
+  {
+    "id": "ironward",
+    "nameKo": "애스트리언의 아이언 워드",
+    "nameEn": "Ironward",
+    "base": "캐듀시어스",
+    "qlvl": 68,
+    "levelReq": 60,
+    "category": "scept",
+    "mods": [
+      "데미지 +240~290%",
+      "대상 이동/공격 속도 -25%",
+      "공격 등급 +150~200%",
+      "공격 속도 +10%",
+      "마법 데미지 80~240 추가",
+      "받는 데미지 -4~7",
+      "데미지 +40~85",
+      "팔라딘 전투 스킬 레벨 +2~4",
+      "크러싱 블로우 확률 +33%"
+    ]
+  },
+  {
+    "id": "annihilus",
+    "nameKo": "애니힐러스",
+    "nameEn": "Annihilus",
+    "base": "스몰 차암",
+    "qlvl": 110,
+    "levelReq": 70,
+    "category": "charm",
+    "mods": [
+      "모든 스킬 레벨 +1",
+      "모든 스탯 +10~20",
+      "모든 속성 저항 +10~20%",
+      "경험치 획득량 +5~10%"
+    ]
+  },
+  {
+    "id": "ariocs-needle",
+    "nameKo": "아리어의 니들",
+    "nameEn": "Arioc's Needle",
+    "base": "하이페리언 스피어",
+    "qlvl": 85,
+    "levelReq": 81,
+    "category": "spear",
+    "mods": [
+      "데미지 +180~230%",
+      "독 데미지 403 추가(지속)",
+      "디들리 스트라이크 확률 +50%",
+      "대상 방어력 무시",
+      "모든 스킬 레벨 +2~4",
+      "공격 속도 +30%"
+    ]
+  },
+  {
+    "id": "cranebeak",
+    "nameKo": "크레인비크",
+    "nameEn": "Cranebeak",
+    "base": "워 스파이크",
+    "qlvl": 71,
+    "levelReq": 63,
+    "category": "axes",
+    "mods": [
+      "데미지 +240~300%",
+      "번개 데미지 1~305 추가",
+      "공격 속도 +40%",
+      "대상 방어력 -25%",
+      "마법 아이템 발견 확률 +20~50%",
+      "레벨 8 레이븐 스킬 충전 15회"
+    ]
+  },
+  {
+    "id": "nords-tenderizer",
+    "nameKo": "노드의 텐더라이저",
+    "nameEn": "Nord's Tenderizer",
+    "base": "트란쳐",
+    "qlvl": 76,
+    "levelReq": 68,
+    "category": "maces",
+    "mods": [
+      "데미지 +270~330%",
+      "프리즈 대상 +2~4",
+      "공격 속도 +25%",
+      "레벨 16 블리자드 스킬 충전 12회",
+      "공격 등급 +150~180%",
+      "냉기 피해 흡수 +5~15",
+      "냉기 데미지 205~455 추가"
+    ]
+  },
+  {
+    "id": "earthshifter",
+    "nameKo": "어스 쉬프터",
+    "nameEn": "Earthshifter",
+    "base": "선더 마울",
+    "qlvl": 77,
+    "levelReq": 69,
+    "category": "maces",
+    "mods": [
+      "데미지 +250~300%",
+      "공격 적중 시 25% 확률로 레벨 14 이럽션 시전",
+      "크러싱 블로우 확률 +33%",
+      "공격 속도 +10%",
+      "레벨 14 볼케이노 스킬 충전 30회",
+      "드루이드 정령 마법 레벨 +7",
+      "캐스팅 속도 +10%"
+    ]
+  },
+  {
+    "id": "wraithflight",
+    "nameKo": "레이쓰 플라이트",
+    "nameEn": "Wraithflight",
+    "base": "고스트 글래이브",
+    "qlvl": 84,
+    "levelReq": 76,
+    "category": "javel",
+    "mods": [
+      "데미지 +150~190%",
+      "수량 자동 회복(초당 40)",
+      "생명력 흡수 +9~13%",
+      "처치 시 마나 +15 회복",
+      "에테리얼"
+    ]
+  },
+  {
+    "id": "bonehew",
+    "nameKo": "본휴",
+    "nameEn": "Bonehew",
+    "base": "오우거 액스",
+    "qlvl": 72,
+    "levelReq": 64,
+    "category": "poles",
+    "mods": [
+      "데미지 +270~320%",
+      "공격 속도 +30%",
+      "레벨 14 커프스 익스플로젼 스킬 충전 30회",
+      "공격 적중 시 50% 확률로 레벨 16 본 스피어 시전",
+      "대상 체력 회복 불가",
+      "소켓 +2"
+    ]
+  },
+  {
+    "id": "ondals-wisdom",
+    "nameKo": "온달의 지혜",
+    "nameEn": "Ondal's Wisdom",
+    "base": "엘더 스태프",
+    "qlvl": 74,
+    "levelReq": 66,
+    "category": "stave",
+    "mods": [
+      "캐스팅 속도 +45%",
+      "에너지 +40~50",
+      "모든 스킬 레벨 +2~4",
+      "방어력 +450~550",
+      "경험치 획득량 +5%",
+      "받는 마법 데미지 -5~8"
+    ]
+  },
+  {
+    "id": "the-reedeemer",
+    "nameKo": "리디머르",
+    "nameEn": "The Reedeemer",
+    "base": "마이티 샙터",
+    "qlvl": 80,
+    "levelReq": 72,
+    "category": "scept",
+    "mods": [
+      "데미지 +250~300%",
+      "악마 상대 데미지 +200~250%",
+      "팔라딘 전용 스킬 레벨 +2",
+      "착용 요구치 --60%",
+      "리뎀션 스킬 레벨 +2~4",
+      "홀리 볼트 스킬 레벨 +2~4",
+      "시야 범위 +3",
+      "대상 방어력 -33%",
+      "데미지 +60~120"
+    ]
+  },
+  {
+    "id": "headhunters-glory",
+    "nameKo": "헤드 헌터의 글로리",
+    "nameEn": "Headhunter's Glory",
+    "base": "트롤 네스트",
+    "qlvl": 83,
+    "levelReq": 75,
+    "category": "shlds",
+    "mods": [
+      "방어력 +320~420",
+      "발사 무기 상대 방어력 +300~350",
+      "독 저항 +30~40%",
+      "소켓 +1~3",
+      "화염 저항 +20~30%",
+      "처치 시 체력 +5~7 회복"
+    ]
+  },
+  {
+    "id": "steelrend",
+    "nameKo": "스틸렌드",
+    "nameEn": "Steelrend",
+    "base": "오우거 건틀릿",
+    "qlvl": 78,
+    "levelReq": 70,
+    "category": "glove",
+    "mods": [
+      "방어력 +170~210",
+      "힘 +15~20",
+      "데미지 +30~60%",
+      "크러싱 블로우 확률 +10%"
+    ]
+  },
+  {
+    "id": "rainbow-facet",
+    "nameKo": "레인보우 패시트",
+    "nameEn": "Rainbow Facet",
+    "base": "주얼",
+    "qlvl": 85,
+    "levelReq": 49,
+    "category": "jewel",
+    "mods": [
+      "번개 데미지 1~74 추가",
+      "대상 번개 저항 -3~5%",
+      "번개 스킬 데미지 +3~5%",
+      "사망 시 100% 확률로 레벨 47 체인 라이트닝 시전"
+    ]
+  },
+  {
+    "id": "rainbow-facet-2",
+    "nameKo": "레인보우 패시트",
+    "nameEn": "Rainbow Facet",
+    "base": "주얼",
+    "qlvl": 85,
+    "levelReq": 49,
+    "category": "jewel",
+    "mods": [
+      "냉기 데미지 24~38 추가",
+      "대상 냉기 저항 -3~5%",
+      "냉기 스킬 데미지 +3~5%",
+      "사망 시 100% 확률로 레벨 37 블리자드 시전"
+    ]
+  },
+  {
+    "id": "rainbow-facet-3",
+    "nameKo": "레인보우 패시트",
+    "nameEn": "Rainbow Facet",
+    "base": "주얼",
+    "qlvl": 85,
+    "levelReq": 49,
+    "category": "jewel",
+    "mods": [
+      "화염 데미지 17~45 추가",
+      "대상 화염 저항 -3~5%",
+      "화염 스킬 데미지 +3~5%",
+      "사망 시 100% 확률로 레벨 31 메테오 시전"
+    ]
+  },
+  {
+    "id": "rainbow-facet-4",
+    "nameKo": "레인보우 패시트",
+    "nameEn": "Rainbow Facet",
+    "base": "주얼",
+    "qlvl": 85,
+    "levelReq": 49,
+    "category": "jewel",
+    "mods": [
+      "독 데미지 187 추가(지속)",
+      "대상 독 저항 -3~5%",
+      "독 스킬 데미지 +3~5%",
+      "사망 시 100% 확률로 레벨 51 포이즌 노바 시전"
+    ]
+  },
+  {
+    "id": "rainbow-facet-5",
+    "nameKo": "레인보우 패시트",
+    "nameEn": "Rainbow Facet",
+    "base": "주얼",
+    "qlvl": 85,
+    "levelReq": 49,
+    "category": "jewel",
+    "mods": [
+      "번개 데미지 1~74 추가",
+      "대상 번개 저항 -3~5%",
+      "번개 스킬 데미지 +3~5%",
+      "레벨업 시 100% 확률로 레벨 41 노바 시전"
+    ]
+  },
+  {
+    "id": "rainbow-facet-6",
+    "nameKo": "레인보우 패시트",
+    "nameEn": "Rainbow Facet",
+    "base": "주얼",
+    "qlvl": 85,
+    "levelReq": 49,
+    "category": "jewel",
+    "mods": [
+      "냉기 데미지 24~38 추가",
+      "대상 냉기 저항 -3~5%",
+      "냉기 스킬 데미지 +3~5%",
+      "레벨업 시 100% 확률로 레벨 43 프로스트 노바 시전"
+    ]
+  },
+  {
+    "id": "rainbow-facet-7",
+    "nameKo": "레인보우 패시트",
+    "nameEn": "Rainbow Facet",
+    "base": "주얼",
+    "qlvl": 85,
+    "levelReq": 49,
+    "category": "jewel",
+    "mods": [
+      "화염 데미지 17~45 추가",
+      "대상 화염 저항 -3~5%",
+      "화염 스킬 데미지 +3~5%",
+      "레벨업 시 100% 확률로 레벨 29 블레이즈 시전"
+    ]
+  },
+  {
+    "id": "rainbow-facet-8",
+    "nameKo": "레인보우 패시트",
+    "nameEn": "Rainbow Facet",
+    "base": "주얼",
+    "qlvl": 85,
+    "levelReq": 49,
+    "category": "jewel",
+    "mods": [
+      "독 데미지 187 추가(지속)",
+      "대상 독 저항 -3~5%",
+      "독 스킬 데미지 +3~5%",
+      "레벨업 시 100% 확률로 레벨 23 베놈 시전"
+    ]
+  },
+  {
+    "id": "hellfire-torch",
+    "nameKo": "지옥의 횃불",
+    "nameEn": "Hellfire Torch",
+    "base": "라지 차암",
+    "qlvl": 110,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "[미변환:randclassskill 0~7]",
+      "모든 스탯 +10~20",
+      "모든 속성 저항 +10~20%",
+      "시야 범위 +8",
+      "공격 적중 시 5% 확률로 레벨 10 [미확인:DiabWall] 시전",
+      "레벨 30 하이드라 스킬 충전 10회"
+    ]
+  },
+  {
+    "id": "cold-rupture",
+    "nameKo": "Cold Rupture",
+    "nameEn": "Cold Rupture",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 냉기 면역 무시",
+      "냉기 저항 +-90~-70%"
+    ]
+  },
+  {
+    "id": "flame-rift",
+    "nameKo": "Flame Rift",
+    "nameEn": "Flame Rift",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 화염 면역 무시",
+      "화염 저항 +-90~-70%"
+    ]
+  },
+  {
+    "id": "crack-of-the-heavens",
+    "nameKo": "Crack of the Heavens",
+    "nameEn": "Crack of the Heavens",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 번개 면역 무시",
+      "번개 저항 +-90~-70%"
+    ]
+  },
+  {
+    "id": "rotting-fissure",
+    "nameKo": "Rotting Fissure",
+    "nameEn": "Rotting Fissure",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 독 면역 무시",
+      "독 저항 +-90~-70%"
+    ]
+  },
+  {
+    "id": "bone-break",
+    "nameKo": "Bone Break",
+    "nameEn": "Bone Break",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 물리 면역 무시",
+      "받는 데미지 --20~-10%"
+    ]
+  },
+  {
+    "id": "black-cleft",
+    "nameKo": "Black Cleft",
+    "nameEn": "Black Cleft",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 마법 면역 무시",
+      "마법 저항 +-65~-45%"
+    ]
+  },
+  {
+    "id": "ars-aldiablolos",
+    "nameKo": "Ars Al'Diablolos",
+    "nameEn": "Ars Al'Diablolos",
+    "base": "Blasphemous Grimoire",
+    "qlvl": 85,
+    "levelReq": 80,
+    "category": "warlo",
+    "mods": [
+      "[미확인 스킬탭:23] 레벨 +2",
+      "피격 시 15% 확률로 레벨 1 테러 시전",
+      "캐스팅 속도 +25%",
+      "방어력 +170~200%",
+      "화염 스킬 데미지 +15~25%",
+      "시야 범위 +5~10",
+      "처치 시 마나 +5~10 회복",
+      "화염 저항 +20~30%",
+      "[미확인:Apocalypse] 스킬 레벨 +3~5"
+    ]
+  },
+  {
+    "id": "ars-torbaalos",
+    "nameKo": "Ars Tor'Baalos",
+    "nameEn": "Ars Tor'Baalos",
+    "base": "Blasphemous Compendium",
+    "qlvl": 85,
+    "levelReq": 73,
+    "category": "warlo",
+    "mods": [
+      "[미확인 스킬탭:21] 레벨 +2",
+      "피격 시 15% 확률로 레벨 1 디크리피파이 시전",
+      "[미확인:Demonic Mastery] 스킬 레벨 +2~3",
+      "[미확인:Blood Boil] 스킬 레벨 +2~4",
+      "[미확인:Engorge] 스킬 레벨 +2~3",
+      "[미확인:Consume] 스킬 레벨 +2~3",
+      "방어력 +120~150%",
+      "캐릭터 레벨당 생명력 +12",
+      "받는 데미지 -5~10%"
+    ]
+  },
+  {
+    "id": "ars-dulmephistos",
+    "nameKo": "Ars Dul'Mephistos",
+    "nameEn": "Ars Dul'Mephistos",
+    "base": "Occult Tome",
+    "qlvl": 85,
+    "levelReq": 78,
+    "category": "warlo",
+    "mods": [
+      "워록 전용 스킬 레벨 +2",
+      "피격 시 15% 확률로 레벨 28 블리자드 시전",
+      "캐스팅 속도 +20~30%",
+      "적중 회복 속도 +30%",
+      "데미지 +70~115%",
+      "공격 등급 +50~70%",
+      "방어력 +140~170%",
+      "대상 마법 저항 -10~20%",
+      "마법 아이템 발견 확률 +10~25%"
+    ]
+  },
+  {
+    "id": "measured-wrath",
+    "nameKo": "Measured Wrath",
+    "nameEn": "Measured Wrath",
+    "base": "Burnt Text",
+    "qlvl": 58,
+    "levelReq": 52,
+    "category": "warlo",
+    "mods": [
+      "워록 전용 스킬 레벨 +1",
+      "피격 시 5% 확률로 레벨 25 [미확인:Ring of Fire] 시전",
+      "캐스팅 속도 +25%",
+      "방어력 +130~180%",
+      "[미확인:Summon Tainted] 스킬 레벨 +1~3",
+      "[미확인:Ring of Fire] 스킬 레벨 +1~3",
+      "[미확인:Flame Wave] 스킬 레벨 +1~3",
+      "활력 +10~20",
+      "처치 시 체력 +3~5 회복",
+      "모든 속성 저항 +20~30%"
+    ]
+  },
+  {
+    "id": "dreadfang",
+    "nameKo": "Dreadfang",
+    "nameEn": "Dreadfang",
+    "base": "레전드 소드",
+    "qlvl": 69,
+    "levelReq": 61,
+    "category": "sword",
+    "mods": [
+      "공격 적중 시 33% 확률로 레벨 3 앰플리파이 데미지 시전",
+      "공격 속도 +33%",
+      "데미지 +133~166%",
+      "마나 흡수 +3~6%",
+      "디들리 스트라이크 확률 +33%",
+      "[미확인:Mirrored Blades] 스킬 레벨 +3",
+      "공격 등급 +33%",
+      "착용 요구치 --33%"
+    ]
+  },
+  {
+    "id": "wraithstep",
+    "nameKo": "Wraithstep",
+    "nameEn": "Wraithstep",
+    "base": "미러드 부츠",
+    "qlvl": 73,
+    "levelReq": 67,
+    "category": "boots",
+    "mods": [
+      "[미변환:skilltab-war 1]",
+      "이동 속도 +30%",
+      "적중 회복 속도 +20%",
+      "방어력 +40~60",
+      "민첩 +10~15",
+      "에너지 +10~15"
+    ]
+  },
+  {
+    "id": "bloodpact-shard",
+    "nameKo": "Bloodpact Shard",
+    "nameEn": "Bloodpact Shard",
+    "base": "미스릴 포인트",
+    "qlvl": 73,
+    "levelReq": 67,
+    "category": "daggs",
+    "mods": [
+      "모든 스킬 레벨 +1",
+      "캐스팅 속도 +30%",
+      "최대 생명력 +10~15%",
+      "[미확인:Blood Oath] 스킬 레벨 +2~3",
+      "[미확인:Blood Boil] 스킬 레벨 +2~3",
+      "[미확인:Bind Demon] 스킬 레벨 +1~3",
+      "마법 아이템 발견 확률 +20~35%",
+      "대상 이동/공격 속도 -25%"
+    ]
+  },
+  {
+    "id": "sling",
+    "nameKo": "Sling",
+    "nameEn": "Sling",
+    "base": "링",
+    "qlvl": 58,
+    "levelReq": 50,
+    "category": "rings",
+    "mods": [
+      "[미확인:Townportal O Skill] 스킬 레벨 +1",
+      "캐스팅 속도 +10%",
+      "대상 마법 저항 -3~5%",
+      "에너지 +10~15",
+      "대상 이동/공격 속도 -15%",
+      "마법 아이템 발견 확률 +10~20%"
+    ]
+  },
+  {
+    "id": "opalvein",
+    "nameKo": "Opalvein",
+    "nameEn": "Opalvein",
+    "base": "링",
+    "qlvl": 58,
+    "levelReq": 50,
+    "category": "rings",
+    "mods": [
+      "공격 시 2% 확률로 레벨 15 [미확인:Flame Wave] 시전",
+      "[미변환:magdam-rand 1]",
+      "캐스팅 속도 +10%",
+      "모든 속성 저항 +6~8%",
+      "처치 시 체력 +1~3 회복",
+      "처치 시 마나 +1~3 회복"
+    ]
+  },
+  {
+    "id": "entropy-locket",
+    "nameKo": "Entropy Locket",
+    "nameEn": "Entropy Locket",
+    "base": "아뮬렛",
+    "qlvl": 60,
+    "levelReq": 54,
+    "category": "amule",
+    "mods": [
+      "공격 적중 시 4% 확률로 레벨 19 [미확인:Miasma Chains] 시전",
+      "마법 스킬 데미지 +5~10%",
+      "캐스팅 속도 +5~10%",
+      "번개 저항 +25~40%",
+      "최대 마나 +10~15%",
+      "받는 마법 데미지 -8~12"
+    ]
+  },
+  {
+    "id": "gheeds-wager",
+    "nameKo": "Gheed's Wager",
+    "nameEn": "Gheed's Wager",
+    "base": "트롤 벨트",
+    "qlvl": 79,
+    "levelReq": 71,
+    "category": "belts",
+    "mods": [
+      "캐스팅 속도 +10~20%",
+      "적중 회복 속도 +10~20%",
+      "이동 속도 +10~20%",
+      "방어력 +90~150%",
+      "대상 마법 저항 -3~7%",
+      "모든 속성 저항 +5~15%",
+      "골드 획득량 +44~75%"
+    ]
+  },
+  {
+    "id": "unique-warlock-helm",
+    "nameKo": "Unique Warlock Helm",
+    "nameEn": "Unique Warlock Helm",
+    "base": "데스마스크",
+    "qlvl": 55,
+    "levelReq": 50,
+    "category": "helms",
+    "mods": [
+      "모든 스킬 레벨 +1",
+      "대상 화염 저항 -5~8%",
+      "대상 마법 저항 -5~8%",
+      "캐스팅 속도 +20%",
+      "공격 속도 +20%",
+      "방어력 +150~215%",
+      "처치 시 마나 +4~6 회복"
+    ]
+  },
+  {
+    "id": "defenders-bile",
+    "nameKo": "Defender's Bile",
+    "nameEn": "Defender's Bile",
+    "base": "주얼",
+    "qlvl": 110,
+    "levelReq": 75,
+    "category": "jewel",
+    "mods": [
+      "피격 시 1% 확률로 레벨 25 본 아머 시전",
+      "독 스킬 데미지 +5~10%",
+      "독 데미지 975 추가(지속)",
+      "대상 독 저항 -5~10%",
+      "경험치 획득량 +3~5%",
+      "마법 아이템 발견 확률 +15~35%",
+      "골드 획득량 +25~50%"
+    ]
+  },
+  {
+    "id": "guardians-thunder",
+    "nameKo": "Guardian's Thunder",
+    "nameEn": "Guardian's Thunder",
+    "base": "주얼",
+    "qlvl": 110,
+    "levelReq": 75,
+    "category": "jewel",
+    "mods": [
+      "피격 시 1% 확률로 레벨 25 [미확인:Cyclone Armor] 시전",
+      "번개 스킬 데미지 +5~10%",
+      "번개 데미지 1~75 추가",
+      "대상 번개 저항 -5~10%",
+      "경험치 획득량 +3~5%",
+      "마법 아이템 발견 확률 +15~35%",
+      "골드 획득량 +25~50%"
+    ]
+  },
+  {
+    "id": "protectors-frost",
+    "nameKo": "Protector's Frost",
+    "nameEn": "Protector's Frost",
+    "base": "주얼",
+    "qlvl": 110,
+    "levelReq": 75,
+    "category": "jewel",
+    "mods": [
+      "피격 시 1% 확률로 레벨 25 프로즌 아머 시전",
+      "냉기 스킬 데미지 +5~10%",
+      "냉기 데미지 10~30 추가",
+      "대상 냉기 저항 -5~10%",
+      "경험치 획득량 +3~5%",
+      "마법 아이템 발견 확률 +15~35%",
+      "골드 획득량 +25~50%"
+    ]
+  },
+  {
+    "id": "defenders-fire",
+    "nameKo": "Defender's Fire",
+    "nameEn": "Defender's Fire",
+    "base": "주얼",
+    "qlvl": 110,
+    "levelReq": 75,
+    "category": "jewel",
+    "mods": [
+      "피격 시 1% 확률로 레벨 25 블레이즈 시전",
+      "화염 스킬 데미지 +5~10%",
+      "화염 데미지 20~60 추가",
+      "대상 화염 저항 -5~10%",
+      "경험치 획득량 +3~5%",
+      "마법 아이템 발견 확률 +15~35%",
+      "골드 획득량 +25~50%"
+    ]
+  },
+  {
+    "id": "protectors-stone",
+    "nameKo": "Protector's Stone",
+    "nameEn": "Protector's Stone",
+    "base": "주얼",
+    "qlvl": 110,
+    "levelReq": 75,
+    "category": "jewel",
+    "mods": [
+      "피격 시 1% 확률로 레벨 15 페이드 시전",
+      "데미지 +30~50%",
+      "물리 데미지 10~30 추가",
+      "[미변환:pierce-dmg 5~10]",
+      "경험치 획득량 +3~5%",
+      "마법 아이템 발견 확률 +15~35%",
+      "골드 획득량 +25~50%"
+    ]
+  },
+  {
+    "id": "guardians-light",
+    "nameKo": "Guardian's Light",
+    "nameEn": "Guardian's Light",
+    "base": "주얼",
+    "qlvl": 110,
+    "levelReq": 75,
+    "category": "jewel",
+    "mods": [
+      "피격 시 1% 확률로 레벨 25 [미확인:387] 시전",
+      "마법 스킬 데미지 +5~10%",
+      "마법 데미지 15~35 추가",
+      "대상 마법 저항 -5~10%",
+      "경험치 획득량 +3~5%",
+      "마법 아이템 발견 확률 +15~35%",
+      "골드 획득량 +25~50%"
+    ]
+  },
+  {
+    "id": "precrafted-cold-rupture",
+    "nameKo": "PreCrafted Cold Rupture",
+    "nameEn": "PreCrafted Cold Rupture",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 냉기 면역 무시",
+      "냉기 저항 +-90~-70%"
+    ]
+  },
+  {
+    "id": "crafted-cold-rupture",
+    "nameKo": "Crafted Cold Rupture",
+    "nameEn": "Crafted Cold Rupture",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "misc",
+    "mods": [
+      "몬스터 냉기 면역 무시",
+      "냉기 저항 +-70%",
+      "[미변환:gelid-affix1 1]",
+      "[미변환:gelid-affix2 1]",
+      "[미변환:gelid-affix3 1]",
+      "[미변환:gelid-affix4 1]",
+      "[미변환:gelid-affix5 1]",
+      "[미변환:gelid-affix6 1]"
+    ]
+  },
+  {
+    "id": "precrafted-flame-rift",
+    "nameKo": "PreCrafted Flame Rift",
+    "nameEn": "PreCrafted Flame Rift",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 화염 면역 무시",
+      "화염 저항 +-90~-70%"
+    ]
+  },
+  {
+    "id": "precrafted-crack-of-the-heavens",
+    "nameKo": "PreCrafted Crack of the Heavens",
+    "nameEn": "PreCrafted Crack of the Heavens",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 번개 면역 무시",
+      "번개 저항 +-90~-70%"
+    ]
+  },
+  {
+    "id": "precrafted-rotting-fissure",
+    "nameKo": "PreCrafted Rotting Fissure",
+    "nameEn": "PreCrafted Rotting Fissure",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 독 면역 무시",
+      "독 저항 +-90~-70%"
+    ]
+  },
+  {
+    "id": "precrafted-bone-break",
+    "nameKo": "PreCrafted Bone Break",
+    "nameEn": "PreCrafted Bone Break",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 물리 면역 무시",
+      "받는 데미지 --20~-10%"
+    ]
+  },
+  {
+    "id": "precrafted-black-cleft",
+    "nameKo": "PreCrafted Black Cleft",
+    "nameEn": "PreCrafted Black Cleft",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "charm",
+    "mods": [
+      "몬스터 마법 면역 무시",
+      "마법 저항 +-65~-45%"
+    ]
+  },
+  {
+    "id": "crafted-flame-rift",
+    "nameKo": "Crafted Flame Rift",
+    "nameEn": "Crafted Flame Rift",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "misc",
+    "mods": [
+      "몬스터 화염 면역 무시",
+      "화염 저항 +-70%",
+      "[미변환:incendiary-affix1 1]",
+      "[미변환:incendiary-affix2 1]",
+      "[미변환:incendiary-affix3 1]",
+      "[미변환:incendiary-affix4 1]",
+      "[미변환:incendiary-affix6 1]"
+    ]
+  },
+  {
+    "id": "crafted-crack-of-the-heavens",
+    "nameKo": "Crafted Crack of the Heavens",
+    "nameEn": "Crafted Crack of the Heavens",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "misc",
+    "mods": [
+      "몬스터 번개 면역 무시",
+      "번개 저항 +-70%",
+      "[미변환:magnetic-affix1 1]",
+      "[미변환:magnetic-affix2 1]",
+      "[미변환:magnetic-affix3 1]",
+      "[미변환:magnetic-affix4 1]",
+      "[미변환:magnetic-affix6 1]"
+    ]
+  },
+  {
+    "id": "crafted-rotting-fissure",
+    "nameKo": "Crafted Rotting Fissure",
+    "nameEn": "Crafted Rotting Fissure",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "misc",
+    "mods": [
+      "몬스터 독 면역 무시",
+      "독 저항 +-70%",
+      "[미변환:virulent-affix1 1]",
+      "[미변환:virulent-affix2 1]",
+      "[미변환:virulent-affix3 1]",
+      "[미변환:virulent-affix4 1]",
+      "[미변환:virulent-affix6 1]"
+    ]
+  },
+  {
+    "id": "crafted-bone-break",
+    "nameKo": "Crafted Bone Break",
+    "nameEn": "Crafted Bone Break",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "misc",
+    "mods": [
+      "몬스터 물리 면역 무시",
+      "받는 데미지 --10%",
+      "[미변환:breaching-affix1 1]",
+      "[미변환:breaching-affix2 1]",
+      "[미변환:breaching-affix3 1]",
+      "[미변환:breaching-affix4 1]",
+      "[미변환:breaching-affix6 1]"
+    ]
+  },
+  {
+    "id": "crafted-black-cleft",
+    "nameKo": "Crafted Black Cleft",
+    "nameEn": "Crafted Black Cleft",
+    "base": "그랜드 차암",
+    "qlvl": 69,
+    "levelReq": 75,
+    "category": "misc",
+    "mods": [
+      "몬스터 마법 면역 무시",
+      "마법 저항 +-45%",
+      "[미변환:mystical-affix1 1]",
+      "[미변환:mystical-affix2 1]",
+      "[미변환:mystical-affix3 1]",
+      "[미변환:mystical-affix4 1]",
+      "[미변환:mystical-affix6 1]"
+    ]
+  }
+]

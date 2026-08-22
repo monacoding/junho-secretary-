@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.junho.newsroom-balance</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/bin/node</string>
+    <string>/Users/gimtaehyeong/junho/src/balance-cli.js</string>
+    <string>apply</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/gimtaehyeong/junho</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <!-- 운영 매니저 배수현 — 하루 한 번 지면 균형을 보고 손잡이를 돌린다.
+       아침 9시: 어제 하루치가 온전히 집계된 뒤이고, 그날 발행이 본격화되기 전이라
+       조정이 그날 하루에 그대로 반영된다.
+       하루 한 번인 이유: 더 자주 돌리면 어제 하루의 사고를 추세로 오해하고,
+       손잡이가 흔들려 무엇이 효과였는지 알 수 없게 된다. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key><integer>9</integer>
+    <key>Minute</key><integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/newsroom-balance.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/newsroom-balance.log</string>
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>

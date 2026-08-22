@@ -1,0 +1,107 @@
+# CONVERT-MANUAL-REVIEW.md — T2.1 변환 자동 로그 (convert_data.ts 실행 결과)
+
+이 파일은 `pnpm exec tsx scripts/convert_data.ts` 실행 시 자동 생성/갱신된다.
+한글명 미확인, 베이스 아이템 정보 누락, mods 미변환 스탯 코드를 모아둔다 — PLAN.md 검증 필요 절로 옮길 항목을 여기서 추린다.
+
+- 총 100건
+
+- Spire of Honor mods 미확인/미변환: dmg-dem/lvl(par=12, undefined~undefined)
+- Guardian Angel mods 미확인/미변환: att-dem/lvl(par=5, undefined~undefined)
+- Blackoak Shield mods 미확인/미변환: abs-cold/lvl(par=5, undefined~undefined)
+- The Rising Sun mods 미확인/미변환: abs-fire/lvl(par=6, undefined~undefined)
+- Tomb Reaver mods 미확인/미변환: reanimate(par=1, 10~10)
+- Hellrack mods 미확인/미변환: dmg-elem(par=33, 63~324)
+- Ormus' Robes mods 미확인/미변환: skill-rand(par=3, 36~60)
+- Gheed's Fortune mods 미확인/미변환: cheap(par=-, 10~15)
+- Sandstorm Trek mods 미확인/미변환: stam/lvl(par=8, undefined~undefined)
+- Hellfire Torch mods 미확인/미변환: randclassskill(par=-, 0~7), hit-skill(par=197, 5~10)
+- 유니크 한글명 미확인: Cold Rupture
+- 유니크 한글명 미확인: Flame Rift
+- 유니크 한글명 미확인: Crack of the Heavens
+- 유니크 한글명 미확인: Rotting Fissure
+- 유니크 한글명 미확인: Bone Break
+- 유니크 한글명 미확인: Black Cleft
+- 유니크 한글명 미확인: Ars Al'Diablolos
+- Ars Al'Diablolos: 베이스 아이템 한글명 미확인(code=waf, en=Blasphemous Grimoire)
+- Ars Al'Diablolos mods 미확인/미변환: skilltab(par=23, 2~2), skill(par=Apocalypse, 3~5)
+- 유니크 한글명 미확인: Ars Tor'Baalos
+- Ars Tor'Baalos: 베이스 아이템 한글명 미확인(code=wae, en=Blasphemous Compendium)
+- Ars Tor'Baalos mods 미확인/미변환: skilltab(par=21, 2~2), skill(par=Demonic Mastery, 2~3), skill(par=Blood Boil, 2~4), skill(par=Engorge, 2~3), skill(par=Consume, 2~3)
+- 유니크 한글명 미확인: Ars Dul'Mephistos
+- Ars Dul'Mephistos: 베이스 아이템 한글명 미확인(code=wac, en=Occult Tome)
+- Ars Dul'Mephistos mods 미확인/미변환: war(par=-, 2~2)
+- 유니크 한글명 미확인: Measured Wrath
+- Measured Wrath: 베이스 아이템 한글명 미확인(code=wa6, en=Burnt Text)
+- Measured Wrath mods 미확인/미변환: war(par=-, 1~1), gethit-skill(par=Ring of Fire, 5~25), skill(par=Summon Tainted, 1~3), skill(par=Ring of Fire, 1~3), skill(par=Flame Wave, 1~3)
+- 유니크 한글명 미확인: Dreadfang
+- Dreadfang mods 미확인/미변환: skill(par=Mirrored Blades, 3~3)
+- 유니크 한글명 미확인: Wraithstep
+- Wraithstep mods 미확인/미변환: skilltab-war(par=-, 1~1)
+- 유니크 한글명 미확인: Bloodpact Shard
+- Bloodpact Shard mods 미확인/미변환: skill(par=Blood Oath, 2~3), skill(par=Blood Boil, 2~3), skill(par=Bind Demon, 1~3)
+- 유니크 한글명 미확인: Sling
+- Sling mods 미확인/미변환: oskill(par=Townportal O Skill, 1~1)
+- 유니크 한글명 미확인: Opalvein
+- Opalvein mods 미확인/미변환: att-skill(par=Flame Wave, 2~15), magdam-rand(par=-, 1~1)
+- 유니크 한글명 미확인: Entropy Locket
+- Entropy Locket mods 미확인/미변환: hit-skill(par=Miasma Chains, 4~19)
+- 유니크 한글명 미확인: Gheed's Wager
+- 유니크 한글명 미확인: Unique Warlock Helm
+- 유니크 한글명 미확인: Defender's Bile
+- 유니크 한글명 미확인: Guardian's Thunder
+- Guardian's Thunder mods 미확인/미변환: Gethit-skill(par=235, 1~25)
+- 유니크 한글명 미확인: Protector's Frost
+- 유니크 한글명 미확인: Defender's Fire
+- 유니크 한글명 미확인: Protector's Stone
+- Protector's Stone mods 미확인/미변환: pierce-dmg(par=-, 5~10)
+- 유니크 한글명 미확인: Guardian's Light
+- Guardian's Light mods 미확인/미변환: Gethit-skill(par=387, 1~25)
+- 유니크 한글명 미확인: PreCrafted Cold Rupture
+- 유니크 한글명 미확인: Crafted Cold Rupture
+- Crafted Cold Rupture mods 미확인/미변환: Gelid-Affix1(par=-, 1~1), Gelid-Affix2(par=-, 1~1), Gelid-Affix3(par=-, 1~1), Gelid-Affix4(par=-, 1~1), Gelid-Affix5(par=-, 1~1), Gelid-Affix6(par=-, 1~1)
+- 유니크 한글명 미확인: PreCrafted Flame Rift
+- 유니크 한글명 미확인: PreCrafted Crack of the Heavens
+- 유니크 한글명 미확인: PreCrafted Rotting Fissure
+- 유니크 한글명 미확인: PreCrafted Bone Break
+- 유니크 한글명 미확인: PreCrafted Black Cleft
+- 유니크 한글명 미확인: Crafted Flame Rift
+- Crafted Flame Rift mods 미확인/미변환: Incendiary-Affix1(par=-, 1~1), Incendiary-Affix2(par=-, 1~1), Incendiary-Affix3(par=-, 1~1), Incendiary-Affix4(par=-, 1~1), Incendiary-Affix6(par=-, 1~1)
+- 유니크 한글명 미확인: Crafted Crack of the Heavens
+- Crafted Crack of the Heavens mods 미확인/미변환: Magnetic-Affix1(par=-, 1~1), Magnetic-Affix2(par=-, 1~1), Magnetic-Affix3(par=-, 1~1), Magnetic-Affix4(par=-, 1~1), Magnetic-Affix6(par=-, 1~1)
+- 유니크 한글명 미확인: Crafted Rotting Fissure
+- Crafted Rotting Fissure mods 미확인/미변환: Virulent-Affix1(par=-, 1~1), Virulent-Affix2(par=-, 1~1), Virulent-Affix3(par=-, 1~1), Virulent-Affix4(par=-, 1~1), Virulent-Affix6(par=-, 1~1)
+- 유니크 한글명 미확인: Crafted Bone Break
+- Crafted Bone Break mods 미확인/미변환: Breaching-Affix1(par=-, 1~1), Breaching-Affix2(par=-, 1~1), Breaching-Affix3(par=-, 1~1), Breaching-Affix4(par=-, 1~1), Breaching-Affix6(par=-, 1~1)
+- 유니크 한글명 미확인: Crafted Black Cleft
+- Crafted Black Cleft mods 미확인/미변환: Mystical-Affix1(par=-, 1~1), Mystical-Affix2(par=-, 1~1), Mystical-Affix3(par=-, 1~1), Mystical-Affix4(par=-, 1~1), Mystical-Affix6(par=-, 1~1)
+- 세트아이템 한글명 미확인: Bane's Authority
+- 세트아이템 한글명 미확인: Bane's Oathmaker
+- 세트아이템 한글명 미확인: Bane's Wraithskin
+- Griswold's Valor mods 미확인/미변환: abs-cold/lvl(par=-, 2~2)
+- 세트아이템 한글명 미확인: Horazon's Countenance
+- Horazon's Countenance mods 미확인/미변환: war(par=-, 1~1)
+- 세트아이템 한글명 미확인: Horazon's Dominion
+- Horazon's Dominion mods 미확인/미변환: skilltab(par=21, 2~2)
+- 세트아이템 한글명 미확인: Horazon's Hold
+- 세트아이템 한글명 미확인: Horazon's Legacy
+- 세트아이템 한글명 미확인: Horazon's Secrets
+- Horazon's Secrets: 베이스 아이템 한글명 미확인(code=wad, en=Occult Codex)
+- Horazon's Secrets mods 미확인/미변환: skilltab(par=22, 2~2)
+- 세트아이템 한글명 미확인: Warlord's Authority
+- 세트아이템 한글명 미확인: Warlord's Conquest
+- 세트아이템 한글명 미확인: Warlord's Crushers
+- 세트아이템 한글명 미확인: Warlord's Lust
+- 세트아이템 한글명 미확인: Warlord's Mantle
+- Arctic Gear 풀세트보너스 미변환: dmg-cold/lvl(undefined~undefined)
+- 세트 한글명 미확인: Bane's Garments
+- Heaven's Brethren 세트 부분보너스 미변환: dmg-fire/lvl(undefined~undefined)
+- 세트 한글명 미확인: Horazon's Splendor
+- Horazon's Splendor 풀세트보너스 미변환: war(3~3)
+- Milabrega's Regalia 세트 부분보너스 미변환: dmg-ltng/lvl(undefined~undefined)
+- Naj's Ancient Set 세트 부분보너스 미변환: mag%/lvl(undefined~undefined)
+- Natalya's Odium 풀세트보너스 미변환: fade(1~1)
+- Trang-Oul's Avatar 세트 부분보너스 미변환: oskill(18~18)
+- Trang-Oul's Avatar 세트 부분보너스 미변환: oskill(13~13)
+- Trang-Oul's Avatar 세트 부분보너스 미변환: oskill(10~10)
+- Vidala's Rig 풀세트보너스 미변환: dmg-cold/lvl(undefined~undefined)
+- 세트 한글명 미확인: Warlord's Glory

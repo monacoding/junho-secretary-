@@ -1,7 +1,7 @@
 // AI 트렌드 브리핑 — arXiv 신규 논문을 모아 claude 로 한국어 요약(한준호 톤).
 //   node src/ai-brief.js            # 최근 cs.AI/CL/LG 요약 출력
 // arXiv Atom API 는 인증 없이 XML 을 주므로 내장 fetch + 경량 정규식으로 파싱(의존성 0).
-import "./config.js";
+import { USER_CALL } from "./config.js";
 import { runClaudeText } from "./claude-agent.js";
 import { HANJUNHO_TONE } from "./secretary-brain.js";
 
@@ -47,16 +47,16 @@ export async function buildAiBrief({ maxItems = 6, categories = DEFAULT_CATS, de
   try {
     entries = await fetchArxiv({ categories, maxResults: Math.max(maxItems * 2, 12), fetchImpl: deps.fetchImpl });
   } catch (e) {
-    return `형, arXiv 가져오다 막혔어 😢 (${e.message})`;
+    return `${USER_CALL}, arXiv 가져오다 막혔어 😢 (${e.message})`;
   }
-  if (!entries.length) return "형, 오늘은 새로 올라온 게 안 보이네!";
+  if (!entries.length) return `${USER_CALL}, 오늘은 새로 올라온 게 안 보이네!`;
 
   const list = entries.slice(0, maxItems * 2).map((e, i) =>
     `${i + 1}. ${e.title}\n   ${e.summary.slice(0, 300)}\n   ${e.link}`).join("\n");
   const prompt = [
     HANJUNHO_TONE,
     "",
-    `아래 arXiv 최신 논문 후보 중 형(조선 엔지니어 + AI 관심)에게 유용한 ${maxItems}개를 골라`,
+    `아래 arXiv 최신 논문 후보 중 ${USER_CALL}(조선 엔지니어 + AI 관심)에게 유용한 ${maxItems}개를 골라`,
     "각각 한국어로 '제목 한 줄 요약 + 왜 중요한지 한 줄'로 정리해줘. 과장 없이 핵심만.",
     "맨 위에 'AI 브리핑 📡' 한 줄, 각 항목은 번호로. 링크도 붙여.",
     "",

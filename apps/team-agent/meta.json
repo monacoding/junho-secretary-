@@ -1,0 +1,1 @@
+{ "name": "상선제품개발팀 팀 에이전트", "description": "Claude 웹 느낌의 팀 전용 AI 에이전트 프론트엔드(프로토타입). Chat·Agent 탭, @멘션 페르소나, 팀 공유폴더 저장. mock 동작, 회사 LLM·DB는 callLLM/saveToTeamDB로 격리.", "stack": "React+Tailwind CDN (빌드 불필요)", "status": "prototype" }

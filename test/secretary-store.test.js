@@ -87,4 +87,23 @@ test("reminder: dueReminders 경계 + markReminderFired(1회성/반복)", () => 
   assert.equal(after.done, false);
 });
 
+test("findFreeSlots: 일정 사이 빈 시간", () => {
+  S.addSchedule({ date: "2026-08-01", time: "10:00", title: "A" });
+  S.addSchedule({ date: "2026-08-01", time: "13:00", title: "B" });
+  const slots = S.findFreeSlots({ date: "2026-08-01" }); // 09~22, 각 60분 점유 가정
+  assert.ok(slots.some((s) => s.start === "11:00" && s.end === "13:00"));
+  assert.ok(slots.some((s) => s.start === "14:00" && s.end === "22:00"));
+  assert.ok(slots.some((s) => s.start === "09:00" && s.end === "10:00"));
+});
+
+test("매월 반복: markReminderFired 가 다음달로(말일 클램프)", () => {
+  S.addReminder({ datetime: "2026-01-31 09:00", text: "월말보고", repeat: "매월" });
+  const at = new Date(S.kstToEpoch("2026-01-31 09:05"));
+  const due = S.dueReminders(at).find((r) => r.text === "월말보고");
+  S.markReminderFired(due, at);
+  const after = S.listReminders().find((r) => r.text === "월말보고");
+  assert.equal(after.datetime, "2026-02-28 09:00"); // 2월은 28일로 클램프
+  assert.equal(after.done, false);
+});
+
 test.after(() => rmSync(TMP, { recursive: true, force: true }));

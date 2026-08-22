@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.junho.coupang-auto</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/gimtaehyeong/junho/src/coupang-bot.js</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/gimtaehyeong/junho</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <!-- 유튜브 올스탑(2026-07-22) — 글만 발행하고 쇼츠 대기열에는 넣지 않는다. -->
+    <key>COUPANG_SHORTS</key>
+    <string>0</string>
+  </dict>
+  <!-- 상주 루프 — 한 편(트렌드 조사 → 상품 선정 → detail.press 발행 → 쇼츠 대기열 투입)을
+       끝내면 쿨다운만 쉬고 바로 다음 편으로 이어간다. 하루 편수 상한 없음.
+       KeepAlive 로 죽으면 되살리되, ThrottleInterval 로 크래시 폭주는 막는다. -->
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>300</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/coupang-auto.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/gimtaehyeong/junho/secretary/bg/coupang-auto.err</string>
+</dict>
+</plist>
