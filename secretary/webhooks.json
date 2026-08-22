@@ -1,0 +1,15 @@
+{
+  "note": {
+    "action": "notify",
+    "desc": "빠른 메모/알림 — 페이로드를 형 텔레그램으로 전달"
+  },
+  "junho": {
+    "action": "claude",
+    "desc": "한준호 자유 처리 — message 필드를 한준호가 읽고 알아서 처리"
+  },
+  "stock": {
+    "action": "claude",
+    "prompt": "주가/시장 알림 신호야. 내용을 확인하고 중요하면 형에게 요점만 보고해.",
+    "desc": "시세 알림 등 시장 신호"
+  }
+}

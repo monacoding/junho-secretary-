@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ARGUS — Control Valve Sizing for Incompressible Fluids · Technical Intelligence Note</title>
+<style>
+  :root{
+    --navy:#0A2540; --navy2:#123a5e; --steel:#1C6FB0; --steelbg:#eef4fa;
+    --brass:#C39A4E; --ink:#1a2229; --mut:#5c6b78; --line:#d7dee5; --soft:#f6f9fc;
+  }
+  @page { size: A4; margin: 20mm 17mm 18mm 17mm; }
+  *{ box-sizing:border-box; }
+  html{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{ font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",Helvetica,Arial,sans-serif;
+    color:var(--ink); font-size:10px; line-height:1.6; margin:0; }
+  .page{ page-break-before:always; break-before:page; position:relative; min-height:246mm; padding-bottom:13mm; }
+  .page:first-child{ page-break-before:avoid; break-before:avoid; }
+
+  .sym{ display:inline-block; vertical-align:middle; }
+  .phead .sym{ width:13px; height:13px; margin-right:6px; color:var(--navy); }
+
+  .pgfoot{ position:absolute; bottom:0; left:0; right:0; height:9mm;
+    border-top:1px solid var(--line); color:var(--mut); font-size:7.5px;
+    display:flex; justify-content:space-between; align-items:center; padding-top:4px; }
+  .pgfoot .c{ color:var(--brass); font-weight:700; letter-spacing:.5px; }
+  .pgfoot b{ color:var(--navy); } .pgfoot .pg{ color:var(--navy); font-weight:700; }
+
+  .cover{ min-height:250mm; display:flex; flex-direction:column; }
+  .cover-band{ background:var(--navy); color:#fff; margin:-20mm -17mm 0; padding:26mm 17mm 11mm; position:relative; }
+  .cover-band::after{ content:""; position:absolute; left:17mm; right:17mm; bottom:6mm; height:2px; background:var(--brass); }
+  .brandrow{ display:flex; justify-content:space-between; align-items:center; }
+  .mark{ display:flex; align-items:center; gap:13px; }
+  .mark .sym{ width:50px; height:50px; color:var(--brass); }
+  .mark .nm{ font-size:25px; font-weight:800; letter-spacing:7px; line-height:1; }
+  .mark .tg{ font-size:7px; letter-spacing:3.4px; color:#9fc0dd; margin-top:5px; }
+  .disc{ text-align:right; font-size:7.5px; letter-spacing:2px; color:#9fc0dd; line-height:1.8; }
+
+  .cover-mid{ flex:1; padding:24mm 2mm 0; }
+  .doctype{ color:var(--steel); font-weight:800; letter-spacing:4px; font-size:11px; }
+  .cover h1{ font-size:29px; line-height:1.18; color:var(--navy); margin:8px 0 6px; letter-spacing:-0.5px; font-weight:800; }
+  .cover .sub{ font-size:12px; color:var(--mut); font-weight:500; max-width:155mm; }
+  .rule{ height:3px; width:64px; background:var(--brass); margin:16px 0 0; }
+
+  .infobox{ margin-top:18mm; border:1px solid var(--line); border-top:3px solid var(--navy); }
+  .infobox table{ width:100%; border-collapse:collapse; }
+  .infobox td{ padding:6px 12px; font-size:9px; border-bottom:1px solid var(--line); }
+  .infobox tr td:nth-child(odd){ color:var(--mut); width:24%; background:var(--soft); font-weight:600; letter-spacing:.3px; }
+  .infobox tr td:nth-child(even){ color:var(--navy); font-weight:700; }
+  .infobox tr:last-child td{ border-bottom:none; }
+
+  .signbox{ margin-top:8mm; }
+  .signbox table{ width:100%; border-collapse:collapse; font-size:8.5px; }
+  .signbox th{ background:var(--navy); color:#fff; padding:5px 8px; text-align:left; font-weight:600; letter-spacing:.5px; }
+  .signbox td{ border:1px solid var(--line); padding:9px 8px; height:34px; vertical-align:bottom; color:var(--navy); font-weight:600; }
+  .signbox .role{ color:var(--mut); font-weight:600; font-size:8px; }
+  .conf{ margin-top:7mm; font-size:7.5px; color:var(--mut); border-top:1px solid var(--line); padding-top:5px; line-height:1.7; }
+  .conf b{ color:var(--brass); letter-spacing:1px; }
+
+  .phead{ display:flex; justify-content:space-between; align-items:center;
+          border-bottom:1.5px solid var(--navy); padding-bottom:5px; margin-bottom:12px; }
+  .phead .l{ font-size:8px; letter-spacing:2px; color:var(--navy); font-weight:800; display:flex; align-items:center; }
+  .phead .r{ font-size:7.5px; color:var(--mut); }
+
+  h2{ font-size:14px; color:var(--navy); margin:16px 0 7px; font-weight:800; letter-spacing:-.2px; }
+  h2 .no{ color:var(--brass); margin-right:8px; }
+  h3{ font-size:10.5px; color:var(--navy2); margin:12px 0 4px; font-weight:700; }
+  h3 .no{ color:var(--steel); margin-right:6px; }
+  p{ margin:5px 0; }
+  .lead{ font-weight:700; color:var(--navy); }
+
+  table.data{ width:100%; border-collapse:collapse; margin:7px 0 11px; font-size:8.6px; }
+  table.data th{ background:var(--navy); color:#fff; padding:5px 6px; text-align:left; font-weight:600; }
+  table.data td{ padding:4px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.data tr:nth-child(even) td{ background:var(--soft); }
+  .c{ text-align:center; }
+
+  ul,ol{ margin:5px 0 9px; padding-left:18px; } li{ margin:2.5px 0; }
+  .callout{ background:var(--steelbg); border-left:4px solid var(--steel); border-radius:0 5px 5px 0; padding:9px 13px; margin:9px 0; }
+  .warn{ background:#fdf6ea; border-left:4px solid var(--brass); border-radius:0 5px 5px 0; padding:9px 13px; margin:9px 0; }
+  .warn b{ color:#9a6512; }
+  .eqbox{ background:#f2f6fa; border:1px solid #d5e0ea; border-radius:6px; padding:10px 14px; margin:8px 0; }
+  .eqbox .lbl{ float:right; color:var(--brass); font-weight:800; font-size:9px; }
+  .eq{ font-family:"SF Mono",ui-monospace,monospace; font-size:11.5px; color:var(--navy); font-weight:600; }
+  .eqi{ font-family:"SF Mono",ui-monospace,monospace; background:#eef2f5; padding:1px 6px; border-radius:4px; font-size:9px; color:var(--navy); }
+  .kfig{ display:flex; gap:10px; margin:9px 0; }
+  .kfig .k{ flex:1; border:1px solid var(--line); border-top:3px solid var(--steel); border-radius:4px; padding:8px 10px; }
+  .kfig .k .n{ font-size:15px; font-weight:800; color:var(--navy); }
+  .kfig .k .t{ font-size:7.4px; color:var(--mut); letter-spacing:.2px; }
+
+  .toc .row{ display:flex; align-items:baseline; font-size:9.5px; padding:5px 0; border-bottom:1px dotted var(--line); }
+  .toc .row .s{ color:var(--brass); font-weight:800; width:26px; }
+  .toc .row .t{ color:var(--navy); font-weight:600; }
+  .toc .row .d{ flex:1; } .toc .row .p{ color:var(--mut); font-weight:700; }
+
+  table.nom{ width:100%; border-collapse:collapse; font-size:8.4px; }
+  table.nom td{ padding:3.2px 8px; border-bottom:1px solid var(--line); }
+  table.nom td:first-child{ color:var(--navy); font-weight:700; width:20%; font-family:"SF Mono",ui-monospace,monospace; }
+
+  .refs{ font-size:8px; color:var(--mut); } .refs li{ margin:3.5px 0; }
+  .endnote{ margin-top:14px; padding-top:7px; border-top:1px solid var(--line); color:var(--mut); font-size:7.6px; }
+</style>
+</head>
+<body>
+
+<!-- ===== COVER ===== -->
+<section class="page cover">
+  <div class="cover-band">
+    <div class="brandrow">
+      <div class="mark">
+        <svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><circle cx="50" cy="50" r="46"/><line x1="50" y1="3" x2="50" y2="12"/><line x1="50" y1="88" x2="50" y2="97"/><line x1="3" y1="50" x2="12" y2="50"/><line x1="88" y1="50" x2="97" y2="50"/><path d="M12 50 Q50 21 88 50 Q50 79 12 50 Z"/></g><circle cx="50" cy="50" r="12.5" fill="currentColor"/></svg>
+        <div><div class="nm">ARGUS</div><div class="tg">INTELLIGENCE &nbsp;·&nbsp; ANALYSIS &nbsp;·&nbsp; ADVISORY</div></div>
+      </div>
+      <div class="disc">TECHNICAL INTELLIGENCE<br>PROCESS · CONTROL VALVES<br>REF. ARG-TN-002</div>
+    </div>
+  </div>
+
+  <div class="cover-mid">
+    <div class="doctype">TECHNICAL INTELLIGENCE NOTE</div>
+    <h1>Control Valve Sizing<br>for Incompressible Fluids</h1>
+    <div class="sub">ANSI/ISA-75.01.01 (IEC 60534-2-1) §6 — 액체 유량식·초킹(choked flow)·적용 한계 분석</div>
+    <div class="rule"></div>
+
+    <div class="infobox">
+      <table>
+        <tr><td>Document No.</td><td>ARG-TN-002</td><td>Revision</td><td>0</td></tr>
+        <tr><td>Issue Date</td><td>2026-07-03</td><td>Status</td><td>Issued for Information (IFI)</td></tr>
+        <tr><td>Practice</td><td>Technical Intelligence</td><td>Category</td><td>Technical Note</td></tr>
+        <tr><td>Domain</td><td>Process / Control Valves</td><td>Classification</td><td>Confidential</td></tr>
+      </table>
+    </div>
+
+    <div class="signbox">
+      <table>
+        <tr><th style="width:34%">Prepared by</th><th style="width:33%">Reviewed by</th><th style="width:33%">Approved by</th></tr>
+        <tr>
+          <td>한준호<div class="role">Analyst · 2026-07-03</div></td>
+          <td>&nbsp;<div class="role">Senior Analyst · &nbsp;</div></td>
+          <td>태형<div class="role">Principal · &nbsp;</div></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="conf">
+      <b>CONFIDENTIAL —</b> 본 문서는 ARGUS의 내부 분석 산출물로서 정보 제공 목적으로 배포된다. 수록된 분석은 참조용이며,
+      실제 사이징 적용 전 원 표준(ANSI/ISA-75.01.01 / IEC 60534-2-1) 원문 확인을 전제로 한다. © 2026 ARGUS. All rights reserved.
+    </div>
+  </div>
+</section>
+
+<!-- ===== DOCUMENT CONTROL ===== -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · DOCUMENT CONTROL</span><span class="r">ARG-TN-002 · Rev. 0</span></div>
+
+  <h2><span class="no">A.</span>개정 이력 &nbsp;(Revision History)</h2>
+  <table class="data">
+    <thead><tr><th style="width:9%">Rev.</th><th style="width:14%">Date</th><th>Description</th><th style="width:14%">Prep.</th><th style="width:14%">Appr.</th></tr></thead>
+    <tbody>
+      <tr><td class="c">0</td><td>2026-07-03</td><td>최초 발행 (Issued for Information)</td><td>한준호</td><td>태형</td></tr>
+      <tr><td class="c">—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="no">B.</span>근거 &amp; 범위 &nbsp;(Basis &amp; Scope)</h2>
+  <table class="data">
+    <thead><tr><th style="width:30%">Item</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Primary Standard</td><td>ANSI/ISA-75.01.01 (IEC 60534-2-1 Mod) — Flow Equations for Sizing Control Valves, §6 (비압축성 유체)</td></tr>
+      <tr><td>Scope</td><td>난류·단상·비압축성(액체) 유동에 대한 유량식, 사이징 압력차, 초크 조건, 적용 한계</td></tr>
+      <tr><td>Out of Scope</td><td>압축성 유체(§7), 소음 예측(IEC 60534-8), 용량 시험(ISA-75.02 / IEC 60534-2-3)</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="no">C.</span>기호 &amp; 약어 &nbsp;(Nomenclature)</h2>
+  <table class="nom">
+    <tr><td>Q</td><td>체적 유량 (volumetric flow rate)</td></tr>
+    <tr><td>C</td><td>유량계수 (flow coefficient) — Kv 또는 Cv</td></tr>
+    <tr><td>N₁</td><td>단위 환산 상수 (단위계 및 Kv/Cv 선택에 의존)</td></tr>
+    <tr><td>F_P</td><td>배관형상계수 (piping geometry factor) — 밸브·배관 동일 구경 시 1</td></tr>
+    <tr><td>F_LP</td><td>배관 결합 압력회복계수 (combined liquid pressure recovery + F_P)</td></tr>
+    <tr><td>F_L</td><td>액체 압력회복계수 (liquid pressure recovery factor)</td></tr>
+    <tr><td>F_F</td><td>액체 임계압력비 계수 (liquid critical pressure ratio factor)</td></tr>
+    <tr><td>ΔP</td><td>밸브 전후 실제 압력차 (P₁ − P₂)</td></tr>
+    <tr><td>ΔP_sizing</td><td>사이징용 압력차 = min(ΔP, ΔP_choked)</td></tr>
+    <tr><td>ΔP_choked</td><td>초크 압력차 (choked pressure differential)</td></tr>
+    <tr><td>P₁ · P_v · P_c</td><td>입구 절대압 · (입구온도) 증기압 · 임계압</td></tr>
+    <tr><td>ρ₁/ρ₀</td><td>유체/기준수 밀도비 = 비중 (specific gravity, SG)</td></tr>
+    <tr><td>Re_V</td><td>밸브 레이놀즈수 (valve Reynolds number)</td></tr>
+  </table>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-002</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">2 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ===== TOC + EXEC ===== -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TABLE OF CONTENTS</span><span class="r">ARG-TN-002 · Rev. 0</span></div>
+  <h2 style="margin-top:2px">목차 &nbsp;(Contents)</h2>
+  <div class="toc">
+    <div class="row"><span class="s">1</span><span class="t">개요 및 적용 범위 &nbsp;(Introduction &amp; Scope)</span><span class="d"></span><span class="p">4</span></div>
+    <div class="row"><span class="s">2</span><span class="t">기본 유량 모델 &nbsp;(Fundamental Flow Model, Eq.1)</span><span class="d"></span><span class="p">4</span></div>
+    <div class="row"><span class="s">3</span><span class="t">사이징 압력차와 초킹 &nbsp;(Sizing ΔP &amp; Choked Flow, Eq.2–4)</span><span class="d"></span><span class="p">5</span></div>
+    <div class="row"><span class="s">4</span><span class="t">물리적 해석 &nbsp;(Physical Interpretation)</span><span class="d"></span><span class="p">6</span></div>
+    <div class="row"><span class="s">5</span><span class="t">적용 한계 &nbsp;(Applicability Limits)</span><span class="d"></span><span class="p">7</span></div>
+    <div class="row"><span class="s">6</span><span class="t">결론 및 실무 권고 &nbsp;(Conclusions &amp; Practice Notes)</span><span class="d"></span><span class="p">7</span></div>
+    <div class="row"><span class="s">7</span><span class="t">참고문헌 &nbsp;(References)</span><span class="d"></span><span class="p">8</span></div>
+  </div>
+
+  <h2 style="margin-top:20px">요약 &nbsp;(Executive Summary)</h2>
+  <div class="callout">
+    <p style="margin-top:0">ANSI/ISA-75.01.01(IEC 60534-2-1) §6은 <b>난류·단상·비압축성(액체)</b> 조건에서 제어밸브의 필요 유량계수(Kv/Cv)를 결정하는 표준 절차를 규정한다.
+    핵심은 ① 기본 유량식 <span class="eqi">Q = C·N₁·F_P·√(ΔP_sizing/(ρ₁/ρ₀))</span>, ② 사이징 압력차의 <b>초크 상한</b> <span class="eqi">ΔP_sizing = min(ΔP, ΔP_choked)</span>, ③ 물리계수 F_L·F_F에 의한 초크 판정이다.</p>
+    <p style="margin-bottom:0"><span class="lead">핵심 판단:</span> 초크(choked flow)가 걸리면 하류 압력을 더 낮춰도 유량이 포화되므로, ΔP 상한을 적용하지 않으면 밸브가 <b>과소사이징</b>된다. 본식은 단성분·단상 액체에만 엄밀 적용되며, <b>Re_V ≥ 10,000</b>(난류)에서만 유효하다.</p>
+  </div>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-002</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">3 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ===== SEC 1 & 2 ===== -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TECHNICAL INTELLIGENCE NOTE</span><span class="r">ARG-TN-002 · Rev. 0</span></div>
+
+  <h2><span class="no">1</span>개요 및 적용 범위</h2>
+  <p>본 노트는 ANSI/ISA-75.01.01(IEC 60534-2-1) <b>§6 — 비압축성 유체 사이징 식</b>을 분석한다. 이 절은 <b>난류(fully-developed turbulent) 단상 액체</b>가 제어밸브를 통과할 때의 유량·유량계수·압력차 관계를 정의하고, 초킹(choked flow) 및 비난류 조건에 대한 적용 한계를 규정한다.</p>
+  <div class="kfig">
+    <div class="k"><div class="n">Eq.1</div><div class="t">기본 유량 모델</div></div>
+    <div class="k"><div class="n">min</div><div class="t">ΔP_sizing 초크 상한</div></div>
+    <div class="k"><div class="n">0.96</div><div class="t">F_F (P_v→0 극한)</div></div>
+    <div class="k"><div class="n">10,000</div><div class="t">난류 하한 Re_V</div></div>
+  </div>
+
+  <h2><span class="no">2</span>기본 유량 모델 (Eq. 1)</h2>
+  <div class="eqbox"><span class="lbl">(1)</span><span class="eq">Q = C · N₁ · F_P · √( ΔP_sizing ⁄ (ρ₁/ρ₀) )</span></div>
+  <p>세 미지량(유량계수 C, 유량 Q, 압력차 ΔP) 중 <b>임의의 둘</b>이 주어지면 나머지를 계산한다. 각 항의 의미:</p>
+  <table class="data">
+    <thead><tr><th style="width:16%">항</th><th>의미 · 비고</th></tr></thead>
+    <tbody>
+      <tr><td>C</td><td>구하려는 <b>유량계수</b> (Kv 또는 Cv). 밸브 용량의 척도</td></tr>
+      <tr><td>N₁</td><td>단위 환산 상수 — 사용 단위계와 Kv/Cv 선택에 따라 값이 달라짐 (NOTE 1)</td></tr>
+      <tr><td>F_P</td><td><b>배관형상계수</b>. 밸브와 인접 배관 구경이 동일하면 <b>1</b>로 축약. 레듀서/확관 존재 시 &lt;1 (§8.1) (NOTE 2)</td></tr>
+      <tr><td>ρ₁/ρ₀</td><td>유체 밀도와 기준수 밀도의 비 = <b>비중(SG)</b></td></tr>
+      <tr><td>√ (제곱근)</td><td>베르누이 관계(운동에너지 ∝ 유속²)에서 유래 — 유량은 ΔP의 제곱근에 비례</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:9px;color:var(--mut)">적용 전제: 단성분·단상 유체. 액-액 혼합물은 ① 균질 ② 화학·열역학 평형 ③ 스로틀링이 다상영역서 충분히 이격 — 3조건 만족 시 <b>혼합밀도</b>를 ρ₁에 대입해 조건부 사용 가능.</p>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-002</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">4 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ===== SEC 3 ===== -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TECHNICAL INTELLIGENCE NOTE</span><span class="r">ARG-TN-002 · Rev. 0</span></div>
+
+  <h2><span class="no">3</span>사이징 압력차와 초킹 (Eq. 2–4)</h2>
+  <h3><span class="no">3.1</span>사이징 압력차 ΔP_sizing</h3>
+  <div class="eqbox"><span class="lbl">(2)</span><span class="eq">ΔP_sizing = min( ΔP , ΔP_choked )</span></div>
+  <p>Eq.1에 대입하는 압력차는 <b>실제 압력차와 초크 압력차 중 작은 값</b>이다. 이 절이 표준의 핵심 — 초크가 발생하면 실제 ΔP가 아무리 커도 사이징에는 초크값이 상한으로 쓰인다.</p>
+
+  <h3><span class="no">3.2</span>초크 압력차 ΔP_choked</h3>
+  <div class="eqbox"><span class="lbl">(3)</span><span class="eq">ΔP_choked = ( F_LP ⁄ F_P )² · ( P₁ − F_F · P_v )</span></div>
+  <p>상류압 고정 상태에서 압력차를 더 키워도 유량이 늘지 않는 지점이 <b>초킹</b>이다. 밸브와 배관 구경이 동일하면 <span class="eqi">(F_LP/F_P)² → F_L²</span>로 축약된다. F_L은 <b>액체 압력회복계수</b>로 밸브 형식에 따라 다르다(§3.4).</p>
+
+  <h3><span class="no">3.3</span>액체 임계압력비 계수 F_F</h3>
+  <div class="eqbox"><span class="lbl">(4)</span><span class="eq">F_F = 0.96 − 0.28 · √( P_v ⁄ P_c )</span></div>
+  <p>F_F는 초크 조건에서의 <b>겉보기 vena contracta 압력 ÷ 입구온도 증기압</b> 비율이다. 증기압이 0에 가까우면 <b>F_F ≈ 0.96</b>. 단성분 유체는 Fig. D.3 곡선 또는 Eq.4로 근사하며, 다성분 혼합물은 플래싱 모델의 대응상태 파라미터 적용 여부에 따라 유효성이 좌우된다.</p>
+
+  <h3><span class="no">3.4</span>밸브 형식과 F_L</h3>
+  <table class="data">
+    <thead><tr><th style="width:34%">밸브 형식</th><th style="width:22%">F_L (대략)</th><th>압력회복 / 초크 경향</th></tr></thead>
+    <tbody>
+      <tr><td>글로브 (single-seat)</td><td>≈ 0.90</td><td>회복 적음 → vena contracta 얕음 → <b>초크 늦음</b></td></tr>
+      <tr><td>세그먼트 볼 / 버터플라이</td><td>≈ 0.6 – 0.7</td><td>회복 큼 → vena contracta 깊음 → <b>초크 빠름</b></td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:9px;color:var(--mut)">즉 F_L이 클수록 ΔP_choked가 커져 초크까지 여유가 크다. 값은 제조사 시험데이터(ISA-75.02) 기준을 사용한다.</p>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-002</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">5 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ===== SEC 4 ===== -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TECHNICAL INTELLIGENCE NOTE</span><span class="r">ARG-TN-002 · Rev. 0</span></div>
+
+  <h2><span class="no">4</span>물리적 해석</h2>
+  <h3><span class="no">4.1</span>초킹(Choked Flow)의 메커니즘</h3>
+  <p>유체가 밸브 목(<b>vena contracta</b>, 축류 최소단면)을 지날 때 유속이 최대·정압이 최소가 된다. 이 최소압이 유체의 증기압까지 떨어지면 국부 기화(<b>플래싱</b>) 또는 기포 발생·붕괴(<b>캐비테이션</b>)가 일어나고, 이후 하류압을 더 낮춰도 <b>질량유량이 포화</b>된다 — 이것이 초킹이다. 표준은 이 상한을 Eq.2로 사이징에 강제 반영한다.</p>
+  <h3><span class="no">4.2</span>압력회복계수 F_L의 의미</h3>
+  <p>vena contracta 이후 하류에서 회복되는 압력의 정도를 나타낸다. 압력을 많이 회복하는 밸브일수록 목에서의 압력이 더 깊이 떨어졌다는 뜻이므로 <b>더 낮은 ΔP에서 초킹</b>에 도달한다. 따라서 밸브 형식(글로브 vs 버터플라이/볼)이 초크 한계를 직접 좌우한다.</p>
+  <h3><span class="no">4.3</span>플래싱 vs 캐비테이션</h3>
+  <div class="callout" style="margin-top:4px">
+    <b>플래싱</b> — 하류압(P₂)이 증기압보다 낮게 유지되어 기상이 잔존. 침식성 고속 2상류 → 트림·바디 마모.<br>
+    <b>캐비테이션</b> — 하류압이 증기압 위로 회복되어 기포가 붕괴. 충격파 → 소음·진동·표면 침식. F_L·F_F로 발생 여부를 예측·회피한다.
+  </div>
+
+  <h2><span class="no">5</span>적용 한계</h2>
+  <div class="warn">
+    <ul style="margin:0">
+      <li><b>단성분·단상 액체에만 엄밀 적용.</b> 다상·다성분 혼합은 원칙적으로 범위 밖 — 액-액 혼합만 (균질·평형·다상영역 이격) 3조건 하 조건부 사용.</li>
+      <li><b>난류 전용.</b> 저유량 또는 고점도에서는 비난류(층류/천이) 발생 → 밸브 레이놀즈수 <span class="eqi">Re_V</span>(Eq.23) 확인 필수. <b>Re_V ≥ 10,000</b>일 때만 Eq.1 유효, 미만이면 별도 층류/천이 보정 절차 적용.</li>
+      <li><b>F_P·F_LP 보정.</b> 밸브와 배관 구경이 다르면(레듀서/확관) 배관형상 영향을 §8.1에 따라 반영해야 한다.</li>
+      <li><b>F_F Eq.4</b>는 단성분 기준. 다성분 혼합물 초킹 판정에는 대응상태 파라미터의 적절성이 전제된다.</li>
+    </ul>
+  </div>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-002</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">6 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ===== SEC 6 CONCLUSIONS ===== -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TECHNICAL INTELLIGENCE NOTE</span><span class="r">ARG-TN-002 · Rev. 0</span></div>
+
+  <h2><span class="no">6</span>결론 및 실무 권고</h2>
+  <ol>
+    <li>액체 밸브 사이징은 <b>Eq.1</b>로 필요 유량계수를 구하되, 압력차는 반드시 <b>Eq.2의 초크 상한</b>을 거친 <span class="eqi">ΔP_sizing</span>을 사용한다.</li>
+    <li>초크 여부는 <b>ΔP_choked = F_L²(P₁ − F_F·P_v)</b>로 판정한다. 실제 ΔP가 이 값을 넘으면 초크 상태 → 유량 포화.</li>
+    <li>초크 상한을 무시하면 밸브가 <b>과소사이징</b>되어 요구 유량을 못 낸다 — 사이징 시 가장 흔한 오류.</li>
+    <li><b>F_L</b>은 밸브 형식별로 다르므로 제조사 시험값(ISA-75.02)을 사용하고, 저회복(글로브)·고회복(버터플라이/볼) 특성을 유량·초크 여유와 함께 검토한다.</li>
+    <li>캐비테이션/플래싱 위험(소음·진동·트림 침식)은 F_L·F_F 기반으로 사전 평가하고, 필요 시 다단 트림·앤티캐비테이션 트림을 고려한다.</li>
+    <li>저유량·고점도 서비스는 <b>Re_V</b>를 반드시 확인해 난류 가정을 검증하고, 미달 시 비난류 보정 절차로 전환한다.</li>
+    <li>레듀서 설치 구간은 <b>F_P·F_LP</b>를 §8.1에 따라 반영한다.</li>
+  </ol>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-002</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">7 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+<!-- ===== SEC 7 REFERENCES ===== -->
+<section class="page">
+  <div class="phead"><span class="l"><svg class="sym" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M12 50 Q50 22 88 50 Q50 78 12 50 Z"/></g><circle cx="50" cy="50" r="14" fill="currentColor"/></svg>ARGUS · TECHNICAL INTELLIGENCE NOTE</span><span class="r">ARG-TN-002 · Rev. 0</span></div>
+  <h2><span class="no">7</span>참고문헌 (References)</h2>
+  <ol class="refs">
+    <li>ANSI/ISA-75.01.01 (IEC 60534-2-1 Mod), <i>Flow Equations for Sizing Control Valves</i> — §6 Sizing equations for incompressible fluids. (분석 대상 원문)</li>
+    <li>IEC 60534-2-1, <i>Industrial-process control valves — Part 2-1: Flow capacity — Sizing equations for fluid flow under installed conditions.</i></li>
+    <li>IEC 60534-2-3 / ANSI/ISA-75.02, <i>Control Valve Capacity Test Procedures.</i> (F_L, C 시험 근거)</li>
+    <li>IEC 60534-8-x, <i>Control valve aerodynamic / hydrodynamic noise prediction.</i> (캐비테이션·소음 관련)</li>
+    <li>Emerson/Fisher, <i>Control Valve Handbook</i>, 5th ed. — 초킹·F_L·캐비테이션 해설.</li>
+    <li>Masoneilan, <i>Control Valve Sizing Handbook</i> — Cv 계수 개념의 상업적 기원(1940년대).</li>
+  </ol>
+
+  <div class="endnote">
+    <b>면책 (Disclaimer)</b> — 본 기술노트는 ANSI/ISA-75.01.01(IEC 60534-2-1) §6 발췌본에 근거한 ARGUS 참조 분석이다. 기호·계수의 정확한 정의·단위·N₁ 값은 원 표준 본문 및 부속서를 따른다. 실제 사이징 적용 전 원문 확인을 권고한다.
+    <br><br>© 2026 ARGUS · Technical Intelligence &amp; Advisory — End of Document · ARG-TN-002 Rev. 0 —
+  </div>
+
+  <div class="pgfoot"><span>Doc. No. <b>ARG-TN-002</b> · Rev. 0</span><span class="c">CONFIDENTIAL</span><span class="pg">8 / 8 &nbsp;·&nbsp; ARGUS</span></div>
+</section>
+
+</body>
+</html>

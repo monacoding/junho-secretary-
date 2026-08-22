@@ -1,0 +1,394 @@
+[
+  {
+    "slug": "news-writing",
+    "name": "신문 기사 작법(조선·해운)",
+    "triggers": [
+      "기사",
+      "뉴스룸",
+      "수주 기사",
+      "리드",
+      "스트레이트",
+      "기사 써",
+      "shipnews",
+      "발행"
+    ],
+    "source": "web-research",
+    "created": "2026-07-22",
+    "updated": "2026-07-22",
+    "useCount": 0
+  },
+  {
+    "slug": "ppt-design",
+    "name": "피피티 잘 만드는 법",
+    "triggers": [
+      "피피티",
+      "PPT",
+      "발표자료",
+      "슬라이드",
+      "프레젠테이션",
+      "덱"
+    ],
+    "source": "web-research",
+    "created": "2026-07-09",
+    "updated": "2026-07-09",
+    "useCount": 0
+  },
+  {
+    "slug": "주가-조회·차트-읽기",
+    "name": "주가 조회·차트 읽기",
+    "triggers": [
+      "주가",
+      "주식",
+      "조회해줘",
+      "차트",
+      "등락"
+    ],
+    "source": "manual",
+    "created": "2026-06-27",
+    "updated": "2026-06-27",
+    "useCount": 0
+  },
+  {
+    "slug": "chart-analysis",
+    "name": "chart-analysis",
+    "triggers": [
+      "차트 분석",
+      "캔들",
+      "이동평균선",
+      "RSI",
+      "MACD"
+    ],
+    "source": "auto",
+    "created": "2026-06-27",
+    "updated": "2026-06-27",
+    "useCount": 0
+  },
+  {
+    "slug": "shipbuilding-marine-trends",
+    "name": "shipbuilding-marine-trends",
+    "triggers": [
+      "조선 수주",
+      "IMO 규제",
+      "친환경 선박",
+      "LNG운반선",
+      "탄소요금"
+    ],
+    "source": "auto",
+    "created": "2026-06-28",
+    "updated": "2026-06-28",
+    "useCount": 0
+  },
+  {
+    "slug": "stock-market-brief",
+    "name": "stock-market-brief",
+    "triggers": [
+      "주식 동향",
+      "반도체주",
+      "AI 반도체",
+      "조선주",
+      "엔비디아 SK하이닉스"
+    ],
+    "source": "auto",
+    "created": "2026-06-28",
+    "updated": "2026-06-28",
+    "useCount": 0
+  },
+  {
+    "slug": "ai-trend-2026",
+    "name": "ai-trend-2026",
+    "triggers": [
+      "AI 트렌드",
+      "LLM 동향",
+      "신규 모델",
+      "AI 에이전트",
+      "요즘 AI"
+    ],
+    "source": "auto",
+    "created": "2026-06-28",
+    "updated": "2026-06-28",
+    "useCount": 0
+  },
+  {
+    "slug": "부동산-경매-실무",
+    "name": "부동산 경매 실무",
+    "triggers": [
+      "부동산 경매",
+      "권리분석",
+      "말소기준권리",
+      "명도",
+      "최우선변제"
+    ],
+    "source": "auto",
+    "created": "2026-07-04",
+    "updated": "2026-07-04",
+    "useCount": 0
+  },
+  {
+    "slug": "realestate-policy-2025-2026",
+    "name": "realestate-policy-2025-2026",
+    "triggers": [
+      "부동산 정책",
+      "대출규제",
+      "스트레스DSR",
+      "규제지역",
+      "공급대책"
+    ],
+    "source": "auto",
+    "created": "2026-07-06",
+    "updated": "2026-07-06",
+    "useCount": 0
+  },
+  {
+    "slug": "기업-거버넌스-분석",
+    "name": "기업 거버넌스 분석 (DART 공시 기반)",
+    "triggers": [
+      "거버넌스",
+      "지배구조",
+      "이사회 독립성",
+      "최대주주 지분",
+      "감사위원회",
+      "공시투명성",
+      "오너리스크"
+    ],
+    "source": "manual",
+    "owner": "lee-haneul",
+    "created": "2026-07-06",
+    "updated": "2026-07-06",
+    "useCount": 0
+  },
+  {
+    "slug": "youtube-strategy",
+    "name": "youtube-strategy",
+    "triggers": [
+      "유튜브 전략",
+      "시니어건강 니치",
+      "썸네일 CTR",
+      "리텐션",
+      "faceless 채널"
+    ],
+    "source": "auto",
+    "created": "2026-07-09",
+    "updated": "2026-07-09",
+    "useCount": 0
+  },
+  {
+    "slug": "jung-man-ho-교훈-카테고리-문서에서-통일요건-자체가-얇은-영역",
+    "name": "jung-man-ho 교훈: 카테고리 문서에서 통일요건 자체가 얇은 영역",
+    "triggers": [
+      "jung-man-ho"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-20",
+    "updated": "2026-07-20",
+    "useCount": 0
+  },
+  {
+    "slug": "jung-man-ho-교훈-선급·국제해사-규칙류-산출물은-'살아있는-문",
+    "name": "jung-man-ho 교훈: 선급·국제해사 규칙류 산출물은 '살아있는 문",
+    "triggers": [
+      "jung-man-ho"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-20",
+    "updated": "2026-07-20",
+    "useCount": 0
+  },
+  {
+    "slug": "jung-man-ho-교훈-카테고리별-규칙-문서는-협약(solas-ma",
+    "name": "jung-man-ho 교훈: 카테고리별 규칙 문서는 협약(SOLAS/MA",
+    "triggers": [
+      "jung-man-ho"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-20",
+    "updated": "2026-07-20",
+    "useCount": 0
+  },
+  {
+    "slug": "lee-haneul-교훈-급등-초입-종목은-매출-성장이-아니라-영업이",
+    "name": "lee-haneul 교훈: 급등 초입 종목은 매출 성장이 아니라 영업이",
+    "triggers": [
+      "lee-haneul"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-20",
+    "updated": "2026-07-20",
+    "useCount": 0
+  },
+  {
+    "slug": "lee-haneul-교훈-공시투명성-점수가-낮은-종목은-재료-뉴스를",
+    "name": "lee-haneul 교훈: 공시투명성 점수가 낮은 종목은 재료 뉴스를",
+    "triggers": [
+      "lee-haneul"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-20",
+    "updated": "2026-07-20",
+    "useCount": 0
+  },
+  {
+    "slug": "lee-haneul-교훈-증권사-목표주가는-반드시-복수-소스로-교차확",
+    "name": "lee-haneul 교훈: 증권사 목표주가는 반드시 복수 소스로 교차확",
+    "triggers": [
+      "lee-haneul"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-21",
+    "updated": "2026-07-21",
+    "useCount": 0
+  },
+  {
+    "slug": "lee-haneul-교훈-단기-급등(5거래일-두-자릿수%)-종목은-매",
+    "name": "lee-haneul 교훈: 단기 급등(5거래일 두 자릿수%) 종목은 매",
+    "triggers": [
+      "lee-haneul"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-21",
+    "updated": "2026-07-21",
+    "useCount": 0
+  },
+  {
+    "slug": "seo-ji-woo-교훈-첫-훅에-시각적-대비는-있어도-타깃(대상)을",
+    "name": "seo-ji-woo 교훈: 첫 훅에 시각적 대비는 있어도 타깃(대상)을",
+    "triggers": [
+      "seo-ji-woo"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-21",
+    "updated": "2026-07-21",
+    "useCount": 0
+  },
+  {
+    "slug": "seo-ji-woo-교훈-cta·가격-구간에-제품이-프레임-밖인-무관",
+    "name": "seo-ji-woo 교훈: CTA·가격 구간에 제품이 프레임 밖인 무관",
+    "triggers": [
+      "seo-ji-woo"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-21",
+    "updated": "2026-07-21",
+    "useCount": 0
+  },
+  {
+    "slug": "seo-ji-woo-교훈-라우드니스-미달-등-이상치가-단일-영상에서만",
+    "name": "seo-ji-woo 교훈: 라우드니스 미달 등 이상치가 단일 영상에서만",
+    "triggers": [
+      "seo-ji-woo"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-21",
+    "updated": "2026-07-21",
+    "useCount": 0
+  },
+  {
+    "slug": "seo-ji-woo-교훈-바이럴-공식-채점에서-컷-전환-점수는-훅이",
+    "name": "seo-ji-woo 교훈: 바이럴 공식 채점에서 컷 전환 점수는 훅이",
+    "triggers": [
+      "seo-ji-woo"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-21",
+    "updated": "2026-07-21",
+    "useCount": 0
+  },
+  {
+    "slug": "seo-ji-woo-교훈-쿠팡-상품페이지가-봇-차단(403)으로-실시",
+    "name": "seo-ji-woo 교훈: 쿠팡 상품페이지가 봇 차단(403)으로 실시",
+    "triggers": [
+      "seo-ji-woo"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-21",
+    "updated": "2026-07-21",
+    "useCount": 0
+  },
+  {
+    "slug": "seo-ji-woo-교훈-영상-재렌더처럼-수-분-이상-걸릴-수-있는",
+    "name": "seo-ji-woo 교훈: 영상 재렌더처럼 수 분 이상 걸릴 수 있는",
+    "triggers": [
+      "seo-ji-woo"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-21",
+    "updated": "2026-07-21",
+    "useCount": 0
+  },
+  {
+    "slug": "seo-ji-woo-교훈-쓰임새가-여러-맥락(차·유모차·캠핑·책상-등",
+    "name": "seo-ji-woo 교훈: 쓰임새가 여러 맥락(차·유모차·캠핑·책상 등",
+    "triggers": [
+      "seo-ji-woo"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-21",
+    "updated": "2026-07-21",
+    "useCount": 0
+  },
+  {
+    "slug": "seo-ji-woo-교훈-같은-이미지-켄번즈가-여러-세그먼트-연속되어",
+    "name": "seo-ji-woo 교훈: 같은 이미지 켄번즈가 여러 세그먼트 연속되어",
+    "triggers": [
+      "seo-ji-woo"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-21",
+    "updated": "2026-07-21",
+    "useCount": 0
+  },
+  {
+    "slug": "seo-ji-woo-교훈-가격-등-숫자-tts-발화가-애매해-오독될",
+    "name": "seo-ji-woo 교훈: 가격 등 숫자 TTS 발화가 애매해 오독될",
+    "triggers": [
+      "seo-ji-woo"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-22",
+    "updated": "2026-07-22",
+    "useCount": 0
+  },
+  {
+    "slug": "lee-haneul-교훈-타법인출자·자회사-수가-많은-종목은-지분법손",
+    "name": "lee-haneul 교훈: 타법인출자·자회사 수가 많은 종목은 지분법손",
+    "triggers": [
+      "lee-haneul"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-22",
+    "updated": "2026-07-22",
+    "useCount": 0
+  },
+  {
+    "slug": "lee-haneul-교훈-최대주주-지분율처럼-일부-지배구조-지표는-높",
+    "name": "lee-haneul 교훈: 최대주주 지분율처럼 일부 지배구조 지표는 높",
+    "triggers": [
+      "lee-haneul"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-22",
+    "updated": "2026-07-22",
+    "useCount": 0
+  },
+  {
+    "slug": "lee-haneul-교훈-지배구조-세부-지표의-백분위-순위는-방향성이",
+    "name": "lee-haneul 교훈: 지배구조 세부 지표의 백분위/순위는 방향성이",
+    "triggers": [
+      "lee-haneul"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-23",
+    "updated": "2026-07-23",
+    "useCount": 0
+  },
+  {
+    "slug": "lee-haneul-교훈-목표주가는-평균·괴리율뿐-아니라-최근-상향",
+    "name": "lee-haneul 교훈: 목표주가는 평균·괴리율뿐 아니라 최근 상향/",
+    "triggers": [
+      "lee-haneul"
+    ],
+    "source": "agent-growth",
+    "created": "2026-07-30",
+    "updated": "2026-07-30",
+    "useCount": 0
+  }
+]

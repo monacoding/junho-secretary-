@@ -1,0 +1,291 @@
+↻ 규칙 위반 1건 — 다시 씁니다: 리드의 숫자 '1척' 가 본문에서 같은 값으로 반복된다 — 본문에서는 새 정보를 추가하거나 다른 표현으로 바꿔라.
+   ⚠️ Offshore Energy (조선) 수집 실패: 502 Bad Gateway
+   ⚠️ Naval News 수집 실패: 500 Internal Server Error
+⚠️ spawn claude EACCES
+   ⚠️ Naval News 수집 실패: 503 Service Temporarily Unavailable
+⚠️ spawn claude EACCES
+   ⚠️ Naval News 수집 실패: 503 Service Temporarily Unavailable
+↻ 규칙 위반 1건 — 다시 씁니다: 리드의 숫자 '0.24%' 가 본문에서 같은 값으로 반복된다 — 본문에서는 새 정보를 추가하거나 다른 표현으로 바꿔라.
+⚠️ 규칙 위반이 남았지만 발행합니다: 리드의 숫자 '5척' 가 본문에서 같은 값으로 반복된다 — 본문에서는 새 정보를 추가하거나 다른 표현으로 바꿔라.
+   ⚠️ Naval News 수집 실패: 503 Service Temporarily Unavailable
+↻ 규칙 위반 1건 — 다시 씁니다: 리드의 숫자 '8척' 가 본문에서 같은 값으로 반복된다 — 본문에서는 새 정보를 추가하거나 다른 표현으로 바꿔라.
+   ⚠️ Naval News 수집 실패: 503 Service Temporarily Unavailable
+↻ 규칙 위반 4건 — 다시 씁니다: 리드의 숫자 '2조' 가 본문에서 같은 값으로 반복된다 — 본문에서는 새 정보를 추가하거나 다른 표현으로 바꿔라. / 리드의 숫자 '1000억' 가 본문에서 같은 값으로 반복된다 — 본문에서는 새 정보를 추가하거나 다른 표현으로 바꿔라. / 리드의 숫자 '6조' 가 본문에서 같은 값으로 반복된다 — 본문에서는 새 정보를 추가하거나 다른 표현으로 바꿔라. / 리드의 숫자 '44%' 가 본문에서 같은 값으로 반복된다 — 본문에서는 새 정보를 추가하거나 다른 표현으로 바꿔라.
+   ⚠️ Naval News 수집 실패: 503 Service Temporarily Unavailable
+⚠️ 시간 초과
+↻ 규칙 위반 1건 — 다시 씁니다: 리드의 숫자 '6406TEU' 가 본문에서 같은 값으로 반복된다 — 본문에서는 새 정보를 추가하거나 다른 표현으로 바꿔라.
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+⚠️ 기사 생성 실패(형식 불충분). claude 로그인/실행 확인.
+Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+   ⚠️ gCaptain 수집 실패: fetch failed
+   ⚠️ Splash 247 수집 실패: fetch failed
+   ⚠️ Offshore Energy 수집 실패: fetch failed
+   ⚠️ Offshore Energy (조선) 수집 실패: fetch failed
+   ⚠️ Seatrade Maritime 수집 실패: fetch failed
+   ⚠️ Maritime Executive 수집 실패: fetch failed
+   ⚠️ LNG Prime 수집 실패: fetch failed
+   ⚠️ Hellenic Shipping News 수집 실패: fetch failed
+   ⚠️ Baird Maritime 수집 실패: fetch failed
+   ⚠️ Ship Technology 수집 실패: fetch failed
+   ⚠️ Container News 수집 실패: fetch failed
+   ⚠️ DNV 수집 실패: fetch failed
+   ⚠️ Naval News 수집 실패: fetch failed
+   ⚠️ 해양한국 수집 실패: fetch failed
+   ⚠️ 쉬핑뉴스넷 수집 실패: fetch failed
+⚠️ 후보 없음(피드가 전부 막혔거나 조선 기사가 없음)
+⚠️ 시간 초과
